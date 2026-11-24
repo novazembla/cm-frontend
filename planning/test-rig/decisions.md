@@ -1,0 +1,165 @@
+# Decisions: round `test-rig`
+
+Each decision has a kind:
+- **rule** goes into `docs/constitution.md`;
+- **process** goes into the runbook or the orchestrator file;
+- **round** matters only inside this round.
+
+### D1 E2E runs against a real API in two modes
+- **What:** e2e tests run in one of two modes:
+  - `source` (default): the API is started from the `cm-monorepo` working tree, on whatever branch is checked out there, with a throwaway Postgres seeded for each run;
+  - `url`: an already running dev install.
+  
+  There is no API image mode.
+- **Alternatives:** an API image mode; only one of the two modes.
+- **Why:** with these two modes, a feature that changes both repos can be tested before anything is pushed.
+- **Who:** owner, 2026-11-24 (Q1).
+- **Kind:** rule (part of D5).
+- **Undo:** remove a mode from the e2e config.
+
+### D2 Tests before the upgrade
+- **What:** this test round comes first. The upgrade rounds follow, gated by its suite.
+- **Who:** owner, 2026-11-24.
+- **Kind:** round.
+- **Undo:** none needed.
+
+### D3 The e2e baseline is `cm-monorepo` `staging`, with the dev seed backported
+- **What:** the e2e baseline is the API on `staging`. The dev seed, which exists only on `chore/upgrade`, is backported to `staging` first. That is monorepo work.
+- **Alternatives:** run e2e against `chore/upgrade` once its contract test passes; or use the `staging` seed as it is.
+- **Why:** the baseline should be the stable API.
+- **Who:** owner, 2026-11-24 (Q2).
+- **Kind:** round.
+- **Undo:** point e2e at another branch.
+
+### D4 The seed becomes independent of the weekday
+- **What:** `cm-monorepo` is asked to make the dev seed produce the same feature-record IDs on every weekday. A pinned seed day (`--today`) is dropped, because the API filters by the real clock.
+- **Who:** owner, 2026-11-24 (Q3).
+- **Kind:** round (monorepo request).
+- **Undo:** none needed.
+
+### D5 What tests may reach
+- **What:**
+  - jsdom unit and component tests keep the strict rule: no network.
+  - Browser tests (Playwright page tests) may reach only `127.0.0.1`: the mock API, the `cm-map` container and the Next dev server.
+  - E2E tests may also reach the API on loopback, and in `source` mode they start it from the `cm-monorepo` working tree.
+  - No test ever reaches production or any non-loopback host. A network guard enforces this.
+- **Alternatives:** the strict rule for every layer.
+- **Why:** browser and e2e tests are impossible without local servers.
+- **Who:** owner, 2026-11-24 (Q4).
+- **Kind:** rule. It is edited into `docs/constitution.md`, `CLAUDE.md` and `docs/testing/README.md` in WP1. The `cm-monorepo` dev-seed `DESIGN.md` row is changed there.
+- **Undo:** revert the WP1 rule edits.
+
+### D6 The map tiles stay local for now
+- **What:** the tiles in `cm-map` (`berlin/`, gitignored) stay on this machine. `cm-map` `planning/backlog/stable-tile-source.md` holds the follow-up.
+- **Who:** owner, 2026-11-24 (Q5).
+- **Kind:** round.
+- **Undo:** none needed.
+
+### D7 Tests use the developer's map container
+- **What:** tests use the same `cm-map:server` container on `127.0.0.1:4590` that is used for development, for fonts and, where a test needs them, the real style and tiles (D12). There is no separate subset image.
+- **Alternatives:** a subset image with the data baked in.
+- **Why:** it's one container with nothing extra to build, and the tiles don't change.
+- **Who:** owner, 2026-11-24 (Q6, Q11).
+- **Kind:** round.
+- **Undo:** switch to the `subset` target of `cm-map`.
+
+### D8 The Berlin Type fonts may be used in map images
+- **What:** the map styling is private and the fonts belong to the client, so images may contain them.
+- **Who:** owner, 2026-11-24 (Q7).
+- **Kind:** round.
+
+### D9 A test hook in the map, as a seam
+- **What:** `services/CultureMap.ts` gets a test-only switch that turns off fade animations and exposes "map idle". Its exact form is in plan §5. It is inert unless the test env sets it.
+- **Who:** owner, 2026-11-24 (Q8, approved in principle; the exact form is approved with the plan).
+- **Kind:** round (seam).
+- **Undo:** `git revert` of the WP2 commit.
+
+### D10 Round name and cleanup
+- **What:** the round is named `test-rig`. The spike's copied tiles and images are deleted (done 2026-11-24).
+- **Who:** owner, 2026-11-24 (Q9, Q10).
+- **Kind:** round.
+
+### D11 The map server lives in `cm-map`
+- **What:** the Dockerfile, the nginx config and the compose file live in `cm-map`, and both READMEs document them.
+- **Who:** owner, 2026-11-24.
+- **Kind:** round (done: `cm-map` commit `3ce9fed`, `cm-frontend` commit `ca032eb`).
+
+### D12 UI tests use a flat map style
+- **What:** browser tests load the map style from the mock API. By default it is a flat test style: a solid background, no tiles, and the fonts from `cm-map`. Pins, clusters, highlights, tour paths, labels and map controls render normally. Tests that are about tile rendering switch to the real `cm-map` style per test (`mapStyle: "real"`).
+- **Alternatives:** use the real style everywhere and mask the map in screenshots (the admin approach); use the real style everywhere without masks.
+- **Why:**
+  - Tile rendering is not what most tests are about, and it adds noise.
+  - The app's own layers are GeoJSON circles, lines and text with no dependency on the base style's layers or icons, so they render the same on a flat background.
+  - It needs no production change.
+- **Who:** owner proposal, 2026-11-24. The orchestrator checked it against `services/Map*.ts`.
+- **Kind:** round.
+- **Undo:** make `mapStyle: "real"` the default.
+
+### D13 Branch
+- **What:** the round runs on `chore/upgrade` (from `staging`). The upgrade rounds follow on the same line.
+- **Who:** owner, 2026-11-24 (Q12).
+- **Kind:** round.
+
+### D14 The orchestrator commits each accepted step in test rounds too
+- **What:** the orchestrator commits each accepted step by explicit path. The owner pushes. Runbook §1 and §3 are changed to match in WP1.
+- **Who:** owner, 2026-11-24 (Q13).
+- **Kind:** process.
+- **Undo:** the owner commits per phase again.
+
+### D15 No Vitest browser mode for now
+- **What:** Playwright page tests are the browser layer. Vitest browser mode is revisited if component-level real-layout tests turn out to be missing.
+- **Who:** owner, 2026-11-24 (Q15).
+- **Kind:** round.
+
+### D16 Both clocks are pinned in page tests
+- **What:** page tests and screenshots run with one pinned moment:
+  - a hybrid `Date` preloaded into `next dev` (`new Date()` pinned, `Date.now()` ticking from the pin);
+  - `page.clock.setFixedTime` in the browser;
+  - `Europe/Berlin` on both sides.
+  
+  E2E keeps dates relative to today.
+- **Why:** a spike showed that server and browser match to the millisecond with no hydration warnings.
+- **Who:** owner, 2026-11-24 (Q16).
+- **Kind:** round. The harness is described in `docs/testing/README.md`.
+
+### D17 The mock data is recorded from the seeded API
+- **What:** the mock data set is recorded from the API running the dev seed, not written by hand. Details in Q22.
+- **Who:** owner, 2026-11-24 (Q17).
+- **Kind:** round.
+
+### D18 Bug ID blocks; no e2e-only proofs
+- **What:** the ID blocks are as in plan §4a. A bug found in e2e also gets a jsdom or page-test proof.
+- **Who:** owner, 2026-11-24 (Q18).
+- **Kind:** round.
+
+### D19 Screens list
+- **What:** the pre-marked list in `work/test-rig-screens.md` is accepted as the scope, and it is copied into the plan appendix. More screens get added later, guided by bug fixes.
+- **Who:** owner, 2026-11-24 (Q19).
+- **Kind:** round.
+
+### D20 Monorepo requests are under way
+- **What:** the owner started a `cm-monorepo` session with the request. The order is: seed independent of the weekday, then the backport to `staging`, then the entry point, the `DESIGN.md` row and the admin map URL.
+- **Who:** owner, 2026-11-24 (Q20).
+- **Kind:** round.
+
+### D21 Read-only map probe
+- **What:** the WP2 seam includes `window.cmMapProbe` (plan §5), active only when `NEXT_PUBLIC_TEST_HOOKS === "1"`.
+- **Who:** owner, 2026-11-24 (Q21).
+- **Kind:** round (seam).
+- **Undo:** `git revert` of the WP2 commit.
+
+### D22 Recording waits for the seed on `staging`
+- **What:** the mock data is recorded (WP3) only once the dev seed is on `cm-monorepo` `staging` (D20). Until then, the steps that need the recorded data wait: WP3, WP7 and WP8–WP13.
+- **Alternatives:** record now from the `chore/upgrade` seed and re-record later.
+- **Who:** owner, 2026-11-24 (Q22).
+- **Kind:** round.
+
+### D23 Gate scripts follow `cm-monorepo`
+- **What:** the gate is split into three scripts:
+  - `test:gate`: jsdom plus Playwright page tests, without `[BUG]` tests;
+  - `verify`: typecheck, lint and `test:gate`;
+  - `verify:step`: typecheck, lint and `test:all` (all layers including `[BUG]` tests, then `check-bugs`). This is the gate of every step.
+  
+  `test:visual` and `test:e2e` stay separate. If `verify` takes longer than about 5 minutes, it keeps a tagged core set. E2E joins `verify:step` once the monorepo entry point exists and its runtime is known.
+- **Who:** owner, 2026-11-24 (Q23).
+- **Kind:** process. Runbook and orchestrator file are edited in WP1.
