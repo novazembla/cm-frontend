@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["test/**/*.test.{ts,tsx}"],
+    // Playwright-only directories: they hold *.spec.ts files and use another runner
+    exclude: [...configDefaults.exclude, "test/browser/**", "test/e2e/**"],
     setupFiles: ["test/setup.ts"],
     // config/index.ts and the Apollo client read these at import time; loopback only, never contacted
     env: {
