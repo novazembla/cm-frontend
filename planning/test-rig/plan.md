@@ -211,6 +211,16 @@ Optional: the admin app's e2e points `VITE_MAP_JSON` at `cm-map`. The request te
   
   If the monorepo work takes long, the round can hand over after WP6 and continue as `test-rig-2`. That is the owner's call when it comes up.
 - **Page-test concurrency:** fixed ports, the mock's global scenario state and one `.next` folder allow only one `next dev` at a time. Page-test steps therefore run **one after the other**. At most one page-test agent and two jsdom agents run at once. Nobody (owner included) runs `npm run dev` in this repo while page tests are running.
+- **Ports** (owner: never one that `cm-monorepo` uses). `cm-monorepo` uses 1025, 3002, 3306, 4000–4002, 4173, 4498, 4499, 5000, 5432, 8025, 54321 and 55001; its planned frontend entry point (§6) uses 4599. This round uses:
+
+  | Port | Service |
+  |---|---|
+  | 4501 | Next dev for page tests |
+  | 4502 | Next dev for e2e |
+  | 4580 | mock API |
+  | 4590 | `cm-map` container |
+  
+  The WP1 config fails fast if one of them is already in use.
 - **Run alone:** WP0 (install), and every gate.
 - **Agents:** Sonnet implements. Opus writes the design notes for WP1 and WP3 and reviews WP1, WP2 and WP3. Reviews for WP4–WP14 happen when a step changes shared support files.
 - **Prerequisites on this Mac:** Docker running, the `cm-map` container running on 4590, `npx playwright install chromium` (shared with `cm-monorepo`).

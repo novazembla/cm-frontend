@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "none";
+export const CURRENT_ROUND = "test-rig";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -44,6 +44,21 @@ export const block = (n) => [`FE-${n}01..${n}19`, `SEC-${n}01..${n}19`];
 
 export const SCOPES = {
   /* ---- add one block per round: "<round>-wp0": { ranges: block(n) }, … ---- */
+  /* ---- round test-rig: WP1–WP3 share block(1); WPn uses block(n) from WP4 on ---- */
+  "test-rig-wp1": { ranges: block(1) },
+  "test-rig-wp2": { ranges: block(1) },
+  "test-rig-wp3": { ranges: block(1) },
+  "test-rig-wp4": { ranges: block(4) },
+  "test-rig-wp5": { ranges: block(5) },
+  "test-rig-wp6": { ranges: block(6) },
+  "test-rig-wp7": { ranges: block(7) },
+  "test-rig-wp8": { ranges: block(8) },
+  "test-rig-wp9": { ranges: block(9) },
+  "test-rig-wp10": { ranges: block(10) },
+  "test-rig-wp11": { ranges: block(11) },
+  "test-rig-wp12": { ranges: block(12) },
+  "test-rig-wp13": { ranges: block(13) },
+  "test-rig-wp14": { ranges: block(14) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
