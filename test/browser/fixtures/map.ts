@@ -1,12 +1,24 @@
 import { expect, type Page } from "@playwright/test";
 
+export type RenderedFeature = {
+  id?: string | number;
+  properties: Record<string, unknown>;
+  geometryType: string;
+  /** [lng, lat] for a point, otherwise undefined */
+  coordinates?: [number, number];
+};
+
+/** The layer that holds the clustered points; the app adds it once the data is rendered. */
+export const POINT_LAYER = "clustered-locations";
+
 type Probe = {
   idle: boolean;
   idleCount: number;
   zoom(): number;
   center(): { lng: number; lat: number };
   bounds(): [[number, number], [number, number]];
-  renderedFeatures(layerId: string): unknown[];
+  hasLayer(layerId: string): boolean;
+  renderedFeatures(layerId: string): RenderedFeature[];
   screenPoint(lng: number, lat: number): { x: number; y: number };
 };
 
@@ -35,6 +47,30 @@ export class MapHelper {
       .toBe(true);
   }
 
+  /**
+   * Waits until the app has rendered its point layer and the map has settled: `idle` is true and
+   * `idleCount` did not change since the last look. The first `idle` of the flat style can come
+   * before the data and the first fit to the bounds; the layer is added in the same step that
+   * starts that move, so the layer plus a following `idle` means the move is done.
+   */
+  async waitForMapReady(layerId: string = POINT_LAYER) {
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const { ready, count } = await this.page.evaluate((id) => {
+            const p = window.cmMapProbe;
+            return { ready: !!p && p.hasLayer(id) && p.idle, count: p?.idleCount ?? -1 };
+          }, layerId);
+          const stable = ready && count === last;
+          last = ready ? count : -1;
+          return stable;
+        },
+        { message: `waiting for the map to be ready (layer ${layerId}, then settled)` }
+      )
+      .toBe(true);
+  }
+
   /** Runs `action`, then waits for the next `idle` after it (the probe's idleCount grows). */
   async afterMove<T>(action: () => Promise<T>): Promise<T> {
     const before = await this.page.evaluate(() => window.cmMapProbe?.idleCount ?? 0);
@@ -56,6 +92,18 @@ export class MapHelper {
   }
   bounds() {
     return this.page.evaluate(() => window.cmMapProbe!.bounds());
+  }
+  hasLayer(layerId: string) {
+    return this.page.evaluate((id) => window.cmMapProbe!.hasLayer(id), layerId);
+  }
+  /** The rendered features of a layer, one per point: a point near a tile edge can come twice. */
+  async uniqueFeatures(layerId: string) {
+    const seen = new Map<string, RenderedFeature>();
+    for (const f of await this.renderedFeatures(layerId)) {
+      const key = `${f.properties.cluster_id ?? f.properties.id ?? JSON.stringify(f.coordinates)}`;
+      if (!seen.has(key)) seen.set(key, f);
+    }
+    return Array.from(seen.values());
   }
   renderedFeatures(layerId: string) {
     return this.page.evaluate((id) => window.cmMapProbe!.renderedFeatures(id), layerId);

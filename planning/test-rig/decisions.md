@@ -206,3 +206,10 @@ Each decision has a kind:
 - **Who:** orchestrator, following the Opus reviews of WP1a and WP1b, 2026-11-24. Reported to the owner.
 - **Kind:** round.
 - **Undo:** revert the WP1b commit.
+
+### D31 The map probe also reports layers and point coordinates
+- **What:** beyond D21 and D29, `window.cmMapProbe` has `hasLayer(layerId)`, and `renderedFeatures` returns each point's `coordinates`. `idle` also turns false on every `render`. The test fixture waits for the app's own layer (`waitForMapReady`) before reading the map.
+- **Why:** the WP2 review found that later map tests (Appendix B, M2, M4, M5, M8) could not find clusters on screen or tell "layer missing" from "no results" without them, which would have forced a second production change.
+- **Who:** orchestrator, following the Opus review of WP2, 2026-11-24. Reported to the owner.
+- **Kind:** round (seam).
+- **Undo:** `git revert` of the WP2 commit.

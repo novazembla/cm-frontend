@@ -88,6 +88,8 @@ export class CultureMap {
     self.loaded = false;
     self.onLoadJobs = [];
 
+    const testHooks = testHooksEnabled();
+
     self.map = new maplibregl.Map({
       container: ref,
       style: self.config.mapStyleJsonUrl,
@@ -97,7 +99,9 @@ export class CultureMap {
       minZoom: self.config.minZoom,
       maxZoom: self.config.maxZoom,
       attributionControl: false,
+      ...(testHooks ? { fadeDuration: 0 } : {}),
     });
+    if (testHooks) installMapProbe(self.map);
     self.map.addControl(
       new maplibregl.AttributionControl({
         customAttribution:
@@ -836,4 +840,72 @@ export class CultureMap {
       }
     });
   };
+}
+
+// Read in a function of its own: `init` has a local named `process`. Next inlines the literal at build time.
+function testHooksEnabled() {
+  return process.env.NEXT_PUBLIC_TEST_HOOKS === "1";
+}
+
+/**
+ * Test-only hook, enabled by NEXT_PUBLIC_TEST_HOOKS: a read-only `window.cmMapProbe` that reports the
+ * map's state. Every call replaces the property, so it always follows the map that was created last.
+ */
+function installMapProbe(map: maplibregl.Map) {
+  if (typeof window === "undefined") return;
+
+  let idle = false;
+  let idleCount = 0;
+  map.on("idle", () => {
+    idle = true;
+    idleCount += 1;
+  });
+  const busy = () => {
+    idle = false;
+  };
+  // `render` comes before `idle` in the same frame, so a re-render without a move also clears it
+  map.on("movestart", busy);
+  map.on("dataloading", busy);
+  map.on("render", busy);
+
+  const probe = {
+    zoom: () => map.getZoom(),
+    center: () => {
+      const c = map.getCenter();
+      return { lng: c.lng, lat: c.lat };
+    },
+    bounds: () => {
+      const b = map.getBounds();
+      return [
+        [b.getWest(), b.getSouth()],
+        [b.getEast(), b.getNorth()],
+      ];
+    },
+    hasLayer: (layerId: string) => !!map.getLayer(layerId),
+    renderedFeatures: (layerId: string) => {
+      if (!map.getLayer(layerId)) return [];
+      return map.queryRenderedFeatures(undefined, { layers: [layerId] }).map((f) => ({
+        id: f.id,
+        properties: { ...f.properties },
+        geometryType: f.geometry.type,
+        coordinates:
+          f.geometry.type === "Point" ? [...(f.geometry.coordinates as [number, number])] : undefined,
+      }));
+    },
+    // map.project() is relative to the map container (the canvas's top-left corner); adding the
+    // canvas's position gives viewport CSS pixels, which is what a mouse click uses.
+    screenPoint: (lng: number, lat: number) => {
+      const p = map.project([lng, lat]);
+      const r = map.getCanvas().getBoundingClientRect();
+      return { x: r.left + p.x, y: r.top + p.y };
+    },
+  };
+  Object.defineProperty(probe, "idle", { get: () => idle, enumerable: true });
+  Object.defineProperty(probe, "idleCount", { get: () => idleCount, enumerable: true });
+  Object.defineProperty(window, "cmMapProbe", {
+    value: Object.freeze(probe),
+    configurable: true,
+    enumerable: true,
+    writable: false,
+  });
 }
