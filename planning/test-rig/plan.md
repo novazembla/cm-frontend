@@ -52,7 +52,7 @@ In a test round, each step writes its tests in its own **new** directories. Who 
 - **Changes:** test infrastructure and documents only:
   - `test/support/viewport.ts`: a controllable `matchMedia` for jsdom, with named bands. `test/setup.ts` uses it, and the default becomes an explicit band.
   - `test/mock-api/`: a Node HTTP server with no dependencies, on `127.0.0.1:4580`.
-    - `POST /graphql` keys on `operationName` (plus the variables where the two `locations` documents collide).
+    - `POST /graphql` keys on `operationName` where present, otherwise on the sorted root fields, because most documents are anonymous; the two `locations` documents are told apart by whether `$pageIndex` is declared (design note §2).
     - It also serves `GET /geojson`, `GET /sitemap/*.xml`, `POST /suggestionImage`, and the `imageStatus` operation.
     - CORS for `http://127.0.0.1:4501`, credentials included.
     - Control endpoints `/__scenario`, `/__override`, `/__requests` and `/__health`.
@@ -64,17 +64,21 @@ In a test round, each step writes its tests in its own **new** directories. Who 
     - `timezoneId Europe/Berlin`, `reducedMotion reduce`, `workers: 1`;
     - artefacts in `test-results/<run id>/playwright-artifacts`;
     - screenshot baselines in `test/browser/__screenshots__/`.
-  - **Network guard:** a shared Playwright fixture. Every context aborts any request whose host is not `127.0.0.1`, and the test then fails with the URL.
+  - **Network guard:** a shared Playwright fixture. Every context aborts any request whose host is not `127.0.0.1`, and the test then fails with the URL. A preload in the Next server process (`test/browser/net-guard-preload.cjs`) blocks non-loopback requests from the server side (D26).
+  - **`.next` sharing (D25):** page tests and the owner's `npm run dev` share `.next/`. Rule: no `npm run dev` in this repo while page tests run; the runner stops with a message if 4501 or 4580 is taken.
   - `test/browser/`: shared Playwright fixtures (guard, scenario selection, waiting for the map), plus `test/browser/smoke/`.
   - Runners:
-    - `scripts/test/run-suite.mjs` gets an opt-in Playwright step: `--browser` runs the page tests and adds their JSON report to `check-bugs`.
+    - `scripts/test/run-suite.mjs` runs the page tests by default and adds their JSON report to `check-bugs`; `--skip-browser` leaves them out (D27).
+    - `scripts/test/check-bugs.mjs` counts Playwright tests under `test/browser/` as well as `e2e/` (D26).
     - `scripts/test/run-e2e.mjs` is new, for e2e, with the same report handling.
     - Scripts in `package.json` (Q23): `test:browser`, `test:gate`, `verify`, `verify:step`, `test:visual`, `test:e2e` and `test:e2e:url`. WP1 measures the gate's runtime.
   - Runbook §1, §3 and §14 and the orchestrator file: test rounds are committed per step by the orchestrator (D14), and the gate names follow Q23.
   - **Rule edits in the same commit** (D5): `docs/constitution.md` ("Tests stay on this machine"), `CLAUDE.md` (Tests, Standing rules), and `docs/testing/README.md` (layers, commands, layout, limits, the map container, ports).
-- **Owns:** `test/support/viewport.ts`, `test/setup.ts`, `test/mock-api/`, `test/browser/smoke/`, `test/browser/fixtures/`, `playwright.config.ts`, `scripts/test/run-suite.mjs`, `scripts/test/run-e2e.mjs`, the `package.json` scripts, `vitest.config.mts` (only to exclude `test/browser/`), `docs/constitution.md`, `CLAUDE.md`, `docs/testing/README.md`
+- **Owns:** `test/support/viewport.ts`, `test/setup.ts`, `test/app-shell/viewport-helper.test.ts`, `test/mock-api/`, `test/browser/smoke/`, `test/browser/fixtures/`, `test/browser/clock-preload.cjs`, `test/browser/net-guard-preload.cjs`, `playwright.config.ts`, `scripts/test/run-suite.mjs`, `scripts/test/run-e2e.mjs`, `scripts/test/check-bugs.mjs` (only the Playwright path rule), the `package.json` scripts, `vitest.config.mts` (only to exclude `test/browser/`), `docs/constitution.md`, `CLAUDE.md`, `docs/testing/README.md`, `docs/runbook.md`, `.claude/agents/orchestrator.md`
+- **Split** (design note §9), committed back to back so the D5 rule edits land with the code:
+  - **WP1a, harness core:** viewport helper and setup, mock API and its key test, config, preloads, fixtures, smokes, Vitest exclude. Gate: `npm run verify` (today's script), then `npx playwright test test/browser/smoke`, each alone.
+  - **WP1b, runners and rules:** `run-suite.mjs`, `run-e2e.mjs`, the scripts, the `check-bugs` path rule, the `[BUG]` sample, the doc and rule edits. Gate: `verify:step`, alone; report the runtime.
 - **Smoke tests (§5):** all green on today's code. See §5.
-- **Gate:** `verify`, then `test:browser` (smokes only), each alone.
 
 ### WP2 Seam: map test hook
 - **Kind:** implementing (production seam, Q8 = a). The exact form is in §5.
@@ -185,10 +189,10 @@ The default set for page specs is `mobile`, `mobile-landscape`, `phablet-landsca
 | `test/mock-api/` | the mock API | pages fetch on the server and in the browser | `test/browser/smoke/mock-api.spec.ts`: a page's server-side and browser-side GraphQL calls both show up in `/__requests` (this also proves `.env.local` doesn't override the test env) |
 | `test/browser/fixtures/` | network guard | enforces D5 | `test/browser/smoke/network-guard.spec.ts`: a request to a non-loopback host is aborted and reported |
 | `playwright.config.ts` | map container check | the map needs `cm-map` running | `test/browser/smoke/map-loads.spec.ts`: the style, a tile and a glyph come from `127.0.0.1:4590` and the canvas is there |
-| `test/browser/clock-preload.cjs`, `playwright.config.ts` | pinned clock (Q16): a hybrid `Date` (`new Date()` pinned, `Date.now()` ticking from the pin) in the `next dev` process via `NODE_OPTIONS`, and `page.clock.setFixedTime` with the same constant in the browser | dates the same every day in fixtures and screenshots | `test/browser/smoke/clock.spec.ts`: a server-rendered date and a browser-rendered date both show the pinned day, with no hydration warning |
+| `test/browser/clock-preload.cjs`, `playwright.config.ts` | pinned clock (Q16): a hybrid `Date` (`new Date()` pinned, `Date.now()` ticking from the pin) in the `next dev` process via `NODE_OPTIONS`, and `page.clock.install` at the same constant in the browser, so time runs on from the pin; screenshots fix it with `setFixedTime` right before the shot (D24). The pin is `2030-03-28T10:37:00+01:00` (D28) | dates the same every day in fixtures and screenshots | `test/browser/smoke/clock.spec.ts`: a server-rendered date and a browser-rendered date both show the pinned day, with no hydration warning |
 | `test/mock-api/` | map style switch (D12) | UI tests see pins and controls on a flat background without tile noise | `test/browser/smoke/map-style.spec.ts`: with the default, no tile is requested and a point layer renders; with `mapStyle: "real"`, tiles load from `127.0.0.1:4590` |
 | `scripts/test/run-suite.mjs`, `run-e2e.mjs` | Playwright reports go into `check-bugs` | `[BUG]` tests in every layer | a deliberate `[BUG]` sample in a temporary spec shows up in the bug report. The sample is removed in the same step |
-| **Seam** `services/CultureMap.ts` | When `NEXT_PUBLIC_TEST_HOOKS === "1"`, the map is created with `fadeDuration: 0` and exposes a read-only `window.cmMapProbe` (Q21): `idle` (true on maplibre's `idle`, false on `movestart`), `zoom()`, `center()`, `bounds()`, `renderedFeatures(layerId)` and `screenPoint(lng, lat)`. Without the variable, nothing changes. | stable map screenshots, and waiting without sleeps | `test/browser/smoke/map-idle.spec.ts` (hook on), plus a jsdom test showing that with the variable unset the map options carry no `fadeDuration` and `window` gets no property. Only Playwright's `webServer` sets the variable |
+| **Seam** `services/CultureMap.ts` | When `NEXT_PUBLIC_TEST_HOOKS === "1"`, the map is created with `fadeDuration: 0` and exposes a read-only `window.cmMapProbe` (Q21): `idle` (true on maplibre's `idle`, false on `movestart`), `idleCount` (goes up on every `idle`, so a test waits for the next one, D29), `zoom()`, `center()`, `bounds()`, `renderedFeatures(layerId)` and `screenPoint(lng, lat)`. Without the variable, nothing changes. | stable map screenshots, and waiting without sleeps | `test/browser/smoke/map-idle.spec.ts` (hook on), plus a jsdom test showing that with the variable unset the map options carry no `fadeDuration` and `window` gets no property. Only Playwright's `webServer` sets the variable |
 
 ## 6. Monorepo requests (the owner starts them in a `cm-monorepo` session; they must land on `staging`)
 1. **Backport the dev seed to `staging`** (D3), adapted to the `staging` schema.

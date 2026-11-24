@@ -114,7 +114,7 @@ Each decision has a kind:
 ### D16 Both clocks are pinned in page tests
 - **What:** page tests and screenshots run with one pinned moment:
   - a hybrid `Date` preloaded into `next dev` (`new Date()` pinned, `Date.now()` ticking from the pin);
-  - `page.clock.setFixedTime` in the browser;
+  - `page.clock.install` at the pin in the browser, so time runs on from the pin (changed by D24); screenshots fix it right before the shot;
   - `Europe/Berlin` on both sides.
   
   E2E keeps dates relative to today.
@@ -163,3 +163,39 @@ Each decision has a kind:
   `test:visual` and `test:e2e` stay separate. If `verify` takes longer than about 5 minutes, it keeps a tagged core set. E2E joins `verify:step` once the monorepo entry point exists and its runtime is known.
 - **Who:** owner, 2026-11-24 (Q23).
 - **Kind:** process. Runbook and orchestrator file are edited in WP1.
+
+### D24 The browser clock runs on from the pin (changes D16)
+- **What:** the browser clock starts at the pin with `page.clock.install` and runs on. It is fixed with `setFixedTime` only right before screenshots.
+- **Alternatives:** always fixed, with tests advancing time by hand.
+- **Why:** with a fixed clock, lodash `debounce` never fires, and the app debounces every resize handler and the location autocomplete.
+- **Who:** owner, 2026-11-24 (Q24).
+- **Kind:** round.
+
+### D25 Page tests and `npm run dev` don't run together
+- **What:** page tests use `.next/` in the repo root, as `npm run dev` does. Rule: no `npm run dev` in this repo while page tests run; the runner stops with a message if 4501 or 4580 is taken.
+- **Alternatives:** a `distDir` switch by env in `next.config.js` (a seam).
+- **Who:** owner, 2026-11-24 (Q25).
+- **Kind:** round. Documented in `docs/testing/README.md`.
+
+### D26 More owned paths for WP1
+- **What:** WP1 also owns `scripts/test/check-bugs.mjs` (only the rule that counts `test/browser/` as Playwright tests), `test/browser/clock-preload.cjs`, `test/browser/net-guard-preload.cjs` and `test/app-shell/viewport-helper.test.ts`.
+- **Who:** owner, 2026-11-24 (Q26).
+- **Kind:** round.
+
+### D27 Page tests run in `test:all` by default
+- **What:** `run-suite` runs the page tests by default; `--skip-browser` leaves them out.
+- **Alternatives:** an opt-in `--browser` flag.
+- **Who:** owner, 2026-11-24 (Q27).
+- **Kind:** process (part of D23).
+
+### D28 The pinned moment
+- **What:** page tests pin both clocks to `2030-03-28T10:37:00+01:00` (Thursday, Europe/Berlin, before the DST change on 2030-03-31). WP3 shifts the recorded data to that day.
+- **Why:** in the future, so the one-year consent cookie doesn't expire against the real clock; near a DST change, so date code is exercised.
+- **Who:** owner, 2026-11-24 (Q28).
+- **Kind:** round.
+
+### D29 `idleCount` in the map probe
+- **What:** `window.cmMapProbe` also exposes `idleCount`, which goes up on every `idle`, so a test waits for the next idle after its action.
+- **Who:** owner, 2026-11-24 (Q29).
+- **Kind:** round (seam).
+- **Undo:** `git revert` of the WP2 commit.
