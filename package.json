@@ -10,6 +10,11 @@
     "build:live": "NODE_ENV=production next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "TZ=Europe/Berlin vitest run -t \"^(?!.*\\\\[BUG\\\\])\"",
+    "test:all": "node scripts/test/run-suite.mjs --all",
+    "test:bugs": "node scripts/test/run-suite.mjs --bugs",
+    "verify": "npm run typecheck && npm run lint && npm run test:all",
     "i18n:status": "npx i18next-cli status",
     "i18n:extract": "npx i18next-cli extract"
   },
@@ -49,6 +54,8 @@
   },
   "devDependencies": {
     "@next/bundle-analyzer": "^12.0.8",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/detect-it": "^4.0.1",
     "@types/js-cookie": "^3.0.1",
     "@types/lodash": "^4.14.176",
@@ -59,10 +66,13 @@
     "eslint": "^8.7.0",
     "eslint-config-next": "^14.2.33",
     "i18next-cli": "^1.11.0",
+    "jsdom": "31.0.1",
     "patch-package": "^8.0.1",
     "postcss": "8.4.31",
     "prettier": "^2.3.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "6.4.6",
+    "vitest": "5.1.1"
   },
   "overrides": {
     "@types/node": "20.8.4",

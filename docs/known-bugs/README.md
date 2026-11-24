@@ -1,0 +1,53 @@
+# Known bugs
+
+This folder is the single list of the **open** bugs of the website known today (policy: `docs/testing/bug-policy.md`, §3.7 for the maintenance rules). Its target size is zero. Bugs of the API and the admin app are listed in the monorepo, not here.
+
+**Where entries go:**
+- An entry whose **Module:** bullet names exactly one module lives in `<module>.md` (module names: policy §3.5; the file is created with its first entry).
+- An entry whose **Module:** bullet names two or more modules lives in `cross-cutting.md`.
+- When a change adds or removes a module, move the entry to the matching file in the same step (cut and paste the whole entry). `check-bugs` reports an entry in the wrong file as an error.
+- Inside each file, entries sit under area headings (`## Preview`, `## Event list`, …); add one when you need it.
+- This README holds the rules, the patterns, "Decided as intended" and "Owner questions" – never an entry.
+- Editing while agents run in parallel: policy §3.3 (Edit tool, targeted inserts, re-read before each edit, only your own entries).
+
+**Fixed = entry deleted.** Whoever fixes a bug removes `[BUG] <ID>` from its test title (it becomes a normal test) and deletes the entry in the same change. If it was the last entry naming a pattern, the pattern's row below goes too. Git history and the commit message, which names the ID, are the record.
+
+**IDs.** `FE-n` for bugs, `SEC-n` for security issues (policy §3.3). Each entry is headed `### FE-n <title>`, and its `[BUG]` tests use exactly that ID.
+
+**Entry format** (policy §3.1):
+
+```markdown
+### FE-n <short title>
+- **Severity:** critical | high | medium | low
+- **Class:** <one or more classes, policy §3.5>
+- **Module:** <one or more modules, policy §3.5>
+- **Pattern:** `slug` (only if the cause is shared or copied code)
+- **What the code does:** …
+- **What it should do:** …
+- **Where:** `file › function or component` (no line numbers)
+- **Proven by:** `<file> › <full test title>` | pending – <reason> | exempt – <reason> (owner decision <ref>)
+- **Security:** SEC-n – <rating> – <what an attacker can do> (only for security issues)
+```
+
+**Proven.** A bug is proven when a `[BUG]` test fails by assertion on today's code. `npm test` skips `[BUG]` tests; `npm run test:all` runs them and checks them against this list with `check-bugs`.
+
+**Severity:** **critical** = any visitor can exploit it with serious impact, or the site is down; **high** = security issue with a precondition, or a main path (map, lists, detail pages, forms) broken for many visitors; **medium** = wrong behaviour visitors will hit; **low** = edge case, cosmetic or latent.
+
+**Security.** A security issue has a `**Security:** SEC-n – <rating> – <what an attacker can do>` bullet on its main entry. `docs/known-security-issues.md` is generated from these bullets by `node scripts/test/security-view.mjs`; never edit it by hand.
+
+Counts: `node scripts/test/check-bugs.mjs --summary`.
+
+## Patterns
+
+Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists the bugs of a pattern.
+
+| Pattern | What goes wrong | Code (every copy) | Generic fix |
+|---|---|---|---|
+
+## Decided as intended, not bugs
+
+None yet.
+
+## Owner questions
+
+None open.

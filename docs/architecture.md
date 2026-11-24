@@ -1,0 +1,68 @@
+# CultureMap frontend architecture
+
+The public website of CultureMap, a culture map of Berlin: a map of locations, event lists, tours, content pages and two forms where visitors suggest a location or an event, in German and English. It reads everything from the CultureMap API. The API, the admin app and the database live in the sibling repository `../cm-monorepo` ("the monorepo"); this repo holds only the website.
+
+## The parts
+
+| Part | Path | Role |
+|---|---|---|
+| Pages | `pages/` | Next.js **pages router**. Each route file is thin: it calls a module's `getStaticProps`/`getStaticPaths` and renders the module's component inside a layout |
+| Modules | `components/modules/` | One file per content area (`location.tsx`, `event.tsx`, `tour.tsx`, `tourStop.tsx`, `page.tsx`, `locations.tsx`, `events.tsx`, `tours.tsx`, `suggest-*.tsx`, the embed modules). A module holds its GraphQL documents, its data loading and its component |
+| App frame | `components/app/` | Layouts (`LayoutFull` with the map, `LayoutLight` without), header, mobile navigation, footer, quick search, the map component, tracking consent |
+| UI and form parts | `components/ui/`, `components/forms/` | Cards, titles, multi-language values, images; form fields bound to react-hook-form |
+| Providers | `provider/` | React contexts: site config, Apollo client, settings from the API, the map instance, menu, scroll and quick-search state |
+| Map | `services/CultureMap.ts` and `services/Map*.ts` | One `CultureMap` object wraps a maplibre-gl map: clustered and unclustered views, popups, highlights, tours, the user's location |
+| Data | `services/apolloClient.ts`, `graphql/` | Apollo Client against `<NEXT_PUBLIC_API_URL>/graphql`; the shared settings query |
+| Config | `config/index.ts`, `config/translations.ts` | Navigation, map defaults, the yup messages; reads the `NEXT_PUBLIC_*` environment |
+| Texts | `public/locales/{de,en}/common.json`, `next-i18next.config.js`, `i18next.config.ts` | next-i18next; `npm run i18n:extract` collects keys |
+| Theme | `theme/`, `styles/globals.scss` | Chakra UI theme plus one global Sass file |
+| Server routes | `pages/api/preview.ts`, `pages/api/sitemap/[file].ts`, `next.config.js` | Preview mode entry; sitemap files proxied from the API (rewrites in `next.config.js`) |
+| Tests | `test/`, `vitest.config.mts`, `scripts/test/` | Vitest in jsdom; how to run and extend them: `docs/testing/README.md` |
+
+Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, next-i18next, react-hook-form with yup, axios for uploads. The versions are in `package.json`.
+
+## Routes and languages
+
+- German is the default locale and has no prefix; English pages live under `/en/…` (Next.js i18n routing, `next-i18next.config.js`).
+- **Most routes exist twice, once per language name:** `karte/` and `map/`, `ort/` and `location/`, `veranstaltung/` and `event/`, `veranstaltungen/` and `events/`, `touren.tsx` and `tours.tsx`, `seite/` and `page/`, `ort-vorschlagen.tsx` and `suggest-a-location.tsx`. The two files of a pair call the same module. A change to one route file usually needs the same change in its twin.
+- `veranstaltung-vorschlagen.tsx` (suggest an event) has no English twin; the main navigation hides links that have no path for a language (`config/index.ts`).
+- Navigation links are per language in `config/index.ts` (`appConfigMainNav`, `appConfigFooterNav`).
+
+## Data path
+
+1. **Build and revalidation:** pages use `getStaticProps` (and `getStaticPaths` with `fallback` for detail and filter pages). They query the API with `getApolloClient()` and return `revalidate`, so Next.js re-renders them in the background (incremental static regeneration). `next build` therefore talks to the API named in the environment.
+2. **Every page also loads `frontendSettings`** (taxonomies, term colours, texts) and passes it to `_app.tsx`, which puts it into `SettingsContextProvider`. The app shell expects it.
+3. **In the browser:** lists, filters, quick search and the forms query the API through the same Apollo client (`useQuery`, `useLazyQuery`, `useMutation`). The map loads the GeoJSON feed and the map style (`NEXT_PUBLIC_MAP_JSON_URL`). Image uploads in the suggestion forms go to the API's REST upload route with axios.
+4. **Preview:** the admin app links to `/api/preview?secret=…&slug=…&token=…`. With the right `PREVIEW_SECRET` the route turns on Next.js preview mode with the token as preview data and redirects to the slug. The detail modules then send the token as `authorization: Bearer …` with their read, so the API returns unpublished content.
+
+## The app shell
+
+`pages/_app.tsx` wraps every page: `appWithTranslation` → `ConfigContextProvider` → `AppApolloProvider` → `ChakraProvider` (theme) → `SettingsContextProvider` → `MapContextProvider` → the page's `getLayout`. `LayoutFull` renders the map next to the content; the map itself is created only when the map component mounts (`CultureMap.init`), because it needs WebGL.
+
+## Relation to the monorepo
+
+- **The API is the only data source** and is not in this repo. Its rules (who sees what, the preview token, CORS, error codes) are in the monorepo's `docs/constitution.md`.
+- **The monorepo pins this repo's GraphQL documents.** Its script `scripts/test/record-frontend-documents.mjs` reads every GraphQL document in this repo (read-only) into a committed fixture, and a contract test there checks it. A changed query here therefore shows up as a contract difference there (constitution, "Contract with the API").
+- **Deploy:** `scripts/cm_frontend_deploy.sh` in the monorepo, run by hand on the host: pull, `npm ci`, `next build`, swap the build folder into place, restart the site under monit. `start-next-on-passenger.js` starts Next.js on hosts that run Passenger.
+
+## Adding a page or feature
+
+1. Put the data loading and the component into a module in `components/modules/` (copy the closest existing one).
+2. Add the route file, and its twin for the other language if the page has one, with the right layout.
+3. Load `frontendSettings` and the translations in `getStaticProps`, like the other pages.
+4. New texts: keys in both `public/locales/*/common.json` (`npm run i18n:extract`).
+5. Navigation: `config/index.ts`.
+6. A new or changed GraphQL document is a contract change for the API (constitution, "Contract with the API").
+7. Tests: `docs/testing/README.md`. Before handing over: `npm run verify`.
+
+## Where to look
+
+| Topic | Start here |
+|---|---|
+| App shell and providers | `pages/_app.tsx`, `provider/` |
+| A detail page end to end | `pages/ort/[slug].tsx` → `components/modules/location.tsx` |
+| Lists and filters | `components/modules/locations.tsx`, `events.tsx` |
+| Map | `components/app/Map.tsx`, `services/CultureMap.ts` |
+| Forms | `components/modules/suggest-location.tsx`, `suggest-event.tsx`, `components/forms/` |
+| Embeds | `pages/embed/`, `components/modules/*Embed*.tsx` |
+| Config and environment | `config/index.ts`, `next.config.js`, `.env.example` |

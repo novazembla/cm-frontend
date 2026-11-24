@@ -1,0 +1,35 @@
+# CultureMap frontend – instructions for every session
+
+The public website of CultureMap (Next.js pages router). The API, the admin app and the database live in the sibling repo `../cm-monorepo`; this repo never changes them. How the site is built: `docs/architecture.md`.
+
+## Bug policy (binding)
+
+`docs/testing/bug-policy.md` is binding for every session and agent. In short: any bug you find gets, in the same working step,
+- a failing test titled `[BUG] FE-<n> <intended behaviour>` that fails by assertion,
+- an entry in `docs/known-bugs/<module>.md` (or `cross-cutting.md` when it names two or more modules; rules: `docs/known-bugs/README.md`), whose **Proven by** names the test as `<file> › <full test title>`,
+- a `**Pattern:**` bullet when the cause is shared or copied code (route twins included),
+- and, if it is a security issue, a `**Security:** SEC-n – <rating> – <what an attacker can do>` bullet. `docs/known-security-issues.md` is generated from these bullets (`node scripts/test/security-view.mjs`); never edit it by hand.
+
+The list holds open bugs only; a fixed bug's entry is deleted. No stored counts or line numbers (**Where** is `file › function`); no bug, step or decision IDs in production code. Bugs of the API or the admin app belong to the monorepo: report them, do not record them here.
+
+## Tests
+
+- Commands, layout, helpers and limits: `docs/testing/README.md`.
+- `npm test` runs the normal tests; `npm run test:all` runs everything including `[BUG]` tests plus `check-bugs` and must end with `RESULT: OK`; `npm run verify` (typecheck, lint, `test:all`) is the gate.
+- `npm run build` renders pages against the API in the environment; it is not part of the gate.
+
+## Documents
+
+- Long-lived, kept current: `docs/architecture.md`, `docs/constitution.md` (rules the site and its contract with the API obey; a rule change edits it in the same commit as the code), `docs/runbook.md` (how rounds run; the orchestrator agent adds the practice), `docs/rounds.md` (closed rounds and their `round/*` tags).
+- Round records live in `planning/<round>/` while the round is open and are deleted when it closes; unscheduled work is in `planning/backlog/`. Scratch goes to `work/` (gitignored).
+- No versions, counts or line numbers in long-lived docs; `docs/` never cites `work/`.
+
+## Standing rules
+
+- **`staging` is the base branch for all work**, not `main`: branch from it, compare against it, and open pull requests into it. `main` is a separate line; never merge, rebase or open a pull request against it unless the owner asks.
+- Never read, print or copy `.env`, `.env.local` or other `.env*` files (except `.env.example`).
+- Tests make no network request and never contact a live or development API; they never read `../cm-monorepo`.
+- A new, changed or removed GraphQL document is a contract change for the API: owner decision, planned with the monorepo (constitution, "Contract with the API").
+- Most routes exist twice (German and English names, e.g. `pages/ort/` and `pages/location/`): a change to one usually needs its twin.
+- Agents do not commit, stage, stash, reset or switch branches unless the owner asks. In an upgrade round, the orchestrator commits each accepted step (`docs/runbook.md` §14); working agents never do.
+- Production code changes in test work only through seams agreed with the owner.

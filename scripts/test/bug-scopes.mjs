@@ -1,0 +1,92 @@
+/**
+ * bug-scopes – named sets of bug entries for `check-bugs --scope <name>` and
+ * `run-suite --bugs --scope <name>` (one data module; the scripts need no change
+ * when a round, WP or module is added – add an entry here).
+ *
+ * A scope is any combination of (an entry is in scope if it matches ANY of them):
+ *   ids:      explicit heading IDs, e.g. ["FE-1", "SEC-1"]
+ *   ranges:   "<PREFIX>-<from>..<to>" strings, e.g. "FE-101..119", "SEC-101..119"
+ *             (numeric, inclusive; matches only IDs with that prefix and number range)
+ *   patterns: RegExp objects tested against the ID, e.g. /^FE-1\d\d$/
+ *   modules:  module names (bug policy §3.5) matched against the entry's **Module:** bullet
+ *   exclude:  IDs removed from the scope after matching
+ *
+ * `--wp WPn` is a short alias for `<CURRENT_ROUND>-wpN`. No round has run yet; the first
+ * round's WP0 sets CURRENT_ROUND and adds its scopes (docs/runbook.md §6).
+ * SEC entries (docs/known-security-issues.md) are in a scope if their own ID matches
+ * or if a bug entry in the scope references them ("see SEC-n").
+ *
+ * Taken over from the CultureMap monorepo; the module list and the ID form are the frontend's.
+ */
+
+/** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
+export const CURRENT_ROUND = "none";
+
+/** Module names of bug policy §3.5 (used in **Module:** bullets). */
+export const MODULES = [
+  "app-shell",
+  "homepage",
+  "map",
+  "locations",
+  "events",
+  "tours",
+  "pages",
+  "suggestions",
+  "embed",
+  "server-routes",
+];
+
+/**
+ * New-bug ID block of a WP: FE-n01…n19 and SEC-n01…n19. Rounds take the next free n above
+ * the highest ID in use (docs/runbook.md §6), e.g. block(1) for the first round's WP1.
+ */
+export const block = (n) => [`FE-${n}01..${n}19`, `SEC-${n}01..${n}19`];
+
+export const SCOPES = {
+  /* ---- add one block per round: "<round>-wp0": { ranges: block(n) }, … ---- */
+};
+
+/** Resolve `--wp WPn` to a scope name. */
+export const wpScope = (wp) => `${CURRENT_ROUND}-${String(wp).toLowerCase()}`;
+
+const parseRange = (r) => {
+  const m = /^([A-Z]+)-(\d+)\.\.(\d+)$/.exec(r);
+  if (!m) throw new Error(`bug-scopes: bad range "${r}" (expected e.g. FE-101..119)`);
+  return { prefix: m[1], from: Number(m[2]), to: Number(m[3]) };
+};
+
+/** Build a predicate (id, modules[]) => boolean for one scope definition. */
+export function scopeMatcher(def) {
+  const ids = new Set(def.ids ?? []);
+  const ranges = (def.ranges ?? []).map(parseRange);
+  const patterns = def.patterns ?? [];
+  const modules = new Set(def.modules ?? []);
+  const exclude = new Set(def.exclude ?? []);
+  return (id, entryModules = []) => {
+    if (exclude.has(id)) return false;
+    if (ids.has(id)) return true;
+    const m = /^([A-Z]+)-(\d+)$/.exec(id);
+    if (m && ranges.some((r) => r.prefix === m[1] && Number(m[2]) >= r.from && Number(m[2]) <= r.to)) return true;
+    if (patterns.some((re) => re.test(id))) return true;
+    return entryModules.some((x) => modules.has(x));
+  };
+}
+
+/**
+ * A Vitest `-t` pattern selecting the `[BUG]` tests of the given scopes, or null when a
+ * scope cannot be expressed by IDs alone (module-based scopes).
+ */
+export function scopeTestPattern(names) {
+  const alts = [];
+  for (const name of names) {
+    const def = SCOPES[name];
+    if (!def) throw new Error(`unknown scope ${name}`);
+    if (def.modules?.length) return null;
+    for (const id of def.ids ?? []) alts.push(id.replace(/[-]/g, "\\-"));
+    for (const r of (def.ranges ?? []).map(parseRange)) {
+      for (let n = r.from; n <= r.to; n += 1) alts.push(`${r.prefix}\\-${n}`);
+    }
+    for (const re of def.patterns ?? []) alts.push(re.source.replace(/^\^/, "").replace(/\$$/, ""));
+  }
+  return alts.length ? `\\[BUG\\] (?:${alts.join("|")})(?![\\w-])` : null;
+}

@@ -1,0 +1,277 @@
+# Runbook
+
+How work on this repo is planned, run and closed. It covers both kinds of round, the test round and the upgrade round. The orchestrator agent (`.claude/agents/orchestrator.md`) adds the practical how-to: commands, known traps and what to tell the owner. This file holds the rules.
+
+**Binding next to it:** the repo `CLAUDE.md` and `docs/testing/bug-policy.md`. Where they differ from this runbook, the bug policy wins.
+**Other long-lived documents:** `docs/architecture.md` (how the site is built), `docs/constitution.md` (the rules the site and its contract with the API obey), `docs/testing/README.md` (the test rig: commands, helpers, limits).
+
+This runbook names no module, round or decision. Those belong in a round's plan and handover. It follows the monorepo's runbook; the differences come from a smaller repo: one app, one test runner (Vitest), no database, no e2e or visual suite yet, and an API that lives elsewhere.
+
+## 1. Terms
+
+- **Round:** one goal, one plan, one commit range on one branch, one handover.
+  - A round **starts** when the owner approves its plan. It **ends** when the owner accepts its handover (§15). Work found after that is a new round with the next name (`next-deps-2`).
+  - A round has a **kind**:
+    - **test round:** pins today's correct behaviour of an area with normal tests and proves every bug it finds with a `[BUG]` test. It does not fix bugs and changes production code only through seams the owner approved.
+    - **upgrade round:** changes production code, dependencies or the toolchain: a library upgrade, a refactor into shared modules, or a batch of bug fixes. It keeps every pinned behaviour and **closes** bugs.
+  - Name: a short lowercase slug (`next`, `chakra`, `tests-map`). It is used in `planning/<round>/`, in run ids, in `scripts/test/bug-scopes.mjs` and in the git tag `round/<round>`.
+  - Two rounds never run at the same time on one branch.
+  - A round's branch starts from `staging`, the base branch of this repo (not `main`); its range, diffs and pull request are against `staging`.
+- **Step (WPn):** one unit of work inside a round, with owned paths, one working agent, one review and one gate.
+  - In an upgrade round, one step is **one commit** and leaves the tree green.
+  - In a test round, steps write their tests in their own new directories, and the owner commits per phase.
+  - Steps are numbered `WP0`, `WP1`, … in the plan. WP0 is the baseline and the harness work. A step added later gets the next free number.
+- **Run:** one execution of a test command, with its own `CM_TEST_RUN_ID` (`<round>-wpN`, plus a suffix for a re-run: `<round>-wpN-2`).
+- **Spike:** a time-boxed experiment in `work/` or in a worktree. It changes no file of the tree and ends with a findings note in the plan.
+- **Design note:** a read-only note written before a groundwork step (§3).
+- **Ledger:** the list of `[BUG]` tests and how each fails (by assertion, crash or timeout), plus any that pass. `test:all` prints the counts and `check-bugs` writes `test-results/<run id>/bug-report.md`; compare that report between steps. It catches what counts hide: a `[BUG]` test turning green while another starts failing, or one failing for the wrong reason.
+
+## 2. Where things live
+
+| Place | What | Lifetime | Committed |
+|---|---|---|---|
+| `docs/` | architecture, constitution, this runbook, `rounds.md`, templates, bug policy, the test README, the bug lists, the security view, flaky tests | as long as the code; kept current | yes |
+| `planning/<round>/` | `plan.md`, `decisions.md`, `handover.md` of an open round | until the round closes (§15) | yes |
+| `planning/backlog/` | plans and collected work nobody has scheduled yet | until a round takes them on, or the owner drops them | yes |
+| `work/` | briefs, `_common.md`, scratchpad, design notes, baselines, logs, the owner question file (`<round>-questions.md`, §5), spike folders; every entry named `work/<round>…` | until the round closes | no (gitignored) |
+| `test-results/` | run reports | until the round closes | no (gitignored) |
+
+Rules:
+- `docs/` holds no round history and no stored facts that go stale: no versions (they are in `package.json`), no counts, no line numbers (**Where** is `file › function`).
+- A document in `docs/` never cites `work/`. It cites `planning/` only to point at open work, never as the home of a rule. What a later round must read moves into `docs/` or `planning/backlog/` at the close (§15).
+- A handover cites nothing in `work/`. If a number or list matters, the handover states it.
+
+## 3. Roles
+
+- **Owner:**
+  - approves the plan. After that the round runs without the owner, apart from the questions below;
+  - decides every behaviour and contract question, every changed assertion or snapshot, every deleted test, every seam, every dependency or bug fix outside the plan, every exemption, and every change that needs the monorepo;
+  - pushes and merges. In an upgrade round the owner does not commit; in a test round the owner commits per phase.
+- **Orchestrator** (the session running the round):
+  - plans, writes briefs, starts agents, checks every result itself, keeps the shared documents and talks to the owner;
+  - does **not** implement. Small fixes after a check are fine and are logged: a lint error, a reference in the bug list, and small review findings (up to about three local edits that need no new design). A fix that needs a red-first test or touches several modules goes back to the working agent;
+  - in an upgrade round, **accepts and commits** each step (§14). It never pushes, amends, rebases, resets or force-pushes;
+  - fixes small things that change no behaviour without asking, and logs them: stale wording in the round's documents, typing-only fixes, comment fixes, harness glitches that do not change what a test asserts. Anything a visitor, the API or a test assertion could observe goes to the owner;
+  - prepares the next step while the current one is in review or in the gate.
+- **Working agents** (one per step, **Sonnet**): write all code and tests and run the targeted checks. Before a **groundwork** step (the first shared module, seam, spike or design that later steps build on), a read-only **Opus** agent writes a design note (`work/<round>/design-WPn.md`). A working agent that meets a judgement call stops and reports.
+- **Reviewer** (Opus, a fresh read-only agent, one per step that changes behaviour or production code): gets the plan step and the diff, **not** the working agent's report and not the orchestrator's conclusion. For a security fix it tries bypasses.
+- **Advisor** (Opus): the `advisor` tool if the session has it, otherwise a read-only Opus agent. Only the orchestrator consults it: before the plan is final, on contract questions and seams, on test-or-code doubts, and before the final report. **Working agents and reviewers never call the `advisor` tool.**
+- Read-only agents report findings; they write no tests and no entries.
+- **Only the orchestrator** (or an agent it authorises for one step) edits the pattern table in `docs/known-bugs/README.md`, `docs/testing/flaky-tests.md`, and the round's plan, decisions and handover. An agent edits its **own** bug entries.
+- **Bugs the orchestrator finds** while planning become planned `[BUG]` cases with pre-assigned IDs in the plan, or an entry with `**Proven by:** pending – <reason>` that the handover lists.
+
+## 4. Phases
+
+1. **Read in.** The newest entries in `docs/rounds.md` and the handover of any open round, this runbook, the bug policy, the test README, the constitution's rules for the area, the bug-list entries of the area (`check-bugs --module <name>`) and the code. For an upgrade, also the library's current release notes. If the round touches GraphQL documents, read the monorepo's constitution ("Contract and consumers").
+2. **Plan** (`planning/<round>/plan.md`, from `docs/templates/plan.md`):
+   - goal, non-goals and the contract the round must keep; facts that overrule earlier documents; steps, each with **Kind**, **Changes**, **Owns** (exact paths), **Closes**, **Keeps**, **Test changes expected**, **Contract impact**, **Gate** and **Undo**; harness changes and seams; owner questions; orchestration; definition of done.
+   - **Test rounds** add one appendix per step with numbered cases (`M-A1`, …; the case ID ends the test title), `[BUG]` marked where a bug is expected, and the **pre-assigned new IDs** each step may use.
+   - **Order:** fixes into shared modules on the current stack come before stack changes. Risky or unverified items get a spike first.
+   - **Ask the owner every behaviour and contract question up front** (§5). Group "defaults by analogy" in one block; ask the rest one by one.
+3. **Owner approval.** The round starts from a clean tree. If `git status` shows changes the round did not make, ask the owner whether to commit them first or leave them out of every commit. The approved plan and decisions file are committed.
+4. **WP0, alone.**
+   - **Baseline on the untouched tree, first**, saved in `work/<round>-baseline/`: `npm run verify` (counts and the bug report), for an upgrade also `npm run build` and `npm ls` of the packages the round changes. Never reuse numbers from an earlier round.
+   - **Scopes and ID blocks:** set `CURRENT_ROUND` and add the round's scopes in `scripts/test/bug-scopes.mjs` (§6), so `npm run test:bugs -- --wp WPn` shows each step's targets.
+   - The harness changes and seams the plan lists, each with its smoke test.
+   - Then the full run again: same bug report, passed = baseline + smokes.
+5. **Steps WP1…n.**
+   - **Upgrade rounds** run steps one after the other by default, because production changes share files. Steps may run in parallel (at most three) only when their owned paths are disjoint. A step that changes dependencies, the lockfile or the build always runs alone.
+   - **Test rounds** run at most three steps at the same time, each in its own **new** test directories.
+   - Each step: runs its targets red (`npm run test:bugs -- --wp WPn`), does the work, runs its targeted checks (§7), handles bugs (§8, §9), gets lint and `tsc` clean, reports. The orchestrator then accepts it (§14).
+   - A step that needs an owner decision waits; its question goes into `work/<round>-questions.md`. Independent steps go on.
+6. **Bug-list step:** cross-step proofs, pattern rows, `security-view`, `check-bugs --final`.
+7. **Verification** (one agent, alone, checks only): `npm run verify` once; `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
+8. **Open points → owner → follow-up steps** inside this round, before the handover. Any change after verification needs a new verification.
+9. **Handover** (`planning/<round>/handover.md`, from `docs/templates/handover.md`). Security first.
+10. **Close** (§15), once the owner has accepted the handover.
+
+After each phase: update the scratchpad, log decisions, report to the owner in plain words.
+
+## 5. Owner questions and decisions
+
+**Owner questions:**
+- Every question to the owner lives in one file per round: `work/<round>-questions.md` (deleted at close). The orchestrator also gives each question in the chat, in the same form.
+- Format: one section per question, bullets, **never a table**:
+  ```markdown
+  ### Q<n> <short title>
+  - **Context:** what was found, the facts behind it and why it matters. Self-contained.
+  - **Options:**
+    - (a) … what it means and what it costs
+    - (b) …
+  - **Recommendation:** the option, and why.
+  - **Answer:** (empty until the owner answers; then the answer, its date, and the decision ID)
+  ```
+- "Defaults by analogy" stand as one bullet list at the top of the file, approved as a block.
+- Ask only what changes what happens next. Numbers run on through the round.
+- The plan's question section and the handover's open points may hold a compact copy; the question file wins when they differ.
+
+**Decisions:**
+- During a round, decisions go into `planning/<round>/decisions.md`, numbered `D1`, `D2`, … Only the orchestrator (or the owner) edits the file.
+- Each decision: **What**, **Alternatives**, **Why**, **Who**, **Undo**, and its **Kind**:
+  - **rule:** a product, behaviour, contract, security or architecture rule that holds after the round. It also changes `docs/constitution.md`, in the same commit as the code it governs;
+  - **process:** a change to how rounds run. It also changes this runbook or the orchestrator file;
+  - **round:** only matters inside this round.
+- Documents outside the round folder never cite a round decision. They state the rule itself.
+
+## 6. Briefs
+
+- One shared `work/<round>/_common.md` per round (contract, bug rules, the agent rules of §7, run rules, report format) and one short brief per step: owned paths, ID block, pre-assigned IDs, existing entries, leads to probe.
+- **Check every path in a brief with `ls` or `grep`.**
+- Name the existing tests of the same area, so agents copy their setup and do not duplicate them.
+- **Upgrade steps** also get: the IDs the step closes with their Proven-by tests (`check-bugs --only <IDs>`) and **What it should do**; the **Keeps** tests; the sentence "behaviour outside the listed IDs stays unchanged; a normal test that fails is a regression of this step, not a new bug"; for dependency steps the exact versions, the upgrade guides and the plan's breaking-change list.
+- **Run ids, scopes and ID blocks:** each step gets its own run id (`CM_TEST_RUN_ID=<round>-wpN`), its scope in `bug-scopes.mjs` and an ID block (`block(n)`: `FE-n01…n19`, `SEC-n01…n19`, the next free n above the highest ID in use). The owner approves the blocks with the plan.
+- A **"lead to probe, report only"** checks a suspicion without committing to a test.
+- Ask for a compact report (≤ 50 lines) in a fixed format: 1. what changed; 2. per case: result (test rounds) or closed IDs (upgrade rounds); 3. bugs found and fixed, each with its red-first output; 4. new IDs and pattern rows to add; 5. the bug-report difference; 6. every changed test file with its kind (§10); 7. contract doubts and judgement calls; 8. requests for changes outside the step; 9. guides read; runtime and flakes.
+
+## 7. Rules every agent follows (copy into `_common.md`)
+
+- **Git:** branch as given. Never commit, stage, stash, reset, restore, checkout, switch branches or `git clean`.
+- **Environment:** never read, print or copy `.env`, `.env.local` or any other `.env*` file except `.env.example`; never print `process.env`.
+- **Isolation:** tests make no network request (the test setup fails any `fetch`); they never contact a live or development API and never read `../cm-monorepo`. Installing the dependencies the plan names is infrastructure.
+- **Reading the web:** every agent reads the official migration guides, changelogs, release notes and API docs of the libraries its brief names, with `WebFetch` (read-only). It sends no project code, names or personal details anywhere. Briefs say this explicitly, because the no-network rule for tests was read as "no web".
+- **Scope:** changes only inside the owned paths. A needed change elsewhere is reported with the exact change. Without an explicit brief, never edit: other areas' test files, `test/setup.ts`, `test/support/`, `scripts/test/`, `vitest.config.mts`, `package.json`, the lockfile. The monorepo is read-only.
+- **Production code:** test rounds change none, except approved seams. Upgrade rounds change it only inside the owned paths; dependency changes only in the step that plans them, with exact versions, and alone.
+- **No IDs in production code:** no bug, step or decision IDs in production code or comments. In test titles only `[BUG] <ID>` and the case ID.
+- **No silencing:** no new `eslint-disable`, `@ts-ignore` or `@ts-expect-error`, and no lint or `tsconfig` relaxation, without a reason in the report.
+- **Assertions:**
+  - A `[BUG]` test asserts the intended behaviour and fails **by assertion**: no `it.fails`, no weakened assertions, no crash or timeout as the failure.
+  - Never change a normal test's assertion; never delete or skip a test, never add `.only`, `.skip` or `it.fails`; never update a snapshot with `-u` (§10 says who may).
+  - A normal test that fails: in a test round it is a new bug or a doubt to report; in an upgrade round it is a regression, so fix the code. If unsure whether the test or the code is wrong, stop and report.
+  - Never pin a known bug in a normal test.
+- **Selectors:** role + accessible name → label → visible text → existing stable `id`/`name`; `data-testid` only as a reported last resort.
+- **Races** are tested by controlling the order (resolve one promise, then the other), never with sleeps or retries. A flake is never retried into green.
+- **Bugs:** handle every bug under §8; close a bug only when its **What it should do** is fully delivered (§9); fix the cause, not the copy, and check the route twin.
+- **Judgement calls** are reported, not decided. **No `advisor` tool.**
+- **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>` with your `CM_TEST_RUN_ID`). Never `npm run verify`, `npm run test:all` or `npm run build`: the orchestrator runs the gate.
+- **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
+- **Before reporting:** `npm run typecheck` and `npm run lint` clean; for production code, the hygiene grep (§14).
+
+## 8. Bugs, lists and the bug report
+
+- **Bug policy §3.1** applies in the same step as the test: an entry in the right file of `docs/known-bugs/`, a Security bullet for security issues, then `node scripts/test/security-view.mjs`.
+- **Pattern rows:** agents use existing slugs only; new rows are reported, the orchestrator writes them.
+- **Shared lists:** Edit tool only, targeted inserts, re-read before each edit, only own entries.
+- If a pre-assigned `[BUG]` test passes, the code is correct: keep it as a normal test, the ID stays unused, report it.
+- `check-bugs --final` needs the reports of a full run (`npm run test:all`).
+
+**New bugs in an upgrade round:**
+- **Inside the step's scope, fixed in the step:** test first, red **by assertion** on the unfixed code (the report shows the output), then the fix. A normal test from the start; no ID, no entry; the commit message and the handover describe the bug.
+- **Outside the step's scope:** the full §3.1 record (ID from the step's block). Do not fix it; the owner decides.
+- **A failure the step's own uncommitted change causes** in a test that passes on the baseline is unfinished work, not a bug.
+
+**The bug report** after every step must equal **baseline − the step's planned closures + new bugs recorded in the step**. Every other difference is a finding:
+
+| The run shows | Meaning | What happens |
+|---|---|---|
+| A planned `[BUG]` test still fails | the step is not done | finish the fix |
+| An **unplanned** `[BUG]` test passes | really fixed by a side effect, or passing **for the wrong reason** | read the test and the code path; really fixed: close it under §9 and mark it "unplanned"; wrong reason: a regression, fix it |
+| A `[BUG]` test now fails by crash or timeout | the setup no longer reaches the code | adapt the setup (§10); the assertion stays |
+| A normal test fails | a regression | fix the code in the step |
+| A normal test is missing | deleted, renamed away or not collected | only allowed under §10 and listed; otherwise restore it |
+
+## 9. Closing a bug (checklist)
+
+1. **Precondition:** the fix delivers the entry's **What it should do**; for an entry with a pattern, every listed copy is fixed or the row is shrunk.
+2. **Find every test carrying the ID:** `git grep -n -F "[BUG] <ID> " -- test`.
+3. **Rename each test:** remove `[BUG] <ID> ` from the title, keep the rest. Do not change its assertion.
+4. **Add variant tests** where the fix covers more than the test proves (the route twin, other inputs).
+5. **Delete the entry** (the whole `### <ID> …` block; a file left without entries is deleted).
+6. **Security:** run `node scripts/test/security-view.mjs`.
+7. **Pattern row** (orchestrator): delete it when the last entry naming the slug is gone; shrink it after a partial fix.
+8. **References:** `git grep -n -w "<ID>" -- docs ':!docs/known-security-issues.md'`; rewrite sentences that cite the ID so they state the rule.
+9. **Partial fix:** prefer finishing. Otherwise the entry keeps its ID for the open part, with updated **What the code does**, **Where** and **Proven by**.
+10. **Checks:** `git grep -F "[BUG] <ID> "` and `grep -rn "### <ID> " docs/known-bugs` print nothing; `check-bugs --final` 0 errors after the full run.
+11. **Record:** the commit message names every closed ID and pattern (`closes FE-1`).
+
+## 10. What may change in tests during an upgrade
+
+| Change | Allowed? | Who decides |
+|---|---|---|
+| `[BUG] <ID> ` removed from a title on closing | yes, under §9 | the step |
+| A new normal test for a bug found and fixed in the step | yes, red-first (§8) | the step; the reviewer checks the red-first output |
+| Support, setup or fixture files adapted because the code under test moved | yes, if the plan lists it or the orchestrator approves | orchestrator; a seam needs the owner |
+| A test's setup changed (import, helper, how it reaches the code), assertions untouched | yes | the step; the reviewer checks the assertions |
+| An implementation-coupled test rewritten at behaviour level with the same intent | yes, if the intent is kept | the reviewer |
+| An assertion that pins a detail of the library being replaced, not behaviour a visitor sees | yes, in the step that replaces it | the reviewer confirms |
+| A normal test's **assertion** changed | only for an owner-approved behaviour change (a **rule** decision, §5) | owner |
+| A test deleted | only when its subject is removed, never to get green | owner |
+| A snapshot updated | only with an owner decision; never a blanket `vitest -u` | owner |
+
+Everything in this table is logged in the step's report and the handover's review list.
+
+**Count rule:** normal tests passed = baseline passed + closed `[BUG]` tests + new tests − tests deleted with an owner decision.
+
+## 11. Contract, dependencies
+
+- **Contract:** the constitution's "Contract with the API". A step that adds, changes or removes a GraphQL document, or changes which reads carry the preview token, is a contract change: owner decision, planned with the monorepo, deployed together. Check from the monorepo with `node scripts/test/record-frontend-documents.mjs --check` (read-only on this repo).
+- **Versions:** exact pinned versions for what a round adds. Read the upgrade guide of every major the step crosses; list each breaking change in the plan step with how it is handled.
+- **Majors per step: the blast radius decides.** Small (few call sites, behaviour pinned by tests): straight to the target major. Large (Next.js, React, Chakra, Apollo, the map library, routing or i18n): write the missing tests first, then stop at an intermediate major or split by area. A multi-major step that fails its gate is split, not retried blindly.
+- **Installs** (`npm install`) run alone; the lockfile changes only in that step. Check the lockfile diff for production packages the step did not plan to move (a dev tool's peer range can pull a production dependency up). After a dependency, build or toolchain change, `npm run build`, alone.
+- **Removing dependencies:** with the last use, in the same step.
+
+## 12. Running things in parallel, flakiness
+
+- **One long run at a time:** `npm run verify`, `test:all` and `build` run alone, with no dev server running. At most three working agents at a time.
+- **Shell calls are capped at 10 minutes:** long commands run in the background with a log under `work/`; wait for each to finish before starting the next.
+- **`npm run build` contacts the API** named in the environment (pages are rendered at build time). It is not part of `verify`; it runs only where the plan says so, against a development API, never production unless the owner says so.
+- **Flakiness:** a flake is never retried into green. Every non-assertion failure that does not reproduce goes into `docs/testing/flaky-tests.md` (`FLAKE-n`), written by the orchestrator.
+
+## 13. Checking an agent's result
+
+1. `git status --short`: only the step's owned paths and its own entries changed; nothing staged.
+2. `node scripts/test/check-bugs.mjs --wp WPn --report <its report>` → 0 errors; `security-view --check` up to date.
+3. Read the report's doubts and requests into the scratchpad.
+4. Seams: read the diff yourself and confirm behaviour is unchanged.
+
+## 14. Accepting and committing a step (upgrade rounds)
+
+After §13:
+1. **Read the diff yourself**, production and tests.
+2. **Hygiene grep** on production code (added lines and new untracked files; both must print nothing):
+   ```sh
+   R='\b(FE|SEC|FLAKE|KB)-[0-9]+|\bWP[0-9]+\b|\b[A-Z]{1,3}-D[0-9]+\b'
+   git diff -U0 -- . ':!test' ':!scripts' ':!docs' ':!planning' | grep '^+' | grep -nE "$R"
+   git ls-files --others --exclude-standard -- . ':!test' ':!scripts' ':!docs' ':!planning' | xargs grep -nE "$R"
+   ```
+3. **Silencing grep:** new `.only`, `.skip`, `it.fails`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error` each have a reason, or go.
+4. **Classify every changed test file** under §10. An assertion change without an owner decision sends the step back.
+5. **Bug report** for the step's scope, then §9 step 10.
+6. **Review** by a fresh reviewer (§3), before the gate.
+7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify`, alone. It runs `typecheck`, `lint` and `test:all` and must end `RESULT: OK`. Add `npm run build` if dependencies, the build or `next.config.js` changed.
+8. **Bug-list edits** the step reported, then `check-bugs --final` and `security-view --check`.
+9. **Commit**, only when 1–8 passed and no agent is running:
+   - `git status --short` shows only the step's changes. Anything else stops the commit until you know whose it is.
+   - Stage by explicit path (`git add -- <paths>`); never `-A`, `.` or `-u`; never `.env*`, `work/` or `test-results/`. Confirm with `git diff --cached --stat`.
+   - Message: the step's title and what changed; `closes <IDs>`; `found and fixed: <one line per bug>`; `new <IDs>`; dependency versions before → after; the attribution lines the session requires.
+   - Never `--no-verify`.
+   - Record the commit hash in the scratchpad.
+
+## 15. Closing a round
+
+Once the owner has accepted the handover and no run of the round is still going:
+
+1. **Sort the decisions** (§5): every **rule** decision is in `docs/constitution.md`, every **process** decision in this runbook or the orchestrator file; no long-lived document cites the round's decisions, plan or handover.
+2. **Move what lasts into `docs/`:** a new trap into the orchestrator file, new flakes into `flaky-tests.md`, an architecture change into `docs/architecture.md`. Unfinished items the owner wants kept go into `planning/backlog/` or the next round's plan.
+3. **Make the handover self-contained:** it cites nothing in `work/`.
+4. **Commit** these changes. Then **tag** that commit `round/<round>`; the owner pushes tags with the branch.
+5. **Delete** `planning/<round>/` in the next commit.
+6. **One line in `docs/rounds.md`:** name, kind, dates, goal, outcome, tag.
+7. `CURRENT_ROUND` in `bug-scopes.mjs` stays; the next round's WP0 switches it. The round's scopes stay too.
+8. **Clean up test results:** each `test-results/<round>-*` folder with a direct `rm -rf <absolute path>`.
+9. **Clean up work files:** `ls -la work/` and assign every entry; delete the round's entries (`work/<round>*` and unprefixed entries the round made or consumed), one direct `rm -rf <absolute path>` each; ask the owner about entries nobody's open round made. Agent worktrees: `git worktree list`, `git worktree remove --force <absolute path>`, `git branch -D <its branch>`. Check: `ls work/` and `git worktree list` show nothing of the round.
+
+To read an old round: `git show round/<round>:planning/<round>/handover.md`.
+
+## 16. What we learned
+
+Carried over from the monorepo's rounds; add this repo's own lessons here.
+
+- **Baseline first.** Without a baseline, a known flake looks like a regression.
+- **Ask the owner early, in one block.** "Defaults by analogy" approved in one go save many round trips.
+- **Pre-assign IDs** for expected bugs; agents then do not collide on numbers.
+- **WP0 must prove its helpers with smoke tests**; later steps only build on what exists.
+- **Fixtures must look like what the API sends.** A fixture field the API never leaves empty, left empty, hides real bugs (and the reverse).
+- **Check copies.** Here that means the route twin first.
+- **Review every behaviour-changing step.**
+- **Give agents facts and questions, not hypotheses.**
+- **Brief accuracy beats brief length.**
