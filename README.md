@@ -40,6 +40,22 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Map server for local development
+
+The map needs the map container from `cm-map`. Clone `cm-map` anywhere and start the container. Run this in the root of `cm-map`:
+
+```bash
+docker compose up -d
+```
+
+Then set this value in `.env.local`:
+
+```
+NEXT_PUBLIC_MAP_JSON_URL=http://127.0.0.1:4590/culturemap.json
+```
+
+Restart `npm run dev` after a change to this value. For details, see `README.md` in `cm-map`.
+
 
 ## Bundle Size Optimization 
 First of all that barrel index.ts files might confuse the nextjs compiler. Sometimes it's better to access other files directly. However, we've enabled `"sideEffects":false,` to the `package.json` to ensure that webpack does as much treeshaking as it can. 
