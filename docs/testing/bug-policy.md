@@ -27,7 +27,7 @@ A bug in the API or the admin app is not recorded here: report it to the owner f
 ### 3.2 When a test is not possible right away
 
 Sometimes the test needs a missing seam, an owner decision or test infrastructure that does not exist yet (for example a browser for the map, which jsdom cannot draw). In that case:
-- The entry still gets written, with `**Proven by:** pending – <reason>`, for example `pending – needs a browser test rig` or `pending – owner decision Q7`.
+- The entry still gets written, with `**Proven by:** pending – <reason>`, for example `pending – needs the e2e API` or `pending – owner decision Q7`.
 - The agent reports the pending item.
 - `check-bugs` warns about pending entries. **When a round ends, no entry may be pending** unless it has an exemption (§3.4).
 

@@ -70,4 +70,9 @@ ESLint runs through `next lint` with `next/core-web-vitals`. It covers the Next.
 Tests find elements by role and accessible name first, then by label, then by visible text with the language pinned, then by an existing stable `id` or `name`. `data-testid` is a rare last resort.
 
 **Tests stay on this machine**
-Tests make no network request: the test setup replaces `fetch` with one that fails the test. They never contact the live or a development API and never read `../cm-monorepo`. Data the app would load comes from fixtures in `test/fixtures/`.
+Tests never reach production or any host other than this machine, and never contact the live or a development API. What each layer may reach:
+- **jsdom unit and component tests:** nothing. The test setup replaces `fetch` with one that fails the test; data comes from fixtures in `test/fixtures/`.
+- **Browser page tests (Playwright):** only `127.0.0.1`: the Next.js dev server and the mock API that the run starts, and the local map container (`cm-map`). The run sets every setting the app reads; values in `.env*` files never take effect.
+- **End-to-end tests:** in addition, an API on `127.0.0.1`, either started from the `cm-monorepo` working tree with a throwaway database or an already running local install.
+
+A network guard in the browser and in the test server process aborts every other request and fails the test. Tests never read `../cm-monorepo`; only the e2e runner starts the API from it.

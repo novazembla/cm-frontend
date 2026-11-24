@@ -32,15 +32,15 @@ This file adds the practice: how to run a round quickly and safely, the commands
 - **Sonnet working agents** implement and run targeted checks only. At a judgement call they stop and report.
 - **Opus** writes the design note before groundwork steps and reviews **every** behaviour-changing step. The reviewer gets the plan step and the diff, not the agent's report and not your conclusion.
 - **You:** brief, read every diff yourself, run the gate, fix tiny review findings yourself, commit, and keep the owner informed in short status lines.
-- **Visual changes:** there is no visual suite. A step that may change what visitors see lists the pages to look at in the handover's "Not verified" section, for the owner to check in a browser.
+- **Visual changes:** `npm run test:visual` compares screenshots outside the gate; the owner approves the first set of screenshot baselines and every changed baseline (`docs/testing/README.md`, "Writing a page test"). A step that may change what visitors see and has no screenshot lists the pages to look at in the handover's "Not verified" section.
 
 ## 3. Gates and commands
-- **Step gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify`: `typecheck`, `lint`, `test:all`. It must end `RESULT: OK` with 0 regressions. It takes seconds; it still runs **alone**, with no dev server.
+- **Step gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`: `typecheck`, `lint`, `test:all` (jsdom + page tests). It must end `RESULT: OK` with 0 regressions. It takes minutes, needs Docker and `cm-map`, and runs **alone**, with no dev server. `npm run verify` (no `[BUG]` tests) is the quick check.
 - **Bug report after every gate:** `test-results/<id>/bug-report.md`; compare it with the previous step's.
 - **After dependency, build or `next.config.js` changes:** `npm run build`, alone. It renders pages against the API in `.env.local`; confirm with the owner which API that is before the first build of a round (never production without a yes).
-- **Final verification, on top of `verify`:** `node scripts/test/check-bugs.mjs --final --run-id <id>`, `node scripts/test/security-view.mjs --check`, `npm ls` of the changed packages, the hygiene grep and the test-change classification (runbook §4 step 7).
+- **Final verification, on top of `verify:step`:** `node scripts/test/check-bugs.mjs --final --run-id <id>`, `node scripts/test/security-view.mjs --check`, `npm ls` of the changed packages, the hygiene grep and the test-change classification (runbook §4 step 7).
 - **Contract check** when GraphQL documents changed (from the monorepo, read-only on this repo): `node scripts/test/record-frontend-documents.mjs --check`. A difference is a contract change: owner decision.
-- **Dates and time zones:** `npm test` and `test:all` set `TZ=Europe/Berlin`; set it for direct `npx vitest` runs of date tests.
+- **Dates and time zones:** `npm test` and `test:all` set `TZ=Europe/Berlin`; set it for direct `npx vitest` runs of date tests. Page tests pin the clock (test README).
 - **Background runs:** run long commands (installs, builds) in the background and wait for the completion notice. Do not poll output files, and do not start a second run meanwhile.
 
 ## 4. Working-tree hygiene
@@ -59,7 +59,8 @@ The rules are in runbook §10. In addition:
 - **Lockfile drift from dev tools:** installing a dev tool can raise a production dependency through a peer range (vite 7 would have raised `sass`). Diff the lockfile's package versions after every install; a production package that moved without a plan sends the step back.
 - **`overrides` in `package.json`** pin `@types/node` and `postcss`. A bump of anything that needs newer versions of them hits these first.
 - **`next build` needs the API:** pages render at build time. A build failure can be the API, not the code; read the error before blaming the step.
-- **The map needs WebGL:** jsdom cannot draw it. Render pages without `LayoutFull`, or stub the map; real map behaviour needs a browser rig that does not exist yet.
+- **The map needs WebGL:** jsdom cannot draw it. Render pages without `LayoutFull`, or stub the map; real map behaviour is tested in Playwright page tests (flat style by default, `mapStyle: "real"` for tiles).
+- **`tsconfig` typechecks `work/**/*.ts`:** spikes leave no `.ts` files.
 - **The app shell needs `frontendSettings`:** a render without it crashes in `MapContextProvider`. `renderApp` supplies the fixture.
 - **Prettier:** the config file is named `prettierrc.json` (no leading dot), so Prettier does not read it. Do not reformat files wholesale; ask the owner before fixing the name, because it changes the formatting of every file.
 - **`_middleware.ts`** at the root is the old Next.js 12 beta name and is not loaded by current Next.js; the sitemap goes through the rewrites in `next.config.js` and `pages/api/sitemap/`.

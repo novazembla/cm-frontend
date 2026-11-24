@@ -8,7 +8,7 @@
  * Usage:
  *   node scripts/test/check-bugs.mjs [--strict | --final] [--summary] [--report <json>]... [--run-id <id>]
  *        [--scope <name>]... [--wp WPn] [--module <name>]... [--pattern <slug>]... [--only FE-1,FE-2]
- *        [--out <bug-report.md>]
+ *        [--out <bug-report.md>] [--full-run]
  *        [--bugs <known-bugs folder or one .md file>] [--sec <known-security-issues.md>]
  *
  * Reports: Vitest JSON and Playwright JSON. Without --report, every *.json in
@@ -50,6 +50,8 @@
  *   --final  --strict plus every entry has **Class:** and **Module:** bullets, plus
  *            "generated known-security-issues.md is up to date" (checkGeneratedSecurityList
  *            regenerates it in memory with scripts/test/security-view.mjs and compares).
+ *   --full-run  the reports come from a full, unfiltered run of every runner (run-suite passes it): a
+ *            Proven-by file that is missing from the reports is then an error, not a warning.
  *   --summary prints counts by severity, proof state, security, area, class, module and pattern
  *            (bug policy §3.7: the lists store no counts).
  *
@@ -85,6 +87,24 @@ const toRepoPath = (p) => {
 };
 
 /* ---------------- reports ---------------- */
+
+/**
+ * The error's own message of a Playwright JSON error: the text before the code snippet
+ * ("  12 |   code" lines, the failing line marked with ">") and before the stack ("    at …").
+ * The snippet quotes neighbouring lines of the test, so an `expect(` there says nothing about
+ * how the test failed.
+ */
+export function errorHead(message) {
+  const plain = stripAnsi(message);
+  const cut = [/^\s*>?\s*\d+ \|/m, /^\s+at\s/m]
+    .map((re) => plain.search(re))
+    .filter((i) => i > 0)
+    .sort((x, y) => x - y)[0];
+  return (cut === undefined ? plain : plain.slice(0, cut)).trimEnd();
+}
+
+/** Files run by Playwright: `test/browser/`, `test/e2e/` and every `*.spec.ts`. */
+export const PLAYWRIGHT_FILE = /^test\/(?:browser|e2e)\/|\.spec\.ts$/;
 
 /**
  * Normalise Vitest and Playwright JSON reports into
@@ -125,7 +145,7 @@ export function readReport(path) {
             title: [...t, spec.title].join(" "),
             leaf: spec.title,
             status,
-            message: (last.errors ?? (last.error ? [last.error] : [])).map((e) => e.message ?? "").join("\n"),
+            message: (last.errors ?? (last.error ? [last.error] : [])).map((e) => errorHead(e.message ?? "")).join("\n"),
             timedOut: last.status === "timedOut",
             project: test.projectName,
           });
@@ -169,10 +189,17 @@ const ASSERTION = [
   /^\s*(?:Expected|Received)(?: value| string| pattern)?:/m,
 ];
 
+// Teardown failures of the page-test fixtures (test/browser/fixtures): the page touched the network or
+// the mock API unexpectedly. They say nothing about the bug.
+const GUARD_HIT = [/network guard/, /mock-api: unmatched requests:/];
+
 /** "assertion" | "crash" | "unknown" for a failure message (first line decides crashes). */
 export function classifyFailure(message) {
   const text = stripAnsi(message);
   const first = text.split("\n").find((l) => l.trim()) ?? "";
+  // A guard hit is never a proof by assertion, even when an `expect(` error comes first:
+  // Playwright joins the teardown error of the network guard / mock API after the test's own error.
+  if (GUARD_HIT.some((re) => re.test(text))) return "unknown";
   if (ASSERTION_AT_START.some((re) => re.test(text))) return "assertion";
   if (CRASH_FIRST_LINE.some((re) => re.test(first))) return "crash";
   if (ASSERTION.some((re) => re.test(text))) return "assertion";
@@ -508,6 +535,7 @@ export function parseArgs(argv) {
     else if (a === "--strict") o.level = o.level === "final" ? "final" : "strict";
     else if (a === "--final") o.level = "final";
     else if (a === "--summary") o.summary = true;
+    else if (a === "--full-run") o.fullRun = true;
     else throw new Error(`unknown argument ${a}`);
   }
   for (const s of o.scopes) if (!SCOPES[s]) throw new Error(`unknown scope ${s} (known: ${Object.keys(SCOPES).join(", ")})`);
@@ -635,7 +663,7 @@ export function checkBugs(opts) {
         ok = false;
         continue;
       }
-      const runner = b.file.startsWith("e2e/") ? "playwright" : "vitest";
+      const runner = PLAYWRIGHT_FILE.test(b.file) ? "playwright" : "vitest";
       if (!runners.has(runner)) {
         warnings.push(`${e.id}: cannot verify (no ${runner} report): ${b.raw}`);
         ok = false;
@@ -643,8 +671,10 @@ export function checkBugs(opts) {
       }
       const hits = findTests(b);
       if (!hits.length && !filesInRun.has(b.file)) {
-        // partial run (e.g. a WP ran only its own directories): the file did not run at all
-        warnings.push(`${e.id}: cannot verify (test file not in the run): ${b.raw}`);
+        // partial run (e.g. a WP ran only its own directories): the file did not run at all.
+        // In a full, unfiltered run (run-suite passes --full-run) a file that did not run is an error.
+        if (opts.fullRun && !filtered) errors.push(`${e.id}: Proven-by test file did not run in a full run: ${b.raw}`);
+        else warnings.push(`${e.id}: cannot verify (test file not in the run): ${b.raw}`);
         ok = false;
         continue;
       }

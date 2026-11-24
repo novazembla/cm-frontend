@@ -53,7 +53,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 4. New texts: keys in both `public/locales/*/common.json` (`npm run i18n:extract`).
 5. Navigation: `config/index.ts`.
 6. A new or changed GraphQL document is a contract change for the API (constitution, "Contract with the API").
-7. Tests: `docs/testing/README.md`. Before handing over: `npm run verify`.
+7. Tests: `docs/testing/README.md`. Before handing over: `npm run verify:step`.
 
 ## Where to look
 

@@ -5,7 +5,7 @@ How work on this repo is planned, run and closed. It covers both kinds of round,
 **Binding next to it:** the repo `CLAUDE.md` and `docs/testing/bug-policy.md`. Where they differ from this runbook, the bug policy wins.
 **Other long-lived documents:** `docs/architecture.md` (how the site is built), `docs/constitution.md` (the rules the site and its contract with the API obey), `docs/testing/README.md` (the test rig: commands, helpers, limits).
 
-This runbook names no module, round or decision. Those belong in a round's plan and handover. It follows the monorepo's runbook; the differences come from a smaller repo: one app, one test runner (Vitest), no database, no e2e or visual suite yet, and an API that lives elsewhere.
+This runbook names no module, round or decision. Those belong in a round's plan and handover. It follows the monorepo's runbook; the differences come from a smaller repo: one app, a runner for jsdom tests (Vitest) and one for page, visual and end-to-end tests (Playwright), no database, and an API that lives elsewhere.
 
 ## 1. Terms
 
@@ -19,7 +19,7 @@ This runbook names no module, round or decision. Those belong in a round's plan 
   - A round's branch starts from `staging`, the base branch of this repo (not `main`); its range, diffs and pull request are against `staging`.
 - **Step (WPn):** one unit of work inside a round, with owned paths, one working agent, one review and one gate.
   - In an upgrade round, one step is **one commit** and leaves the tree green.
-  - In a test round, steps write their tests in their own new directories, and the owner commits per phase.
+  - In a test round, steps write their tests in their own new directories; the orchestrator commits each accepted step, as in an upgrade round (§14).
   - Steps are numbered `WP0`, `WP1`, … in the plan. WP0 is the baseline and the harness work. A step added later gets the next free number.
 - **Run:** one execution of a test command, with its own `CM_TEST_RUN_ID` (`<round>-wpN`, plus a suffix for a re-run: `<round>-wpN-2`).
 - **Spike:** a time-boxed experiment in `work/` or in a worktree. It changes no file of the tree and ends with a findings note in the plan.
@@ -46,11 +46,11 @@ Rules:
 - **Owner:**
   - approves the plan. After that the round runs without the owner, apart from the questions below;
   - decides every behaviour and contract question, every changed assertion or snapshot, every deleted test, every seam, every dependency or bug fix outside the plan, every exemption, and every change that needs the monorepo;
-  - pushes and merges. In an upgrade round the owner does not commit; in a test round the owner commits per phase.
+  - pushes and merges. The owner does not commit; the orchestrator commits each accepted step in both kinds of round.
 - **Orchestrator** (the session running the round):
   - plans, writes briefs, starts agents, checks every result itself, keeps the shared documents and talks to the owner;
   - does **not** implement. Small fixes after a check are fine and are logged: a lint error, a reference in the bug list, and small review findings (up to about three local edits that need no new design). A fix that needs a red-first test or touches several modules goes back to the working agent;
-  - in an upgrade round, **accepts and commits** each step (§14). It never pushes, amends, rebases, resets or force-pushes;
+  - **accepts and commits** each step (§14), in both kinds of round. It never pushes, amends, rebases, resets or force-pushes;
   - fixes small things that change no behaviour without asking, and logs them: stale wording in the round's documents, typing-only fixes, comment fixes, harness glitches that do not change what a test asserts. Anything a visitor, the API or a test assertion could observe goes to the owner;
   - prepares the next step while the current one is in review or in the gate.
 - **Working agents** (one per step, **Sonnet**): write all code and tests and run the targeted checks. Before a **groundwork** step (the first shared module, seam, spike or design that later steps build on), a read-only **Opus** agent writes a design note (`work/<round>/design-WPn.md`). A working agent that meets a judgement call stops and reports.
@@ -70,7 +70,7 @@ Rules:
    - **Ask the owner every behaviour and contract question up front** (§5). Group "defaults by analogy" in one block; ask the rest one by one.
 3. **Owner approval.** The round starts from a clean tree. If `git status` shows changes the round did not make, ask the owner whether to commit them first or leave them out of every commit. The approved plan and decisions file are committed.
 4. **WP0, alone.**
-   - **Baseline on the untouched tree, first**, saved in `work/<round>-baseline/`: `npm run verify` (counts and the bug report), for an upgrade also `npm run build` and `npm ls` of the packages the round changes. Never reuse numbers from an earlier round.
+   - **Baseline on the untouched tree, first**, saved in `work/<round>-baseline/`: `npm run verify:step` (counts and the bug report), for an upgrade also `npm run build` and `npm ls` of the packages the round changes. Never reuse numbers from an earlier round.
    - **Scopes and ID blocks:** set `CURRENT_ROUND` and add the round's scopes in `scripts/test/bug-scopes.mjs` (§6), so `npm run test:bugs -- --wp WPn` shows each step's targets.
    - The harness changes and seams the plan lists, each with its smoke test.
    - Then the full run again: same bug report, passed = baseline + smokes.
@@ -80,7 +80,7 @@ Rules:
    - Each step: runs its targets red (`npm run test:bugs -- --wp WPn`), does the work, runs its targeted checks (§7), handles bugs (§8, §9), gets lint and `tsc` clean, reports. The orchestrator then accepts it (§14).
    - A step that needs an owner decision waits; its question goes into `work/<round>-questions.md`. Independent steps go on.
 6. **Bug-list step:** cross-step proofs, pattern rows, `security-view`, `check-bugs --final`.
-7. **Verification** (one agent, alone, checks only): `npm run verify` once; `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
+7. **Verification** (one agent, alone, checks only): `npm run verify:step` once; test rounds: `test:browser` and `test:visual` where the plan asks, each twice; `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
 8. **Open points → owner → follow-up steps** inside this round, before the handover. Any change after verification needs a new verification.
 9. **Handover** (`planning/<round>/handover.md`, from `docs/templates/handover.md`). Security first.
 10. **Close** (§15), once the owner has accepted the handover.
@@ -127,7 +127,7 @@ After each phase: update the scratchpad, log decisions, report to the owner in p
 
 - **Git:** branch as given. Never commit, stage, stash, reset, restore, checkout, switch branches or `git clean`.
 - **Environment:** never read, print or copy `.env`, `.env.local` or any other `.env*` file except `.env.example`; never print `process.env`.
-- **Isolation:** tests make no network request (the test setup fails any `fetch`); they never contact a live or development API and never read `../cm-monorepo`. Installing the dependencies the plan names is infrastructure.
+- **Isolation:** jsdom tests make no network request (the test setup fails any `fetch`); page tests reach only `127.0.0.1` (dev server, mock API, `cm-map`); e2e tests also a loopback API. No test contacts a live or development API; none reads `../cm-monorepo`. The constitution ("Tests stay on this machine") has the full rule. Installing the dependencies the plan names is infrastructure.
 - **Reading the web:** every agent reads the official migration guides, changelogs, release notes and API docs of the libraries its brief names, with `WebFetch` (read-only). It sends no project code, names or personal details anywhere. Briefs say this explicitly, because the no-network rule for tests was read as "no web".
 - **Scope:** changes only inside the owned paths. A needed change elsewhere is reported with the exact change. Without an explicit brief, never edit: other areas' test files, `test/setup.ts`, `test/support/`, `scripts/test/`, `vitest.config.mts`, `package.json`, the lockfile. The monorepo is read-only.
 - **Production code:** test rounds change none, except approved seams. Upgrade rounds change it only inside the owned paths; dependency changes only in the step that plans them, with exact versions, and alone.
@@ -142,7 +142,7 @@ After each phase: update the scratchpad, log decisions, report to the owner in p
 - **Races** are tested by controlling the order (resolve one promise, then the other), never with sleeps or retries. A flake is never retried into green.
 - **Bugs:** handle every bug under §8; close a bug only when its **What it should do** is fully delivered (§9); fix the cause, not the copy, and check the route twin.
 - **Judgement calls** are reported, not decided. **No `advisor` tool.**
-- **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>` with your `CM_TEST_RUN_ID`). Never `npm run verify`, `npm run test:all` or `npm run build`: the orchestrator runs the gate.
+- **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>`, or `npx playwright test <file> --project=<band>`, with your `CM_TEST_RUN_ID`). Before a Playwright run, check that ports 4501, 4502 and 4580 are free. Never `npm run verify`, `verify:step`, `test:all` or `build`: the orchestrator runs the gate.
 - **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
 - **Before reporting:** `npm run typecheck` and `npm run lint` clean; for production code, the hygiene grep (§14).
 
@@ -211,7 +211,7 @@ Everything in this table is logged in the step's report and the handover's revie
 
 ## 12. Running things in parallel, flakiness
 
-- **One long run at a time:** `npm run verify`, `test:all` and `build` run alone, with no dev server running. At most three working agents at a time.
+- **One long run at a time:** `verify`, `verify:step`, `test:all`, `test:browser`, `test:visual`, `test:e2e` and `build` run alone; nobody runs `npm run dev` during page tests. At most three working agents at a time.
 - **Shell calls are capped at 10 minutes:** long commands run in the background with a log under `work/`; wait for each to finish before starting the next.
 - **`npm run build` contacts the API** named in the environment (pages are rendered at build time). It is not part of `verify`; it runs only where the plan says so, against a development API, never production unless the owner says so.
 - **Flakiness:** a flake is never retried into green. Every non-assertion failure that does not reproduce goes into `docs/testing/flaky-tests.md` (`FLAKE-n`), written by the orchestrator.
@@ -223,7 +223,7 @@ Everything in this table is logged in the step's report and the handover's revie
 3. Read the report's doubts and requests into the scratchpad.
 4. Seams: read the diff yourself and confirm behaviour is unchanged.
 
-## 14. Accepting and committing a step (upgrade rounds)
+## 14. Accepting and committing a step (both kinds of round)
 
 After §13:
 1. **Read the diff yourself**, production and tests.
@@ -237,7 +237,7 @@ After §13:
 4. **Classify every changed test file** under §10. An assertion change without an owner decision sends the step back.
 5. **Bug report** for the step's scope, then §9 step 10.
 6. **Review** by a fresh reviewer (§3), before the gate.
-7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify`, alone. It runs `typecheck`, `lint` and `test:all` and must end `RESULT: OK`. Add `npm run build` if dependencies, the build or `next.config.js` changed.
+7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`, alone: `typecheck`, `lint`, `test:all` (jsdom and page tests, `[BUG]` included, then `check-bugs`). It must end `RESULT: OK`. Add `npm run build` if dependencies, the build or `next.config.js` changed.
 8. **Bug-list edits** the step reported, then `check-bugs --final` and `security-view --check`.
 9. **Commit**, only when 1–8 passed and no agent is running:
    - `git status --short` shows only the step's changes. Anything else stops the commit until you know whose it is.

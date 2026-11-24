@@ -199,3 +199,10 @@ Each decision has a kind:
 - **Who:** owner, 2026-11-24 (Q29).
 - **Kind:** round (seam).
 - **Undo:** `git revert` of the WP2 commit.
+
+### D30 WP1 also changes the bug check's failure rules and owns a few doc lines
+- **What:** beyond D26, WP1 changes `scripts/test/check-bugs.mjs` so that a network-guard or unmatched-mock failure is never a proof by assertion, matches assertion patterns of Playwright rows only against the error's own message, and counts a missing **Proven by** file in a full run as an error. It adds `test/scripts/check-bugs.test.ts`, and brings `docs/templates/plan.md`, `docs/testing/bug-policy.md` and `docs/architecture.md` in line with D23.
+- **Why:** the WP1 reviews found that, without these, a guard hit or a crash next to an `expect(` could pass as a `[BUG]` proof, and old gate names remained in the docs.
+- **Who:** orchestrator, following the Opus reviews of WP1a and WP1b, 2026-11-24. Reported to the owner.
+- **Kind:** round.
+- **Undo:** revert the WP1b commit.

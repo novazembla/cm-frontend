@@ -15,7 +15,8 @@ The list holds open bugs only; a fixed bug's entry is deleted. No stored counts 
 ## Tests
 
 - Commands, layout, helpers and limits: `docs/testing/README.md`.
-- `npm test` runs the normal tests; `npm run test:all` runs everything including `[BUG]` tests plus `check-bugs` and must end with `RESULT: OK`; `npm run verify` (typecheck, lint, `test:all`) is the gate.
+- `npm test` runs the jsdom tests; `npm run test:browser` runs the Playwright page tests (needs Docker and the `cm-map` container on `127.0.0.1:4590`). `npm run test:all` runs both layers including `[BUG]` tests plus `check-bugs` and must end with `RESULT: OK`.
+- `npm run verify` (typecheck, lint, `test:gate` = both layers without `[BUG]` tests) is the quick gate; `npm run verify:step` (typecheck, lint, `test:all`) is the gate of every step. `test:visual` and `test:e2e` run separately.
 - `npm run build` renders pages against the API in the environment; it is not part of the gate.
 
 ## Documents
@@ -28,8 +29,9 @@ The list holds open bugs only; a fixed bug's entry is deleted. No stored counts 
 
 - **`staging` is the base branch for all work**, not `main`: branch from it, compare against it, and open pull requests into it. `main` is a separate line; never merge, rebase or open a pull request against it unless the owner asks.
 - Never read, print or copy `.env`, `.env.local` or other `.env*` files (except `.env.example`).
-- Tests make no network request and never contact a live or development API; they never read `../cm-monorepo`.
+- jsdom tests make no network request; page tests reach only `127.0.0.1` (the dev server and mock API they start, and `cm-map`); e2e tests also a loopback API. No test contacts a live or development API, and tests never read `../cm-monorepo`.
+- Page tests start their own `next dev` on port 4501 and share `.next/`: never run `npm run dev` or `npm run build` while they run.
 - A new, changed or removed GraphQL document is a contract change for the API: owner decision, planned with the monorepo (constitution, "Contract with the API").
 - Most routes exist twice (German and English names, e.g. `pages/ort/` and `pages/location/`): a change to one usually needs its twin.
-- Agents do not commit, stage, stash, reset or switch branches unless the owner asks. In an upgrade round, the orchestrator commits each accepted step (`docs/runbook.md` §14); working agents never do.
+- Agents do not commit, stage, stash, reset or switch branches unless the owner asks. The orchestrator commits each accepted step (`docs/runbook.md` §14); working agents never do.
 - Production code changes in test work only through seams agreed with the owner.

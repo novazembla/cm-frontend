@@ -1,19 +1,52 @@
 # Tests
 
-The test rig is deliberately small: Vitest with jsdom and Testing Library, no browser, no e2e suite, no network. It proves that the app shell mounts with a real page in both languages, and it carries the bug policy (`[BUG]` tests checked against `docs/known-bugs/`). Grow it with the rounds that need it.
+The test rig has the layers below. It carries the bug policy (`[BUG]` tests checked against `docs/known-bugs/`).
+
+| Layer | Runner | Where | Reaches |
+|---|---|---|---|
+| jsdom unit and component tests | Vitest | `test/**/*.test.ts(x)` | nothing; `fetch` fails the test |
+| Page tests | Playwright | `test/browser/` | `127.0.0.1` only: the Next.js dev server and the mock API of the run, and the `cm-map` container |
+| Visual tests (outside the gate) | Playwright | `*.visual.spec.ts` | the same as page tests |
+| End-to-end tests (later) | Playwright | `test/e2e/` | in addition, an API on `127.0.0.1` |
+
+The rule behind the table is in `docs/constitution.md` ("Tests stay on this machine").
+
+## Prerequisites for page tests
+
+- Browser: `npx playwright install chromium` (shared with `cm-monorepo`).
+- Docker running, and the `cm-map` container up on `127.0.0.1:4590` (`docker compose up -d` in `cm-map`). Page tests need it even with the flat map style: the map glyphs come from it.
+- The ports below. The preflight of the page tests checks that 4501 (Next.js) and 4580 (mock API) are free, that `cm-map` answers on 4590, and that no other Next.js dev server of this repo holds `.next/`; it stops the run with a plain message otherwise. It does not check 4502, which only the e2e tests use.
+- **No `npm run dev` (and no `npm run build`) in this repo while page tests run.** Page tests start their own `next dev` on 4501 and share `.next/` with it.
+
+| Port | Service |
+|---|---|
+| 4501 | Next.js dev server of the page tests |
+| 4502 | Next.js dev server of the e2e tests |
+| 4580 | mock API |
+| 4590 | `cm-map` container |
+
+Ports that `cm-monorepo` uses are never used here.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm test` | every normal test; `[BUG]` tests are skipped. Fast check while working |
-| `npm run test:all` | every test including `[BUG]` tests, then `check-bugs`. Ends `RESULT: OK` when no normal test fails and every `[BUG]` test fails by assertion as its entry says. Reports go to `test-results/<run id>/` (`CM_TEST_RUN_ID`, default `all`) |
-| `npm run test:bugs` | only `[BUG]` tests, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check |
+| `npm test` | jsdom tests; `[BUG]` tests are skipped. Fast check while working |
+| `npm run test:browser` | page tests without `[BUG]` tests |
+| `npm run test:gate` | `test` and `test:browser` |
+| `npm run test:all` | both runners with `[BUG]` tests, then `check-bugs`: one summary line per runner and the totals. Ends `RESULT: OK` when no normal test fails and every `[BUG]` test fails by assertion as its entry says. `-- --skip-browser` leaves the page tests out. Reports go to `test-results/<run id>/` (`CM_TEST_RUN_ID`, default `all`) |
+| `npm run test:bugs` | only `[BUG]` tests of both runners, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check; `-- --skip-browser` as above |
+| `npm run test:visual` | screenshot tests (`CM_VISUAL=1`); outside the gate |
+| `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests; fail with a plain message while there is no e2e config or no API on this machine. `E2E_API_URL` must be a loopback address and has no default |
 | `npm run typecheck` | `tsc --noEmit` over the app and the test files |
-| `npm run verify` | `typecheck`, `lint`, `test:all`: the gate for a step |
-| `npx vitest run <file or dir>` | a targeted run while working |
+| `npm run verify` | `typecheck`, `lint`, `test:gate`: the quick gate (no `[BUG]` tests) |
+| `npm run verify:step` | `typecheck`, `lint`, `test:all`: the gate of every step |
+| `npx vitest run <file or dir>` | a targeted jsdom run while working |
+| `CM_TEST_RUN_ID=<id> npx playwright test <file> --project=desktop` | a targeted page test run |
 | `node scripts/test/check-bugs.mjs [--strict \| --final] [--summary] --run-id <id>` | the bug-list check on the reports of a run; `--summary` prints counts |
 | `node scripts/test/security-view.mjs [--check]` | regenerates (or checks) `docs/known-security-issues.md` |
+
+A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a `[BUG]` test without one never runs. `test:browser` excludes `[BUG]` tests with `--grep-invert`; the project's own tag selection still applies, and `--bugs` runs add `--grep` for the `[BUG]` tests (both combine as an intersection).
 
 `npm run build` is not part of the gate: it renders pages against the API named in the environment (`docs/runbook.md` §12).
 
@@ -21,29 +54,53 @@ The test rig is deliberately small: Vitest with jsdom and Testing Library, no br
 
 | Path | What |
 |---|---|
-| `vitest.config.mts` | jsdom, the `~/` alias, automatic JSX, the loopback `NEXT_PUBLIC_*` values the config module reads at import time |
-| `test/setup.ts` | `matchMedia` for jsdom (every query answers "no match", the mobile layout); `fetch` replaced by one that throws, so a test that would reach the network fails; cleanup and un-stubbing after each test |
+| `vitest.config.mts` | jsdom, the `~/` alias, automatic JSX, the loopback `NEXT_PUBLIC_*` values the config module reads at import time; excludes `test/browser/` and `test/e2e/` |
+| `test/setup.ts` | `matchMedia` from the band helper (default band `mobile`); `fetch` replaced by one that throws, so a test that would reach the network fails; cleanup and un-stubbing after each test |
+| `test/support/viewport.ts` | the viewport bands (shared with the Playwright projects) and the jsdom `matchMedia` and `setViewport` helper. Its test is `test/app-shell/viewport-helper.test.ts` (the directory of the app-shell tests) |
 | `test/support/renderApp.tsx` | `renderApp({ Component, locale, pageProps, router })` renders a page inside the real `pages/_app.tsx` with real translations from `public/locales`, the settings fixture and a stand-in router; `createTestRouter(locale, overrides)` |
 | `test/fixtures/` | data the API would send (`frontendSettings.ts`) |
-| `test/smoke/` | the app shell mounts |
-| `test/server-routes/` | `pages/api/*` handlers, called with a fake request and response |
-| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks). Taken over from the monorepo; only the ID form, the module list and the single runner differ |
+| `test/smoke/`, `test/server-routes/`, `test/scripts/` | the app shell mounts; `pages/api/*` handlers called with a fake request and response; self-checks of `scripts/test/` |
+| `playwright.config.ts` | one project per band, selected by tag; starts the mock API and `next dev` with every setting the app reads set explicitly, so `.env*` values never take effect |
+| `test/mock-api/` | the mock GraphQL API on 4580 (plain `node:http`), its scenarios, the operation-key rule and the preflight |
+| `test/browser/fixtures/` | the `test` of page specs: network guard, mock, map and clock helpers |
+| `test/browser/smoke/` | smoke tests of the rig |
+| `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the `next dev` process: the pinned clock and the server-side network guard |
+| `test/browser/__screenshots__/` | baselines of the visual tests |
+| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
 
 New tests go into a folder per module name (`test/<module>/`, module names in bug policy §3.5), named `*.test.ts` or `*.test.tsx`.
 
 ## Writing a test
 
 - **A page:** `await renderApp({ Component: MyPage, locale: "de" })`, then find elements with `screen.getByRole(…)`. Pass the page's data as `pageProps`, shaped like the API's answer (a fixture in `test/fixtures/`).
-- **Layouts with the map:** `LayoutFull` draws the map, which needs WebGL; jsdom has none. Render the page without its `getLayout` (wrap it: `const P = () => <MyPage {...props} />`) or stub the map component in that test. Map behaviour itself needs a browser rig, which does not exist yet (`pending – needs a browser test rig`).
+- **Layouts with the map:** `LayoutFull` draws the map, which needs WebGL; jsdom has none. Render the page without its `getLayout` (wrap it: `const P = () => <MyPage {...props} />`) or stub the map component in that test. Map behaviour itself is tested as a page test.
 - **Apollo queries in the browser:** the app's client would call the network, and the setup turns that into a failure. Stub the request for the test (`vi.stubGlobal("fetch", …)` returning a GraphQL answer) or render the component with Apollo's `MockedProvider`.
 - **Language:** pin it per test (`locale: "de"` or `"en"`) and assert the text of that language.
 - **Environment:** `vi.stubEnv(name, value)` per test; the setup removes it afterwards. Never read the real `.env*` files.
 - **Dates:** `npm test` and `test:all` run with `TZ=Europe/Berlin`; set it yourself for a direct `npx vitest` run of date tests.
+- **Viewport:** `setViewport("desktop")` (a band name from `test/support/viewport.ts`) changes the window size and notifies `matchMedia` listeners; the default band is `mobile`. Pointer type follows the band (touch or mouse). `detect-it` is mocked per test with `vi.mock`, as in the existing tests that need it.
+
+## Writing a page test
+
+- Import `test` and `expect` from `test/browser/fixtures` (not from `@playwright/test`) and tag the bands the test runs in: `test.describe("…", { tag: ["@mobile", "@desktop"] }, …)`. `DEFAULT_BANDS` lists the usual set. A project runs only the tests that carry its tag.
+- `test.use({ scenario, mapStyle, clock })` sets the mock scenario, the map style and the clock mode.
+- Screenshots (`npm run test:visual`) are compared with baselines in `test/browser/__screenshots__/`. The owner approves the first set of baselines and every changed baseline; an agent never updates one (`--update-snapshots` is not used).
+- Change what the mock answers with `mock.override(key, spec)`; for order, hold an answer and `mock.release(key)` it, instead of waiting. `mock.requests(...)` and `mock.waitForRequest(...)` read what the app sent. A request the mock has no answer for fails the test at teardown.
+- Guards and routes use `route.fallback()` only, never `route.continue()` or `route.abort()` in a test, so the network guard keeps seeing every request.
+- Map: the **flat** style (default) loads no tiles and draws the app's own points; **real** (`mapStyle: "real"`) uses the style, tiles and glyphs of the `cm-map` container. Use real only where tiles matter.
+- Clock: the pinned moment is `2030-03-28T10:37:00+01:00`. In the default mode it **flows** in the browser from that moment (timers and `lodash` `debounce` keep working); it is **fixed** only where a test or a screenshot needs a standing clock (`clock: "fixed"`; a debounced handler never fires then). `clock: "off"` uses the real time. Use `page.clock.runFor` to move flowing time.
+- Errors and retries: provoke an API error with `mock.override`. The app's Apollo `RetryLink` (`services/apolloClient.ts`) makes at most 3 attempts in total per operation, with a delay that starts at 500 ms, grows exponentially up to 20 s and carries jitter. It retries a network error and an HTTP error status except 400, 403 and 404. GraphQL `errors` in a 200 answer are not retried. The delays are plain timers, so they run under every clock mode, including `fixed`; with the flowing clock, `page.clock.runFor` skips them. Count the requests the mock saw rather than assume one.
+- Selectors: role and accessible name, then label, then visible text with a pinned locale, then a stable `id` or `name`.
 
 ## Limits
 
-- No browser: no WebGL map, no real layout or scrolling, no visual checks.
-- No server: `getStaticProps` and `getStaticPaths` can be called as functions with a stubbed Apollo answer, but nothing renders through Next.js itself.
+- jsdom has no WebGL, no real layout and no scrolling, and renders nothing through Next.js itself; `getStaticProps` and `getStaticPaths` can be called as functions with a stubbed Apollo answer. Such checks are page tests.
 - `MapContextProvider` keeps one map object per module load: within a test file, every test after the first gets the router and translations of the first render inside the map object. Tests that depend on the map object's language or route go into their own file.
 - The settings fixture is minimal (no taxonomies); pages that need taxonomies or terms need a richer fixture.
 - Tests do not check the GraphQL documents against the API's schema; the monorepo's contract test does that (constitution, "Contract with the API").
+
+Page-test limits:
+- One run at a time: the ports, the mock's global scenario state and the single `.next` folder allow only one `next dev`.
+- `next dev` has no ISR: revalidation and `fallback` behaviour of a production build are not covered.
+- The pinned clock reaches the server through a preload of the `next dev` process. It is proven only by a direct test of that preload; no server-rendered date proves it yet.
+- Page tests need Docker and the `cm-map` container.
