@@ -149,7 +149,7 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** the drawer's resize handler (debounced by 350 ms) runs on every `resize`, also when only the height changed (the address bar of a phone browser slides in and out, a keyboard opens). It then opens the drawer again and moves it back to its start. A visitor who hid the content to see the map gets it back over the map.
 - **What it should do:** refit the drawer on a change of the width only, and keep its open or closed state when only the height changes.
 - **Where:** `components/app/MainContent.tsx › MainContent`
-- **Proven by:** `test/browser/shell/drawer.spec.ts › drawer chevron [BUG] FE-803 a change of the height alone does not bring a hidden drawer back`
+- **Proven by:** `test/browser/shell/drawer.spec.ts › drawer chevron and resize [BUG] FE-803 a change of the height alone does not bring a hidden drawer back`
 
 ### FE-804 After a client-side navigation the drawer no longer reacts to a change of the window width
 - **Severity:** low

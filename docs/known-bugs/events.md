@@ -79,6 +79,46 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change`
 - **Also:** FE-512, FE-706
 
+## Event list
+
+### FE-1001 The default event list shows events that are already over
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** the unfiltered request has only an upper bound (a date before the end of the look-ahead window), so events whose dates all lie in the past come first in the list ("Event: past" on the recorded day).
+- **What it should do:** list only events that have a date from today on (an event with a past and a coming date stays).
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1001 the unfiltered list asks only for events with a date from today on`
+
+### FE-1002 A count of 0 is written in the singular
+- **Severity:** low
+- **Class:** I18N
+- **Module:** events
+- **Pattern:** `count-zero-singular`
+- **What the code does:** the result line takes the singular text for every count up to 1, so an empty list reads "0 Event gefunden" and "0 event found".
+- **What it should do:** use the plural for 0 ("0 Events gefunden", "0 events found").
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1002 a count of 0 is written in the plural`
+
+### FE-1003 The request after the first one drops the title order
+- **Severity:** low
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** the first request orders by first date and title (in the page language); the refetch the page sends right after loading, and every filter request, order by first date only, so events of the same day come back in no defined order.
+- **What it should do:** keep the title (and the unique tie-breaker, FE-110) in every request.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1003 the request the page sends after the first one keeps the title order`
+- **Also:** FE-110
+
+### FE-1004 A failing event request shows no error message
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** when the API answers the list request with an error, the page shows the loading dots and the count line "0 Event gefunden", and never the error message.
+- **What it should do:** show the error message and neither a count nor a card.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1004 a failing request shows the error message, and neither a count nor a card`
+
 ## Event detail
 
 ### FE-712 The canonical address of an event is a tour address

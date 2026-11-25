@@ -1,0 +1,157 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen } from "@testing-library/react";
+import axios from "axios";
+import { renderApp } from "../support/renderApp";
+import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import { PINNED, fileOfSize, installBrowserStubs, lastData, mutationSpy, type as typeInto } from "./helpers";
+
+vi.mock("@apollo/client", async (orig) => ({
+  ...(await orig<typeof import("@apollo/client")>()),
+  useMutation: () => [mutationSpy],
+}));
+
+vi.mock("axios", () => {
+  const request = vi.fn();
+  const isCancel = (e: any) => e?.isCancelError === true;
+  const CancelToken = {
+    source: () => {
+      const cancel = vi.fn();
+      return { token: { cancel }, cancel };
+    },
+  };
+  const api = { request, isCancel, CancelToken };
+  return { default: api, ...api };
+});
+
+import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
+import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+
+// What the upload does over time (the timers of the page are fake): the message that goes away, the poll of the
+// image status. Texts and the posted file are pinned in uploads.test.tsx.
+const LocationForm = () => <ModuleComponentSuggestLocation />;
+const EventForm = () => <ModuleComponentSuggestEvent />;
+
+const request = vi.mocked(axios.request);
+const pending: { resolve: (v: unknown) => void; reject: (e: unknown) => void; config: any }[] = [];
+
+const T = {
+  rights: /Bildrechte bei Ihnen liegen, danach/,
+  alt: /^Kurze Bildbeschreibung/,
+  credits: /^Urheberrechtsinformation/,
+  prompt: "Hier ein Bild hinziehen und fallen lassen oder klicken Sie um eine Bilddatei auszuwählen.",
+  tooLarge: "Die ausgewählte Datei ist zu groß.",
+  processing: "Bild wird auf dem Server verarbeitet",
+  cancel: "Upload abbrechen",
+  submit: "Vorschlag abschicken",
+};
+
+const dropzoneInput = () => document.getElementById("heroImage_dropzone") as HTMLInputElement;
+const openUploader = () => fireEvent.click(screen.getByLabelText(T.rights));
+const choose = async (file: File) => {
+  await act(async () => {
+    fireEvent.change(dropzoneInput(), { target: { files: [file] } });
+  });
+};
+const GOOD = () => fileOfSize("pic.jpg", 500 * 1024);
+const uploaded = async (id: number) => {
+  await vi.waitFor(() => expect(pending).toHaveLength(1));
+  await act(async () => {
+    pending[0].resolve({ data: { id } });
+  });
+};
+
+let calls: GqlCall[];
+
+beforeEach(async () => {
+  installBrowserStubs();
+  pending.length = 0;
+  request.mockReset();
+  request.mockImplementation(
+    (config: any) => new Promise((resolve, reject) => pending.push({ resolve, reject, config })) as never
+  );
+  await resetApolloCache();
+  // the status of an uploaded image: uploaded, processing, ready (and ready from there on)
+  const sequence = [0, 1, 4];
+  let asked = 0;
+  calls = stubGraphql({
+    imageStatus: (v) => ({
+      imageStatus: { __typename: "ImageStatus", id: v.id, status: sequence[Math.min(asked++, 2)], meta: {} },
+    }),
+  });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+  vi.setSystemTime(PINNED);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const advance = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+
+describe("image upload over time", () => {
+  it("the refusal of a file stays for two seconds, then the zone shows its prompt again", async () => {
+    await renderApp({ Component: LocationForm, locale: "de" });
+    openUploader();
+    await choose(fileOfSize("big.jpg", 4 * 1024 * 1024));
+    await vi.waitFor(() => expect(screen.getByText(T.tooLarge)).toBeTruthy());
+
+    await advance(1900);
+    expect(screen.getByText(T.tooLarge)).toBeTruthy();
+    await advance(200);
+    expect(screen.queryByText(T.tooLarge)).toBeNull();
+    expect(screen.getByText(T.prompt)).toBeTruthy();
+  });
+
+  it("asks for the status of the uploaded image every five seconds until it is ready, then no more", async () => {
+    await renderApp({ Component: LocationForm, locale: "de" });
+    openUploader();
+    await choose(GOOD());
+    await uploaded(77);
+    expect(screen.getByText(T.processing)).toBeTruthy();
+    expect(callsOf(calls, "imageStatus")).toHaveLength(0);
+
+    for (const n of [1, 2, 3]) {
+      await advance(4900);
+      expect(callsOf(calls, "imageStatus")).toHaveLength(n - 1);
+      await advance(100);
+      expect(callsOf(calls, "imageStatus")).toHaveLength(n);
+    }
+    expect(callsOf(calls, "imageStatus").every((c) => c.variables.id === 77)).toBe(true);
+
+    await advance(30000);
+    expect(callsOf(calls, "imageStatus")).toHaveLength(3);
+  });
+
+  it("the event form connects the uploaded image with its description and credits the same way", async () => {
+    mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
+    await renderApp({ Component: EventForm, locale: "de" });
+    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Fest" } });
+    typeInto(/^Beschreibung/, "Text");
+    fireEvent.click(screen.getByLabelText(/kostenfrei/));
+    typeInto(/^Ihr Name/, "Ada");
+    typeInto(/^Ihre Emailadresse/, "a@example.com");
+    fireEvent.click(screen.getByLabelText(/Datenverarbeitung/));
+    openUploader();
+    await choose(GOOD());
+    await uploaded(77);
+    typeInto(T.alt, "Ein Wandbild");
+    typeInto(T.credits, "Foto: Ada");
+    fireEvent.click(screen.getByRole("button", { name: T.submit }));
+
+    await vi.waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+    expect(lastData().heroImage).toEqual({
+      connect: { id: 77 },
+      update: {
+        cropPosition: 0,
+        alt_en: "Ein Wandbild",
+        alt_de: "Ein Wandbild",
+        credits_en: "Foto: Ada",
+        credits_de: "Foto: Ada",
+      },
+    });
+    expect(lastData().meta.suggestionImageRightsConfirmation).toBe(true);
+  });
+});

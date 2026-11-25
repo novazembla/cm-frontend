@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { createTestRouter, renderApp } from "../support/renderApp";
+import * as eventPage from "~/pages/event/[slug]";
+import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
+import { world } from "../fixtures/world";
+import { callsTo, mapCalls } from "../pages/mapRecorder";
+
+// What the event page shows for the recorded events: dates and times, the ticket line, the list of further dates, the
+// place cards and the highlight handed to the map, the organiser and the links. (The data functions, the canonical
+// address and the shared parts with the location page are in test/locations/event-detail.test.tsx; how the page is
+// laid out, and the highlight on the real map, are page tests.)
+vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+
+const eventOf = (slug: string) => (world.answer("frontendSettings+event", { slug }) as any).data.event;
+
+const render = (slug: string, locale: "de" | "en" = "de") => {
+  const event = eventOf(slug);
+  const Page = (props: any) =>
+    locale === "de" ? <veranstaltungPage.default {...props} /> : <eventPage.default {...props} />;
+  return renderApp({
+    Component: Page,
+    locale,
+    pageProps: { frontendSettings: world.settings, event },
+    router: createTestRouter(locale, {
+      query: { slug },
+      asPath: `${locale === "de" ? "/veranstaltung/" : "/en/event/"}${slug}`,
+    }),
+  }).then(() => event);
+};
+
+/** The value box that follows a label (the labels are plain boxes, not headings). */
+const valueOf = (label: string) => screen.getByText(label, { exact: true }).nextElementSibling as HTMLElement;
+// no word boundary in front: the first date follows the label without a gap
+const DATE_DE = /\d{1,2}\.\d{1,2}\.\d{4}/g;
+
+beforeEach(() => {
+  mapCalls.length = 0;
+  // Thursday 28 March 2030, 10:37 in Berlin: the day the recorded world is pinned to
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
+});
+afterEach(() => vi.useRealTimers());
+
+describe("event page: dates and ticket line", () => {
+  it("a single date shows its day and times, the ticket line, the place, and no list of further dates", async () => {
+    const event = await render("event-1-date-de");
+    expect(screen.getByRole("heading", { level: 1, name: event.title.de })).toBeTruthy();
+    // 4 April 2030, shown as a German date, with the begin and the end of the one date
+    expect(screen.getByText(/4\.4\.2030.*\d{2}:\d{2}/)).toBeTruthy();
+    expect(valueOf("Tickets").textContent).toBe("keine Angabe");
+    expect(screen.queryByText("Weitere Termine")).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: event.locations[0].title.de })).toBeTruthy();
+  });
+
+  it.each([
+    ["event-free-de", "kostenfrei"],
+    ["event-ticket-fee-de", "15 €"],
+    ["event-price-range-text-de", "5–20 € nach Selbsteinschätzung (pay what you can)"],
+    ["event-1-date-de", "keine Angabe"],
+  ])("the ticket line of %s reads %j", async (slug, expected) => {
+    await render(slug);
+    expect(valueOf("Tickets").textContent).toBe(expected);
+  });
+
+  it("twelve upcoming dates: all are in the list, and 'Alle anzeigen' and 'Weniger anzeigen' switch", async () => {
+    await render("event-12-dates-de");
+    const block = screen.getByText("Weitere Termine").parentElement as HTMLElement;
+    expect(block.textContent!.match(DATE_DE)).toHaveLength(12);
+    fireEvent.click(within(block).getByText("Alle anzeigen"));
+    fireEvent.click(within(block).getByText("Weniger anzeigen"));
+    expect(within(block).getByText("Alle anzeigen")).toBeTruthy();
+  });
+
+  it("a date that began in the past: 'Von … bis …' above, and only the dates still to come in the list", async () => {
+    await render("event-past-and-upcoming-de");
+    expect(screen.getByText(/Von 14\.3\.2030 bis 11\.4\.2030/)).toBeTruthy();
+    const block = screen.getByText("Weitere Termine").parentElement as HTMLElement;
+    expect(block.textContent).toContain("11.4.2030");
+    expect(block.textContent).not.toContain("14.3.2030");
+  });
+
+  it("a past event still shows its day and no list of upcoming dates", async () => {
+    const event = await render("event-past-de");
+    expect(screen.getByRole("heading", { level: 1, name: event.title.de })).toBeTruthy();
+    expect(screen.getByText(/26\.2\.2030/)).toBeTruthy();
+    expect(screen.queryByText("Weitere Termine")).toBeNull();
+  });
+});
+
+describe("event page: places", () => {
+  it("three places: three cards in the order of the answer, linked to their pages, and the map highlights the first only", async () => {
+    const event = await render("event-3-locations-de");
+    expect(screen.getByText("Ort", { exact: true })).toBeTruthy();
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(titles.filter((t) => event.locations.some((l: any) => l.title.de === t))).toEqual(
+      event.locations.map((l: any) => l.title.de)
+    );
+    for (const l of event.locations) {
+      const link = screen.getByRole("link", { name: l.title.de });
+      expect(link.getAttribute("href")).toMatch(new RegExp(`^/ort/${l.slug.de}/?$`));
+    }
+    const highlights = callsTo("setHighlights").map(([list]: any) => list);
+    expect(highlights.at(-1)).toHaveLength(1);
+    expect(highlights.at(-1)[0]).toMatchObject({ id: event.locations[0].id, lat: event.locations[0].lat, lng: event.locations[0].lng });
+  });
+
+  it("an event with an address and no place shows the address, no place card and no highlight", async () => {
+    await render("event-no-location-address-only-de");
+    expect(valueOf("Veranstaltungsort").textContent).toContain("Treffpunkt");
+    expect(screen.queryByText("Ort", { exact: true })).toBeNull();
+    expect(callsTo("setHighlights")).toHaveLength(0);
+  });
+});
+
+describe("event page: English twin", () => {
+  it("the complete event: website, organiser, fee, category, four dates, three places, English addresses", async () => {
+    const event = await render("event-complete-en", "en");
+    expect(screen.getByRole("heading", { level: 1, name: event.title.en })).toBeTruthy();
+
+    const site = screen.getByRole("link", { name: event.socialMedia.website });
+    expect(site.getAttribute("href")).toBe(event.socialMedia.website);
+    expect(site.getAttribute("target")).toBe("_blank");
+    expect(valueOf("Addmission Fee").textContent).toBe(event.ticketFee);
+    expect(screen.getByText("Event Organiser", { exact: true })).toBeTruthy();
+    expect(screen.getByText("Category", { exact: true })).toBeTruthy();
+
+    const block = screen.getByText("Upcoming dates").parentElement as HTMLElement;
+    expect(block.textContent!.match(/\d{2}\/\d{2}\/\d{4}/g)).toHaveLength(event.dates.length);
+    for (const l of event.locations) {
+      const link = screen.getByRole("link", { name: l.title.en });
+      expect(link.getAttribute("href")).toMatch(new RegExp(`^/en/location/${l.slug.en}/?$`));
+    }
+    expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/en/events")).toBe(true);
+  });
+});

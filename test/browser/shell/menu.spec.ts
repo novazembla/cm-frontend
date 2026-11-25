@@ -1,10 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
-import { declineTracking, MOBILE, PATHS, shellReady, TABLET, TABLET_WIDE, warm } from "./helpers";
+import { declineTracking, PATHS, shellReady, warm } from "./helpers";
 
 // S3 mobile menu (below 1200). English pinned: /en/... and the English names.
-const MENU_BANDS = [...MOBILE, ...TABLET, ...TABLET_WIDE];
+// Browser-only reasons: the menu's real width and the place of its button per band (three looks: the phone toolbar at
+// full width, the tablet header at 80 vw, the wide tablet at 66.66 vw), and focus, keyboard and scroll lock, which
+// run at one band. Opening, closing and the entries are pinned in test/app-shell/mobile-nav.test.tsx.
+const MENU_BANDS = ["@mobile", "@tablet", "@tablet-landscape"];
 
 const inToolbar = (band: BandName) => BANDS[band].width < 720;
 
@@ -46,10 +49,13 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     expect(box.width).toBeLessThanOrEqual(width * share + 1);
   });
 
-  test("S3-3 the close button of the panel closes the menu", async ({ page }, testInfo) => {
-    await openMenuButton(page, testInfo.project.name as BandName).click();
-    await panel(page).getByRole("button", { name: "Close menu" }).click();
-    await expect(panel(page)).toHaveCount(0);
+});
+
+test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"] }, () => {
+  test.beforeEach(async ({ context, page }) => {
+    await declineTracking(context);
+    await page.goto(PATHS.notFoundEn);
+    await shellReady(page);
   });
 
   test("S3-4 Escape closes the menu", async ({ page }, testInfo) => {
@@ -90,16 +96,5 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     await panel(page).getByRole("button", { name: "Close menu" }).click();
     await expect(panel(page)).toHaveCount(0);
     await expect.poll(overflow).not.toBe("hidden");
-  });
-
-  test("S3-8 the open button turns into a close button, and a press on it closes the menu", async ({ page }, testInfo) => {
-    const band = testInfo.project.name as BandName;
-    await openMenuButton(page, band).click();
-    const scope = inToolbar(band) ? page.getByRole("navigation", { name: "toolbar" }) : page.getByRole("banner");
-    const close = scope.getByRole("button", { name: "Close menu" });
-    await expect(close).toHaveAttribute("aria-expanded", "true");
-    await close.click();
-    await expect(panel(page)).toHaveCount(0);
-    await expect(openMenuButton(page, band)).toHaveAttribute("aria-expanded", "false");
   });
 });

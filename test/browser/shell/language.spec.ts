@@ -25,8 +25,10 @@ const PAIRS_EN = [
   { route: "/en/suggest-a-location", label: "suggest a location" },
 ];
 
-test.describe("language switch", { tag: ["@mobile", "@desktop"] }, () => {
-    test.beforeEach(async ({ context }) => declineTracking(context));
+// Browser-only reason: real routing across the stack, once per route pair (the switch keeps the path, changes the locale
+// prefix, and the server renders the other language). One band: the switch is in the header on every band.
+test.describe("language switch", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const { route, label } of PAIRS_DE) {
     test(`S4-1 DE to EN on ${label} (${route}): English locale, same page, English texts`, async ({ page }) => {
@@ -69,10 +71,8 @@ test.describe("language switch", { tag: ["@mobile", "@desktop"] }, () => {
     await expect(page.getByRole("heading", { name: "Suggest an event" })).toBeVisible();
   });
 
-  for (const [from, to, label] of [
-    ["/touren", "/en/tours", "tour list"],
-    ["/ort-vorschlagen", "/en/suggest-a-location", "location form"],
-  ]) {
+  // one case per direction: the form's route pair has the same cause (InlineLanguageButtons)
+  for (const [from, to, label] of [["/touren", "/en/tours", "tour list"]]) {
     test(`[BUG] FE-805 DE to EN on the ${label}: the switch lands on the English route name`, async ({ page }) => {
       await page.goto(from);
       await shellReady(page);
@@ -87,11 +87,4 @@ test.describe("language switch", { tag: ["@mobile", "@desktop"] }, () => {
       await expect(page).toHaveURL(new RegExp(`${from}$`));
     });
   }
-
-  test("S4-5 a fresh load keeps the language of the path: the English page does not fall back to German", async ({ page }) => {
-    await page.goto("/en/tours");
-    await shellReady(page);
-    await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("banner").getByRole("link", { name: /^de$/i })).toBeVisible();
-  });
 });

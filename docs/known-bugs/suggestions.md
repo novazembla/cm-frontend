@@ -98,3 +98,12 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** format the date in the page language.
 - **Where:** `components/forms/DatePicker.tsx › DatePicker`
 - **Proven by:** `test/suggestions/event-form.test.tsx › event dates [BUG] FE-609 shows the date in the format of the page language`
+
+### FE-1201 Picking another day in the calendar leaves the begin and end on the first day
+- **Severity:** medium
+- **Class:** DATETIME
+- **Module:** suggestions
+- **What the code does:** the calendar's pick sets only the row's `date`. `begin` and `end` keep the day the row started with, until the visitor edits a time. A visitor who picks 30 March for an event that starts on the 28th by default sends `date` 30 March and times on 28 March.
+- **What it should do:** move `begin` and `end` to the picked day, with their times.
+- **Where:** `components/modules/suggest-event-dates.tsx › SuggestEventDates`
+- **Proven by:** `test/suggestions/event-dates-pick.test.tsx › event dates: the calendar [BUG] FE-1201 after another day is picked, the begin and end are on that day`

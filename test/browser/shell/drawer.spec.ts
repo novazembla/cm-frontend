@@ -4,6 +4,8 @@ import { BANDS, type BandName } from "../../support/viewport";
 import { declineTracking, PATHS, resizeTo, shellReady, swipe, warm } from "./helpers";
 
 // S7 the drawer (content panel over the map). It is `.motionDragContainer`; it has no role, so it is found by its class.
+// Browser-only reasons: the real layout and the slide animation (the chevron slides the drawer out of the way from
+// 992 px), the resize across the debounced handlers, and the touch gestures below 992 px.
 const drawer = (page: Page) => page.locator(".motionDragContainer");
 const chevron = (page: Page, name: "Hide content" | "Show content") => page.getByRole("button", { name });
 
@@ -21,22 +23,20 @@ async function ready(page: Page, path: string, map: { waitForCanvas(): Promise<v
 test.describe("drawer chevron", { tag: ["@tablet-landscape", "@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("S7-1 the chevron hides the content and shows it again", async ({ page, map }) => {
-    await ready(page, PATHS.notFoundEn, map);
-    const open = await left(page);
-    await chevron(page, "Hide content").click();
-    await expect(chevron(page, "Show content")).toBeVisible();
-    await expect.poll(() => left(page)).toBeLessThan(open - 200);
-    await chevron(page, "Show content").click();
-    await expect(chevron(page, "Hide content")).toBeVisible();
-    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
-  });
-
-  test("S7-2 German: the chevron carries German names", async ({ page, map }) => {
+  test("S7-1 the chevron (German names) hides the content and shows it again", async ({ page, map }) => {
     await ready(page, PATHS.notFoundDe, map);
+    const open = await left(page);
     await page.getByRole("button", { name: "Hauptinhalt ausblenden" }).click();
     await expect(page.getByRole("button", { name: "Hauptinhalt einblenden" })).toBeVisible();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    await page.getByRole("button", { name: "Hauptinhalt einblenden" }).click();
+    await expect(page.getByRole("button", { name: "Hauptinhalt ausblenden" })).toBeVisible();
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
   });
+}); // the chevron is the same on both bands: the next cases run at one band
+
+test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S7-3 a width change brings a hidden drawer back", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
@@ -82,7 +82,7 @@ test.describe("drawer after client-side navigation", { tag: ["@desktop"] }, () =
   });
 });
 
-test.describe("no chevron below 992", { tag: ["@mobile", "@mobile-landscape", "@tablet", "@phablet-landscape"] }, () => {
+test.describe("no chevron below 992", { tag: ["@mobile", "@tablet"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S7-6 there is no chevron button", async ({ page, map }) => {
@@ -91,7 +91,7 @@ test.describe("no chevron below 992", { tag: ["@mobile", "@mobile-landscape", "@
   });
 });
 
-test.describe("drawer by touch", { tag: ["@mobile", "@tablet", "@phablet-landscape"] }, () => {
+test.describe("drawer by touch", { tag: ["@mobile", "@tablet"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S7-7 a tap on the strip outside the drawer closes it; a tap on what is left of it opens it again", async ({ page, map }, testInfo) => {
@@ -114,6 +114,11 @@ test.describe("drawer by touch", { tag: ["@mobile", "@tablet", "@phablet-landsca
     await swipe(page, { x: 40, y: 300 }, { x: 260, y: 300 });
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
   });
+
+});
+
+test.describe("drawer by touch, vertical", { tag: ["@mobile"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S7-9 a vertical swipe does not close the drawer", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);

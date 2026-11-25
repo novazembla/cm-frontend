@@ -13,3 +13,13 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** end every list request's `orderBy` with the unique `id`, so paging is stable.
 - **Where:** `components/modules/locations.tsx › ModuleComponentLocations`, `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/map/order-tiebreak.test.tsx › list requests order by a unique tie-breaker [BUG] FE-110 the location list sorts by title and id, so paging never skips or repeats a location`
+
+## Form fields
+
+### FE-806 The text input field spreads a props object that carries `key`
+- **Severity:** low
+- **Class:** FORM-UI
+- **Module:** map, suggestions
+- **What the code does:** `FieldInput` puts `key: "key-<id>"` into the props object it spreads onto the input (`{...fieldProps}`). React logs an error on every render of a form with such a field ("A props object containing a "key" prop is being spread into JSX"); the page's own load check sees it on the map page, whose filter has such a field.- **What it should do:** keep the key out of the spread props, or pass it directly to the element.
+- **Where:** `components/forms/FieldInput.tsx › FieldInput`
+- **Proven by:** `test/browser/render/shell.spec.ts › render check: console errors of the map page [BUG] FE-806 /karte: the filter inputs spread no key prop into JSX`

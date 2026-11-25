@@ -1,6 +1,6 @@
 # Plan: round `test-rig`
 
-Status: approved by the owner on 2026-11-24; on 2026-11-25 the owner lifted the stop after WP3 (D38). WP0, WP1 (WP1a, WP1b) and WP2 done. The seed is on `staging` (D22 met); WP3 runs as WP3a (tooling), the recording, and WP3b (recorded world), per D32–D37.
+Status: approved by the owner on 2026-11-24; on 2026-11-25 the owner lifted the stop after WP3 (D38). WP0–WP8 done. Replan after WP7 (D40–D46): WP8r triage and render check, then the parallel-execution trial, WPcov (coverage), then WP9–WP12 triaged and run one at a time, WP14, WP13, WP15/16.
 Kind: test
 Branch: `chore/upgrade` (from `staging`; D13)
 Decisions: `planning/test-rig/decisions.md`
@@ -130,6 +130,13 @@ They run one at a time (§7). Each spec states which projects it runs in.
 - **WP12 Forms and embeds** (`test/browser/forms/`, `test/browser/embed/`): both forms end to end against the mock (fill in, upload, submit, success), the layout per band, the embed creators (copy and preview), and the embed pages (`LayoutLight`; a map click opens a new tab).
 - **Kind:** implementing tests. **Changes:** none in production.
 - **Gate per step:** `verify:step` (Q23).
+
+### Replan after WP7 (D40–D46)
+- **WP8r:** triage `test/browser/shell/` (keep / move to jsdom / drop, bands per D41, languages per D42), write `test/browser/render/` with the helper `expectRendered` (D45), and the "Which layer" section of `docs/testing/README.md`. Commit with the runbook edit.
+- **Parallel trial (D43):** its own step, after WP8r.
+- **WPcov (D44):** coverage tooling and baseline, after the trial.
+- **WP9–WP12:** each prepared folder is triaged first (spec and jsdom work, in parallel), then run, gated and committed one at a time; each adds its pages to the render check.
+- Full text: decisions D40–D46.
 
 ### WP13 Visual baselines (outside the gate)
 - `test/browser/visual/*.visual.spec.ts`: one screenshot per page type and band, with the clock and data fixed per Q16. The map uses the flat test style (D12), so pins, clusters, tour paths and controls stay in the screenshot without tile noise. The WP2 idle signal tells the test when to take it. Two screenshots with the real style (map page, Desk and Mob) are masked. Baselines are for this Mac only, under `test/browser/__screenshots__/`. The owner approves the first set (runbook §10).

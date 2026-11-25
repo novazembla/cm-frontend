@@ -263,3 +263,46 @@ Each decision has a kind:
 - **Why:** the owner asked to speed up delivery, with at most five agents (2026-11-25). Page tests still share one port and one `.next` folder.
 - **Who:** owner (the limit and WP8), 2026-11-25; the run order is the orchestrator's.
 - **Kind:** round.
+
+### D40 Test layer: jsdom by default
+- **What:** jsdom covers presence and content of a page, rendered data, texts in both languages, logic, request variables, form validation and payload, upload state with fake timers, and `getStaticProps` / `getServerSideProps` results. A page test needs a browser-only reason, named in its `describe` or a one-line comment: applied styles and layout, breakpoints, visibility and overflow; focus, keyboard, scroll lock, gestures, animations; the real map; real routing across the stack; cookies and storage; the clock across the stack; file pickers, `beforeunload`, new tabs.
+- **Why:** the prepared page tests were 363 tests but 926 runs; the gate would have grown to 30–40 min.
+- **Who:** owner, 2026-11-25 (replan after WP7).
+- **Kind:** rule (tests): `docs/runbook.md` §6 "Choosing the test layer"; `docs/testing/README.md` "Which layer" (WP8r).
+
+### D41 Bands: per band only where the look differs
+- **What:** per-band layout and interaction tests only for the header, the drawer (with the desktop chevron), the homepage, the consent banner, the quick-search overlay and the phone menu. A component that switches once at a width gets one band on each side. Everything else runs at `@desktop`, plus `@mobile` where the code branches on touch or width.
+- **Who:** owner, 2026-11-25.
+- **Kind:** rule (tests), as D40.
+
+### D42 Languages: German per behaviour, English once per route pair
+- **What:** one language per behaviour (German). English gets one test per route pair (address, texts, language switch).
+- **Who:** owner, 2026-11-25.
+- **Kind:** rule (tests), as D40.
+
+### D43 Gate budget and a parallel-execution trial
+- **What:** the page-test part of `verify:step` stays at about 5 min or less. After WP8r, Playwright is tried with 3 and 4 workers and `fullyParallel` against the one `next dev` and mock API, once the mock is checked (or made) free of state shared between tests. The fastest setting that passes `--repeat-each=3` of the whole browser folder with 0 flakes is committed as its own step; if none passes, 1 worker stays and the reason is logged.
+- **Who:** owner, 2026-11-25.
+- **Kind:** process: `docs/runbook.md` §12.
+
+### D44 Coverage, as in cm-monorepo (step WPcov)
+- **What:** `@vitest/coverage-v8` at the vitest version, `npm run test:coverage`, reports in `test-results/<id>/coverage/`, `scripts/test/coverage-report.mjs` ported from the monorepo (read with `git show`, no checkout there), `docs/testing/coverage-exclusions.md`. Not in the gate; runs alone. Defaults until the owner answers: no target yet, baseline first (Q52); jsdom only (Q53).
+- **Who:** owner, 2026-11-25.
+- **Kind:** process: `docs/runbook.md` §4 step 7, §12.
+
+### D45 Render check per page type and band
+- **What:** `test/browser/render/` holds one page test per page type, at each band where its look differs (at least `@mobile` and `@desktop`): no console or hydration error and no failed request, visible landmarks with a real size inside the viewport, no horizontal overflow, and a few computed styles taken from the theme. Route twins once per pair, in English. `test:visual` (WP13) stays the screenshot layer outside the gate; every UI, styling or rendering library upgrade runs it and the owner reviews changed screenshots.
+- **Why:** owner: jsdom tests the DOM tree, not the applied styling.
+- **Who:** owner, 2026-11-25.
+- **Kind:** rule (tests): `docs/runbook.md` §6 and §11.
+
+### D46 WP8 stays committed; WP8r follows on top
+- **What:** WP8 (7ae691e) was committed before the replan arrived. WP8r triages it as a follow-up commit; no revert, no amend.
+- **Who:** orchestrator, confirmed with the forked session; owner said "please continue", 2026-11-25.
+- **Kind:** round.
+
+### D47 No Next.js test mode (`experimental.testProxy`) for parallel page tests
+- **What:** the parallel trial (D43) uses public APIs only. The mock keeps the `world` scenario for the whole run; smoke tests run in their own serial project after the parallel group. Per-test state the browser can carry (map style, unmatched requests caused by the browser) is keyed by a test id in a cookie or header. Unmatched server-side requests go into one run-level list that fails the run and names the request. If the trial still flakes, the gate stays at one worker with the triaged test set.
+- **Why:** `testProxy` has been experimental since Next.js 13.4.16 (2023), is not in the official docs, has no stated plan to become stable, and regressed in a 16.3 minor release; this round's upgrade work moves Next.js towards 16. It would also need a seam in `next.config.js`.
+- **Who:** owner raised it and had it researched, 2026-11-25; decided by the orchestrator in the chat.
+- **Kind:** round.

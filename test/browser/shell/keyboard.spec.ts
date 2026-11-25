@@ -1,7 +1,8 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, PATHS, shellReady } from "./helpers";
 
-// S9 skip link and keyboard path through the header (desktop: the header carries the navigation).
+// S9 skip link and keyboard path through the header (desktop: the header carries the navigation). Browser-only reason:
+// the real Tab order and the skip link's visibility on focus. Its German name is pinned in test/app-shell/error-pages.test.tsx.
 test.describe("skip link and keyboard path", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context, page }) => {
     await declineTracking(context);
@@ -22,12 +23,6 @@ test.describe("skip link and keyboard path", { tag: ["@desktop"] }, () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#content$/);
     await expect(page.getByRole("main")).toBeVisible();
-  });
-
-  test("S9-3 German: the skip link has its German name", async ({ page }) => {
-    await page.goto(PATHS.notFoundDe);
-    await shellReady(page);
-    await expect(page.getByRole("link", { name: "Zum Inhalt springen" })).toHaveAttribute("href", "#content");
   });
 
   test("S9-4 after the skip link the path runs through the logo, the navigation and the language link", async ({ page }) => {

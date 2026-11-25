@@ -65,6 +65,7 @@ A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a
 | `playwright.config.ts` | one project per band, selected by tag; starts the mock API and `next dev` with every setting the app reads set explicitly, so `.env*` values never take effect |
 | `test/mock-api/` | the mock GraphQL API on 4580 (plain `node:http`), its scenarios, the operation-key rule and the preflight |
 | `test/browser/fixtures/` | the `test` of page specs: network guard, mock, map and clock helpers |
+| `test/browser/render/` | the render check of every page type and band: `expectRendered` (`expect-rendered.ts`, documented in its header) and one spec per module; a step that adds pages adds them here |
 | `test/browser/smoke/` | smoke tests of the rig (they run on the `smoke` scenario) |
 | `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
 | `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the `next dev` process: the pinned clock and the server-side network guard |
@@ -82,6 +83,17 @@ New tests go into a folder per module name (`test/<module>/`, module names in bu
 - **Environment:** `vi.stubEnv(name, value)` per test; the setup removes it afterwards. Never read the real `.env*` files.
 - **Dates:** `npm test` and `test:all` run with `TZ=Europe/Berlin`; set it yourself for a direct `npx vitest` run of date tests.
 - **Viewport:** `setViewport("desktop")` (a band name from `test/support/viewport.ts`) changes the window size and notifies `matchMedia` listeners; the default band is `mobile`. Pointer type follows the band (touch or mouse). `detect-it` is mocked per test with `vi.mock`, as in the existing tests that need it.
+
+## Which layer
+
+The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
+
+- **jsdom by default:** presence and content of a page, how data is rendered, texts in both languages, logic (dates, ranges, filters, URL and code strings), the request variables sent to the API, form validation and the submitted payload, upload state with fake timers, and the results of `getStaticProps` / `getServerSideProps`.
+- **Page test only with a browser-only reason**, named in the `describe` or in a one-line comment: real layout, breakpoints, visibility and overflow; focus, keyboard, scroll lock, pointer and touch gestures, animations; the real map (WebGL); real routing across the stack (client-side navigation, server rendering, not-found, each route pair once); cookies and storage; the clock across the stack; file pickers, `beforeunload` and new tabs.
+- **Bands:** a per-band test only for what looks different per band (header, drawer with its chevron, homepage, consent banner, quick-search overlay, phone menu). A component that switches once at a width gets one band on each side. Everything else runs at `@desktop`, plus `@mobile` only where the code branches on touch or width.
+- **Languages:** one language per behaviour (German, the default); the other language gets one test per route pair (address, texts, language switch), not a copy of every case.
+- **Render check:** every page type has one test in `test/browser/render/` per band where its look differs (at least `@mobile` and `@desktop`). It loads the page once and checks: no console error and no hydration warning, no failed request, visible landmarks with a size inside the viewport, no horizontal overflow, and a few computed styles whose expected values come from the theme. It is what notices a broken styling system when the content tests live in jsdom. `test:visual` is its screenshot counterpart outside the gate.
+- **No duplicates:** a page test that a jsdom test already pins is not written; a `[BUG]` test lives in one layer only.
 
 ## Writing a page test
 

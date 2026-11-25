@@ -56,6 +56,10 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | `hard-coded-route-name` | A link uses one language's route name on the other language's page | `pages/index.tsx`, `components/modules/page.tsx` | Pick the route name per locale |
 | `submit-ignores-upload` | `onSubmit` ignores the active-upload counter, so a form can be sent while an image is still uploading | `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Return early, or disable submit, while uploads are running |
 | `nav-page-without-seed` | A page the navigation or the footer links to does not exist in the seed data, so the link opens the not-found page | `config/index.ts` (`appConfigMainNav`, `appConfigFooterNav`), the seed in the monorepo | Add the pages to the seed, or drop the links |
+| `event-key-split-on-dash` | `clear()` rebuilds the `map.off` arguments by splitting the event key on `-`, so a layer whose name has a dash is never unsubscribed | `services/MapViewClustered.ts`, `services/MapViewUnclustered.ts` | Store type, layer and handler instead of a joined key |
+| `card-index-from-places` | The card number indexes the list of places, which skips cards without a place, so the map pans to the wrong place | `pages/index.tsx` (carousel and page scroll) | Look the place up by card, not by index |
+| `count-zero-singular` | The result line takes the singular text for a count of 0 | `components/modules/locations.tsx`, `components/modules/events.tsx` | Use the plural for 0 (i18next `count`) |
+| `embed-src-without-locale` | The address of an embed is built as `<site>/embed/…` without the page's locale prefix, so an embed made in English shows the German page | `components/modules/locationEmbedCodeSearch.tsx`, `components/modules/locationEmbedCodeSelect.tsx`, `components/modules/toursEmbedCode.tsx` | Build the address from the page's locale (`/en` prefix for English) |
 | `order-without-tiebreaker` | A list request orders by non-unique keys only, so paging can skip or repeat an item | `components/modules/locations.tsx`, `components/modules/events.tsx` | End `orderBy` with `id` |
 
 ## Decided as intended, not bugs

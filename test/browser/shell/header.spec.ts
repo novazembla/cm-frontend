@@ -1,36 +1,17 @@
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
-import { declineTracking, DESKTOP, MOBILE, PATHS, shellReady, TABLET, TABLET_WIDE, warm } from "./helpers";
+import { declineTracking, PATHS, shellReady, warm } from "./helpers";
 
 // S1 header, S2 toolbar, S8 footer. Texts are asserted in the pinned locale: English through /en, German by default.
-const NAV_DE = [
-  { name: /^Karte$/i, href: "/karte" },
-  { name: /^Veranstaltungen$/i, href: "/veranstaltungen" },
-  { name: /^Touren$/i, href: "/touren" },
-  { name: /^Inhalte vorschlagen$/i, href: "/seite/inhalte-vorschlagen" },
-  { name: /^Über die Karte$/i, href: "/seite/ueber-die-kulturkarte" },
-];
-// the events entry has no English path: it is hidden in English (constitution, route twins)
-const NAV_EN = [
-  { name: /^Map$/i, href: "/en/map" },
-  { name: /^Tours$/i, href: "/en/tours" },
-  { name: /^Suggest a location$/i, href: "/en/suggest-a-location" },
-  { name: /^About the Map$/i, href: "/en/page/about-the-culture-map" },
-];
 
-test.describe("header per band", { tag: [...MOBILE, ...TABLET, ...TABLET_WIDE, ...DESKTOP] }, () => {
+// Browser-only reason: the header has five looks by width (the real layout and breakpoints): the phone toolbar, the
+// tablet header with menu and search buttons, the wide tablet with the menu button only, the inline navigation, and
+// the inline navigation from 1360 px. The entries and their paths are pinned in test/app-shell/header.test.tsx, the
+// logo link and the footer entries in test/app-shell/footer.test.tsx.
+test.describe("header per band", { tag: ["@mobile", "@tablet", "@tablet-landscape", "@desktop", "@desktop-l"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("S1-1 the logo links to the home page of the language", async ({ page }) => {
-    await page.goto(PATHS.notFoundEn);
-    await shellReady(page);
-    await expect(page.getByRole("banner").getByRole("link", { name: /CULTURE MAP\s+Lichtenberg/ })).toHaveAttribute("href", /\/en\/?$/);
-    await page.goto(PATHS.notFoundDe);
-    await shellReady(page);
-    await expect(page.getByRole("banner").getByRole("link", { name: /KULTURKARTE\s+Lichtenberg/ })).toHaveAttribute("href", /\/$/);
-  });
-
-  test("S1-2 the header offers the controls of its band and no others", async ({ page }, testInfo) => {
+  test("S1-2 the header offers the controls of its band and no others, and the language link", async ({ page }, testInfo) => {
     const band = testInfo.project.name as BandName;
     const { width } = BANDS[band];
     await page.goto(PATHS.notFoundEn);
@@ -46,41 +27,13 @@ test.describe("header per band", { tag: [...MOBILE, ...TABLET, ...TABLET_WIDE, .
     await expect(menuButton).toHaveCount(width >= 720 && width < 1200 ? 1 : 0);
     await expect(searchButton).toHaveCount(width >= 720 && width < 992 ? 1 : 0);
     await expect(toolbar).toHaveCount(width < 720 ? 1 : 0);
-  });
-
-  test("S1-3 the language link is in the header on every band", async ({ page }) => {
-    await page.goto(PATHS.notFoundEn);
-    await shellReady(page);
-    await expect(page.getByRole("banner").getByRole("link", { name: /^de$/i })).toBeVisible();
+    await expect(header.getByRole("link", { name: /^de$/i })).toBeVisible();
   });
 });
 
-test.describe("inline navigation", { tag: DESKTOP }, () => {
+// Browser-only reason: real client-side navigation across the stack.
+test.describe("inline navigation", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
-
-  test("S1-4 German: every entry of the main navigation, in order, with its path", async ({ page }) => {
-    await page.goto(PATHS.notFoundDe);
-    await shellReady(page);
-    const links = page.getByRole("banner").getByRole("navigation", { name: "Hauptnavigation" }).getByRole("link");
-    await expect(links).toHaveCount(NAV_DE.length);
-    for (let i = 0; i < NAV_DE.length; i++) {
-      const entry = NAV_DE[i];
-      await expect(links.nth(i)).toHaveAccessibleName(entry.name);
-      await expect(links.nth(i)).toHaveAttribute("href", entry.href);
-    }
-  });
-
-  test("S1-5 English: the entry without an English path is hidden", async ({ page }) => {
-    await page.goto(PATHS.notFoundEn);
-    await shellReady(page);
-    const links = page.getByRole("banner").getByRole("navigation", { name: "primary navigation" }).getByRole("link");
-    await expect(links).toHaveCount(NAV_EN.length);
-    for (let i = 0; i < NAV_EN.length; i++) {
-      const entry = NAV_EN[i];
-      await expect(links.nth(i)).toHaveAccessibleName(entry.name);
-      await expect(links.nth(i)).toHaveAttribute("href", entry.href);
-    }
-  });
 
   test("S1-6 a click on an entry goes to its page and the entry is marked active", async ({ page, request }) => {
     await warm(request, "/touren");
@@ -105,7 +58,8 @@ test.describe("navigation width limit", { tag: ["@desktop", "@desktop-l"] }, () 
   });
 });
 
-test.describe("bottom toolbar", { tag: MOBILE }, () => {
+// Browser-only reason: the toolbar sits on the bottom edge of the real viewport; the buttons navigate for real.
+test.describe("bottom toolbar", { tag: ["@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S2-1 English: menu, search and suggest buttons, and the suggest button goes to the form", async ({ page, request }) => {
@@ -138,26 +92,9 @@ test.describe("bottom toolbar", { tag: MOBILE }, () => {
   });
 });
 
-test.describe("footer", { tag: ["@mobile", "@mobile-landscape", "@desktop"] }, () => {
+// Browser-only reason: real scrolling. The footer entries are pinned in test/app-shell/footer.test.tsx.
+test.describe("footer", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
-
-  test("S8-1 German: the footer lists the main and the footer entries that have a German path", async ({ page }) => {
-    await page.goto(PATHS.notFoundDe);
-    await shellReady(page);
-    const links = page.getByRole("contentinfo").getByRole("navigation", { name: "Weitere Inhalte" }).getByRole("link");
-    // 5 main entries + the footer entries of config/index.ts (usage, accessibility, embed, imprint, ...): paths, not names
-    await expect(links.first()).toHaveAttribute("href", "/karte");
-    await expect(links.filter({ hasText: /^Impressum$/ })).toHaveAttribute("href", "/seite/impressum");
-    await expect(links.filter({ hasText: /^Veranstaltungen$/ })).toHaveCount(1);
-  });
-
-  test("S8-2 English: the footer hides the entries without an English path", async ({ page }) => {
-    await page.goto(PATHS.notFoundEn);
-    await shellReady(page);
-    const nav = page.getByRole("contentinfo").getByRole("navigation", { name: "secondary navigation" });
-    await expect(nav.getByRole("link", { name: "Imprint" })).toHaveAttribute("href", "/en/page/imprint");
-    await expect(nav.getByRole("link", { name: /Veranstaltungen/ })).toHaveCount(0);
-  });
 
   test("S8-3 back to top scrolls the page to its top", async ({ page }) => {
     await page.goto(PATHS.toursEn);
@@ -170,7 +107,8 @@ test.describe("footer", { tag: ["@mobile", "@mobile-landscape", "@desktop"] }, (
   });
 });
 
-test.describe("footer clearance", { tag: MOBILE }, () => {
+// Browser-only reason: layout, the footer must clear the fixed toolbar.
+test.describe("footer clearance", { tag: ["@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   test("S8-4 at the end of the page the last footer link is not covered by the toolbar", async ({ page }) => {

@@ -80,7 +80,7 @@ Rules:
    - Each step: runs its targets red (`npm run test:bugs -- --wp WPn`), does the work, runs its targeted checks (§7), handles bugs (§8, §9), gets lint and `tsc` clean, reports. The orchestrator then accepts it (§14).
    - A step that needs an owner decision waits; its question goes into `work/<round>-questions.md`. Independent steps go on.
 6. **Bug-list step:** cross-step proofs, pattern rows, `security-view`, `check-bugs --final`.
-7. **Verification** (one agent, alone, checks only): `npm run verify:step` once; test rounds: `test:browser` and `test:visual` where the plan asks, each twice; `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
+7. **Verification** (one agent, alone, checks only): `npm run verify:step` once; test rounds: `test:browser` and `test:visual` where the plan asks, each twice; `test:coverage` once, with its summary and lowest files in the handover; `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
 8. **Open points → owner → follow-up steps** inside this round, before the handover. Any change after verification needs a new verification.
 9. **Handover** (`planning/<round>/handover.md`, from `docs/templates/handover.md`). Security first.
 10. **Close** (§15), once the owner has accepted the handover.
@@ -118,6 +118,14 @@ After each phase: update the scratchpad, log decisions, report to the owner in p
 - One shared `work/<round>/_common.md` per round (contract, bug rules, the agent rules of §7, run rules, report format) and one short brief per step: owned paths, ID block, pre-assigned IDs, existing entries, leads to probe.
 - **Check every path in a brief with `ls` or `grep`.**
 - Name the existing tests of the same area, so agents copy their setup and do not duplicate them.
+- **Choosing the test layer** (every brief that writes tests repeats it):
+  - **jsdom by default:** presence and content of a page, how data is rendered, texts in both languages, logic (dates, ranges, filters, URL and code strings), the request variables sent to the API, form validation and payload, upload state with fake timers, and the results of `getStaticProps` / `getServerSideProps`.
+  - **Page test (Playwright), only with a browser-only reason**, named in the `describe` or a one-line comment: applied styles and layout, breakpoints, visibility and overflow; focus, keyboard, scroll lock, pointer and touch gestures, animations; the real map (WebGL); real routing across the stack (client-side navigation, server rendering, not-found, each route pair once); cookies and storage; the clock across the stack; file pickers, `beforeunload` and new tabs.
+  - **Render check:** every page type has one page test per band where its look differs, at least phone and desktop. It checks no console or hydration error, visible landmarks with a real size inside the viewport, no horizontal overflow, and a few computed styles taken from the theme. A component or styling upgrade that breaks rendering then fails the gate, even where the content tests live in jsdom.
+  - **Bands:** per-band tests only for the components that look different per band (e.g. the header, the drawer, the homepage, the consent banner, the quick-search overlay, the phone menu). A component that switches once at a width gets one band on each side of the switch. Everything else runs at one band (`@desktop`), plus `@mobile` only where the code branches on touch or width.
+  - **Languages:** one language per behaviour (German, the default). The other language gets one test per route pair (address, texts, language switch), not a copy of every case.
+  - **No duplicates:** a page test that a jsdom test already pins is not written. A `[BUG]` test lives in one layer only.
+  - **Budget:** the page-test part of `verify:step` stays at about five minutes. A step whose page tests break the budget is triaged (keep, move to jsdom, drop) before it is gated.
 - **Upgrade steps** also get: the IDs the step closes with their Proven-by tests (`check-bugs --only <IDs>`) and **What it should do**; the **Keeps** tests; the sentence "behaviour outside the listed IDs stays unchanged; a normal test that fails is a regression of this step, not a new bug"; for dependency steps the exact versions, the upgrade guides and the plan's breaking-change list.
 - **Run ids, scopes and ID blocks:** each step gets its own run id (`CM_TEST_RUN_ID=<round>-wpN`), its scope in `bug-scopes.mjs` and an ID block (`block(n)`: `FE-n01…n19`, `SEC-n01…n19`, the next free n above the highest ID in use). The owner approves the blocks with the plan.
 - A **"lead to probe, report only"** checks a suspicion without committing to a test.
@@ -205,13 +213,15 @@ Everything in this table is logged in the step's report and the handover's revie
 
 - **Contract:** the constitution's "Contract with the API". A step that adds, changes or removes a GraphQL document, or changes which reads carry the preview token, is a contract change: owner decision, planned with the monorepo, deployed together. Check from the monorepo with `node scripts/test/record-frontend-documents.mjs --check` (read-only on this repo).
 - **Versions:** exact pinned versions for what a round adds. Read the upgrade guide of every major the step crosses; list each breaking change in the plan step with how it is handled.
+- **Rendering libraries:** a step that upgrades a UI, styling or rendering library (component library, CSS-in-JS, animation, Next.js, React, the map library, fonts) also runs `test:visual`. The owner looks at every changed screenshot before the step is accepted.
 - **Majors per step: the blast radius decides.** Small (few call sites, behaviour pinned by tests): straight to the target major. Large (Next.js, React, Chakra, Apollo, the map library, routing or i18n): write the missing tests first, then stop at an intermediate major or split by area. A multi-major step that fails its gate is split, not retried blindly.
 - **Installs** (`npm install`) run alone; the lockfile changes only in that step. Check the lockfile diff for production packages the step did not plan to move (a dev tool's peer range can pull a production dependency up). After a dependency, build or toolchain change, `npm run build`, alone.
 - **Removing dependencies:** with the last use, in the same step.
 
 ## 12. Running things in parallel, flakiness
 
-- **One long run at a time:** `verify`, `verify:step`, `test:all`, `test:browser`, `test:visual`, `test:e2e` and `build` run alone; nobody runs `npm run dev` during page tests. At most three working agents at a time.
+- **Parallel page tests:** Playwright runs several workers against one `next dev` and one mock API only if the mock keeps no state shared between tests, and only if the whole browser folder passes `--repeat-each=3` with no flake at that worker count. Otherwise it runs with one worker. The worker count is set in `playwright.config.ts` and changed as its own step.
+- **One long run at a time:** `verify`, `verify:step`, `test:all`, `test:browser`, `test:visual`, `test:e2e`, `test:coverage` and `build` run alone; nobody runs `npm run dev` during page tests. At most three working agents at a time.
 - **Shell calls are capped at 10 minutes:** long commands run in the background with a log under `work/`; wait for each to finish before starting the next.
 - **`npm run build` contacts the API** named in the environment (pages are rendered at build time). It is not part of `verify`; it runs only where the plan says so, against a development API, never production unless the owner says so.
 - **Flakiness:** a flake is never retried into green. Every non-assertion failure that does not reproduce goes into `docs/testing/flaky-tests.md` (`FLAKE-n`), written by the orchestrator.
@@ -275,3 +285,4 @@ Carried over from the monorepo's rounds; add this repo's own lessons here.
 - **Review every behaviour-changing step.**
 - **Give agents facts and questions, not hypotheses.**
 - **Brief accuracy beats brief length.**
+- **Give page-test briefs a layer and band rule.** Without one, agents tag every test for every band and both languages, and the gate grows to many times its useful size.
