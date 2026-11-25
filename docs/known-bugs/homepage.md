@@ -15,6 +15,15 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/homepage/home.test.tsx › home page: the mission statement [BUG] FE-719 the link leads to the page under its language's route name (seite, not page)`
 - **Also:** FE-718
 
+### FE-1107 The arrow of the mission statement is a link inside a link
+- **Severity:** low
+- **Class:** A11Y
+- **Module:** homepage
+- **What the code does:** the arrow next to the mission statement wraps a plain anchor in `next/link` with `passHref`. `next/link` renders an anchor of its own, so the page holds an anchor inside an anchor, which HTML forbids. `next dev` logs a DOM nesting warning on every load of `/` and `/en`; assistive technology and the keyboard meet two links for one arrow.
+- **What it should do:** render one anchor (give the link styles to the anchor `next/link` renders, or let `next/link` carry them).
+- **Where:** `pages/index.tsx › Home`
+- **Proven by:** `test/browser/render/content.spec.ts › render check: anchors of the home page [BUG] FE-1107 the mission statement's arrow is one link, not a link inside a link`
+
 ## Highlight cards and the map
 
 ### FE-1101 The carousel pans the map to the wrong place, or to none, after an event without a venue
