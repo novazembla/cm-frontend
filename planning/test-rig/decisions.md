@@ -374,3 +374,15 @@ Each decision has a kind:
   The mock gets stateless failure triggers (reserved slugs or variables that always answer 500, a GraphQL error or a dropped connection), so the tests run in parallel without overrides. Wrong behaviour found becomes `[BUG]` tests and entries.
 - **Who:** owner, 2026-11-25.
 - **Kind:** round.
+
+### D59 WPerr and WP9–WP12 phase 2 run in parallel
+- **What:** the working agents of WPerr, WP9, WP10 and WP11 work at the same time (WP12 when a slot frees), each in its own folders and with its own ID block. Playwright runs one at a time behind a lock directory (`mkdir` as the atomic take, `rmdir` as the release); the orchestrator's gates and holds for other sessions take the same lock. Gates and commits stay one step at a time, in the order the steps finish.
+- **Why:** the owner asked to parallelize. Only the ports 4501/4580 are shared; the production build depends on app code, which no step changes.
+- **Who:** owner request, orchestrator decision, 2026-11-25.
+- **Kind:** round.
+
+### D60 The map test probe gets `jumpTo`
+- **What:** `window.cmMapProbe` (only with `NEXT_PUBLIC_TEST_HOOKS`, frozen) gains one method, `jumpTo(lng, lat, zoom)`, which calls `map.jumpTo`. Page tests set the camera exactly and find a pin by its id instead of dragging the map until some pin is free. `docs/architecture.md` describes the probe as able to set the camera for tests. A jsdom test in `test/app-shell/map-test-hook.test.ts` pins the method.
+- **Why:** where the map starts varies (initial fit, a render delay), so drag-based helpers landed on different pins; 18 of 43 map tests failed even at 1 worker. WP12's embed tests have the same need.
+- **Who:** owner (Q57, A), 2026-11-25.
+- **Kind:** seam.

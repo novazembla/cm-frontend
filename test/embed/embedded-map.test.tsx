@@ -102,9 +102,14 @@ describe("embedded map: the filter segment", () => {
     await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
   });
 
-  it("an empty ids list (what the creator sends before a choice) asks for the id 0 only", async () => {
+  it("[BUG] FE-1206 an empty ids list asks the API for no location: no request, or an id list that is empty", async () => {
+    calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }) });
     await render("ids=");
-    expect(await askedWhere()).toEqual({ AND: [{ id: { in: 0 } }] });
+    const where = await askedWhereOrNone();
+    if (where !== null) expect(where).toEqual({ AND: [{ id: { in: [] } }] });
+    // either way the map shows no place: not the whole map
+    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
+    expect(callsTo("setCurrentViewData").filter(([data]) => data === undefined)).toEqual([]);
   });
 
   it("[BUG] FE-717 the accessibility filter of the search is applied (tacc)", async () => {
