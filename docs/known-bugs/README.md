@@ -43,6 +43,8 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 
 | Pattern | What goes wrong | Code (every copy) | Generic fix |
 |---|---|---|---|
+| `title-id-clash` | The page heading and the form's title input share `id="title"`, so the input's label points at the heading | `components/ui/PageTitle.tsx`, `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Give the input or the heading a unique id |
+| `submit-ignores-upload` | `onSubmit` ignores the active-upload counter, so a form can be sent while an image is still uploading | `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Return early, or disable submit, while uploads are running |
 
 ## Decided as intended, not bugs
 
