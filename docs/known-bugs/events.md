@@ -1,0 +1,80 @@
+# Known bugs: events
+
+Rules: `docs/known-bugs/README.md`.
+
+## Event filter
+
+### FE-504 A keyword with `&` (or `+`, `%`, `#`) does not survive the address bar
+- **Severity:** medium
+- **Class:** ROUTING
+- **Module:** events
+- **Pattern:** `search-term-in-url`
+- **What the code does:** same as the location filter: the keyword is written raw into the address (`/veranstaltungen/s=a&b`) and reads back as `a`.
+- **What it should do:** the address of a filter reads back as the same filter.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-filter.test.tsx › event filter: the URL follows the filter [BUG] FE-504 a keyword with & survives the trip through the address bar`
+- **Also:** FE-501
+
+### FE-505 The event filter sends the keyword untrimmed
+- **Severity:** low
+- **Class:** DATA
+- **Module:** events
+- **Pattern:** `keyword-untrimmed`
+- **What the code does:** the length check and the address use the trimmed keyword, the `fullText` clause the raw one.
+- **What it should do:** send the trimmed keyword.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-filter.test.tsx › event filter: where sent to the API [BUG] FE-505 the keyword is sent trimmed, as the address bar shows it`
+- **Also:** FE-502
+
+### FE-506 A link with `tacc` does not open the accessibility panel
+- **Severity:** low
+- **Class:** A11Y
+- **Module:** events
+- **Pattern:** `accordion-index-fixed`
+- **What the code does:** the panels to open are chosen by fixed numbers (range 0, keyword 1, event type 2); the accessibility panel (3) is never opened, so a filtered accessibility term sits in a closed panel.
+- **What it should do:** open the panel of every filtered field.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-filter.test.tsx › event filter: accordion [BUG] FE-506 a link with 'tacc' opens the accessibility panel`
+- **Also:** FE-503
+
+### FE-507 "Reset all filters" keeps the accessibility filter
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** the reset button resets the form with a misspelt key (`accessibilty`), so the accessibility selection stays: the list stays filtered and the request still carries the accessibility clause.
+- **What it should do:** clear the accessibility selection with the rest.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-filter.test.tsx › event filter: reset [BUG] FE-507 clears the accessibility filter as well`
+
+## Date ranges
+
+### FE-508 "Upcoming weekend" on a Saturday or Sunday jumps to the next weekend
+- **Severity:** medium
+- **Class:** DATETIME
+- **Module:** events
+- **What the code does:** on Saturday the range is next Saturday to next Monday, on Sunday it is next Saturday to the Monday after; the weekend that is running is not offered.
+- **What it should do:** on Saturday and Sunday the range covers the running weekend (it includes today and ends Monday 00:00). Owner to confirm the intended reading of "upcoming".
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges away from a clock change (March 4 to 10, 2030: Monday to Sunday) [BUG] FE-508 weekend on a Saturday and a Sunday is the weekend that is running`
+
+### FE-512 Day windows are built from 24-hour steps and drift by an hour across a clock change
+- **Severity:** low
+- **Class:** DATETIME
+- **Module:** events
+- **Pattern:** `day-by-milliseconds`
+- **What the code does:** "tomorrow", "weekend", "7 days", "own date" and "today" add `ONE_DAY` milliseconds to midnight. When a clock change lies inside the window, the end lands at 01:00 (spring) or 23:00 of the day before (autumn) instead of midnight: events of the first hour after the window are listed, or the last hour of the day is missing.
+- **What it should do:** every window ends at a local midnight (calendar-day arithmetic, not 24-hour steps).
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-512 every window ends at a local midnight, also when a clock change lies inside it`
+- **Also:** FE-513
+
+### FE-513 The 100-day look-ahead window drifts by an hour across a clock change
+- **Severity:** low
+- **Class:** DATETIME
+- **Module:** events
+- **Pattern:** `day-by-milliseconds`
+- **What the code does:** the look-ahead (`eventLookAheadDays`) is today's midnight plus that many 24-hour steps; from March 28 it ends 01:00 instead of 00:00 on July 6.
+- **What it should do:** end at a local midnight.
+- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
+- **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change`
+- **Also:** FE-512

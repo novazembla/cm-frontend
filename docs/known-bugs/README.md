@@ -44,6 +44,10 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | Pattern | What goes wrong | Code (every copy) | Generic fix |
 |---|---|---|---|
 | `title-id-clash` | The page heading and the form's title input share `id="title"`, so the input's label points at the heading | `components/ui/PageTitle.tsx`, `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Give the input or the heading a unique id |
+| `search-term-in-url` | The keyword goes raw into the address or the pushed route, so `&`, `+`, `%` and `#` break the round trip | `components/modules/locations.tsx`, `components/modules/events.tsx`, `components/app/QuickSearchForm.tsx` | Encode once, and decode the same way on read |
+| `keyword-untrimmed` | The length check uses the trimmed keyword, the request the raw one | `components/modules/locations.tsx`, `components/modules/events.tsx`, `components/app/QuickSearchForm.tsx` | Trim once where the keyword is read |
+| `accordion-index-fixed` | Filter panels are opened by hard-coded indices, which shift when a panel is absent | `components/modules/locations.tsx`, `components/modules/events.tsx` | Open panels by id |
+| `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx` | Add calendar days (`setDate(getDate() + n)`) |
 | `submit-ignores-upload` | `onSubmit` ignores the active-upload counter, so a form can be sent while an image is still uploading | `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Return early, or disable submit, while uploads are running |
 
 ## Decided as intended, not bugs
