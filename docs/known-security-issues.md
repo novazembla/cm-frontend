@@ -17,7 +17,11 @@ None.
 
 ## High
 
-None.
+### SEC-701 Address, contact and links of a location are inserted as HTML
+- **Bug entry:** FE-709
+- **Attacker can:** whoever can put a value into these fields (an editor in the admin app, or a visitor whose suggestion is approved unchanged) runs script on every visit of that location page: stored cross-site scripting, with the visitor's session and data in reach. Precondition: write access to a location, or a suggestion that an editor accepts. Whether the API strips markup is a question for the monorepo. **Fix:** escape the values (or render elements), and allow only `http` and `https` addresses for the links.
+- **Test:** 1 failing `[BUG] FE-709` test in `test/locations/location-detail.test.tsx` (1)
+- **Fix:** intended behaviour: show every value as text (escape it, or build the elements), and put links only into `href` as a value.
 
 ---
 

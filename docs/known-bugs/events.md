@@ -77,4 +77,50 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** end at a local midnight.
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change`
-- **Also:** FE-512
+- **Also:** FE-512, FE-706
+
+## Event detail
+
+### FE-712 The canonical address of an event is a tour address
+- **Severity:** medium
+- **Class:** SEO
+- **Module:** events
+- **Pattern:** `canonical-tour-prefix`
+- **What the code does:** the canonical link is `<site>/tour/<event slug>` (`/en/tour/…` in English), an address that is no event page.
+- **What it should do:** point at the page's own address: `/veranstaltung/<slug>` in German, `/en/event/<slug>` in English.
+- **Where:** `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:** `test/locations/event-detail.test.tsx › event detail page [BUG] FE-712 the canonical address is the event's own page, not a tour page`
+- **Also:** FE-707
+
+### FE-713 A term that the settings do not know takes the whole event page down
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **Pattern:** `taxonomy-reduce-undefined`
+- **What the code does:** the same grouping `reduce` as on the location page returns nothing for a term that is not in the settings, and the next step throws a `TypeError`: the page does not render.
+- **What it should do:** skip the unknown term and show the others.
+- **Where:** `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:** `test/locations/event-detail.test.tsx › event detail page [BUG] FE-713 a term that the settings do not know does not take the whole page down`
+- **Also:** FE-708
+
+### FE-714 External links of an event carry `rel="no-referral no-follow"`
+- **Severity:** low
+- **Class:** PRIVACY
+- **Module:** events
+- **Pattern:** `rel-no-referral`
+- **What the code does:** the event's website links open in a new tab with `rel="no-referral no-follow"`; neither is a link type, so the browser sends the referrer and search engines follow the link.
+- **What it should do:** `rel="noopener noreferrer nofollow"`.
+- **Where:** `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:** `test/locations/event-detail.test.tsx › event detail page [BUG] FE-714 external links give no referrer (rel carries a valid noreferrer)`
+- **Also:** FE-710
+
+### FE-715 A hero image without credits still gets a "Photo:" line on the event page
+- **Severity:** low
+- **Class:** DATA
+- **Module:** events
+- **Pattern:** `credits-compared-to-string`
+- **What the code does:** the line shows unless `credits !== ""`; credits are a translated value or `null`, so "Photo:" shows with nothing after it.
+- **What it should do:** show the line only when the image has credits.
+- **Where:** `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:** `test/locations/event-detail.test.tsx › event detail page: the photo credit [BUG] FE-715 a hero image without credits shows no credit line`
+- **Also:** FE-711

@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { waitFor } from "@testing-library/react";
+import { createTestRouter, renderApp } from "../support/renderApp";
+import SearchFilter from "~/pages/embed/search/[filter]";
+import SearchIndex from "~/pages/embed/search/index";
+import { world } from "../fixtures/world";
+import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import { callsTo, mapCalls } from "../pages/mapRecorder";
+
+vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+
+// The embedded map without its layout: what its filter segment asks the API for, and what it tells the map.
+const Filter = (props: any) => <SearchFilter {...props} />;
+const Index = (props: any) => <SearchIndex {...props} />;
+
+let calls: GqlCall[];
+
+const render = (filter: string) =>
+  renderApp({
+    Component: Filter,
+    locale: "de",
+    pageProps: { frontendSettings: world.settings, filter },
+    router: createTestRouter("de", { asPath: `/embed/search/${filter}` }),
+  });
+
+/** The `where` sent for the id lookup, once the page has asked. */
+const askedWhere = async () => {
+  await waitFor(() => expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+  return callsOf(calls, "locationsIds")[0].variables.where;
+};
+const termsIn = (ids: number[]) => ({ terms: { some: { id: { in: ids } } } });
+const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" } });
+
+beforeEach(async () => {
+  mapCalls.length = 0;
+  await resetApolloCache();
+  calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [3, 5] } }) });
+});
+
+describe("embedded map: the filter segment", () => {
+  it("no filter shows every location and asks the API for nothing", async () => {
+    await render("");
+    await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
+    expect(callsOf(calls, "locationsIds")).toHaveLength(0);
+    expect(callsTo("setView")).toEqual([["clustered"]]);
+    expect(callsTo("setCurrentViewData")).toEqual([[undefined, true]]);
+  });
+
+  it("the page without any filter segment behaves the same", async () => {
+    await renderApp({
+      Component: Index,
+      locale: "de",
+      pageProps: { frontendSettings: world.settings, filter: "" },
+    });
+    await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
+    expect(callsOf(calls, "locationsIds")).toHaveLength(0);
+  });
+
+  it("cluster=0 draws the unclustered view", async () => {
+    await render("cluster=0");
+    await waitFor(() => expect(callsTo("setView")).toEqual([["unclustered"]]));
+  });
+
+  it("a keyword of three characters asks for a full-text match", async () => {
+    await render("s=kunst");
+    expect(await askedWhere()).toEqual({ AND: [fullText("kunst")] });
+  });
+
+  it("a keyword of two characters is ignored", async () => {
+    await render("s=ku");
+    await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
+    expect(callsOf(calls, "locationsIds")).toHaveLength(0);
+  });
+
+  it("terms of the three taxonomies match any of them by default", async () => {
+    await render("toi=1,2&too=17&ta=12");
+    expect(await askedWhere()).toEqual({ AND: [{ OR: [termsIn([1, 2, 17, 12])] }] });
+  });
+
+  it("and=1 asks for every term, one condition each", async () => {
+    await render("toi=1,2&ta=12&and=1");
+    expect(await askedWhere()).toEqual({
+      AND: [{ AND: [termsIn([1]), termsIn([2]), termsIn([12])] }],
+    });
+  });
+
+  it("ids list the locations to show", async () => {
+    await render("ids=3,5");
+    expect(await askedWhere()).toEqual({ AND: [{ id: { in: [3, 5] } }] });
+  });
+
+  it("the ids the API returns are what the map shows, fitted to their bounds", async () => {
+    await render("ids=3,5");
+    await waitFor(() => expect(callsTo("setFilteredViewData").length).toBe(1));
+    expect(callsTo("setFilteredViewData")[0]).toEqual([["loc-3", "loc-5"]]);
+    expect(callsTo("fitToCurrentViewBounds").length).toBeGreaterThan(0);
+  });
+
+  it("an answer without ids shows an empty map", async () => {
+    calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }) });
+    await render("s=zzzzzz");
+    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
+  });
+
+  it("an empty ids list (what the creator sends before a choice) asks for the id 0 only", async () => {
+    await render("ids=");
+    expect(await askedWhere()).toEqual({ AND: [{ id: { in: 0 } }] });
+  });
+
+  it("[BUG] FE-717 the accessibility filter of the search is applied (tacc)", async () => {
+    await render("tacc=43,44");
+    const where = JSON.stringify(await askedWhereOrNone());
+    expect(where).toContain("43");
+  });
+});
+
+async function askedWhereOrNone() {
+  await waitFor(() => expect(callsTo("renderCurrentView").length + callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+  return callsOf(calls, "locationsIds")[0]?.variables.where ?? null;
+}
