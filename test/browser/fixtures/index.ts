@@ -14,7 +14,7 @@ export const DEFAULT_BANDS = ["@mobile", "@mobile-landscape", "@phablet-landscap
 export type ConsoleEntry = { type: string; text: string };
 
 type Options = {
-  /** The mock API scenario; the smoke scenario until the recorded world exists. */
+  /** The mock API scenario; the recorded world unless a spec asks for another. */
   scenario: string;
   /** "flat": no tiles; "real": the style of the cm-map container. */
   mapStyle: "flat" | "real";
@@ -31,7 +31,7 @@ type Fixtures = {
 };
 
 export const test = base.extend<Options & Fixtures>({
-  scenario: ["smoke", { option: true }],
+  scenario: ["world", { option: true }],
   mapStyle: ["flat", { option: true }],
   clock: ["flowing", { option: true }],
 

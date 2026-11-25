@@ -5,6 +5,8 @@ import { expect, test } from "../fixtures";
 
 const preload = resolve(__dirname, "../net-guard-preload.cjs");
 
+test.use({ scenario: "smoke" });
+
 test.describe("network guard", { tag: ["@desktop"] }, () => {
   test("a request to a non-loopback host is aborted and reported", async ({ page, guard }) => {
     await page.setContent("<!doctype html><title>guard</title>");

@@ -49,6 +49,8 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | `accordion-index-fixed` | Filter panels are opened by hard-coded indices, which shift when a panel is absent | `components/modules/locations.tsx`, `components/modules/events.tsx` | Open panels by id |
 | `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx` | Add calendar days (`setDate(getDate() + n)`) |
 | `submit-ignores-upload` | `onSubmit` ignores the active-upload counter, so a form can be sent while an image is still uploading | `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Return early, or disable submit, while uploads are running |
+| `nav-page-without-seed` | A page the navigation or the footer links to does not exist in the seed data, so the link opens the not-found page | `config/index.ts` (`appConfigMainNav`, `appConfigFooterNav`), the seed in the monorepo | Add the pages to the seed, or drop the links |
+| `order-without-tiebreaker` | A list request orders by non-unique keys only, so paging can skip or repeat an item | `components/modules/locations.tsx`, `components/modules/events.tsx` | End `orderBy` with `id` |
 
 ## Decided as intended, not bugs
 

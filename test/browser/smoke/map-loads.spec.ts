@@ -1,6 +1,8 @@
 import { MAP_ORIGIN } from "../fixtures/ports";
 import { expect, test } from "../fixtures";
 
+test.use({ scenario: "smoke" });
+
 test.describe("real map", { tag: ["@mobile", "@desktop"] }, () => {
   test.use({ mapStyle: "real" });
 

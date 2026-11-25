@@ -1,0 +1,96 @@
+# Known bugs: content pages
+
+Rules: `docs/known-bugs/README.md`.
+
+## Pages linked from the navigation
+
+### FE-101 The German navigation links to `/seite/inhalte-vorschlagen`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation links to `/seite/inhalte-vorschlagen`. The page `inhalte-vorschlagen` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigMainNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-101 /seite/inhalte-vorschlagen exists and shows a title`
+
+### FE-102 The German navigation links to `/seite/ueber-die-kulturkarte`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation links to `/seite/ueber-die-kulturkarte`. The page `ueber-die-kulturkarte` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigMainNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-102 /seite/ueber-die-kulturkarte exists and shows a title`
+
+### FE-103 The German navigation or footer links to `/seite/barrierefreiheit`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/seite/barrierefreiheit`. The page `barrierefreiheit` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-103 /seite/barrierefreiheit exists and shows a title`
+
+### FE-104 The German navigation or footer links to `/seite/orte-einbinden`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/seite/orte-einbinden`. The page `orte-einbinden` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-104 /seite/orte-einbinden exists and shows a title`
+
+### FE-105 The German navigation or footer links to `/seite/datenschutzinformation`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/seite/datenschutzinformation`. The page `datenschutzinformation` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-105 /seite/datenschutzinformation exists and shows a title`
+
+### FE-106 The English navigation links to `/en/page/about-the-culture-map`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation links to `/en/page/about-the-culture-map`. The page `about-the-culture-map` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigMainNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-106 /en/page/about-the-culture-map exists and shows a title`
+
+### FE-107 The English navigation or footer links to `/en/page/usage-guidance`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/en/page/usage-guidance`. The page `usage-guidance` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-107 /en/page/usage-guidance exists and shows a title`
+
+### FE-108 The English navigation or footer links to `/en/page/accessibility-information`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/en/page/accessibility-information`. The page `accessibility-information` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-108 /en/page/accessibility-information exists and shows a title`
+
+### FE-109 The English navigation or footer links to `/en/page/embed-locations`, which has no page
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** pages
+- **Pattern:** `nav-page-without-seed`
+- **What the code does:** the navigation or footer links to `/en/page/embed-locations`. The page `embed-locations` does not exist in the seed data of the API, so the link opens the "page not found" page.
+- **What it should do:** the linked page exists and shows its title.
+- **Where:** `config/index.ts › appConfigFooterNav`, and the seed data in the monorepo
+- **Proven by:** `test/browser/world/missing-pages.spec.ts › pages linked from the navigation [BUG] FE-109 /en/page/embed-locations exists and shows a title`
+

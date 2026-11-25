@@ -59,6 +59,20 @@ export function normalizeCsvSlugs(value, knownMap = {}) {
   return { value: next, map, problems };
 }
 
+// ---------------------------------------------------------------- unordered lists
+
+/**
+ * The API returns a tour stop's images in no fixed order (seen: [126,127] and [127,126] on two runs of the same
+ * seed), so they are sorted by id to keep re-recordings identical.
+ */
+export function sortUnorderedImages(value) {
+  return mapValues(value, (v, path) =>
+    Array.isArray(v) && /tourStops\[\d+\]\.images$/.test(path) && v.every((x) => isObject(x) && typeof x.id === "number")
+      ? [...v].sort((a, b) => a.id - b.id)
+      : v,
+  );
+}
+
 // ---------------------------------------------------------------- images
 
 /** The original image URL of an image meta, if it has one. */
@@ -193,6 +207,55 @@ export function scanTextDates(value, day, range = 400) {
     if (typeof v !== "string" || ISO_INSTANT.test(v)) return;
     for (const m of v.matchAll(/\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b/g)) if (near(+m[3], +m[2], +m[1])) problems.push(`${path}: date in text ${m[0]}`);
     for (const m of v.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) if (near(+m[1], +m[2], +m[3])) problems.push(`${path}: date in text ${m[0]}`);
+  });
+  return problems;
+}
+
+/**
+ * Ordered list answers whose sort keys tie although the request has no unique tie-breaker (`id` in `orderBy`):
+ * the API may return such items in either order, and paging over them may skip or repeat one.
+ * @param {Record<string, Array<{ label?: string, variables?: any, data?: any }>>} files entries per operation key
+ * @returns {string[]} one line per tie group
+ */
+export function findTies(files) {
+  const out = [];
+  const valueOf = (item, key) => {
+    const m = /^(\w+)_(de|en)$/.exec(key);
+    return m ? item?.[m[1]]?.[m[2]] : item?.[key];
+  };
+  for (const [key, entries] of Object.entries(files)) {
+    for (const entry of entries) {
+      const orderBy = entry.variables?.orderBy;
+      if (!Array.isArray(orderBy) || !orderBy.length) continue;
+      const sortKeys = orderBy.flatMap((o) => Object.keys(o));
+      if (sortKeys.includes("id")) continue;
+      for (const container of Object.values(entry.data ?? {})) {
+        if (!container || typeof container !== "object" || Array.isArray(container)) continue;
+        for (const list of Object.values(container)) {
+          if (!Array.isArray(list)) continue;
+          const groups = new Map();
+          for (const item of list) {
+            const values = sortKeys.map((k) => valueOf(item, k));
+            if (values.some((v) => v === undefined)) continue;
+            const id = JSON.stringify(values);
+            groups.set(id, (groups.get(id) ?? 0) + 1);
+          }
+          for (const [id, n] of groups) if (n > 1) out.push(`${key} › ${entry.label}: ${n} items share ${sortKeys.join(", ")} = ${id}`);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** ISO instants within one day of `atMs` (the real clock at the start of the run): a leak of the real clock into a fixture. */
+export function findRealClockLeaks(value, atMs = Date.now()) {
+  const problems = [];
+  const day = 24 * 60 * 60 * 1000;
+  walkValues(value, (v, path) => {
+    if (typeof v === "string" && ISO_INSTANT.test(v) && Math.abs(Date.parse(v) - atMs) <= day) {
+      problems.push(`${path}: ${v} is within a day of the real clock`);
+    }
   });
   return problems;
 }

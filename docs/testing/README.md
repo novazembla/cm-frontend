@@ -58,12 +58,15 @@ A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a
 | `test/setup.ts` | `matchMedia` from the band helper (default band `mobile`); `fetch` replaced by one that throws, so a test that would reach the network fails; cleanup and un-stubbing after each test |
 | `test/support/viewport.ts` | the viewport bands (shared with the Playwright projects) and the jsdom `matchMedia` and `setViewport` helper. Its test is `test/app-shell/viewport-helper.test.ts` (the directory of the app-shell tests) |
 | `test/support/renderApp.tsx` | `renderApp({ Component, locale, pageProps, router })` renders a page inside the real `pages/_app.tsx` with real translations from `public/locales`, the settings fixture and a stand-in router; `createTestRouter(locale, overrides)` |
-| `test/fixtures/` | data the API would send (`frontendSettings.ts`) |
+| `test/fixtures/` | data the API would send: `frontendSettings.ts` re-exports the recorded settings |
+| `test/fixtures/world/` | the recorded world: `record-set.mjs` (what to record), `recorded/*.json` (the seed API's answers per operation key and variables), `images/` (one source image per photo), `manual/` (answers written by hand: mutations, image status, sitemaps), `lookup.mjs`, `index.ts` (typed loader for jsdom tests: `world.answer`, `world.settings`, `world.byTitle`) |
+| `scripts/test/record-world.mjs`, `check-fixtures.mjs` | the recorder and the fixture check (see "Recording the world") |
 | `test/smoke/`, `test/server-routes/`, `test/scripts/` | the app shell mounts; `pages/api/*` handlers called with a fake request and response; self-checks of `scripts/test/` |
 | `playwright.config.ts` | one project per band, selected by tag; starts the mock API and `next dev` with every setting the app reads set explicitly, so `.env*` values never take effect |
 | `test/mock-api/` | the mock GraphQL API on 4580 (plain `node:http`), its scenarios, the operation-key rule and the preflight |
 | `test/browser/fixtures/` | the `test` of page specs: network guard, mock, map and clock helpers |
-| `test/browser/smoke/` | smoke tests of the rig |
+| `test/browser/smoke/` | smoke tests of the rig (they run on the `smoke` scenario) |
+| `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
 | `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the `next dev` process: the pinned clock and the server-side network guard |
 | `test/browser/__screenshots__/` | baselines of the visual tests |
 | `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
@@ -83,7 +86,8 @@ New tests go into a folder per module name (`test/<module>/`, module names in bu
 ## Writing a page test
 
 - Import `test` and `expect` from `test/browser/fixtures` (not from `@playwright/test`) and tag the bands the test runs in: `test.describe("…", { tag: ["@mobile", "@desktop"] }, …)`. `DEFAULT_BANDS` lists the usual set. A project runs only the tests that carry its tag.
-- `test.use({ scenario, mapStyle, clock })` sets the mock scenario, the map style and the clock mode.
+- `test.use({ scenario, mapStyle, clock })` sets the mock scenario, the map style and the clock mode. The default scenario is `world` (the recorded seed data); `smoke` is the small hand-made scenario of the rig's own smoke tests.
+- Check that content is present, and at most its title, not the content itself, unless rendering that content is the subject of the test. The seed data changes; a test that copies its texts breaks with every re-recording.
 - Screenshots (`npm run test:visual`) are compared with baselines in `test/browser/__screenshots__/`. The owner approves the first set of baselines and every changed baseline; an agent never updates one (`--update-snapshots` is not used).
 - Change what the mock answers with `mock.override(key, spec)`; for order, hold an answer and `mock.release(key)` it, instead of waiting. `mock.requests(...)` and `mock.waitForRequest(...)` read what the app sent. A request the mock has no answer for fails the test at teardown.
 - Guards and routes use `route.fallback()` only, never `route.continue()` or `route.abort()` in a test, so the network guard keeps seeing every request.
@@ -92,11 +96,21 @@ New tests go into a folder per module name (`test/<module>/`, module names in bu
 - Errors and retries: provoke an API error with `mock.override`. The app's Apollo `RetryLink` (`services/apolloClient.ts`) makes at most 3 attempts in total per operation, with a delay that starts at 500 ms, grows exponentially up to 20 s and carries jitter. It retries a network error and an HTTP error status except 400, 403 and 404. GraphQL `errors` in a 200 answer are not retried. The delays are plain timers, so they run under every clock mode, including `fixed`; with the flowing clock, `page.clock.runFor` skips them. Count the requests the mock saw rather than assume one.
 - Selectors: role and accessible name, then label, then visible text with a pinned locale, then a stable `id` or `name`.
 
+## Recording the world
+
+`test/fixtures/world/recorded/` holds what the seed API answered for every query the app sends, on the pinned day. It is recorded from `staging` of the monorepo in a separate worktree. The recorder refuses the main checkout (it needs a linked worktree) and a worktree with uncommitted changes, so the default `../cm-monorepo` works only if that directory is a linked worktree.
+
+
+- One-time setup (owner): `git -C <monorepo> worktree add --detach <dir> staging`, then `npm ci`, `npm run package:core:build` and `npm run package:api:db:generate` in `<dir>`.
+- Record: `node scripts/test/record-world.mjs --monorepo <dir>`. The monorepo directory is a setting: `--monorepo`, else `CM_MONOREPO_DIR`, else `../cm-monorepo`. The recorder also refuses unless HEAD is the commit of `staging` and port 4599 is free, starts `e2e:serve-api` on the pinned clock, reaches only `127.0.0.1:4599` and stops it afterwards. `--plan` prints the record set without a network; `--check` records again and compares. `--attach` (an API you started yourself) writes only with `--out`, because the commit of that API is unknown. A run writes into a temporary folder and swaps it in after every answer has been validated; a list answer with ties in its sort keys is reported as a warning and listed in `_meta.json`.
+- Review the diff like a snapshot change. `node scripts/test/check-fixtures.mjs --strict` (also a Vitest file in the gate) checks every GraphQL document of the app against the recording.
+- A page test that hits variables nobody recorded fails with "no recorded answer for variables ...". Add them to `record-set.mjs` with a label and record again; exact variables are replayed, so every new filter combination needs a record.
+
 ## Limits
 
 - jsdom has no WebGL, no real layout and no scrolling, and renders nothing through Next.js itself; `getStaticProps` and `getStaticPaths` can be called as functions with a stubbed Apollo answer. Such checks are page tests.
 - `MapContextProvider` keeps one map object per module load: within a test file, every test after the first gets the router and translations of the first render inside the map object. Tests that depend on the map object's language or route go into their own file.
-- The settings fixture is minimal (no taxonomies); pages that need taxonomies or terms need a richer fixture.
+- The settings fixture is the recorded settings answer of the seed (real taxonomies and texts); a test that needs other settings builds them from it.
 - Tests do not check the GraphQL documents against the API's schema; the monorepo's contract test does that (constitution, "Contract with the API").
 
 Page-test limits:

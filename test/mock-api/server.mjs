@@ -10,7 +10,7 @@ import { scenarios } from "./scenarios/index.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const IMAGES_DIR = join(here, "..", "fixtures", "world", "images");
 const MAP_CONTAINER = "http://127.0.0.1:4590";
-const DEFAULT_SCENARIO = "smoke";
+const DEFAULT_SCENARIO = "world";
 
 const argPort = process.argv.indexOf("--port");
 const port = argPort > -1 ? Number(process.argv[argPort + 1]) : 4580;

@@ -1,6 +1,8 @@
 import { expect, test } from "../fixtures";
 import { POINT_LAYER } from "../fixtures/map";
 
+test.use({ scenario: "smoke" });
+
 test.describe("map probe", { tag: ["@mobile", "@desktop"] }, () => {
   test("the map reaches idle, and the probe answers about zoom, position and layers", async ({ page, map }) => {
     await page.goto("/karte");

@@ -3,7 +3,7 @@
   "pin": "2030-03-28T10:37:00+01:00",
   "dateMode": "preload",
   "shiftDays": 0,
-  "recordSet": "3bd8e04a09f6ec62ee41b553f7ec594e6609bd369afd8989c4ff41abb69a0c74",
+  "recordSet": "65bb9b49c721d72e07d2f3af4d57e9714c6c3e79d21c2920ccfd7d68b880f4a2",
   "documents": {
     "frontendSettings": "ac0682e9ceed65a2c92ae19a9451860ca679ade0dbf4fc797110d582c60883c6",
     "homepage+frontendSettings": "e52ce86648e3247fa2ea1b0a9cb4c5ba9927bda31ea574c119ecde09200154c5",
@@ -18,6 +18,18 @@
     "locations:embedSearch": "dd32f4ef692632a1ba830d6a5e37d1fe78ff6112acedc607949ae7d5ce0f070b",
     "quickSearch": "844b65161eee3659019c86bc0b438f1d7045f79c7f6cbde3b33005ea681faeef"
   },
+  "ties": [
+    "events › events, first load (de): 2 items share firstEventDate, title_de = [\"2030-03-27T23:00:00.000Z\",\"Workshop I Gewaltfreie Kommunikation\"]",
+    "events › events, first load (de): 2 items share firstEventDate, title_de = [\"2030-03-28T23:00:00.000Z\",\"Workshop I Schreib- und Sprechworkshop für Erwachsene\"]",
+    "events › events, first load (de) page 1: 2 items share firstEventDate, title_de = [\"2030-04-10T22:00:00.000Z\",\"Workshop I Manga-Kurs\"]",
+    "events › events, first load (en): 2 items share firstEventDate, title_en = [\"2030-03-27T23:00:00.000Z\",\"Workshop I Gewaltfreie Kommunikation\"]",
+    "events › events, first load (en): 2 items share firstEventDate, title_en = [\"2030-03-28T23:00:00.000Z\",\"Workshop I Schreib- und Sprechworkshop für Erwachsene\"]",
+    "events › events, first load (en) page 1: 2 items share firstEventDate, title_en = [\"2030-04-10T22:00:00.000Z\",\"Workshop I Manga-Kurs\"]",
+    "events › events, keyword Lichtenberg: 2 items share firstEventDate = [\"2030-03-27T23:00:00.000Z\"]",
+    "events › events, keyword Lichtenberg: 2 items share firstEventDate = [\"2030-03-28T23:00:00.000Z\"]",
+    "events › events, keyword Lichtenberg: 3 items share firstEventDate = [\"2030-03-29T23:00:00.000Z\"]",
+    "events › events, keyword Lichtenberg: 2 items share firstEventDate = [\"2030-03-31T22:00:00.000Z\"]"
+  ],
   "images": [
     "01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
     "02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",

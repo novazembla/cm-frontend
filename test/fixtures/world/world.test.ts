@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { addTypenameToDocument, print } from "@apollo/client/utilities";
 import { gql } from "@apollo/client";
 import { checkFixtures } from "../../../scripts/test/check-fixtures.mjs";
@@ -12,7 +12,7 @@ import { buildPlan, parseArgs, request, resolveMonorepo } from "../../../scripts
 import { extractDocuments, sha256, validateAnswer } from "./documents.mjs";
 import { canonical, createLookup } from "./lookup.mjs";
 import {
-  berlinDay, daysBetween, findVolatile, originalUrlOf, normalizeCsvSlugs, rewriteImages, scanTextDates, shiftIso, shiftValue, slugify,
+  berlinDay, daysBetween, findRealClockLeaks, findTies, findVolatile, originalUrlOf, normalizeCsvSlugs, rewriteImages, scanTextDates, shiftIso, shiftValue, slugify,
 } from "./normalize.mjs";
 import { EXPECTED_KEYS, MANUAL_KEYS, buildIntents, eventsVariables, readNavPageSlugs, readPin } from "./record-set.mjs";
 import { world } from "./index";
@@ -227,33 +227,77 @@ describe("the record set and the recorder (offline)", () => {
     expect(run.stdout).toContain("/geojson");
   });
 
+  it("lists ordered answers whose sort keys tie without an id tie-breaker", () => {
+    const entry = (orderBy: unknown[]) => ({
+      label: "l",
+      variables: { orderBy },
+      data: { events: { totalCount: 3, events: [{ title: { de: "A" } }, { title: { de: "A" } }, { title: { de: "B" } }] } },
+    });
+    expect(findTies({ events: [entry([{ title_de: "asc" }])] })).toHaveLength(1);
+    expect(findTies({ events: [entry([{ title_de: "asc" }, { id: "asc" }])] })).toEqual([]);
+  });
+
+  it("finds an instant within a day of the real clock, and nothing on the pinned day", () => {
+    const now = Date.parse("2026-11-25T12:00:00Z");
+    expect(findRealClockLeaks({ a: "2026-11-25T20:00:00.000Z" }, now)).toHaveLength(1);
+    expect(findRealClockLeaks({ a: "2030-03-28T09:37:00.000Z" }, now)).toEqual([]);
+  });
+
   describe("refusals before anything starts", () => {
     const git = (dir: string, ...args: string[]) =>
       spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-C", dir, ...args], { encoding: "utf8" });
     const record = (dir: string) => spawnSync(process.execPath, [recorder, "--monorepo", dir], { encoding: "utf8", env: nodeEnv() });
+    const cleanup: string[] = [];
+    afterEach(() => {
+      for (const d of cleanup.splice(0)) rmSync(d, { recursive: true, force: true });
+    });
 
-    it("refuses a checkout whose HEAD is not the commit of staging, and one that is no monorepo", () => {
+    /** A main checkout on `staging` with one commit, and a detached linked worktree of it. */
+    const makeRepo = () => {
+      const main = mkdtempSync(join(tmpdir(), "cm-record-test-"));
+      const worktree = join(mkdtempSync(join(tmpdir(), "cm-record-test-wt-")), "wt");
+      cleanup.push(main, join(worktree, ".."));
+      git(main, "init", "-q", "-b", "staging");
+      writeFileSync(join(main, "package.json"), "{}");
+      git(main, "add", ".");
+      git(main, "commit", "-q", "-m", "one");
+      git(main, "worktree", "add", "-q", "--detach", worktree, "staging");
+      return { main, worktree };
+    };
+
+    it("refuses a directory that is no monorepo", () => {
       const dir = mkdtempSync(join(tmpdir(), "cm-record-test-"));
-      try {
-        expect(record(dir).stderr).toContain("is not a monorepo checkout");
-        git(dir, "init", "-q", "-b", "staging");
-        writeFileSync(join(dir, "package.json"), "{}");
-        git(dir, "add", ".");
-        git(dir, "commit", "-q", "-m", "one");
-        git(dir, "checkout", "-q", "--detach");
-        writeFileSync(join(dir, "other.txt"), "x");
-        git(dir, "add", ".");
-        git(dir, "commit", "-q", "-m", "two");
-        const run = record(dir);
-        expect(run.status).toBe(1);
-        expect(run.stderr).toContain("HEAD is not the commit of staging");
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
+      cleanup.push(dir);
+      expect(record(dir).stderr).toContain("is not a monorepo checkout");
+    });
+
+    it("refuses the main checkout, even on staging", () => {
+      const { main } = makeRepo();
+      const run = record(main);
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("main checkout");
+    });
+
+    it("refuses a worktree with uncommitted changes", () => {
+      const { worktree } = makeRepo();
+      writeFileSync(join(worktree, "stray.txt"), "x");
+      const run = record(worktree);
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("uncommitted changes");
+    });
+
+    it("refuses a worktree whose HEAD is not the commit of staging", () => {
+      const { worktree } = makeRepo();
+      writeFileSync(join(worktree, "other.txt"), "x");
+      git(worktree, "add", ".");
+      git(worktree, "commit", "-q", "-m", "two");
+      const run = record(worktree);
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("HEAD is not the commit of staging");
     });
 
     it("refuses when 127.0.0.1:4599 is busy", async () => {
-      const dir = mkdtempSync(join(tmpdir(), "cm-record-test-"));
+      const { worktree } = makeRepo();
       const blocker = net.createServer();
       // when another process holds the port already, it is busy all the same
       await new Promise<void>((done) => {
@@ -261,12 +305,8 @@ describe("the record set and the recorder (offline)", () => {
         blocker.listen(4599, "127.0.0.1", () => done());
       });
       try {
-        git(dir, "init", "-q", "-b", "staging");
-        writeFileSync(join(dir, "package.json"), "{}");
-        git(dir, "add", ".");
-        git(dir, "commit", "-q", "-m", "one");
         const run = await new Promise<{ status: number | null; stderr: string }>((done) => {
-          const child = require("node:child_process").spawn(process.execPath, [recorder, "--monorepo", dir], { env: nodeEnv() });
+          const child = require("node:child_process").spawn(process.execPath, [recorder, "--monorepo", worktree], { env: nodeEnv() });
           let stderr = "";
           child.stderr.on("data", (c: Buffer) => (stderr += c));
           child.on("close", (status: number | null) => done({ status, stderr }));
@@ -275,7 +315,6 @@ describe("the record set and the recorder (offline)", () => {
         expect(run.stderr).toContain("127.0.0.1:4599 is busy");
       } finally {
         if (blocker.listening) await new Promise((done) => blocker.close(done));
-        rmSync(dir, { recursive: true, force: true });
       }
     });
   });

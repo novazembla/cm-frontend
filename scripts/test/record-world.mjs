@@ -6,22 +6,22 @@
 //   node scripts/test/record-world.mjs --check [--monorepo <dir>]    record into test-results/record-world-check/ and diff
 //
 // The monorepo directory: --monorepo, else CM_MONOREPO_DIR, else ../cm-monorepo (a setting, never a fixed path).
-// The recorder refuses unless that checkout's HEAD is the commit of `staging` (--allow-commit <sha> overrides),
+// The recorder refuses the main checkout (it runs only from a separate worktree) and a dirty tree, and unless that checkout's HEAD is the commit of `staging` (--allow-commit <sha> overrides),
 // and unless 127.0.0.1:4599 is free (with --attach: unless an API already answers there).
 // It starts `npm run e2e:serve-api` with an offset clock that starts at the pin (scripts/test/record-clock-preload.cjs),
 // so nothing has to be shifted (--date-mode shift is the fallback), and it reaches only http://127.0.0.1:4599.
 // It sends no mutation and does not log in.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { FRONTEND_ROOT, extractDocuments } from "../../test/fixtures/world/documents.mjs";
+import { FRONTEND_ROOT, extractDocuments, validateAnswer } from "../../test/fixtures/world/documents.mjs";
 import { WORLD_DIR, fileOfKey } from "../../test/fixtures/world/files.mjs";
 import {
-  API_ORIGIN, CSV_SLUG, berlinDay, collectImageMetas, originalUrlOf, daysBetween, findVolatile, normalizeCsvSlugs, rewriteImages, scanTextDates, shiftValue, slugify,
+  API_ORIGIN, CSV_SLUG, berlinDay, collectImageMetas, originalUrlOf, daysBetween, findRealClockLeaks, findTies, findVolatile, normalizeCsvSlugs, rewriteImages, sortUnorderedImages, scanTextDates, shiftValue, slugify,
 } from "../../test/fixtures/world/normalize.mjs";
 import { EXPECTED_KEYS, GEOJSON_PATH, LANGS, MANUAL_KEYS, PAGE_SIZE_DISCOVERY, buildIntents, readPin, recordSetHash } from "../../test/fixtures/world/record-set.mjs";
 
@@ -154,6 +154,10 @@ function git(dir, ...args) {
 
 function checkMonorepo(dir, allowCommit) {
   if (!existsSync(join(dir, "package.json"))) throw new Error(`${dir} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR`);
+  if (resolve(dir, git(dir, "rev-parse", "--git-dir")) === resolve(dir, git(dir, "rev-parse", "--git-common-dir"))) {
+    throw new Error(`${dir} is the main checkout of the monorepo; the recorder runs only from a separate worktree (D32): git worktree add --detach <dir> staging`);
+  }
+  if (git(dir, "status", "--porcelain")) throw new Error(`${dir} has uncommitted changes; record only from a clean worktree`);
   const head = git(dir, "rev-parse", "HEAD");
   const staging = git(dir, "rev-parse", "staging");
   console.log(`monorepo ${dir}\n  HEAD    ${head}\n  staging ${staging}`);
@@ -182,7 +186,7 @@ function apiEnv(args, pin, realStart) {
 function startApi(dir, env, logFile) {
   mkdirSync(dirname(logFile), { recursive: true });
   const chunks = [];
-  const child = spawn("npm", ["run", "e2e:serve-api"], { cwd: dir, env, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn("npm", ["run", "e2e:serve-api"], { cwd: dir, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   const log = (c) => chunks.push(c);
   child.stdout.on("data", log);
   child.stderr.on("data", log);
@@ -199,14 +203,27 @@ function startApi(dir, env, logFile) {
   return { child, ready, flush };
 }
 
+/** Signals the whole process group: npm, serve-api and its children go together. */
+function signalGroup(child, signal) {
+  try {
+    process.kill(-child.pid, signal);
+  } catch {
+    try {
+      child.kill(signal);
+    } catch {
+      /* already gone */
+    }
+  }
+}
+
 async function stopApi(api) {
-  if (!api?.child || api.child.exitCode !== null) return;
+  if (!api?.child || api.child.exitCode !== null || api.child.signalCode !== null) return;
   const exited = new Promise((r) => api.child.once("exit", r));
-  api.child.kill("SIGTERM");
+  signalGroup(api.child, "SIGTERM");
   const timeout = new Promise((r) => setTimeout(() => r("timeout"), 20000));
   if ((await Promise.race([exited, timeout])) === "timeout") {
     console.error("serve-api did not stop within 20 s; sending SIGKILL (a container may be left running)");
-    api.child.kill("SIGKILL");
+    signalGroup(api.child, "SIGKILL");
   }
   api.flush();
 }
@@ -313,6 +330,7 @@ function resolveIntents(intents, found, csvMap, ctx) {
     }
     if (rec) requests.push({ key: i.key, label: i.label, sent: { slug }, stored: { slug } });
     else {
+      if (!i.by.expectNotFound) throw new Error(`${i.by.kind} "${i.by.title ?? i.label}": no such record in the seed (mark the intent expectNotFound if it is meant to be missing)`);
       const guess = `${slugify(i.by.title ?? i.label)}-${i.lang}`;
       missing.push(`${i.by.kind} "${i.by.title ?? i.label}" (${i.lang}): recorded as not found under "${guess}"`);
       requests.push({ key: i.key, label: `${i.label} [not in seed]`, sent: { slug: guess }, stored: { slug: guess } });
@@ -338,6 +356,9 @@ async function main(args) {
     throw new Error(args.attach ? `--attach: nothing answers on 127.0.0.1:${API_PORT}` : `127.0.0.1:${API_PORT} is busy (another serve-api?); stop it first`);
   }
 
+  if (args.attach && !args.out && !args.check) {
+    throw new Error("--attach does not know the commit of the API it records from, so it may not write test/fixtures/world/; pass --out <dir>");
+  }
   const outDir = resolve(args.out ?? (args.check ? join(FRONTEND_ROOT, "test-results/record-world-check") : WORLD_DIR));
   const realStart = Date.now();
   const { documents } = extractDocuments();
@@ -345,7 +366,9 @@ async function main(args) {
 
   let api = null;
   const stop = async () => stopApi(api);
-  process.once("SIGINT", async () => (await stop(), process.exit(130)));
+  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129]]) {
+    process.once(signal, async () => (await stop(), process.exit(code)));
+  }
   try {
     if (!args.attach) {
       api = startApi(monorepo, apiEnv(args, pin, realStart), join(FRONTEND_ROOT, "test-results/record-world/serve-api.log"));
@@ -416,11 +439,11 @@ async function main(args) {
     };
 
     const finalise = (entry, payload) => {
-      let data = shiftValue(payload.data, shiftDays);
+      let data = sortUnorderedImages(shiftValue(payload.data, shiftDays));
       let errors = payload.errors;
       const csv = normalizeCsvSlugs({ data, errors }, csvMap);
       const images = rewriteImages(csv.value, { fileOf: (meta) => fileByUrl.get(originalUrlOf(meta)) });
-      const problems = [...csv.problems, ...images.problems, ...findVolatile(images.value)];
+      const problems = [...csv.problems, ...images.problems, ...findVolatile(images.value), ...findRealClockLeaks(images.value, realStart)];
       if (shiftDays) problems.push(...scanTextDates(images.value, recordDay));
       if (problems.length) throw new Error(`${entry.label}:\n  ${problems.join("\n  ")}`);
       for (const p of images.photos) allPhotos.add(p);
@@ -471,25 +494,38 @@ async function main(args) {
       throw new Error("midnight passed during the run; record again");
     }
 
+    // validate everything first: no file is written until every answer fits its document
+    const answerProblems = [];
+    for (const key of EXPECTED_KEYS) {
+      for (const entry of files[key] ?? []) {
+        if (entry.status !== undefined && entry.status !== 200) continue;
+        for (const p of validateAnswer(docs.get(key).ast, entry.data)) answerProblems.push(`${key} › ${entry.label}: ${p}`);
+      }
+    }
+    if (answerProblems.length) throw new Error(`an answer does not fit its document:\n  ${answerProblems.slice(0, 20).join("\n  ")}`);
+    const ties = findTies(files);
+    for (const t of ties) console.warn(`warning: ties in an ordered list: ${t}`);
+
     // images: one source file per photo, copied from the checked-out monorepo (HEAD is the commit of staging)
     const photos = [...allPhotos].sort();
-    const imagesDir = join(outDir, "images");
-    const recordedDir = join(outDir, "recorded");
-    rmSync(imagesDir, { recursive: true, force: true });
-    rmSync(recordedDir, { recursive: true, force: true });
-    mkdirSync(imagesDir, { recursive: true });
-    mkdirSync(recordedDir, { recursive: true });
     let bytes = 0;
     for (const p of photos) {
       const from = join(sourceDir, p);
       if (!existsSync(from)) throw new Error(`photo ${p} is not in ${sourceDir}`);
-      cpSync(from, join(imagesDir, p));
       bytes += statSync(from).size;
     }
     if (bytes > args.maxImageMb * 1024 * 1024) throw new Error(`images/ would be ${(bytes / 1048576).toFixed(1)} MB, over the limit of ${args.maxImageMb} MB (--max-image-mb)`);
-    writeFileSync(join(imagesDir, "CREDITS.md"), credits(photos, manifest));
 
-    // write
+    // write into a temporary folder next to the target, then swap; the target is never emptied first
+    mkdirSync(outDir, { recursive: true });
+    const tmpDir = join(outDir, ".record-tmp");
+    rmSync(tmpDir, { recursive: true, force: true });
+    const imagesDir = join(tmpDir, "images");
+    const recordedDir = join(tmpDir, "recorded");
+    mkdirSync(imagesDir, { recursive: true });
+    mkdirSync(recordedDir, { recursive: true });
+    for (const p of photos) cpSync(join(sourceDir, p), join(imagesDir, p));
+    writeFileSync(join(imagesDir, "CREDITS.md"), credits(photos, manifest));
     const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
     for (const key of EXPECTED_KEYS) {
       if (!files[key]) continue;
@@ -503,8 +539,18 @@ async function main(args) {
       shiftDays,
       recordSet: plan.hash,
       documents: Object.fromEntries(EXPECTED_KEYS.filter((k) => !MANUAL_KEYS.includes(k)).map((k) => [k, docs.get(k).sha])),
+      ties,
       images: photos,
     });
+    for (const sub of ["recorded", "images"]) {
+      const target = join(outDir, sub);
+      const old = join(outDir, `.${sub}-old`);
+      rmSync(old, { recursive: true, force: true });
+      if (existsSync(target)) renameSync(target, old);
+      renameSync(join(tmpDir, sub), target);
+      rmSync(old, { recursive: true, force: true });
+    }
+    rmSync(tmpDir, { recursive: true, force: true });
 
     for (const n of notes) console.log(`note: ${n}`);
     if (missing.length) console.log(`not in the seed (recorded as not found):\n  ${missing.join("\n  ")}`);

@@ -1,6 +1,8 @@
 import { MAP_ORIGIN, MOCK_ORIGIN } from "../fixtures/ports";
 import { expect, test } from "../fixtures";
 
+test.use({ scenario: "smoke" });
+
 test.describe("map style", { tag: ["@mobile", "@desktop"] }, () => {
   test("the flat style is loaded, the geojson and the glyphs are requested, and no tile is", async ({ page, map }) => {
     const urls: string[] = [];

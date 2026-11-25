@@ -5,6 +5,8 @@ import { expect, test } from "../fixtures";
 // which also proves that the tag-to-project selection works.
 const ALL_BANDS = (Object.keys(BANDS) as BandName[]).map((b) => `@${b}`);
 
+test.use({ scenario: "smoke" });
+
 test.describe("projects", { tag: ALL_BANDS }, () => {
   test("the project's viewport and input match its band", async ({ page }, testInfo) => {
     const name = testInfo.project.name as BandName;

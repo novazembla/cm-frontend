@@ -68,6 +68,22 @@ export const locationsVariables = (lang, pageIndex) => ({
   pageIndex,
 });
 
+/** `locations` and `locationsIds` variables after the quick-search hand-off `/map/s=<term>` (the keyword filter, no terms picked). */
+export const locationsSearchWhere = (term) => ({
+  AND: [{ fullText: { contains: term, mode: "insensitive" } }, { AND: { primaryTerms: { none: { id: { in: [] } } } } }],
+});
+
+/** `events` variables after the quick-search hand-off `/veranstaltungen/s=<term>`: the keyword and the look-ahead window. */
+export function eventsSearchVariables(lang, term, pin) {
+  const base = eventsVariables(lang, 0, pin);
+  return {
+    where: { AND: [{ fullText: { contains: term, mode: "insensitive" } }, base.where] },
+    orderBy: [{ firstEventDate: "asc" }],
+    pageSize: base.pageSize,
+    pageIndex: 0,
+  };
+}
+
 /** The initial variables of `tours.tsx › initialQueryState`. */
 export const toursVariables = () => ({ where: {}, orderBy: [{ orderNumber: "asc" }], pageSize: 100, pageIndex: 0 });
 
@@ -82,7 +98,7 @@ const LOCATIONS = titles("location", [
   "Location: next to another", { title: "Location: Umlaute", prefix: true }, { title: "Location: long title", prefix: true },
   "Location: visible from next week", "Location: visible until yesterday", "Location: used by tour stop",
   { locationOfImported: true, label: "venue of an imported berlin.de event" },
-  "Location: draft",
+  { title: "Location: draft", expectNotFound: true },
 ]);
 
 const EVENTS = titles("event", [
@@ -92,15 +108,15 @@ const EVENTS = titles("event", [
   "Event: 3 locations", "Event: DE only", "Event: EN only", "Event: HTML description",
   { title: "Event: long title", prefix: true }, "Event: homepage highlight", "Event: imported from berlin.de",
   { csvImported: true, label: "event imported from a CSV file" },
-  "Event: draft",
+  { title: "Event: draft", expectNotFound: true },
 ]);
 
 const TOURS = titles("tour", [
   "Tour: complete", "Tour: no stops", "Tour: 3 stops", "Tour: 12 stops", "Tour: stops share a location",
-  "Tour: long path", "Tour: DE only", "Tour: draft",
+  "Tour: long path", "Tour: DE only", { title: "Tour: draft", expectNotFound: true },
 ]);
 
-const PAGES = titles("page", ["Page: published", "Page: HTML content", "Page: DE only", "Page: long"]);
+const PAGES = titles("page", ["Page: published", "Page: HTML content", "Page: DE only", { title: "Page: long", prefix: true }]);
 
 const label = (e) => e.label ?? e.title ?? "record";
 
@@ -123,6 +139,9 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
     add({ key, label: `${NOT_FOUND}`, variables: { slug: NOT_FOUND } });
   };
   bySlug("frontendSettings+location", LOCATIONS);
+  for (const suffix of ["a-de", "a-en", "b-de", "b-en"]) {
+    add({ key: "frontendSettings+location", label: `same address ${suffix}`, variables: { slug: `location-same-address-${suffix}` } });
+  }
   bySlug("frontendSettings+event", EVENTS);
   bySlug("frontendSettings+tour", TOURS);
 
@@ -141,6 +160,27 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
     add({ key: "locations", label: `locations, first load (${lang})`, variables: locationsVariables(lang, 0), pages: "all" });
   }
   add({ key: "locationsIds", label: "all location ids", variables: { where: {} } });
+
+  // the quick-search hand-offs /map/s=Lichtenberg and /events/s=Lichtenberg (variables as the app sends them)
+  for (const lang of LANGS) {
+    const where = locationsSearchWhere("Lichtenberg");
+    add({ key: "locations", label: `locations, keyword Lichtenberg (${lang})`, variables: { where, orderBy: [{ [`title_${lang}`]: "asc" }], pageSize: 20, pageIndex: 0 } });
+  }
+  // the keyword search orders by date only, so the German and the English request are the same one
+  add({ key: "events", label: "events, keyword Lichtenberg", variables: eventsSearchVariables("de", "Lichtenberg", pin) });
+  // the map page as the app sends it: the primary-terms filter is always part of the where
+  const unfiltered = { AND: [{ AND: { primaryTerms: { none: { id: { in: [] } } } } }] };
+  const byTerm = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
+  const orderByLang = (lang) => [{ [`title_${lang}`]: "asc" }];
+  for (const lang of LANGS) {
+    add({ key: "locations", label: `locations, map page (${lang})`, variables: { where: unfiltered, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 }, pages: "all" });
+    add({ key: "locations", label: `locations, term 3 (${lang})`, variables: { where: byTerm, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 } });
+  }
+  add({ key: "locations", label: "locations, keyword Rathaus (de)", variables: { where: locationsSearchWhere("Rathaus"), orderBy: orderByLang("de"), pageSize: 20, pageIndex: 0 } });
+  add({ key: "locationsIds", label: "location ids, map page", variables: { where: unfiltered } });
+  add({ key: "locationsIds", label: "location ids, term 3", variables: { where: byTerm } });
+  add({ key: "locationsIds", label: "location ids, keyword Rathaus", variables: { where: locationsSearchWhere("Rathaus") } });
+  add({ key: "locationsIds", label: "location ids, keyword Lichtenberg", variables: { where: locationsSearchWhere("Lichtenberg") } });
 
   for (const lang of LANGS) {
     for (const search of ["Location:", "Event:", "Lichtenberg", "zzzz"]) {

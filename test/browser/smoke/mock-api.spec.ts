@@ -1,6 +1,8 @@
 import { MOCK_ORIGIN, NEXT_ORIGIN } from "../fixtures/ports";
 import { expect, test } from "../fixtures";
 
+test.use({ scenario: "smoke" });
+
 test.describe("mock API", { tag: ["@mobile", "@desktop"] }, () => {
   test("server-side and browser-side GraphQL of a page reach the mock", async ({ page, mock }) => {
     await page.goto("/veranstaltungen");

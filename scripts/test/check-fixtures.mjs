@@ -10,8 +10,9 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { FRONTEND_ROOT, extractDocuments, validateAnswer } from "../../test/fixtures/world/documents.mjs";
 import { WORLD_DIR, fileOfKey, readJson, readRecorded } from "../../test/fixtures/world/files.mjs";
-import { CSV_SLUG, MOCK_ORIGIN, findVolatile, walkValues } from "../../test/fixtures/world/normalize.mjs";
-import { EXPECTED_KEYS, MANUAL_KEYS, buildIntents, readPin } from "../../test/fixtures/world/record-set.mjs";
+import { CSV_SLUG, MOCK_ORIGIN, findRealClockLeaks, findVolatile, walkValues } from "../../test/fixtures/world/normalize.mjs";
+import { canonical } from "../../test/fixtures/world/lookup.mjs";
+import { EXPECTED_KEYS, MANUAL_KEYS, buildIntents, readPin, recordSetHash } from "../../test/fixtures/world/record-set.mjs";
 import * as imageStatus from "../../test/fixtures/world/manual/imageStatus.mjs";
 import * as mutations from "../../test/fixtures/world/manual/mutations.mjs";
 
@@ -91,14 +92,20 @@ export function checkFixtures({ root = FRONTEND_ROOT, worldDir = WORLD_DIR, stri
         errors.push(`recorded/${fileOfKey(key)}: no entries`);
         continue;
       }
+      const seen = new Set();
       for (const entry of file.entries) {
+        const id = canonical(entry.variables);
+        if (seen.has(id)) errors.push(`recorded/${fileOfKey(key)} › ${entry.label ?? "?"}: the same variables as an earlier entry (${id.slice(0, 80)})`);
+        seen.add(id);
         const where = `recorded/${fileOfKey(key)} › ${entry.label ?? "?"}`;
         if (!entry.label || entry.variables === undefined) errors.push(`${where}: entry needs label and variables`);
         if (entry.status !== undefined && entry.status !== 200) continue;
         if (entry.data === undefined && !entry.errors) errors.push(`${where}: neither data nor errors`);
         for (const p of validateAnswer(d.ast, entry.data)) errors.push(`${where}: ${p}`);
         for (const p of findVolatile(entry)) errors.push(`${where}: ${p}`);
+        for (const p of findRealClockLeaks(entry)) errors.push(`${where}: ${p}`);
         walkValues(entry, (v, path) => {
+          if (path.endsWith("__typename") && (typeof v !== "string" || !v)) errors.push(`${where}: ${path}: __typename is not a string`);
           if (typeof v !== "string") return;
           if (CSV_SLUG.test(v)) errors.push(`${where}: ${path}: unnormalised CSV event slug`);
           for (const m of v.matchAll(new RegExp(`${MOCK_ORIGIN.replaceAll(".", "\\.")}/images/([^"'\\s)<>]+)`, "g"))) {
@@ -113,7 +120,11 @@ export function checkFixtures({ root = FRONTEND_ROOT, worldDir = WORLD_DIR, stri
     }
     const metaFile = join(recordedDir, "_meta.json");
     if (!existsSync(metaFile)) errors.push("recorded/_meta.json: missing");
-    else if (readJson(metaFile).pin !== readPin(root)) errors.push("recorded/_meta.json: pin differs from PINNED_NOW (test/browser/fixtures/clock.ts); re-record");
+    else {
+      const meta = readJson(metaFile);
+      if (meta.pin !== readPin(root)) errors.push("recorded/_meta.json: pin differs from PINNED_NOW (test/browser/fixtures/clock.ts); re-record");
+      if (meta.recordSet !== recordSetHash(buildIntents({ pin: readPin(root) }))) errors.push("recorded/_meta.json: recordSet differs from the record set (record-set.mjs changed); re-record");
+    }
   }
 
   return {

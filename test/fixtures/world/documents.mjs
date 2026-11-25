@@ -35,6 +35,36 @@ function sourceFiles(root) {
   return out;
 }
 
+const COUNT_SKIP_DIRS = new Set(["node_modules", ".next", "test", "work", "scripts", "test-results", "docs", "planning", "coverage", "out"]);
+
+/**
+ * An independent count of every `gql` use in the repo (tagged and call form), over every source extension and every
+ * folder except the skipped ones, so a document in a folder or a form the extraction does not read is not missed silently.
+ * @returns {Array<{ file: string, count: number }>}
+ */
+export function countGqlUses(root = FRONTEND_ROOT) {
+  const out = [];
+  const walk = (dir) => {
+    let names;
+    try {
+      names = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of names.sort()) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) {
+        if (!name.startsWith(".") && !COUNT_SKIP_DIRS.has(name) && name !== "__tests__") walk(full);
+      } else if (/\.(ts|tsx|js|jsx|mjs)$/.test(name) && !/\.(test|spec)\./.test(name) && !name.endsWith(".d.ts")) {
+        const count = [...readFileSync(full, "utf8").matchAll(/\bgql\s*(`|\()/g)].length;
+        if (count) out.push({ file: relative(root, full), count });
+      }
+    }
+  };
+  walk(root);
+  return out;
+}
+
 /** `const NAME = \`...\`` without interpolation: the strings a gql template may interpolate. */
 function stringConsts(text) {
   const consts = {};
@@ -106,7 +136,9 @@ export function extractDocuments(root = FRONTEND_ROOT) {
         if (source.includes("${")) throw new Error("unresolved interpolation");
         const name = /(?:const|let)\s+(\w+)\s*=\s*$/.exec(text.slice(0, m.index))?.[1] ?? "(anonymous)";
         const ast = parse(source);
-        const op = ast.definitions.find((d) => d.kind === Kind.OPERATION_DEFINITION);
+        const ops = ast.definitions.filter((d) => d.kind === Kind.OPERATION_DEFINITION);
+        if (ops.length > 1) throw new Error(`a template holds ${ops.length} operations; the world keys one operation per document`);
+        const op = ops[0];
         const withTypename = addTypename(ast);
         const printed = print(withTypename);
         const operationName = op?.name?.value ?? null;
@@ -127,6 +159,16 @@ export function extractDocuments(root = FRONTEND_ROOT) {
     }
   }
   if (occurrences !== documents.length + errors.length) errors.push("gql occurrence count does not add up");
+  const independent = countGqlUses(root);
+  const independentTotal = independent.reduce((n, f) => n + f.count, 0);
+  if (independentTotal !== documents.length + errors.length) {
+    const extracted = new Set(sourceFiles(root).map((f) => relative(root, f)));
+    const stray = independent.filter((f) => !extracted.has(f.file)).map((f) => `${f.file} (${f.count})`);
+    errors.push(
+      `an independent count finds ${independentTotal} gql uses in the repo, the extraction ${documents.length + errors.length}` +
+        (stray.length ? `; files the extraction does not read: ${stray.join(", ")}` : "")
+    );
+  }
   return { occurrences, documents, errors };
 }
 

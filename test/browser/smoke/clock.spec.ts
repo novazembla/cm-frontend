@@ -10,6 +10,8 @@ const HYDRATION = /hydrat|did not match|Text content does not match/i;
 const PIN_DAY = PINNED_NOW.slice(0, 10);
 const PIN_MIDNIGHT = Date.parse(`${PIN_DAY}T00:00:00${PINNED_NOW.slice(-6)}`);
 
+test.use({ scenario: "smoke" });
+
 test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
   test("server and browser render the pinned day without a hydration warning", async ({ page, pageConsole }) => {
     await page.goto("/veranstaltung/smoke-event");
