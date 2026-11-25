@@ -20,6 +20,15 @@ const openMenuButton = (page: Page, band: BandName) =>
 /** The menu panel's own navigation. */
 const panel = (page: Page) => page.getByRole("navigation", { name: "primary navigation" });
 
+// The menu fades in (0.3 s) and attaches its Escape listener in an effect after it opens; once the fade is done the
+// listener is in place, so a key press cannot land before it.
+const menuSettled = (page: Page) =>
+  expect
+    .poll(() => panel(page).evaluate((nav) => getComputedStyle(nav.closest("#menu > div")!).opacity), {
+      message: "waiting for the menu to finish fading in",
+    })
+    .toBe("1");
+
 test.describe("mobile menu", { tag: MENU_BANDS }, () => {
   test.beforeEach(async ({ context, page }) => {
     await declineTracking(context);
@@ -61,6 +70,7 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
   test("S3-4 Escape closes the menu", async ({ page }, testInfo) => {
     await openMenuButton(page, testInfo.project.name as BandName).click();
     await expect(panel(page)).toBeVisible();
+    await menuSettled(page);
     await page.keyboard.press("Escape");
     await expect(panel(page)).toHaveCount(0);
   });
