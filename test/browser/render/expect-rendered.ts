@@ -39,6 +39,8 @@ export type RenderSpec = {
   /** Status of the page's own answer. */
   status?: number;
   ready?: (page: Page) => Promise<void>;
+  /** What shows that the layout is drawn after the fonts are ready; the header (`banner`) unless the layout has none. */
+  shell?: (page: Page) => Locator;
   landmarks: Landmark[];
   /** Pairs of landmark names that must not overlap. */
   apart?: [string, string][];
@@ -75,7 +77,7 @@ export async function expectRendered(page: Page, spec: RenderSpec) {
 
   const res = await page.goto(spec.path);
   expect(res!.status(), `status of ${spec.path}`).toBe(status);
-  await page.getByRole("banner").waitFor({ state: "visible" }); // the shell is drawn after the fonts are ready
+  await (spec.shell?.(page) ?? page.getByRole("banner")).waitFor({ state: "visible" }); // the shell is drawn after the fonts are ready
   await spec.ready?.(page);
 
   const view = page.viewportSize()!;
