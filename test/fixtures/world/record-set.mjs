@@ -73,22 +73,46 @@ export const locationsSearchWhere = (term) => ({
   AND: [{ fullText: { contains: term, mode: "insensitive" } }, { AND: { primaryTerms: { none: { id: { in: [] } } } } }],
 });
 
-/** `events` variables after the quick-search hand-off `/veranstaltungen/s=<term>`: the keyword and the look-ahead window. */
-export function eventsSearchVariables(lang, term, pin) {
-  const base = eventsVariables(lang, 0, pin);
-  return {
-    where: { AND: [{ fullText: { contains: term, mode: "insensitive" } }, base.where] },
-    orderBy: [{ firstEventDate: "asc" }],
-    pageSize: base.pageSize,
-    pageIndex: 0,
-  };
+/**
+ * `events` variables of the refetch the page sends when the filter or the look-ahead settles: the filter clauses in
+ * the order the page pushes them (terms, date range, keyword), then the look-ahead clause, ordered by date only.
+ */
+export function eventsRefetchVariables(pin, ...clauses) {
+  const base = eventsVariables("de", 0, pin);
+  return { where: { AND: [...clauses, base.where] }, orderBy: [{ firstEventDate: "asc" }], pageSize: base.pageSize, pageIndex: 0 };
 }
+
+/** `events` variables after the quick-search hand-off `/veranstaltungen/s=<term>`: the keyword and the look-ahead window. */
+export const eventsSearchVariables = (lang, term, pin) =>
+  eventsRefetchVariables(pin, { fullText: { contains: term, mode: "insensitive" } });
+
+/** The date clause of the events filter for the days `from` (included) to `to` (excluded), counted from today's local midnight. */
+export function eventsDayWindow(pin, from, to) {
+  const midnight = Date.parse(`${pin.slice(0, 10)}T00:00:00${pin.slice(-6)}`);
+  const at = (days) => new Date(midnight + ONE_DAY * days).toISOString();
+  return { dates: { some: { AND: [{ date: { gte: at(from) } }, { date: { lt: at(to) } }] } } };
+}
+
+/** The `where` clause of one or more terms, as the location and event filters send it. */
+export const termsIn = (ids) => ({ terms: { some: { id: { in: ids } } } });
+
+/** The clause the map page adds when no type of institution is picked (the settings name no reduced-visibility term). */
+export const REDUCED_VISIBILITY = { AND: { primaryTerms: { none: { id: { in: [] } } } } };
 
 /** The initial variables of `tours.tsx › initialQueryState`. */
 export const toursVariables = () => ({ where: {}, orderBy: [{ orderNumber: "asc" }], pageSize: 100, pageIndex: 0 });
 
 /** The modules `QuickSearchForm` searches in, per language. */
 export const quickSearchModules = (lang) => (lang === "de" ? ["location", "page", "tour", "event"] : ["location", "page", "tour"]);
+
+/** The term ids of the seed's taxonomies (the ids the recorded settings list; `taxMapping` names the taxonomies). */
+const TERMS = {
+  typeOfInstitution: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  targetAudience: [12, 13, 14, 15, 16],
+  typeOfOrganisation: [17, 18, 19],
+  accessibility: [43, 44, 45, 46, 47, 48, 49, 50, 51],
+  eventType: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42],
+};
 
 const titles = (kind, list) => list.map((t) => (typeof t === "string" ? { kind, title: t } : { kind, ...t }));
 
@@ -170,17 +194,57 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
   add({ key: "events", label: "events, keyword Lichtenberg", variables: eventsSearchVariables("de", "Lichtenberg", pin) });
   // the map page as the app sends it: the primary-terms filter is always part of the where
   const unfiltered = { AND: [{ AND: { primaryTerms: { none: { id: { in: [] } } } } }] };
-  const byTerm = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
   const orderByLang = (lang) => [{ [`title_${lang}`]: "asc" }];
+  const listOf = (where, lang) => ({ where, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 });
   for (const lang of LANGS) {
-    add({ key: "locations", label: `locations, map page (${lang})`, variables: { where: unfiltered, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 }, pages: "all" });
-    add({ key: "locations", label: `locations, term 3 (${lang})`, variables: { where: byTerm, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 } });
+    add({ key: "locations", label: `locations, map page (${lang})`, variables: listOf(unfiltered, lang), pages: "all" });
   }
+
+  // each taxonomy filter term on its own (the map's `where`: the term group, plus the reduced-visibility clause
+  // unless a type of institution is picked); the list in German, and in English for the first term of each taxonomy
+  const single = (id, isInstitution) => ({ AND: [{ OR: [termsIn([id])] }, ...(isInstitution ? [] : [REDUCED_VISIBILITY])] });
+  const englishToo = new Set([1, 3, 12, 17, 43]);
+  for (const [name, ids] of Object.entries(TERMS)) {
+    if (name === "eventType") continue;
+    for (const id of ids) {
+      const where = single(id, name === "typeOfInstitution");
+      add({ key: "locations", label: `locations, ${name} term ${id} (de)`, variables: listOf(where, "de") });
+      if (englishToo.has(id)) add({ key: "locations", label: `locations, ${name} term ${id} (en)`, variables: listOf(where, "en") });
+      add({ key: "locationsIds", label: `location ids, ${name} term ${id}`, variables: { where } });
+    }
+  }
+  // "load more" on a filtered list: page 2 (pageIndex 1) of the institution type with the most locations
+  add({ key: "locations", label: "locations, typeOfInstitution term 6 (de) page 1", variables: { ...listOf(single(6, true), "de"), pageIndex: 1 } });
+  // two terms of different taxonomies (an institution type and a target audience): all of them (and=1), any of them (and=0)
+  const andOf = { AND: [{ AND: [termsIn([6]), termsIn([12])] }] };
+  const orOf = { AND: [{ OR: [termsIn([6, 12])] }] };
+  add({ key: "locations", label: "locations, terms 6 and 12 together (de)", variables: listOf(andOf, "de") });
+  add({ key: "locationsIds", label: "location ids, terms 6 and 12 together", variables: { where: andOf } });
+  add({ key: "locations", label: "locations, terms 6 or 12 (de)", variables: listOf(orOf, "de") });
+  add({ key: "locationsIds", label: "location ids, terms 6 or 12", variables: { where: orOf } });
   add({ key: "locations", label: "locations, keyword Rathaus (de)", variables: { where: locationsSearchWhere("Rathaus"), orderBy: orderByLang("de"), pageSize: 20, pageIndex: 0 } });
   add({ key: "locationsIds", label: "location ids, map page", variables: { where: unfiltered } });
-  add({ key: "locationsIds", label: "location ids, term 3", variables: { where: byTerm } });
   add({ key: "locationsIds", label: "location ids, keyword Rathaus", variables: { where: locationsSearchWhere("Rathaus") } });
   add({ key: "locationsIds", label: "location ids, keyword Lichtenberg", variables: { where: locationsSearchWhere("Lichtenberg") } });
+
+  // the embedded map (`/embed/search/<filter>`) asks only for ids, and adds no reduced-visibility clause; `toi=3` sends the
+  // same request as the map page's term 3. `ids=1,2` picks locations; an empty `ids=` sends `id: { in: 0 }` (a number, not a list).
+  add({ key: "locationsIds", label: "embed, type of organisation 17 (too=17)", variables: { where: { AND: [{ OR: [termsIn([17])] }] } } });
+  add({ key: "locationsIds", label: "embed, ids=1,2", variables: { where: { AND: [{ id: { in: [1, 2] } }] } } });
+  add({ key: "locationsIds", label: "embed, empty ids=", variables: { where: { AND: [{ id: { in: 0 } }] } } });
+
+  // the event list's refetches: the look-ahead alone, the date ranges (Thursday pin: weekend is Saturday and Sunday), each event type
+  // (the page sends this refetch on load, so "load more" pages continue it; "all" records the following pages too)
+  add({ key: "events", label: "events, look-ahead only", variables: eventsRefetchVariables(pin), pages: "all" });
+  for (const [name, from, to] of [["today", 0, 1], ["tomorrow", 1, 2], ["weekend", 2, 4], ["next 7 days", 0, 7], ["own date 30 March", 2, 3]]) {
+    add({ key: "events", label: `events, ${name}`, variables: eventsRefetchVariables(pin, eventsDayWindow(pin, from, to)) });
+  }
+  for (const id of TERMS.eventType) add({ key: "events", label: `events, event type ${id}`, variables: eventsRefetchVariables(pin, termsIn([id])) });
+
+  // quick search with titles of the seed's own records
+  for (const [search, langs] of [["Stasi", LANGS], ["Konzert", ["de"]]]) {
+    for (const lang of langs) add({ key: "quickSearch", label: `quick search "${search}" (${lang})`, variables: { search, lang, modules: quickSearchModules(lang) } });
+  }
 
   for (const lang of LANGS) {
     for (const search of ["Location:", "Event:", "Lichtenberg", "zzzz"]) {

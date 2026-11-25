@@ -3,6 +3,1071 @@
   "documentSha": "844b65161eee3659019c86bc0b438f1d7045f79c7f6cbde3b33005ea681faeef",
   "entries": [
     {
+      "label": "quick search \"Stasi\" (de)",
+      "variables": {
+        "search": "Stasi",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 1,
+            "items": [
+              {
+                "id": 43,
+                "title": {
+                  "de": "Stasi-Museum",
+                  "en": "Stasi Museum"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "stasi-museum",
+                  "en": "stasi-museum"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514507,
+                  "lng": 13.487485,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "event",
+            "totalCount": 3,
+            "items": [
+              {
+                "id": 55,
+                "title": {
+                  "de": "Karlshorster im Gespräch",
+                  "en": "Karlshorster im Gespräch"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-karlshorster-im-gespraech-199831",
+                  "en": "event-karlshorster-im-gespraech-199831"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 45,
+                "title": {
+                  "de": "Reisebilder Hans-Joachim Legeler - Mit dem Fahrrad entlang des Mekong",
+                  "en": "Reisebilder Hans-Joachim Legeler - Mit dem Fahrrad entlang des Mekong"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-reisebilder-hans-joachim-legeler-mit-dem-fahrrad-entlang-des-mekong-199177",
+                  "en": "event-reisebilder-hans-joachim-legeler-mit-dem-fahrrad-entlang-des-mekong-199177"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.564976,
+                  "lng": 13.506118,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 4,
+                    "slug": {
+                      "de": "anna-seghers-bibliothek-im-linden-center-hohenschoenhausen",
+                      "en": "anna-seghers-library-in-the-linden-center"
+                    },
+                    "title": {
+                      "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                      "en": "Anna Seghers Library in the Linden-Center"
+                    },
+                    "lat": 52.564976,
+                    "lng": 13.506118,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 7,
+                "title": {
+                  "de": "Stadtrundgang: Geheimes Karlshorst. Spurensuche im ehemaligen sowjetischen Sperrgebiet",
+                  "en": "Stadtrundgang: Geheimes Karlshorst. Spurensuche im ehemaligen sowjetischen Sperrgebiet"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-stadtrundgang-geheimes-karlshorst-spurensuche-im-ehemaligen-sowjetischen-sperrgebiet-178571",
+                  "en": "event-stadtrundgang-geheimes-karlshorst-spurensuche-im-ehemaligen-sowjetischen-sperrgebiet-178571"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.486227,
+                  "lng": 13.539333,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 24,
+                    "slug": {
+                      "de": "museum-berlin-karlshorst",
+                      "en": "museum-berlin-karlshorst"
+                    },
+                    "title": {
+                      "de": "Museum Berlin-Karlshorst",
+                      "en": "Museum Berlin-Karlshorst"
+                    },
+                    "lat": 52.486227,
+                    "lng": 13.539333,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "tour",
+            "totalCount": 1,
+            "items": [
+              {
+                "id": 13,
+                "title": {
+                  "de": "Erinnerungsorte in Lichtenberg",
+                  "en": "Places of Remembrance in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "erinnerungsorte-in-lichtenberg",
+                  "en": "places-of-remembrance-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"Stasi\" (en)",
+      "variables": {
+        "search": "Stasi",
+        "lang": "en",
+        "modules": [
+          "location",
+          "page",
+          "tour"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 1,
+            "items": [
+              {
+                "id": 43,
+                "title": {
+                  "de": "Stasi-Museum",
+                  "en": "Stasi Museum"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "stasi-museum",
+                  "en": "stasi-museum"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514507,
+                  "lng": 13.487485,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "tour",
+            "totalCount": 1,
+            "items": [
+              {
+                "id": 13,
+                "title": {
+                  "de": "Erinnerungsorte in Lichtenberg",
+                  "en": "Places of Remembrance in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "erinnerungsorte-in-lichtenberg",
+                  "en": "places-of-remembrance-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"Konzert\" (de)",
+      "variables": {
+        "search": "Konzert",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 25,
+            "items": [
+              {
+                "id": 62,
+                "title": {
+                  "de": "Dorfkirche Friedrichsfelde",
+                  "en": "Friedrichsfelde Village Church"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "dorfkirche-friedrichsfelde",
+                  "en": "friedrichsfelde-village-church"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.505942,
+                  "lng": 13.519273,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 74,
+                "title": {
+                  "de": "Dorfkirche Lichtenberg",
+                  "en": "Lichtenberg Village Church"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "dorfkirche-lichtenberg",
+                  "en": "lichtenberg-village-church"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.520586,
+                  "lng": 13.479929,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 35,
+                "title": {
+                  "de": "Erlöserkirche Lichtenberg",
+                  "en": "Church of the Redeemer, Lichtenberg"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "erloeserkirche-lichtenberg",
+                  "en": "church-of-the-redeemer-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.501418,
+                  "lng": 13.48124,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 78,
+                "title": {
+                  "de": "Galerie Karlshorst",
+                  "en": "Karlshorst Gallery"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-karlshorst",
+                  "en": "karlshorst-gallery"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.483373,
+                  "lng": 13.526239,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 29,
+                "title": {
+                  "de": "Galerie Weitling",
+                  "en": "Weitling Gallery"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-weitling",
+                  "en": "weitling-gallery"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509659,
+                  "lng": 13.497517,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 19,
+                "title": {
+                  "de": "Kulturhaus Karlshorst",
+                  "en": "Kulturhaus Karlshorst"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturhaus-karlshorst",
+                  "en": "kulturhaus-karlshorst"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 2,
+                "title": {
+                  "de": "Kulturhaus Karlshorst, Großer Saal",
+                  "en": "Kulturhaus Karlshorst, Great Hall"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturhaus-karlshorst-grosser-saal",
+                  "en": "kulturhaus-karlshorst-great-hall"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 16,
+                "title": {
+                  "de": "Kulturhaus Karlshorst/Saal",
+                  "en": "Kulturhaus Karlshorst, Hall"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturhaus-karlshorstsaal",
+                  "en": "kulturhaus-karlshorst-hall"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 17,
+                "title": {
+                  "de": "Kulturhaus Karlshorst/Studiobühne",
+                  "en": "Kulturhaus Karlshorst, Studio Stage"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturhaus-karlshorststudiobuehne",
+                  "en": "kulturhaus-karlshorst-studio-stage"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 44,
+                "title": {
+                  "de": "Kunstraum Möllendorff",
+                  "en": "Möllendorff Art Space"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kunstraum-moellendorff",
+                  "en": "moellendorff-art-space"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.524274,
+                  "lng": 13.480857,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "Location: 3 institution types (DE)",
+                  "en": "Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 91,
+                "title": {
+                  "de": "Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "Location: HTML description (DE)",
+                  "en": "Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 81,
+                "title": {
+                  "de": "Location: complete (DE)",
+                  "en": "Location: complete (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-complete-de",
+                  "en": "location-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.512337,
+                  "lng": 13.482621,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "Location: edge of the area (DE)",
+                  "en": "Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "Location: image processing failed (DE)",
+                  "en": "Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "Location: many events (DE)",
+                  "en": "Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "Location: many images (DE)",
+                  "en": "Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "Location: next to another (DE)",
+                  "en": "Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "Location: no coordinates (DE)",
+                  "en": "Location: no coordinates (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-coordinates-de",
+                  "en": "location-no-coordinates-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 0,
+                  "lng": 0,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 105,
+                "title": {
+                  "de": "Location: no terms (DE)",
+                  "en": "Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "Location: owned by contributor (DE)",
+                  "en": "Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "Location: published (DE)",
+                  "en": "Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "event",
+            "totalCount": 7,
+            "items": [
+              {
+                "id": 50,
+                "title": {
+                  "de": "\"Träume unterm Christbaum\" - Musikalisch-literarisches zum Fest",
+                  "en": "\"Träume unterm Christbaum\" - Musikalisch-literarisches zum Fest"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-traeume-unterm-christbaum-musikalisch-literarisches-zum-fest-199807",
+                  "en": "event-traeume-unterm-christbaum-musikalisch-literarisches-zum-fest-199807"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 10,
+                "title": {
+                  "de": "Dark Waves - Sinfonisches Konzert",
+                  "en": "Dark Waves - Sinfonisches Konzert"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-dark-waves-sinfonisches-konzert-189702",
+                  "en": "event-dark-waves-sinfonisches-konzert-189702"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.501137,
+                  "lng": 13.487109,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 12,
+                    "slug": {
+                      "de": "max-taut-aula-fischerstrschlichtallee",
+                      "en": "max-taut-hall"
+                    },
+                    "title": {
+                      "de": "Max-Taut-Aula, Fischerstr./Schlichtallee",
+                      "en": "Max Taut Hall"
+                    },
+                    "lat": 52.501137,
+                    "lng": 13.487109,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 92,
+                "title": {
+                  "de": "Event: HTML description (DE)",
+                  "en": "Event: HTML description (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-html-description-de",
+                  "en": "event-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 30,
+                "title": {
+                  "de": "JAZZ TREFF KARLSHORST: Streamline Orchestra",
+                  "en": "JAZZ TREFF KARLSHORST: Streamline Orchestra"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-jazz-treff-karlshorst-streamline-orchestra-198017",
+                  "en": "event-jazz-treff-karlshorst-streamline-orchestra-198017"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 2,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst-grosser-saal",
+                      "en": "kulturhaus-karlshorst-great-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst, Großer Saal",
+                      "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 27,
+                "title": {
+                  "de": "Schülerkonzert: Peter und der Wolf",
+                  "en": "Schülerkonzert: Peter und der Wolf"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-schuelerkonzert-peter-und-der-wolf-197945",
+                  "en": "event-schuelerkonzert-peter-und-der-wolf-197945"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 2,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst-grosser-saal",
+                      "en": "kulturhaus-karlshorst-great-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst, Großer Saal",
+                      "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 56,
+                "title": {
+                  "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
+                  "en": "Weihnachten mit Astrid Lindgren - Schülerkonzert"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-weihnachten-mit-astrid-lindgren-schuelerkonzert-199834",
+                  "en": "event-weihnachten-mit-astrid-lindgren-schuelerkonzert-199834"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 16,
+                    "slug": {
+                      "de": "kulturhaus-karlshorstsaal",
+                      "en": "kulturhaus-karlshorst-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst/Saal",
+                      "en": "Kulturhaus Karlshorst, Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 48,
+                "title": {
+                  "de": "X-MAS-Konzert mit McKinley Black",
+                  "en": "X-MAS-Konzert mit McKinley Black"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-x-mas-konzert-mit-mckinley-black-199792",
+                  "en": "event-x-mas-konzert-mit-mckinley-black-199792"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 16,
+                    "slug": {
+                      "de": "kulturhaus-karlshorstsaal",
+                      "en": "kulturhaus-karlshorst-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst/Saal",
+                      "en": "Kulturhaus Karlshorst, Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "page",
+            "totalCount": 1,
+            "items": [
+              {
+                "id": 10,
+                "title": {
+                  "de": "Page: HTML content (DE)",
+                  "en": "Page: HTML content (EN)"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "page-html-content-de",
+                  "en": "page-html-content-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
       "label": "quick search \"Location:\" (de)",
       "variables": {
         "search": "Location:",
