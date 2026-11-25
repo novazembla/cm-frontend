@@ -1,0 +1,126 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "../fixtures";
+import { BANDS, type BandName } from "../../support/viewport";
+import { declineTracking, PATHS, resizeTo, shellReady, swipe, warm } from "./helpers";
+
+// S7 the drawer (content panel over the map). It is `.motionDragContainer`; it has no role, so it is found by its class.
+const drawer = (page: Page) => page.locator(".motionDragContainer");
+const chevron = (page: Page, name: "Hide content" | "Show content") => page.getByRole("button", { name });
+
+/** The drawer's left edge in the viewport; negative when it is pushed out to the left. */
+const left = async (page: Page) => (await drawer(page).boundingBox())!.x;
+
+async function ready(page: Page, path: string, map: { waitForCanvas(): Promise<void>; waitForIdle(): Promise<void> }) {
+  await page.goto(path);
+  await shellReady(page);
+  await map.waitForCanvas();
+  await map.waitForIdle();
+  await expect(drawer(page)).toBeVisible();
+}
+
+test.describe("drawer chevron", { tag: ["@tablet-landscape", "@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("S7-1 the chevron hides the content and shows it again", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await chevron(page, "Hide content").click();
+    await expect(chevron(page, "Show content")).toBeVisible();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    await chevron(page, "Show content").click();
+    await expect(chevron(page, "Hide content")).toBeVisible();
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+
+  test("S7-2 German: the chevron carries German names", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundDe, map);
+    await page.getByRole("button", { name: "Hauptinhalt ausblenden" }).click();
+    await expect(page.getByRole("button", { name: "Hauptinhalt einblenden" })).toBeVisible();
+  });
+
+  test("S7-3 a width change brings a hidden drawer back", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await chevron(page, "Hide content").click();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    const view = page.viewportSize()!;
+    await resizeTo(page, { width: view.width + 40, height: view.height });
+    await expect(chevron(page, "Hide content")).toBeVisible();
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+
+  // candidate (leads of the plan): only the height changes (an address bar, a keyboard), the visitor's choice stays
+  test("[BUG] FE-803 a change of the height alone does not bring a hidden drawer back", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await chevron(page, "Hide content").click();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    const view = page.viewportSize()!;
+    await resizeTo(page, { width: view.width, height: view.height - 80 });
+    await expect(chevron(page, "Show content")).toBeVisible();
+    expect(await left(page)).toBeLessThan(open - 200);
+  });
+});
+
+test.describe("drawer after client-side navigation", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("[BUG] FE-804 after a client-side navigation a width change still brings a hidden drawer back", async ({ page, map, request }) => {
+    await warm(request, "/touren");
+    await ready(page, PATHS.notFoundDe, map);
+    await page.getByRole("banner").getByRole("link", { name: /^Touren$/i }).click();
+    await expect(page).toHaveURL(/\/touren$/);
+    const hide = page.getByRole("button", { name: "Hauptinhalt ausblenden" });
+    await expect(hide).toBeVisible();
+    const open = await left(page);
+    await hide.click();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    const view = page.viewportSize()!;
+    await resizeTo(page, { width: view.width + 40, height: view.height });
+    await expect(hide).toBeVisible();
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+});
+
+test.describe("no chevron below 992", { tag: ["@mobile", "@mobile-landscape", "@tablet", "@phablet-landscape"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("S7-6 there is no chevron button", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    await expect(page.getByRole("button", { name: /Hide content|Show content/ })).toHaveCount(0);
+  });
+});
+
+test.describe("drawer by touch", { tag: ["@mobile", "@tablet", "@phablet-landscape"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("S7-7 a tap on the strip outside the drawer closes it; a tap on what is left of it opens it again", async ({ page, map }, testInfo) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const { width } = BANDS[testInfo.project.name as BandName];
+    const open = await left(page);
+    await page.touchscreen.tap(width - 8, 300);
+    await expect.poll(() => left(page)).toBeLessThan(open - 100);
+    await page.clock.runFor(500); // the drawer ignores input while it moves (350 ms)
+    await page.touchscreen.tap(8, 300);
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+
+  test("S7-8 a swipe to the left closes the drawer, a swipe to the right opens it", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await swipe(page, { x: 250, y: 300 }, { x: 60, y: 300 });
+    await expect.poll(() => left(page)).toBeLessThan(open - 100);
+    await page.clock.runFor(500); // the drawer ignores input while it moves (350 ms)
+    await swipe(page, { x: 40, y: 300 }, { x: 260, y: 300 });
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+
+  test("S7-9 a vertical swipe does not close the drawer", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await swipe(page, { x: 200, y: 500 }, { x: 190, y: 200 });
+    // nothing to wait for: the drawer would have started to move in the same frame
+    await page.clock.runFor(500);
+    expect(await left(page)).toBeCloseTo(open, 0);
+  });
+});
