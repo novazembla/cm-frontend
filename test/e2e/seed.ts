@@ -1,0 +1,44 @@
+/**
+ * What the dev seed of the monorepo holds and the specs name (packages/api/src/db/seed/dev/README.md): feature records
+ * with fixed titles and slugs. No ids, counts or dates: the data is the same every day, its dates move with the run day.
+ */
+export type Lang = "de" | "en";
+
+export const PREFIX: Record<Lang, string> = { de: "", en: "/en" };
+
+export const SEED = {
+  location: {
+    complete: {
+      title: { de: "Location: complete (DE)", en: "Location: complete (EN)" },
+      path: { de: "/ort/location-complete-de", en: "/en/location/location-complete-en" },
+    },
+    /** A draft: public only through preview. */
+    draft: {
+      title: { de: "Location: draft (DE)", en: "Location: draft (EN)" },
+      path: { de: "/ort/location-draft-de", en: "/en/location/location-draft-en" },
+    },
+  },
+  event: {
+    /** The seed's event of the run day. */
+    today: {
+      title: { de: "Event: today (DE)", en: "Event: today (EN)" },
+      path: { de: "/veranstaltung/event-today-de", en: "/en/event/event-today-en" },
+    },
+  },
+  tour: {
+    /** Its first stop is `Location: complete`. */
+    complete: {
+      title: { de: "Tour: complete (DE)", en: "Tour: complete (EN)" },
+      path: { de: "/tour/tour-complete-de", en: "/en/tour/tour-complete-en" },
+      stopPrefix: { de: "Tourstop", en: "Tour stop" },
+    },
+  },
+  page: {
+    published: {
+      title: { de: "Page: published (DE)", en: "Page: published (EN)" },
+      path: { de: "/seite/page-published-de", en: "/en/page/page-published-en" },
+      /** The sentence of its body. */
+      text: { de: "Diese Seite zeigt: published.", en: "This page shows: published." },
+    },
+  },
+} as const;

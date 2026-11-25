@@ -7,7 +7,7 @@ The test rig has the layers below. It carries the bug policy (`[BUG]` tests chec
 | jsdom unit and component tests | Vitest | `test/**/*.test.ts(x)` | nothing; `fetch` fails the test |
 | Page tests | Playwright | `test/browser/` | `127.0.0.1` only: the Next.js dev server and the mock API of the run, and the `cm-map` container |
 | Visual tests (outside the gate) | Playwright | `*.visual.spec.ts` | the same as page tests |
-| End-to-end tests (later) | Playwright | `test/e2e/` | in addition, an API on `127.0.0.1` |
+| End-to-end tests (outside the gate) | Playwright | `test/e2e/` | in addition, an API on `127.0.0.1`: the dev API of the monorepo's seed, real clock and the real map style |
 
 The rule behind the table is in `docs/constitution.md` ("Tests stay on this machine").
 
@@ -38,7 +38,7 @@ Ports that `cm-monorepo` uses are never used here.
 | `npm run test:bugs` | only `[BUG]` tests of both runners, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check; `-- --skip-browser` as above |
 | `npm run test:coverage` | the jsdom tests with `[BUG]` tests under the v8 coverage provider; run alone. `CM_TEST_RUN_ID=<id>` sets the report folder `test-results/<id>/coverage/` (default `local`). Not part of the gate. See "Coverage" |
 | `npm run test:visual` | screenshot tests (`CM_VISUAL=1`); outside the gate |
-| `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests; fail with a plain message while there is no e2e config or no API on this machine. `E2E_API_URL` must be a loopback address and has no default |
+| `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests of the happy paths, German and English (`test/e2e/`, one desktop project, one worker, `next dev` on 4502 with its own build folder `.next-e2e`). `test:e2e` (source) starts the monorepo's `e2e:serve-api` (a throwaway Postgres in Docker, the dev seed, the API on 4599) from the checkout named by `--monorepo`, `CM_MONOREPO_DIR` or `../cm-monorepo`, whose HEAD must be the commit of `staging`; the specs that write data or need a freshly seeded API (`*.source.spec.ts`: the suggestion form, the events of "today", the preview login, which writes a session) run only here, so `test:e2e:url` needs no fresh seed. `test:e2e:url` uses an API that already runs: `E2E_API_URL` must be `http://127.0.0.1:<port>` (no default, no `localhost`). Both need Docker or the API, and the `cm-map` container; both stop with a plain message when port 4502 is busy or another dev server holds `.next-e2e`. Extra Playwright arguments go after `--`; reports go to `test-results/<run id>/` (`--run-id`, default `e2e`) and `check-bugs` reads them |
 | `npm run typecheck` | `tsc --noEmit` over the app and the test files |
 | `npm run verify` | `typecheck`, `lint`, `test:gate`: the quick gate (no `[BUG]` tests) |
 | `npm run verify:step` | `typecheck`, `lint`, `test:all`: the gate of every step |
