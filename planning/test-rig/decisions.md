@@ -306,3 +306,18 @@ Each decision has a kind:
 - **Why:** `testProxy` has been experimental since Next.js 13.4.16 (2023), is not in the official docs, has no stated plan to become stable, and regressed in a 16.3 minor release; this round's upgrade work moves Next.js towards 16. It would also need a seam in `next.config.js`.
 - **Who:** owner raised it and had it researched, 2026-11-25; decided by the orchestrator in the chat.
 - **Kind:** round.
+
+### D48 Coverage: target and layers
+- **What:** the target is 80–90 % of lines and branches of the include set, measured on jsdom, at the end of the testing programme (Q52 A). Coverage is collected three ways: jsdom, the browser layers (page tests and e2e), and a merged total (Q53 A and B); the browser and total collection is a later step (WPcov2), with its own dev dependency and install.
+- **Who:** owner, 2026-11-25.
+- **Kind:** process.
+
+### D49 The coverage install's moves of build-time packages are accepted
+- **What:** `@babel/parser`, `@babel/types`, two Babel helpers and `source-map-js` moved within their semver ranges through the `@vitest/coverage-v8` install (Q56 A). A `npm run build` checks them before the round ends, run against the mock API in the gate worktree, so no development API is needed.
+- **Who:** owner, 2026-11-25 (the build target is the orchestrator's choice).
+- **Kind:** round.
+
+### D50 Owner answers Q37–Q55
+- **What:** Q37–Q41, Q43–Q45, Q54 confirmed as assumed. Q42 A: English pages use British English formats (DD/MM/YYYY), never the US order. Q46: SEC-701 stays as recorded, no fix this round. Q47: possibly a bug; a read-only look at the monorepo decides what the best empty id filter is. Q49: intended, a possible feature. Q50 B: `next.config.js` gets `distDir: process.env.NEXT_DIST_DIR || ".next"` (a build-config seam) so e2e and page tests can run side by side. Q51 B: embeds are German only by design, so FE-1202 and FE-1205 are not bugs. Q55 B: no " UHR" on the event detail page is intended.
+- **Who:** owner, 2026-11-25.
+- **Kind:** round; Q51 and Q55 also go to "Decided as intended" in `docs/known-bugs/README.md`.

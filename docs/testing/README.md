@@ -36,6 +36,7 @@ Ports that `cm-monorepo` uses are never used here.
 | `npm run test:gate` | `test` and `test:browser` |
 | `npm run test:all` | both runners with `[BUG]` tests, then `check-bugs`: one summary line per runner and the totals. Ends `RESULT: OK` when no normal test fails and every `[BUG]` test fails by assertion as its entry says. `-- --skip-browser` leaves the page tests out. Reports go to `test-results/<run id>/` (`CM_TEST_RUN_ID`, default `all`) |
 | `npm run test:bugs` | only `[BUG]` tests of both runners, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check; `-- --skip-browser` as above |
+| `npm run test:coverage` | the jsdom tests with `[BUG]` tests under the v8 coverage provider; run alone. `CM_TEST_RUN_ID=<id>` sets the report folder `test-results/<id>/coverage/` (default `local`). Not part of the gate. See "Coverage" |
 | `npm run test:visual` | screenshot tests (`CM_VISUAL=1`); outside the gate |
 | `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests; fail with a plain message while there is no e2e config or no API on this machine. `E2E_API_URL` must be a loopback address and has no default |
 | `npm run typecheck` | `tsc --noEmit` over the app and the test files |
@@ -70,7 +71,7 @@ A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a
 | `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
 | `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the `next dev` process: the pinned clock and the server-side network guard |
 | `test/browser/__screenshots__/` | baselines of the visual tests |
-| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
+| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
 
 New tests go into a folder per module name (`test/<module>/`, module names in bug policy §3.5), named `*.test.ts` or `*.test.tsx`.
 
@@ -117,6 +118,12 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 - Record: `node scripts/test/record-world.mjs --monorepo <dir>`. The monorepo directory is a setting: `--monorepo`, else `CM_MONOREPO_DIR`, else `../cm-monorepo`. The recorder also refuses unless HEAD is the commit of `staging` and port 4599 is free, starts `e2e:serve-api` on the pinned clock, reaches only `127.0.0.1:4599` and stops it afterwards. `--plan` prints the record set without a network; `--check` records again and compares. `--attach` (an API you started yourself) writes only with `--out`, because the commit of that API is unknown. A run writes into a temporary folder and swaps it in after every answer has been validated; a list answer with ties in its sort keys is reported as a warning and listed in `_meta.json`.
 - Review the diff like a snapshot change. `node scripts/test/check-fixtures.mjs --strict` (also a Vitest file in the gate) checks every GraphQL document of the app against the recording.
 - A page test that hits variables nobody recorded fails with "no recorded answer for variables ...". Add them to `record-set.mjs` with a label and record again; exact variables are replayed, so every new filter combination needs a record.
+
+## Coverage
+
+`CM_TEST_RUN_ID=<id> npm run test:coverage` measures the jsdom tests only (page tests and e2e are not measured). The include set and the excluded paths, each with its reason, are in `docs/testing/coverage-exclusions.md`. The run writes `coverage-summary.json`, `coverage-final.json`, `lcov.info` and an HTML report to `test-results/<id>/coverage/`, and prints a short summary. Without `--coverage` the config does nothing, so `npm test` and the gate are unchanged.
+
+`node scripts/test/coverage-report.mjs <id> [--area <globs>] [--lowest <n>]` prints a markdown table per file (lines, branches, functions) and the total of the include set; `--lowest 15` lists the 15 files with the lowest line coverage. Its self-check is `test/scripts/coverage-report.test.ts`.
 
 ## Limits
 
