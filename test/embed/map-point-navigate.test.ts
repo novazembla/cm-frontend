@@ -52,17 +52,17 @@ describe("CultureMap.onMapPointNavigate", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("[BUG] FE-1205 in an English embed a place opens at its English address, with /en", async () => {
+  it("in an English embed a place opens at the address of the site without /en (embeds are German only)", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const { map } = await makeMap("en", true);
     map.onMapPointNavigate("/location/place-one");
-    expect(open.mock.calls[0][0]).toBe(`${BASE}/en/location/place-one`);
+    expect(open.mock.calls[0][0]).toBe(`${BASE}/location/place-one`);
   });
 
-  it("[BUG] FE-1205 in an English embed a tour stop opens at its English address, with /en", async () => {
+  it("in an English embed a tour stop opens at the address of the site without /en (embeds are German only)", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const { map } = await makeMap("en", true);
     map.onMapPointNavigate("/tour/tour-complete-en/1");
-    expect(open.mock.calls[0][0]).toBe(`${BASE}/en/tour/tour-complete-en/1`);
+    expect(open.mock.calls[0][0]).toBe(`${BASE}/tour/tour-complete-en/1`);
   });
 });

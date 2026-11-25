@@ -94,13 +94,12 @@ describe("event list: German", () => {
     expect(card.queryByText(/UHR/)).toBeNull();
   });
 
-  it("[BUG] FE-1001 the unfiltered list asks only for events with a date from today on", async () => {
+  it("the unfiltered list sends no lower date bound: the API unpublishes events without a date from today on", async () => {
     stubRecorded("de");
     await render("de");
     await settled();
-    // the recorded first page starts with "Event: past (DE)", a day in February: the request has no lower bound
     const todayMidnight = new Date(2030, 2, 28).toISOString();
-    expect(JSON.stringify(lastEvents().where)).toContain(`"gte":"${todayMidnight}"`);
+    expect(JSON.stringify(lastEvents().where)).not.toContain(`"gte":"${todayMidnight}"`);
   });
 
   it("[BUG] FE-1003 the request the page sends after the first one keeps the title order", async () => {

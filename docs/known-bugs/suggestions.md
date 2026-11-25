@@ -95,7 +95,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Class:** I18N
 - **Module:** suggestions
 - **What the code does:** `DatePicker` formats the date with `toLocaleDateString("de")`, on the page and after a pick. An English visitor sees `28.3.2030`; the calendar popup next to it follows the page language.
-- **What it should do:** format the date in the page language.
+- **What it should do:** format the date in the page language; English pages use the British format (DD/MM/YYYY), never the US order.
 - **Where:** `components/forms/DatePicker.tsx › DatePicker`
 - **Proven by:** `test/suggestions/event-form.test.tsx › event dates [BUG] FE-609 shows the date in the format of the page language`
 

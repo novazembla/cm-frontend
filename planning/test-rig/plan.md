@@ -136,7 +136,10 @@ They run one at a time (§7). Each spec states which projects it runs in.
 - **Parallel trial (D43):** its own step, after WP8r.
 - **WPcov (D44):** coverage tooling and baseline, after the trial.
 - **WP9–WP12:** each prepared folder is triaged first (spec and jsdom work, in parallel), then run, gated and committed one at a time; each adds its pages to the render check.
-- Full text: decisions D40–D46.
+- **WPcov2 (D48):** coverage of the browser layers (page tests and e2e: client side through the browser, server side through `next dev`) and a merged total, with its own dev dependency, installed alone. After WP12, before WP13.
+- **WP14:** adds `distDir: process.env.NEXT_DIST_DIR || ".next"` to `next.config.js` (D50, Q50 B), so e2e and page tests can run side by side.
+- **Build check (D49):** one `npm run build` in the gate worktree against the mock API, before the final verification.
+- Full text: decisions D40–D50.
 
 ### WP13 Visual baselines (outside the gate)
 - `test/browser/visual/*.visual.spec.ts`: one screenshot per page type and band, with the clock and data fixed per Q16. The map uses the flat test style (D12), so pins, clusters, tour paths and controls stay in the screenshot without tile noise. The WP2 idle signal tells the test when to take it. Two screenshots with the real style (map page, Desk and Mob) are masked. Baselines are for this Mac only, under `test/browser/__screenshots__/`. The owner approves the first set (runbook §10).

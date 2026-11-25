@@ -59,12 +59,19 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | `event-key-split-on-dash` | `clear()` rebuilds the `map.off` arguments by splitting the event key on `-`, so a layer whose name has a dash is never unsubscribed | `services/MapViewClustered.ts`, `services/MapViewUnclustered.ts` | Store type, layer and handler instead of a joined key |
 | `card-index-from-places` | The card number indexes the list of places, which skips cards without a place, so the map pans to the wrong place | `pages/index.tsx` (carousel and page scroll) | Look the place up by card, not by index |
 | `count-zero-singular` | The result line takes the singular text for a count of 0 | `components/modules/locations.tsx`, `components/modules/events.tsx` | Use the plural for 0 (i18next `count`) |
-| `embed-src-without-locale` | The address of an embed is built as `<site>/embed/…` without the page's locale prefix, so an embed made in English shows the German page | `components/modules/locationEmbedCodeSearch.tsx`, `components/modules/locationEmbedCodeSelect.tsx`, `components/modules/toursEmbedCode.tsx` | Build the address from the page's locale (`/en` prefix for English) |
 | `order-without-tiebreaker` | A list request orders by non-unique keys only, so paging can skip or repeat an item | `components/modules/locations.tsx`, `components/modules/events.tsx` | End `orderBy` with `id` |
 
 ## Decided as intended, not bugs
 
-None yet.
+- The back link of a page title goes back in the browser history, even when the visitor arrived from another site: `components/ui/PageTitle.tsx › PageTitle` (`test/app-shell/page-title.test.tsx › PageTitle with history, the back link goes back even when the visitor arrived from another site`).
+- The settings stay as first loaded while the visitor navigates client-side, because every page carries the same settings: `provider › SettingsContextProvider` (`test/app-shell/settings-provider.test.tsx › keeps the settings of the first render when the page props change`).
+- `Escape` hides the consent banner without storing a choice; the banner returns on the next route change: `components/app/UserTracking.tsx › UserTracking` (`test/app-shell/user-tracking.test.tsx › UserTracking banner Escape hides the banner and stores no choice`).
+- The geolocation button gives no message when the visitor's position is outside the map area: no dot is drawn and the map does not move. A message would be a feature (`test/browser/map/geolocation.spec.ts › M7-5 a position outside the area draws no dot and does not move the map`).
+- The map's resting maximum zoom is 19, one below the configured 20, which leaves room for spiderfy: `services/CultureMap.ts › CultureMap` (`moveend` hook; `test/browser/map/gestures.spec.ts › M6-9 zooming in as far as the wheel goes, the map comes to rest at its highest zoom`).
+- Tour stop pages have no next or previous links, only the back arrow and the link to the tour: `components/modules/tourStop.tsx › ModuleComponentTourStop`. They would be a feature.
+- Embeds are German only: an embed made on an English page points at the German embed page, and an English embedded map opens places and tour stops at the address of the site without `/en`: `components/modules/locationEmbedCodeSearch.tsx`, `components/modules/locationEmbedCodeSelect.tsx`, `components/modules/toursEmbedCode.tsx`, `services/CultureMap.ts › CultureMap.onMapPointNavigate` (`test/embed/embed-code-english.test.tsx`, `test/embed/map-point-navigate.test.ts`).
+- The event detail page shows times without " UHR", unlike the list cards: `components/modules/event.tsx › getTime` is called with `de-DE`, which adds no suffix.
+- The unfiltered event list asks for no lower date bound, so it does not filter out events that are over: the API unpublishes an event once none of its dates is today or later (`components/modules/events.tsx › ModuleComponentEvents`, `test/events/event-list.test.tsx › event list: German the unfiltered list sends no lower date bound: the API unpublishes events without a date from today on`).
 
 ## Owner questions
 

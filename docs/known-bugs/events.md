@@ -81,15 +81,6 @@ Rules: `docs/known-bugs/README.md`.
 
 ## Event list
 
-### FE-1001 The default event list shows events that are already over
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** events
-- **What the code does:** the unfiltered request has only an upper bound (a date before the end of the look-ahead window), so events whose dates all lie in the past come first in the list ("Event: past" on the recorded day).
-- **What it should do:** list only events that have a date from today on (an event with a past and a coming date stays).
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1001 the unfiltered list asks only for events with a date from today on`
-
 ### FE-1002 A count of 0 is written in the singular
 - **Severity:** low
 - **Class:** I18N

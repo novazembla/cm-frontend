@@ -11,7 +11,7 @@ import { resetApolloCache, stubGraphql } from "../map/graphqlStub";
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
 
-// What an embed made on an English creator page points at: the English embed page (an embed made in English stays English).
+// Embeds are German only by design: an embed made on an English creator page points at the German embed page, without /en.
 const Search = (props: any) => <CreateSearch {...props} />;
 const Select = (props: any) => <CreateSelect {...props} />;
 const Tour = (props: any) => <CreateTour {...props} />;
@@ -39,29 +39,29 @@ beforeEach(async () => {
 });
 
 describe("embed code made on an English creator page", () => {
-  it("[BUG] FE-1202 the search creator's code points at the English embed page", async () => {
+  it("the search creator's code points at the German embed page", async () => {
     await renderApp({ Component: Search, locale: "en", pageProps: { frontendSettings: world.settings } });
     await waitFor(() => expect(embedSrc()).toBeDefined());
-    expect(embedSrc()).toBe("/en/embed/search/");
+    expect(embedSrc()).toBe("/embed/search/");
   });
 
-  it("[BUG] FE-1202 the select creator's code points at the English embed page", async () => {
+  it("the select creator's code points at the German embed page", async () => {
     await renderApp({
       Component: Select,
       locale: "en",
       pageProps: { frontendSettings: world.settings },
       router: createTestRouter("en", { asPath: "/en/embed/create/select" }),
     });
-    expect(embedSrc()).toBe("/en/embed/search/ids=");
+    expect(embedSrc()).toBe("/embed/search/ids=");
   });
 
-  it("[BUG] FE-1202 the tour creator's code points at the English embed page", async () => {
+  it("the tour creator's code points at the German embed page", async () => {
     await renderApp({
       Component: Tour,
       locale: "en",
       pageProps: { frontendSettings: world.settings, tours: tours.tours, totalCount: tours.totalCount },
       router: createTestRouter("en", { asPath: "/en/embed/create/tour" }),
     });
-    expect(embedSrc()).toBe(`/en/embed/tour/${tours.tours[0].slug.en}`);
+    expect(embedSrc()).toBe(`/embed/tour/${tours.tours[0].slug.en}`);
   });
 });

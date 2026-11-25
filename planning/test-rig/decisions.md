@@ -302,7 +302,7 @@ Each decision has a kind:
 - **Kind:** round.
 
 ### D47 No Next.js test mode (`experimental.testProxy`) for parallel page tests
-- **What:** the parallel trial (D43) uses public APIs only. The mock keeps the `world` scenario for the whole run; smoke tests run in their own serial project after the parallel group. Per-test state the browser can carry (map style, unmatched requests caused by the browser) is keyed by a test id in a cookie or header. Unmatched server-side requests go into one run-level list that fails the run and names the request. If the trial still flakes, the gate stays at one worker with the triaged test set.
+- **What:** the parallel trial (D43) uses public APIs only. The mock keeps the `world` scenario for the whole run; smoke tests run in their own serial projects before the parallel group (amended after the trial: Playwright skips the dependents of a project with a failed test, and the parallel group always holds failing `[BUG]` tests, so smoke cannot come after it; therefore no `[BUG]` test may live in `smoke/`). Per-test state the browser can carry (map style, unmatched requests caused by the browser) is keyed by a test id in a cookie or header. Unmatched server-side requests go into one run-level list that fails the run and names the request (also at one worker, where they used to fail the test that caused them; accepted). A parallel test cannot override a request the Next server makes; such specs go in `smoke/`. If the trial still flakes, the gate stays at one worker with the triaged test set.
 - **Why:** `testProxy` has been experimental since Next.js 13.4.16 (2023), is not in the official docs, has no stated plan to become stable, and regressed in a 16.3 minor release; this round's upgrade work moves Next.js towards 16. It would also need a seam in `next.config.js`.
 - **Who:** owner raised it and had it researched, 2026-11-25; decided by the orchestrator in the chat.
 - **Kind:** round.
@@ -321,3 +321,35 @@ Each decision has a kind:
 - **What:** Q37–Q41, Q43–Q45, Q54 confirmed as assumed. Q42 A: English pages use British English formats (DD/MM/YYYY), never the US order. Q46: SEC-701 stays as recorded, no fix this round. Q47: possibly a bug; a read-only look at the monorepo decides what the best empty id filter is. Q49: intended, a possible feature. Q50 B: `next.config.js` gets `distDir: process.env.NEXT_DIST_DIR || ".next"` (a build-config seam) so e2e and page tests can run side by side. Q51 B: embeds are German only by design, so FE-1202 and FE-1205 are not bugs. Q55 B: no " UHR" on the event detail page is intended.
 - **Who:** owner, 2026-11-25.
 - **Kind:** round; Q51 and Q55 also go to "Decided as intended" in `docs/known-bugs/README.md`.
+
+### D51 The empty id list of the embedded map is a frontend bug
+- **What:** for `ids=` the embedded map sends `where: { id: { in: 0 } }`. The API's `where` is a free JSON scalar passed to Prisma, so the wrong type is never checked and the result depends on Prisma's coercion (unverified, may differ on Prisma 7). Recorded as a low bug in WP12 phase 2 (ID FE-1206): the map with an empty id list shows no locations without asking the API, or asks with `in: []`. API notes go to the monorepo.
+- **Who:** owner asked for the check (Q47); decided by the orchestrator from the monorepo reading, 2026-11-25.
+- **Kind:** round.
+
+### D52 Past events are the API's job, not a frontend bug
+- **What:** the API unpublishes an event once it has no date from today on (owner, Q48). FE-1001 is withdrawn: its test becomes a normal test pinning that the unfiltered list sends no lower bound, and "Decided as intended" gets a bullet. The recorded "Event: past" goes to the monorepo notes.
+- **Who:** owner, 2026-11-25.
+- **Kind:** round.
+
+### D53 Page tests run in two passes: production build in parallel, smoke on next dev
+- **What:** `test:all` and `verify:step` (and `test:gate`, `test:browser`) run two Playwright passes, both required:
+  - **main pass:** `next build` into `.next-pagetest` (the `distDir` seam of D50) and `next start`, at the parallel worker count, for every page-test folder except `smoke/`;
+  - **dev pass:** `next dev`, one worker, for `smoke/` plus the render check at `@desktop` (React's development warnings, such as hydration warnings, show only there).
+  FE-806 (a React development warning) moves to jsdom. In the production pass the render check lists the data prefetches of the missing seed pages as known, tied to FE-101–109 (the English twins are prefetched too).
+- **Why:** measured: production build 24 s plus 1:23 at 4 workers with no flake, against 5:45 on `next dev` at one worker, and `next dev` reloads pages mid-test under parallel load.
+- **Who:** owner, 2026-11-25 ("have a smoke test run separated from the other playwright tests; both should at least be run at a test:all or verify:step run").
+- **Kind:** rule (tests): `docs/testing/README.md`, `docs/runbook.md` §12.
+
+### D54 Production-pass findings of the render check
+- **What:**
+  - FE-802 (error pages keep the generic title) does not reproduce on the production build, so it is not a bug visitors see: the entry is withdrawn and its tests become normal tests that run in the main pass.
+  - The 500 page's language link prefetches the other language's 500 page data, which Next answers with status 500: listed as known, by exact path, in the 500-page render check only.
+  - `/karte` prefetches the detail of a location the recording lacks (`agentur-ostlicht`): a gap in the recorded world, closed by adding it to the record set at the next recording (WP9 phase 2); until then the path is listed as known in the `/karte` render check with a comment naming the gap.
+- **Who:** orchestrator, 2026-11-25.
+- **Kind:** round.
+
+### D55 One run, no repeat runs, to accept the worker count
+- **What:** the parallel setting is accepted after one clean run; no `--repeat-each` checks. A flake seen later goes into `docs/testing/flaky-tests.md` and can lower the worker count. Replaces the `--repeat-each=3` rule of D43.
+- **Who:** owner, 2026-11-25 ("please only run the tests once. we will learn of any flakiness in subsequent rounds").
+- **Kind:** process: `docs/runbook.md` §12.
