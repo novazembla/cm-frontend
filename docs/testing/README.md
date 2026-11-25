@@ -32,7 +32,7 @@ Ports that `cm-monorepo` uses are never used here.
 | Command | What it does |
 |---|---|
 | `npm test` | jsdom tests; `[BUG]` tests are skipped. Fast check while working |
-| `npm run test:browser` | page tests without `[BUG]` tests |
+| `npm run test:browser` | page tests without `[BUG]` tests: the main pass, then the dev pass (see "Two passes") |
 | `npm run test:gate` | `test` and `test:browser` |
 | `npm run test:all` | both runners with `[BUG]` tests, then `check-bugs`: one summary line per runner and the totals. Ends `RESULT: OK` when no normal test fails and every `[BUG]` test fails by assertion as its entry says. `-- --skip-browser` leaves the page tests out. Reports go to `test-results/<run id>/` (`CM_TEST_RUN_ID`, default `all`) |
 | `npm run test:bugs` | only `[BUG]` tests of both runners, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check; `-- --skip-browser` as above |
@@ -63,13 +63,13 @@ A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a
 | `test/fixtures/world/` | the recorded world: `record-set.mjs` (what to record), `recorded/*.json` (the seed API's answers per operation key and variables), `images/` (one source image per photo), `manual/` (answers written by hand: mutations, image status, sitemaps), `lookup.mjs`, `index.ts` (typed loader for jsdom tests: `world.answer`, `world.settings`, `world.byTitle`) |
 | `scripts/test/record-world.mjs`, `check-fixtures.mjs` | the recorder and the fixture check (see "Recording the world") |
 | `test/smoke/`, `test/server-routes/`, `test/scripts/` | the app shell mounts; `pages/api/*` handlers called with a fake request and response; self-checks of `scripts/test/` |
-| `playwright.config.ts` | one project per band, selected by tag; starts the mock API and `next dev` with every setting the app reads set explicitly, so `.env*` values never take effect |
+| `playwright.config.ts` | one project per band, selected by tag; the pass (`CM_PAGE_PASS`) picks the server (production build or `next dev`), the folders and the workers; starts the mock API and the server with every setting the app reads set explicitly, so `.env*` values never take effect |
 | `test/mock-api/` | the mock GraphQL API on 4580 (plain `node:http`), its scenarios, the operation-key rule and the preflight |
 | `test/browser/fixtures/` | the `test` of page specs: network guard, mock, map and clock helpers |
 | `test/browser/render/` | the render check of every page type and band: `expectRendered` (`expect-rendered.ts`, documented in its header) and one spec per module; a step that adds pages adds them here |
-| `test/browser/smoke/` | smoke tests of the rig (they run on the `smoke` scenario) |
+| `test/browser/smoke/` | smoke tests of the rig (they run on the `smoke` scenario, in the dev pass) |
 | `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
-| `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the `next dev` process: the pinned clock and the server-side network guard |
+| `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the Next.js process (`next dev`, and `next build` and `next start` of the main pass): the pinned clock and the server-side network guard |
 | `test/browser/__screenshots__/` | baselines of the visual tests |
 | `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
 
@@ -103,6 +103,15 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 - Check that content is present, and at most its title, not the content itself, unless rendering that content is the subject of the test. The seed data changes; a test that copies its texts breaks with every re-recording.
 - Screenshots (`npm run test:visual`) are compared with baselines in `test/browser/__screenshots__/`. The owner approves the first set of baselines and every changed baseline; an agent never updates one (`--update-snapshots` is not used).
 - Change what the mock answers with `mock.override(key, spec)`; for order, hold an answer and `mock.release(key)` it, instead of waiting. `mock.requests(...)` and `mock.waitForRequest(...)` read what the app sent. A request the mock has no answer for fails the test at teardown.
+- **Two passes:** the page tests run in two Playwright passes, one after the other (they share port 4501); both must pass, and both reports feed `check-bugs`. `CM_PAGE_PASS` selects the pass (`main` when unset).
+  - **Worker count:** a change of the worker count is accepted after one clean run; a flake seen later goes into `docs/testing/flaky-tests.md` and can lower the count.
+  - **main:** a production build (`next build` into `.next-pagetest`, then `next start`) and several workers in parallel (`workers`, `fullyParallel` in `playwright.config.ts`), for every folder of `test/browser/` except `smoke/`. The `world` scenario stays loaded for the whole pass. A production build prints no React development warnings.
+  - **dev:** `next dev`, one worker, `smoke/` and the render check at `@desktop` (React's development warnings, such as hydration warnings, show only there). Its tests own the mock and may switch the scenario.
+  - **Commands:** `npm run test:browser` runs both (`test:browser:main`, `test:browser:dev` one each). One file or pass: `CM_PAGE_PASS=dev npx playwright test test/browser/smoke --project=desktop`. `CM_PAGE_SERVER_SKIP_BUILD=1` reuses the last production build (a stale build serves old code and old world data). `test:all` and `test:bugs` run both passes.
+  - **`smoke/`** runs on dev and holds no `[BUG]` test (the dev pass leaves `[BUG]` tests out; they run in the main pass). A spec that needs another scenario, an override of a request the Next.js server makes (`getStaticProps`, `getServerSideProps`) or the server's refusals (`guard.takeServerRefused`) belongs there.
+  - **Isolation in the main pass:** the fixtures send a per-test id (header `x-cm-test-id`, only to the mock). The mock keys by it the map style, the answers of stateful handlers, the log (`mock.requests`, `mock.waitForRequest`, `mock.takeUnmatched` see only the test's own rows) and `mock.override`. The Next.js server sends no id: its unmatched requests and the server-side guard refusals go to a run-level list, and a global teardown fails the run and names them.
+  - **Prefetch:** a production build prefetches the data of every linked page, which runs the target's `getStaticProps` on the server. The fixtures reject those requests (`purpose: prefetch`, `/_next/data/`) in the browser, so no test sees them, the mock is not asked for pages no test is about, and the render check keeps its strict console rule in both passes. A real navigation's data request goes through.
+  - A new fixture or helper must not keep state at module level or in the mock that a second test could see; key it by the test id. A page file that is new needs no warm-up in the main pass; the dev pass warms one URL per page file (`WARM_ROUTES`).
 - Guards and routes use `route.fallback()` only, never `route.continue()` or `route.abort()` in a test, so the network guard keeps seeing every request.
 - Map: the **flat** style (default) loads no tiles and draws the app's own points; **real** (`mapStyle: "real"`) uses the style, tiles and glyphs of the `cm-map` container. Use real only where tiles matter.
 - Clock: the pinned moment is `2030-03-28T10:37:00+01:00`. In the default mode it **flows** in the browser from that moment (timers and `lodash` `debounce` keep working); it is **fixed** only where a test or a screenshot needs a standing clock (`clock: "fixed"`; a debounced handler never fires then). `clock: "off"` uses the real time. Use `page.clock.runFor` to move flowing time.
@@ -135,5 +144,5 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 Page-test limits:
 - One run at a time: the ports, the mock's global scenario state and the single `.next` folder allow only one `next dev`.
 - `next dev` has no ISR: revalidation and `fallback` behaviour of a production build are not covered.
-- The pinned clock reaches the server through a preload of the `next dev` process. It is proven only by a direct test of that preload; no server-rendered date proves it yet.
+- The pinned clock reaches the server through a preload of the Next.js process. It is proven only by a direct test of that preload; no server-rendered date proves it yet.
 - Page tests need Docker and the `cm-map` container.

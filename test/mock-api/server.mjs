@@ -21,13 +21,22 @@ const allowedOrigins = new Set(
     .filter(Boolean)
 );
 
+// Page tests may run in parallel. The browser of a test sends its id in this header (the fixtures set it);
+// state the browser can carry is keyed by it. Requests from the Next.js server carry no id.
+const TEST_ID_HEADER = "x-cm-test-id";
+const TEST_ID = /^[\w.-]{1,120}$/;
+
 const state = {
   scenarioName: DEFAULT_SCENARIO,
   scenario: null,
-  mapStyle: "flat",
   seq: 0,
   log: [],
-  overrides: [], // { key, spec, left, gate, release }
+  overrides: [], // { key, spec, testId, global, left, gate, release }
+  styles: new Map(), // test id -> "flat" | "real" (the style of the map the browser of that test loads)
+  scenarios: new Map(), // test id -> Promise of its own view of the scenario (stateful handlers, e.g. the image status polls)
+  ended: new Set(), // ids of finished tests: a late request with such an id builds no state
+  lastBegun: null, // the id of the test that began last (names the neighbourhood of a request from the server)
+  serverRows: [], // every request without a test id, kept across resets: the run-level check reads the unmatched ones
 };
 
 async function loadScenario(name) {
@@ -35,6 +44,7 @@ async function loadScenario(name) {
   if (!load) return false;
   state.scenario = (await load()).default;
   state.scenarioName = name;
+  state.scenarios.clear(); // views of the old scenario
   return true;
 }
 
@@ -42,8 +52,39 @@ function reset() {
   for (const o of state.overrides) o.release?.(); // nothing stays held into the next test
   state.log = [];
   state.overrides = [];
-  state.mapStyle = "flat";
+  state.styles.clear();
+  state.scenarios.clear();
+  state.ended.clear();
   return loadScenario(DEFAULT_SCENARIO);
+}
+
+/**
+ * The scenario for a request. A request with a test id gets a view of its own: the recorded data is shared (parsed once
+ * per load), only the handlers the scenario lists in `perTest` (stateful ones, e.g. the image status polls) are new.
+ * The promise is cached, so two first requests of one test share one view. A request of a finished test gets the
+ * shared scenario and builds nothing that would never be freed.
+ */
+function scenarioFor(testId) {
+  const shared = state.scenario;
+  if (!testId || state.ended.has(testId) || !shared.perTest) return shared;
+  let own = state.scenarios.get(testId);
+  if (!own) {
+    own = Promise.resolve({ ...shared, graphql: { ...shared.graphql, ...shared.perTest() } });
+    state.scenarios.set(testId, own);
+  }
+  return own;
+}
+
+function endTest(testId) {
+  state.ended.add(testId);
+  // the rows of this test go, and the rows of the server (a serial test that wants them has them by now; the run-level list keeps its own)
+  state.log = state.log.filter((r) => r.testId !== null && r.testId !== testId);
+  // what stays for the run-level check: unmatched rows nobody took, and rows still being answered
+  state.serverRows = state.serverRows.filter((r) => (r.unmatched && !r.claimed) || r.status === null);
+  state.styles.delete(testId);
+  state.scenarios.delete(testId);
+  for (const o of state.overrides) if (o.testId === testId) o.release?.();
+  state.overrides = state.overrides.filter((o) => o.testId !== testId);
 }
 
 const flatStyle = () => ({
@@ -106,8 +147,10 @@ function normalise(result) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** Finds the first live override for a key and consumes one use. */
-function takeOverride(key) {
-  const o = state.overrides.find((x) => x.key === key && (x.left === undefined || x.left > 0));
+function takeOverride(key, testId) {
+  const o = state.overrides.find(
+    (x) => x.key === key && (x.global || (testId && x.testId === testId)) && (x.left === undefined || x.left > 0)
+  );
   if (!o) return null;
   if (o.left !== undefined) o.left -= 1;
   return o;
@@ -119,7 +162,7 @@ async function applyOverride(o) {
 }
 
 function makeOverride(spec) {
-  const o = { key: spec.key, spec, left: spec.times, gate: null, release: null };
+  const o = { key: spec.key, spec, testId: spec.testId ?? null, global: spec.global === true, left: spec.times, gate: null, release: null };
   if (spec.hold) o.gate = new Promise((resolve) => (o.release = resolve));
   return o;
 }
@@ -140,13 +183,18 @@ async function handleControl(req, res, url) {
 
   switch (url.pathname) {
     case "/__health":
-      return send(200, { ok: true, scenario: state.scenarioName, mapStyle: state.mapStyle });
+      return send(200, { ok: true, scenario: state.scenarioName });
     case "/__reset":
       await reset();
-      return send(200, { ok: true, scenario: state.scenarioName, mapStyle: state.mapStyle });
+      if (input.clearServerRows) state.serverRows = [];
+      return send(200, { ok: true, scenario: state.scenarioName });
+    case "/__end":
+      if (!input.testId) return send(400, { error: "testId is required" });
+      endTest(input.testId);
+      return send(200, { ok: true });
     case "/__scenario": {
-      if (req.method === "GET" && !input.name) {
-        return send(200, { scenario: state.scenarioName, mapStyle: state.mapStyle });
+      if (req.method === "GET" && !input.name && !input.mapStyle) {
+        return send(200, { scenario: state.scenarioName, mapStyle: state.styles.get(input.testId) ?? "flat" });
       }
       if (input.mapStyle !== undefined && input.mapStyle !== "flat" && input.mapStyle !== "real") {
         return send(400, { error: `unknown mapStyle "${input.mapStyle}"` });
@@ -154,8 +202,12 @@ async function handleControl(req, res, url) {
       if (input.name && !(await loadScenario(input.name))) {
         return send(400, { error: `unknown scenario "${input.name}"` });
       }
-      if (input.mapStyle) state.mapStyle = input.mapStyle;
-      return send(200, { ok: true, scenario: state.scenarioName, mapStyle: state.mapStyle });
+      if (input.mapStyle) {
+        if (!input.testId) return send(400, { error: "mapStyle needs a testId" });
+        state.styles.set(input.testId, input.mapStyle);
+      }
+      if (input.testId) state.lastBegun = input.testId;
+      return send(200, { ok: true, scenario: state.scenarioName, mapStyle: state.styles.get(input.testId) ?? "flat" });
     }
     case "/__override":
       if (!input.key) return send(400, { error: "key is required" });
@@ -164,7 +216,7 @@ async function handleControl(req, res, url) {
     case "/__release": {
       let released = 0;
       for (const o of state.overrides) {
-        if (o.key === input.key && o.release) {
+        if (o.key === input.key && o.release && (o.global || o.testId === (input.testId ?? null))) {
           o.release();
           o.release = null;
           released += 1;
@@ -173,15 +225,22 @@ async function handleControl(req, res, url) {
       return send(200, { ok: true, released });
     }
     case "/__requests": {
+      // testId: only the rows of that test; withServer: also the rows without a test id (a serial test owns the whole mock);
+      // claim: the rows without a test id that are returned count as taken by the test and leave the run-level list.
       const since = Number(input.since ?? 0);
       const rows = state.log.filter(
         (r) =>
           r.seq > since &&
+          (!input.testId || r.testId === input.testId || (input.withServer && r.testId === null)) &&
           (!input.key || r.key === input.key) &&
           (!input.unmatched || r.unmatched)
       );
-      return send(200, rows);
+      if (input.claim) for (const r of rows) if (r.testId === null) r.claimed = true;
+      return send(200, rows.map(({ claimed, ...row }) => row));
     }
+    case "/__run-unmatched":
+      // unmatched requests that no test took: from the Next.js server (or a browser without an id)
+      return send(200, state.serverRows.filter((r) => r.unmatched && !r.claimed).map(({ claimed, ...row }) => row));
     default:
       return send(404, { error: "unknown control endpoint" });
   }
@@ -206,13 +265,23 @@ async function handle(req, res) {
   if (url.pathname.startsWith("/__")) return handleControl(req, res, url);
 
   const cors = corsHeaders(req) ?? {};
+  const sentId = req.headers[TEST_ID_HEADER];
+  const testId = typeof sentId === "string" && TEST_ID.test(sentId) ? sentId : null;
+  const record = (entry) => {
+    entry.testId = testId;
+    entry.afterTest = state.lastBegun; // the test that began last: where to look for a request without an id
+    // a request of a finished test is not attributable any more: it only counts for the run-level check
+    const late = testId !== null && state.ended.has(testId);
+    if (!late) state.log.push(entry);
+    if (testId === null || late) state.serverRows.push(entry);
+  };
   if (req.method === "OPTIONS") {
     const entry = {
       seq: ++state.seq, method: "OPTIONS", path: url.pathname, key: `OPTIONS ${url.pathname}`,
       variables: null, side: req.headers.origin ? "browser" : "server",
       origin: req.headers.origin ?? null, status: null, unmatched: !cors["access-control-allow-origin"],
     };
-    state.log.push(entry);
+    record(entry);
     entry.status = 204;
     res.writeHead(204, {
       ...cors,
@@ -257,7 +326,7 @@ async function handle(req, res) {
     unmatched: false,
   };
   if (req.headers.origin && !cors["access-control-allow-origin"]) entry.unmatched = true;
-  state.log.push(entry);
+  record(entry);
 
   const finish = (status, headers, body) => {
     entry.status = status;
@@ -280,7 +349,7 @@ async function handle(req, res) {
 
   if (invalidBody) return unmatched(400, "POST /graphql with a body that is not JSON");
 
-  const override = takeOverride(key);
+  const override = takeOverride(key, testId);
   if (override) {
     await applyOverride(override);
     const { spec } = override;
@@ -295,7 +364,7 @@ async function handle(req, res) {
     );
   }
 
-  const scenario = state.scenario;
+  const scenario = await scenarioFor(testId);
 
   if (isGraphql) {
     const handler = scenario.graphql?.[key];
@@ -335,7 +404,7 @@ async function handle(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/map-style.json") {
-    if (state.mapStyle === "real") return proxyRealStyle(res, cors).then(() => (entry.status = res.statusCode));
+    if ((testId && state.styles.get(testId)) === "real") return proxyRealStyle(res, cors).then(() => (entry.status = res.statusCode));
     return finishResult({ status: 200, headers: {}, body: flatStyle() });
   }
 

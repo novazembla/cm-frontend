@@ -56,7 +56,8 @@ function styles(width: number, heading: (p: Page) => Locator, rule: string): Sty
 /** The landmarks of a band: the toolbar only exists below 720 px. */
 const forBand = (band: BandName, ...list: Landmark[]) => (BANDS[band].width < 720 ? [header, toolbar, ...list] : [header, ...list]);
 
-// Console errors that the map page logs today; each has its own [BUG] test below and is left out of the load check.
+// Console errors that the map page logs today; each has a [BUG] test and is left out of the load check.
+// FE-806 (proven in jsdom, test/suggestions/field-input-key.test.tsx) shows only on `next dev`, the dev pass; FE-807 has its own test below.
 const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 const INVALID_HREF = /Invalid href '\/ort\/\/' passed to next\/router/;
 const KNOWN_ON_KARTE = [KEY_SPREAD, INVALID_HREF]; // FE-806, FE-807
@@ -100,12 +101,11 @@ test.describe("render check: map page in English", { tag: ["@desktop"] }, () => 
   });
 });
 
-// The load check ignores these two messages (see KNOWN_ON_KARTE); here each is the subject.
+// The load check ignores the messages of KNOWN_ON_KARTE; here FE-807 is the subject (FE-806 is proven in jsdom).
 test.describe("render check: console errors of the map page", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const [id, title, pattern] of [
-    ["FE-806", "the filter inputs spread no key prop into JSX", KEY_SPREAD],
     ["FE-807", "no card links to a location address without a slug", INVALID_HREF],
   ] as const) {
     test(`[BUG] ${id} /karte: ${title}`, async ({ page, map: mapHelper }) => {
@@ -133,7 +133,7 @@ for (const [name, path, status] of [
       await expectRendered(page, {
         path,
         status,
-        landmarks: forBand(band, main, footer),
+          landmarks: forBand(band, main, footer),
         styles: styles(BANDS[band].width, (p) => p.getByRole("heading", { level: 1 }), HIGHLIGHT),
       });
     });

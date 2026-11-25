@@ -1,4 +1,4 @@
-import type { APIRequestContext, BrowserContext, Page } from "@playwright/test";
+import { expect, type APIRequestContext, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 
 export const CONSENT_COOKIE = "cm-allow-tracking";
@@ -78,4 +78,26 @@ export async function resizeTo(page: Page, size: { width: number; height: number
   await page.setViewportSize(size);
   await page.evaluate(() => (window as unknown as { __resized: Promise<void> }).__resized);
   await page.clock.runFor(500);
+}
+
+/**
+ * The box of an element once it has one and two looks in a row agree: a responsive element can be re-rendered or
+ * moved in the frames after it first shows, and `boundingBox()` answers null (or a transitional box) meanwhile.
+ */
+export async function settledBox(locator: Locator) {
+  let last = "";
+  let box: { x: number; y: number; width: number; height: number } | null = null;
+  await expect
+    .poll(
+      async () => {
+        box = await locator.boundingBox();
+        const now = box ? JSON.stringify(box) : "";
+        const settled = now !== "" && now === last;
+        last = now;
+        return settled;
+      },
+      { message: "waiting for the element to have a settled box" }
+    )
+    .toBe(true);
+  return box!;
 }

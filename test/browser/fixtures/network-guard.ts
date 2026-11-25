@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import type { BrowserContext } from "@playwright/test";
 
 /** Loopback ports page tests may reach: Next.js (4501, 4502 for e2e), the mock API and the map container. */
@@ -28,7 +28,7 @@ export type Guard = {
  */
 export async function installGuard(
   context: BrowserContext,
-  server: { newLines(): string[] }
+  server: { serial: boolean; newLines(): string[] }
 ): Promise<{ guard: Guard; blocked: string[] }> {
   const blocked: string[] = [];
 
@@ -49,7 +49,10 @@ export async function installGuard(
 
   const guard: Guard = {
     takeBlocked: () => blocked.splice(0, blocked.length),
-    takeServerRefused: () => server.newLines(),
+    takeServerRefused: () => {
+      if (!server.serial) throw new Error("the server's refusals carry no test id: only a serial project can take them");
+      return server.newLines();
+    },
   };
   return { guard, blocked };
 }
@@ -59,18 +62,30 @@ export async function closePages(context: BrowserContext) {
   await Promise.all(context.pages().map((page) => page.close().catch(() => undefined)));
 }
 
-/** Reads what the server-side guard (net-guard-preload.cjs) appended to its log file since `start()`. */
-export function serverGuardLog() {
+/** Where the lines that a serial test read and answered for are copied to; the run-level check leaves them out. */
+export const claimedLogFile = (file: string) => `${file}.claimed`;
+
+/**
+ * Reads what the server-side guard (net-guard-preload.cjs) appended to its log file since `start()`.
+ * The server's refusals carry no test id, so only a serial test (it owns the Next.js server while it runs) can
+ * take them as its own, and the lines it reads count as taken. In a parallel project nothing is attributable:
+ * the lines stay for the run-level check (global-teardown.ts), and `newLines` returns none.
+ */
+export function serverGuardLog(serial = true) {
   const file = process.env.CM_NET_GUARD_LOG;
   const size = () => (file && existsSync(file) ? statSync(file).size : 0);
   let from = size();
   return {
+    serial,
     newLines(): string[] {
+      if (!serial) return [];
       const to = size();
       if (!file || to <= from) return [];
       const start = from;
       from = to;
-      return readFileSync(file).subarray(start, to).toString("utf8").split("\n").filter(Boolean);
+      const lines = readFileSync(file).subarray(start, to).toString("utf8").split("\n").filter(Boolean);
+      if (lines.length) appendFileSync(claimedLogFile(file), `${lines.join("\n")}\n`);
+      return lines;
     },
   };
 }

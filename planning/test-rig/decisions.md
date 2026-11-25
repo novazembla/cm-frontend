@@ -343,9 +343,9 @@ Each decision has a kind:
 
 ### D54 Production-pass findings of the render check
 - **What:**
-  - FE-802 (error pages keep the generic title) does not reproduce on the production build, so it is not a bug visitors see: the entry is withdrawn and its tests become normal tests that run in the main pass.
+  - FE-802 (error pages keep the generic title) stays: a first check suggested it does not reproduce on the production build, but the gate showed it does (corrected the same day).
   - The 500 page's language link prefetches the other language's 500 page data, which Next answers with status 500: listed as known, by exact path, in the 500-page render check only.
-  - `/karte` prefetches the detail of a location the recording lacks (`agentur-ostlicht`): a gap in the recorded world, closed by adding it to the record set at the next recording (WP9 phase 2); until then the path is listed as known in the `/karte` render check with a comment naming the gap.
+  - `/karte` prefetches the detail of a location the recording lacks (`agentur-ostlicht`): a gap in the recorded world. Superseded by D56.
 - **Who:** orchestrator, 2026-11-25.
 - **Kind:** round.
 
@@ -353,3 +353,24 @@ Each decision has a kind:
 - **What:** the parallel setting is accepted after one clean run; no `--repeat-each` checks. A flake seen later goes into `docs/testing/flaky-tests.md` and can lower the worker count. Replaces the `--repeat-each=3` rule of D43.
 - **Who:** owner, 2026-11-25 ("please only run the tests once. we will learn of any flakiness in subsequent rounds").
 - **Kind:** process: `docs/runbook.md` §12.
+
+### D56 The recorded world holds every detail page its lists and tours link to
+- **What:** the record set records the detail of every location, event and tour (with its stops) that a recorded list, tour or page links to, in both languages, so production-build prefetches and server-side rendering find an answer. The known-prefetch entries for single missing locations in the render check are removed. Recorded after the monorepo session's verification, from the staging worktree.
+- **Why:** in the production pass, `next/link` prefetches run the target's `getStaticProps` on the server; the gate test-rig-wppar showed 404s and unmatched server requests for linked details missing from the recording, varying by viewport.
+- **Who:** owner, 2026-11-25 (option A).
+- **Kind:** round.
+
+### D57 Block prefetches in page tests; record searches, filters and map results instead of every detail
+- **What:** replaces D56. Page tests stop the browser's prefetch requests (`/_next/data/…` marked as prefetch) in a fixture, so the production pass behaves like `next dev` and never asks for linked details nobody visits; the render check keeps its full failed-request rule, and the known lists for missing locations and for the FE-101–109 prefetches go. The record set does not grow by detail pages; it grows by what the owner wants covered: search queries (quick search, keyword searches), filter lists (each taxonomy filter, combined filters, event date ranges) and map results (geojson and location ids per filter), in both languages where the request differs.
+- **Why:** recording every linked detail would add about 330 records and take the recorded data from about 8 MB to about 23 MB; prefetching is Next.js behaviour, not the site's.
+- **Who:** owner, 2026-11-25.
+- **Kind:** round.
+
+### D58 Error pages for unknown routes and for backend errors are covered
+- **What:** a new step WPerr (after the two-pass rig, before WP9 phase 2) makes sure the site shows the 404 page for unknown routes and the 500 page for backend errors:
+  - **routes (exist, checked for gaps):** an unknown path, an unknown slug on every route pair, an unknown tour stop answer 404 with the not-found page;
+  - **backend errors (new):** when the API answers HTTP 500, a GraphQL error, or cannot be reached while a page renders on the server, the page answers 500 with the 500 page (not a crash, not a 404, not an empty page); jsdom pins what each `getStaticProps` / `getServerSideProps` does with such an answer; page tests in the production pass check the status and the page;
+  - **client-side lists:** a failed list or search request shows the error message (FE-1004 for events; the same for locations and quick search).
+  The mock gets stateless failure triggers (reserved slugs or variables that always answer 500, a GraphQL error or a dropped connection), so the tests run in parallel without overrides. Wrong behaviour found becomes `[BUG]` tests and entries.
+- **Who:** owner, 2026-11-25.
+- **Kind:** round.

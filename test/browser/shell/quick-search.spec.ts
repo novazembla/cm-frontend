@@ -20,7 +20,10 @@ async function openSearch(page: Page, map: { waitForCanvas(): Promise<void>; wai
 const searchBox = (page: Page) => page.getByRole("textbox", { name: "Search" });
 
 test.describe("quick search", { tag: BANDS_MOB_TABW_DESK }, () => {
-  test.beforeEach(async ({ context }) => declineTracking(context));
+  test.beforeEach(async ({ context, request }) => {
+    await declineTracking(context);
+    await warm(request, PATHS.notFoundEn); // an uncompiled page makes `next dev` reload the page that asks for it
+  });
 
   test("S6-1 the panel opens with the search field, and Escape closes it", async ({ page, map }) => {
     await page.goto(PATHS.notFoundEn);

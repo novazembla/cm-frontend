@@ -18,6 +18,9 @@ async function ready(page: Page, path: string, map: { waitForCanvas(): Promise<v
   await map.waitForCanvas();
   await map.waitForIdle();
   await expect(drawer(page)).toBeVisible();
+  // The drawer resets itself (opens, stops its animation) in a resize handler debounced by 350 ms, and ignores input
+  // while it moves. The page's own clock runs those timers out now, so no late reset can undo the first click.
+  await page.clock.runFor(500);
 }
 
 test.describe("drawer chevron", { tag: ["@tablet-landscape", "@desktop"] }, () => {
@@ -29,6 +32,7 @@ test.describe("drawer chevron", { tag: ["@tablet-landscape", "@desktop"] }, () =
     await page.getByRole("button", { name: "Hauptinhalt ausblenden" }).click();
     await expect(page.getByRole("button", { name: "Hauptinhalt einblenden" })).toBeVisible();
     await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    await page.clock.runFor(500); // the drawer ignores clicks while it moves (350 ms)
     await page.getByRole("button", { name: "Hauptinhalt einblenden" }).click();
     await expect(page.getByRole("button", { name: "Hauptinhalt ausblenden" })).toBeVisible();
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);

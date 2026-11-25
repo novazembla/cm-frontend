@@ -25,6 +25,7 @@ module.exports = withBundleAnalyzer(
     async generateBuildId() {
       return execSync(lastCommitCommand).toString().trim();
     },
+    distDir: process.env.NEXT_DIST_DIR || ".next",
     i18n,
     images: {
       domains,

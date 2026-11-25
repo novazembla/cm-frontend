@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { CONSENT_COOKIE, PATHS, shellReady } from "./helpers";
+import { CONSENT_COOKIE, PATHS, settledBox, shellReady } from "./helpers";
 
 // S5 consent banner, in German. No cookie is set here: a fresh browser context has none.
 const text = {
@@ -51,7 +51,7 @@ const layout = (page: import("@playwright/test").Page) => async () => {
   const dialog = page.getByRole("alertdialog", { name: text.de.title });
   await expect(dialog).toBeVisible();
   const view = page.viewportSize()!;
-  const outer = (await dialog.boundingBox())!;
+  const outer = await settledBox(dialog);
   expect(outer.y).toBeGreaterThanOrEqual(0);
   expect(outer.y + outer.height).toBeLessThanOrEqual(view.height + 1);
   for (const part of [
@@ -59,7 +59,7 @@ const layout = (page: import("@playwright/test").Page) => async () => {
     dialog.getByRole("button", { name: text.de.no }),
     dialog.getByRole("button", { name: text.de.yes }),
   ]) {
-    const box = (await part.boundingBox())!;
+    const box = await settledBox(part);
     expect(box.y).toBeGreaterThanOrEqual(outer.y - 1);
     expect(box.y + box.height).toBeLessThanOrEqual(outer.y + outer.height + 1);
     expect(box.y + box.height).toBeLessThanOrEqual(view.height + 1);

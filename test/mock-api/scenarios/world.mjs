@@ -29,6 +29,8 @@ export async function buildWorld({ recordedDir = process.env.CM_WORLD_RECORDED_D
   }
   return {
     graphql,
+    // handlers with state of their own: the mock makes new ones for every test, so tests do not share their counters
+    perTest: () => ({ imageStatus: createImageStatus() }),
     geojson: existsSync(geojsonFile) ? readJson(geojsonFile) : undefined,
     sitemaps,
     suggestionImage: readJson(join(manualDir, "suggestionImage.json")),

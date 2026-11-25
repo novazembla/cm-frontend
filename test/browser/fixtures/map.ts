@@ -41,9 +41,14 @@ export class MapHelper {
 
   async waitForIdle() {
     await expect
-      .poll(() => this.page.evaluate(() => window.cmMapProbe?.idle ?? false), {
-        message: "waiting for the map to be idle (window.cmMapProbe.idle)",
-      })
+      .poll(
+        () =>
+          this.page
+            .evaluate(() => window.cmMapProbe?.idle ?? false)
+            // a reload or navigation during the wait: the next look asks the new document
+            .catch((e: Error) => (/Execution context was destroyed/.test(e.message) ? false : Promise.reject(e))),
+        { message: "waiting for the map to be idle (window.cmMapProbe.idle)" }
+      )
       .toBe(true);
   }
 

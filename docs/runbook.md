@@ -220,7 +220,7 @@ Everything in this table is logged in the step's report and the handover's revie
 
 ## 12. Running things in parallel, flakiness
 
-- **Parallel page tests:** Playwright runs several workers against one `next dev` and one mock API only if the mock keeps no state shared between tests, and only if the whole browser folder passes `--repeat-each=3` with no flake at that worker count. Otherwise it runs with one worker. The worker count is set in `playwright.config.ts` and changed as its own step.
+- **Parallel page tests:** two passes, both required (`docs/testing/README.md`, "Two passes"): the main pass runs a production build with several workers, the dev pass runs `next dev` with one worker for `smoke/` and the render check at `@desktop`. The mock keeps no state shared between tests (per-test ids). The worker count of the main pass is set in `playwright.config.ts` and changed as its own step. A change of the worker count is accepted after one clean run (only `[BUG]` tests failing, by assertion); a flake seen later goes into `docs/testing/flaky-tests.md` and can lower the count.
 - **One long run at a time:** `verify`, `verify:step`, `test:all`, `test:browser`, `test:visual`, `test:e2e`, `test:coverage` and `build` run alone; nobody runs `npm run dev` during page tests. At most three working agents at a time.
 - **Shell calls are capped at 10 minutes:** long commands run in the background with a log under `work/`; wait for each to finish before starting the next.
 - **`npm run build` contacts the API** named in the environment (pages are rendered at build time). It is not part of `verify`; it runs only where the plan says so, against a development API, never production unless the owner says so.

@@ -23,18 +23,44 @@ process.env.CM_NET_GUARD_LOG = resolve(root, "test-results", runId, "net-guard-s
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
 const mouse = { hasTouch: false, isMobile: false, deviceScaleFactor: 1 };
 
+// The page tests run in two passes (CM_PAGE_PASS; `main` when unset), one after the other because they share port 4501.
+// - main: a production build (`next build` into .next-pagetest, then `next start`), several workers in parallel, every
+//   folder of test/browser/ except smoke/. The world scenario stays loaded for the whole pass.
+// - dev: `next dev`, one worker, smoke/ and the render check at @desktop (what only React's development build shows:
+//   hydration and key warnings). Its tests own the mock and may switch the scenario.
+// `npm run test:visual` uses the dev pass.
+if (process.env.CM_PAGE_PASS !== undefined && !["main", "dev"].includes(process.env.CM_PAGE_PASS)) {
+  throw new Error(`CM_PAGE_PASS must be "main" or "dev", not "${process.env.CM_PAGE_PASS}"`);
+}
+const pass = process.env.CM_PAGE_PASS === "dev" || visual ? "dev" : "main";
+process.env.CM_PAGE_PASS = pass; // the workers and the global setup read it
+const prod = pass === "main";
+process.env.CM_PAGE_SERVER = prod ? "prod" : "dev";
+const SMOKE = /[\\/]smoke[\\/].*\.spec\.ts$/;
+const RENDER = /[\\/]render[\\/].*\.spec\.ts$/;
+const bandNames = Object.keys(BANDS) as BandName[];
+
 // One project per band. A spec opts in to a band with a tag (`@mobile`, ...); the project's grep selects it.
 const band = (name: BandName) => ({
   name: visual ? `visual-${name}` : name,
   grep: new RegExp(`@${name}(?![\\w-])`),
-  testMatch: visual ? /\.visual\.spec\.ts$/ : /\.spec\.ts$/,
-  testIgnore: visual ? [] : [/\.visual\.spec\.ts$/],
+  ...(visual
+    ? { testMatch: /\.visual\.spec\.ts$/ }
+    : prod
+      ? { testMatch: /\.spec\.ts$/, testIgnore: [/\.visual\.spec\.ts$/, SMOKE] }
+      : {
+          testMatch: name === "desktop" ? [SMOKE, RENDER] : [SMOKE],
+          testIgnore: [/\.visual\.spec\.ts$/],
+          grepInvert: /\[BUG\]/, // the [BUG] tests of the render check run in the main pass
+        }),
+  metadata: { serial: !prod }, // a serial test owns the mock and the Next.js server (test/browser/fixtures/mock-api.ts)
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: BANDS[name].width, height: BANDS[name].height },
     ...(BANDS[name].touch ? touch : mouse),
   },
 });
+const projects = bandNames.map(band);
 
 const verbose = !!process.env.CM_TEST_VERBOSE;
 
@@ -54,16 +80,23 @@ const appEnv = {
   TZ: "Europe/Berlin",
 };
 
+// The production build renders its pages through the mock API, so the mock starts first (the web servers start one after
+// the other, in the order listed). CM_PAGE_SERVER_SKIP_BUILD=1 reuses the last build.
+const distDir = ".next-pagetest";
+// The server-side guard log starts empty, so the global setup can tell what the build did (the file may be left from an earlier run of the same id).
+const emptyGuardLogCommand = `node -e "const fs=require('fs'),p=require('path'),f=process.env.CM_NET_GUARD_LOG;fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,'');fs.rmSync(f+'.claimed',{force:true})"`;
+
 const preloads = ["clock-preload.cjs", "net-guard-preload.cjs"]
   .map((f) => `--require ${resolve(root, "test/browser", f)}`)
   .join(" ");
 
 export default defineConfig({
   testDir: "test/browser",
-  outputDir: `test-results/${runId}/playwright-artifacts`,
+  outputDir: `test-results/${runId}/playwright-artifacts-${pass}`,
   snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}",
-  workers: 1,
-  fullyParallel: false,
+  // The main pass runs in parallel; the dev pass with one worker (its tests switch scenarios). docs/testing/README.md.
+  workers: prod ? 4 : 1,
+  fullyParallel: prod,
   retries: 0,
   forbidOnly: true,
   // expect < test timeout: a [BUG] test fails by assertion, not by timeout
@@ -71,6 +104,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [["list"], ["json", { outputFile: `test-results/${runId}/playwright.json` }]],
   globalSetup: "./test/browser/fixtures/global-setup.ts",
+  globalTeardown: "./test/browser/fixtures/global-teardown.ts",
   use: {
     baseURL: NEXT_ORIGIN,
     locale: "de-DE",
@@ -82,7 +116,7 @@ export default defineConfig({
     // Backstop of the network guard: anything that is not loopback goes to a dead proxy and fails.
     proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1" },
   },
-  projects: (Object.keys(BANDS) as BandName[]).map(band),
+  projects,
   webServer: [
     {
       name: "mock-api",
@@ -97,7 +131,27 @@ export default defineConfig({
         CM_MOCK_ALLOWED_ORIGINS: `${NEXT_ORIGIN},http://127.0.0.1:4502`,
       },
     },
-    {
+    prod
+      ? {
+          name: "next-prod",
+          command: `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build --no-lint && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
+          url: `${NEXT_ORIGIN}/favicon.ico`,
+          reuseExistingServer: false,
+          timeout: 900_000,
+          gracefulShutdown: { signal: "SIGTERM" as const, timeout: 5_000 },
+          stderr: "pipe" as const,
+          stdout: verbose ? ("pipe" as const) : ("ignore" as const),
+          env: {
+            ...appEnv,
+            NODE_ENV: "production",
+            NEXT_DIST_DIR: distDir,
+            CM_CLOCK_PIN: PINNED_NOW,
+            CLOCK_REAL_START: String(Date.now()),
+            CM_NET_GUARD_LOG: process.env.CM_NET_GUARD_LOG,
+            NODE_OPTIONS: `${preloads} ${process.env.NODE_OPTIONS ?? ""}`.trim(),
+          },
+        }
+      : {
       name: "next-dev",
       command: "node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 4501",
       url: `${NEXT_ORIGIN}/favicon.ico`,
