@@ -1,0 +1,2052 @@
+{
+  "key": "homepage+frontendSettings",
+  "documentSha": "e52ce86648e3247fa2ea1b0a9cb4c5ba9927bda31ea574c119ecde09200154c5",
+  "entries": [
+    {
+      "label": "homepage",
+      "variables": {},
+      "data": {
+        "homepage": {
+          "missionStatement": {
+            "de": "Lichtenberg ist vielfältig: Von der Bibliothek im Kiez bis zum Schlosspark, vom Stasi-Museum bis zur Graffitiwand. Die Kulturkarte zeigt, was es zu entdecken gibt.",
+            "en": "Lichtenberg is diverse: from the neighbourhood library to the palace park, from the Stasi Museum to the graffiti wall. The culture map shows what there is to discover."
+          },
+          "missionStatementPage": {
+            "id": 1,
+            "title": {
+              "de": "Kultur in Lichtenberg",
+              "en": "Culture Map Project"
+            },
+            "slug": {
+              "de": "kultur-in-lichtenberg",
+              "en": "culture-map-project"
+            }
+          },
+          "metaDesc": {
+            "de": "Kulturkarte Lichtenberg: Orte, Veranstaltungen und Touren im Bezirk.",
+            "en": "Lichtenberg culture map: venues, events and tours in the district."
+          },
+          "highlights": [
+            {
+              "id": 81,
+              "lng": 13.482621,
+              "lat": 52.512337,
+              "type": "location",
+              "title": {
+                "de": "Location: complete (DE)",
+                "en": "Location: complete (EN)"
+              },
+              "slug": {
+                "de": "location-complete-de",
+                "en": "location-complete-en"
+              },
+              "description": {
+                "de": "Dieser Kartenpunkt hat jedes Feld ausgefüllt: alle Begriffe aller Taxonomien, Bilder, Kontakt, Social Media, Angebote, Barrierefreiheit und ein Sichtbarkeitsfenster.",
+                "en": "This location has every field filled in: every term of every taxonomy, images, contact, social media, offers, accessibility and a visibility window."
+              },
+              "primaryTerms": [
+                {
+                  "id": 6,
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  }
+                }
+              ],
+              "terms": [],
+              "heroImage": {
+                "id": 74,
+                "meta": {
+                  "size": 253420,
+                  "mimeType": "image/jpeg",
+                  "imageType": "normal",
+                  "uploadFolder": "/img/seed",
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "originalFileUrl": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                  "originalFileName": "01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                  "originalFilePath": "/seed/img/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg"
+                },
+                "status": 4,
+                "alt": {
+                  "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
+                  "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
+                },
+                "credits": {
+                  "de": "Foto: Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Photo: Singlespeedfahrer, CC0, via Wikimedia Commons"
+                }
+              }
+            },
+            {
+              "id": 97,
+              "type": "event",
+              "title": {
+                "de": "Event: homepage highlight (DE)",
+                "en": "Event: homepage highlight (EN)"
+              },
+              "slug": {
+                "de": "event-homepage-highlight-de",
+                "en": "event-homepage-highlight-en"
+              },
+              "description": {
+                "de": "Diese Veranstaltung zeigt: homepage highlight.",
+                "en": "This event shows: homepage highlight."
+              },
+              "dates": [
+                {
+                  "id": 693,
+                  "date": "2030-04-16T22:00:00.000Z",
+                  "begin": "2030-04-17T17:00:00.000Z",
+                  "end": "2030-04-17T19:00:00.000Z"
+                }
+              ],
+              "location": null,
+              "firstEventDate": "2030-04-16T22:00:00.000Z",
+              "lastEventDate": "2030-04-16T22:00:00.000Z",
+              "heroImage": {
+                "id": 122,
+                "meta": {
+                  "size": 241954,
+                  "mimeType": "image/jpeg",
+                  "imageType": "normal",
+                  "uploadFolder": "/img/seed",
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1075,
+                      "isWebP": false
+                    },
+                    "480-322-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 322,
+                      "isWebP": false
+                    },
+                    "1080-726-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 726,
+                      "isWebP": false
+                    },
+                    "480-322-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 322,
+                      "isWebP": true
+                    },
+                    "720-484-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 484,
+                      "isWebP": true
+                    },
+                    "1080-726-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 726,
+                      "isWebP": true
+                    }
+                  },
+                  "originalFileUrl": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                  "originalFileName": "25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
+                  "originalFilePath": "/seed/img/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg"
+                },
+                "status": 4,
+                "alt": {
+                  "de": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec",
+                  "en": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec"
+                },
+                "credits": {
+                  "de": "Foto: Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Photo: Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
+                }
+              }
+            },
+            {
+              "id": 1,
+              "type": "tour",
+              "title": {
+                "de": "Tour: complete (DE)",
+                "en": "Tour: complete (EN)"
+              },
+              "slug": {
+                "de": "tour-complete-de",
+                "en": "tour-complete-en"
+              },
+              "teaser": {
+                "de": "Jedes Feld ausgefüllt: Teaser, Beschreibung, Dauer, Strecke, Bilder, Stationen mit Bildern.",
+                "en": "Every field filled in: teaser, description, duration, distance, images, stops with images."
+              },
+              "tourStops": [
+                {
+                  "id": 1,
+                  "number": 1,
+                  "title": {
+                    "de": "Location: complete (DE)",
+                    "en": "Location: complete (EN)"
+                  },
+                  "location": {
+                    "id": 81,
+                    "lng": 13.482621,
+                    "lat": 52.512337,
+                    "title": {
+                      "de": "Location: complete (DE)",
+                      "en": "Location: complete (EN)"
+                    },
+                    "slug": {
+                      "de": "location-complete-de",
+                      "en": "location-complete-en"
+                    },
+                    "primaryTerms": [
+                      {
+                        "id": 6,
+                        "color": "#0069B4",
+                        "colorDark": "#00447A",
+                        "name": {
+                          "de": "Kultureinrichtungen",
+                          "en": "Cultural Institutions"
+                        },
+                        "slug": {
+                          "de": "kultureinrichtungen",
+                          "en": "cultural-institutions"
+                        }
+                      }
+                    ],
+                    "terms": [
+                      {
+                        "id": 1,
+                        "color": "#E5007D",
+                        "colorDark": "#9E0057",
+                        "name": {
+                          "de": "Begegnungsstätten",
+                          "en": "Community Places"
+                        },
+                        "slug": {
+                          "de": "begegnungsstaetten",
+                          "en": "community-places"
+                        }
+                      },
+                      {
+                        "id": 2,
+                        "color": "#F39200",
+                        "colorDark": "#A86500",
+                        "name": {
+                          "de": "Einrichtungen der kulturellen Bildung",
+                          "en": "Institution of cultural education"
+                        },
+                        "slug": {
+                          "de": "einrichtungen-der-kulturellen-bildung",
+                          "en": "institution-of-cultural-education"
+                        }
+                      },
+                      {
+                        "id": 3,
+                        "color": "#6F6F6E",
+                        "colorDark": "#3C3C3B",
+                        "name": {
+                          "de": "Erinnerungsorte",
+                          "en": "Memorials"
+                        },
+                        "slug": {
+                          "de": "erinnerungsorte",
+                          "en": "memorials"
+                        }
+                      },
+                      {
+                        "id": 4,
+                        "color": "#951B81",
+                        "colorDark": "#64125A",
+                        "name": {
+                          "de": "Freischaffende Künstler*innen",
+                          "en": "Artists"
+                        },
+                        "slug": {
+                          "de": "freischaffende-kuenstlerinnen",
+                          "en": "artists"
+                        }
+                      },
+                      {
+                        "id": 5,
+                        "color": "#8B5A2B",
+                        "colorDark": "#5C3B1C",
+                        "name": {
+                          "de": "Kirchen",
+                          "en": "Churches"
+                        },
+                        "slug": {
+                          "de": "kirchen",
+                          "en": "churches"
+                        }
+                      },
+                      {
+                        "id": 6,
+                        "color": "#0069B4",
+                        "colorDark": "#00447A",
+                        "name": {
+                          "de": "Kultureinrichtungen",
+                          "en": "Cultural Institutions"
+                        },
+                        "slug": {
+                          "de": "kultureinrichtungen",
+                          "en": "cultural-institutions"
+                        }
+                      },
+                      {
+                        "id": 7,
+                        "color": "#009EE3",
+                        "colorDark": "#006A99",
+                        "name": {
+                          "de": "Kulturinitiativen",
+                          "en": "Cultural Initiatives"
+                        },
+                        "slug": {
+                          "de": "kulturinitiativen",
+                          "en": "cultural-initiatives"
+                        }
+                      },
+                      {
+                        "id": 8,
+                        "color": "#E30613",
+                        "colorDark": "#99040D",
+                        "name": {
+                          "de": "Kunst im Stadtraum",
+                          "en": "Public Art"
+                        },
+                        "slug": {
+                          "de": "kunst-im-stadtraum",
+                          "en": "public-art"
+                        }
+                      },
+                      {
+                        "id": 9,
+                        "color": "#BE9E55",
+                        "colorDark": "#80693A",
+                        "name": {
+                          "de": "Stiftungen",
+                          "en": "Foundations"
+                        },
+                        "slug": {
+                          "de": "stiftungen",
+                          "en": "foundations"
+                        }
+                      },
+                      {
+                        "id": 10,
+                        "color": "#3AAA35",
+                        "colorDark": "#267023",
+                        "name": {
+                          "de": "Universitäten/ Hochschulen",
+                          "en": "Universities"
+                        },
+                        "slug": {
+                          "de": "universitaeten-hochschulen",
+                          "en": "universities"
+                        }
+                      },
+                      {
+                        "id": 11,
+                        "color": "#00A19A",
+                        "colorDark": "#006B66",
+                        "name": {
+                          "de": "Unternehmen der Kreativwirtschaft",
+                          "en": "Creative Industry"
+                        },
+                        "slug": {
+                          "de": "unternehmen-der-kreativwirtschaft",
+                          "en": "creative-industry"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": 2,
+                  "number": 2,
+                  "title": {
+                    "de": "Stasi-Museum",
+                    "en": "Stasi Museum"
+                  },
+                  "location": {
+                    "id": 43,
+                    "lng": 13.487485,
+                    "lat": 52.514507,
+                    "title": {
+                      "de": "Stasi-Museum",
+                      "en": "Stasi Museum"
+                    },
+                    "slug": {
+                      "de": "stasi-museum",
+                      "en": "stasi-museum"
+                    },
+                    "primaryTerms": [
+                      {
+                        "id": 3,
+                        "color": "#6F6F6E",
+                        "colorDark": "#3C3C3B",
+                        "name": {
+                          "de": "Erinnerungsorte",
+                          "en": "Memorials"
+                        },
+                        "slug": {
+                          "de": "erinnerungsorte",
+                          "en": "memorials"
+                        }
+                      }
+                    ],
+                    "terms": [
+                      {
+                        "id": 3,
+                        "color": "#6F6F6E",
+                        "colorDark": "#3C3C3B",
+                        "name": {
+                          "de": "Erinnerungsorte",
+                          "en": "Memorials"
+                        },
+                        "slug": {
+                          "de": "erinnerungsorte",
+                          "en": "memorials"
+                        }
+                      },
+                      {
+                        "id": 6,
+                        "color": "#0069B4",
+                        "colorDark": "#00447A",
+                        "name": {
+                          "de": "Kultureinrichtungen",
+                          "en": "Cultural Institutions"
+                        },
+                        "slug": {
+                          "de": "kultureinrichtungen",
+                          "en": "cultural-institutions"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": 3,
+                  "number": 3,
+                  "title": {
+                    "de": "Museum Lichtenberg im Stadthaus",
+                    "en": "Museum Lichtenberg in the Stadthaus"
+                  },
+                  "location": {
+                    "id": 5,
+                    "lng": 13.480987,
+                    "lat": 52.502893,
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "primaryTerms": [
+                      {
+                        "id": 6,
+                        "color": "#0069B4",
+                        "colorDark": "#00447A",
+                        "name": {
+                          "de": "Kultureinrichtungen",
+                          "en": "Cultural Institutions"
+                        },
+                        "slug": {
+                          "de": "kultureinrichtungen",
+                          "en": "cultural-institutions"
+                        }
+                      }
+                    ],
+                    "terms": [
+                      {
+                        "id": 3,
+                        "color": "#6F6F6E",
+                        "colorDark": "#3C3C3B",
+                        "name": {
+                          "de": "Erinnerungsorte",
+                          "en": "Memorials"
+                        },
+                        "slug": {
+                          "de": "erinnerungsorte",
+                          "en": "memorials"
+                        }
+                      },
+                      {
+                        "id": 6,
+                        "color": "#0069B4",
+                        "colorDark": "#00447A",
+                        "name": {
+                          "de": "Kultureinrichtungen",
+                          "en": "Cultural Institutions"
+                        },
+                        "slug": {
+                          "de": "kultureinrichtungen",
+                          "en": "cultural-institutions"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": 4,
+                  "number": 4,
+                  "title": {
+                    "de": "Dorfkirche Lichtenberg",
+                    "en": "Lichtenberg Village Church"
+                  },
+                  "location": {
+                    "id": 74,
+                    "lng": 13.479929,
+                    "lat": 52.520586,
+                    "title": {
+                      "de": "Dorfkirche Lichtenberg",
+                      "en": "Lichtenberg Village Church"
+                    },
+                    "slug": {
+                      "de": "dorfkirche-lichtenberg",
+                      "en": "lichtenberg-village-church"
+                    },
+                    "primaryTerms": [
+                      {
+                        "id": 5,
+                        "color": "#8B5A2B",
+                        "colorDark": "#5C3B1C",
+                        "name": {
+                          "de": "Kirchen",
+                          "en": "Churches"
+                        },
+                        "slug": {
+                          "de": "kirchen",
+                          "en": "churches"
+                        }
+                      }
+                    ],
+                    "terms": [
+                      {
+                        "id": 3,
+                        "color": "#6F6F6E",
+                        "colorDark": "#3C3C3B",
+                        "name": {
+                          "de": "Erinnerungsorte",
+                          "en": "Memorials"
+                        },
+                        "slug": {
+                          "de": "erinnerungsorte",
+                          "en": "memorials"
+                        }
+                      },
+                      {
+                        "id": 5,
+                        "color": "#8B5A2B",
+                        "colorDark": "#5C3B1C",
+                        "name": {
+                          "de": "Kirchen",
+                          "en": "Churches"
+                        },
+                        "slug": {
+                          "de": "kirchen",
+                          "en": "churches"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "heroImage": {
+                "id": 124,
+                "meta": {
+                  "size": 253420,
+                  "mimeType": "image/jpeg",
+                  "imageType": "normal",
+                  "uploadFolder": "/img/seed",
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "originalFileUrl": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                  "originalFileName": "01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                  "originalFilePath": "/seed/img/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg"
+                },
+                "status": 4,
+                "alt": {
+                  "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
+                  "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
+                },
+                "credits": {
+                  "de": "Foto: Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Photo: Singlespeedfahrer, CC0, via Wikimedia Commons"
+                }
+              }
+            },
+            {
+              "id": 59,
+              "lng": 13.528162,
+              "lat": 52.502674,
+              "type": "location",
+              "title": {
+                "de": "Schloss Friedrichsfelde",
+                "en": "Friedrichsfelde Palace"
+              },
+              "slug": {
+                "de": "schloss-friedrichsfelde",
+                "en": "friedrichsfelde-palace"
+              },
+              "description": {
+                "de": "Seit vielen Jahren gehört Schloss Friedrichsfelde zu den festen Adressen der Lichtenberger Kulturlandschaft.",
+                "en": "For many years Friedrichsfelde Palace has been one of the established addresses of Lichtenberg's cultural scene."
+              },
+              "primaryTerms": [
+                {
+                  "id": 6,
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  }
+                }
+              ],
+              "terms": [],
+              "heroImage": {
+                "id": 54,
+                "meta": {
+                  "size": 298902,
+                  "mimeType": "image/jpeg",
+                  "imageType": "normal",
+                  "uploadFolder": "/img/seed",
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "originalFileUrl": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                  "originalFileName": "34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                  "originalFilePath": "/seed/img/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg"
+                },
+                "status": 4,
+                "alt": {
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627"
+                },
+                "credits": {
+                  "de": "Foto: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Photo: Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
+                }
+              }
+            },
+            {
+              "id": 98,
+              "type": "event",
+              "title": {
+                "de": "Event: expired homepage highlight (DE)",
+                "en": "Event: expired homepage highlight (EN)"
+              },
+              "slug": {
+                "de": "event-expired-homepage-highlight-de",
+                "en": "event-expired-homepage-highlight-en"
+              },
+              "description": {
+                "de": "Diese Veranstaltung zeigt: expired homepage highlight.",
+                "en": "This event shows: expired homepage highlight."
+              },
+              "dates": [
+                {
+                  "id": 694,
+                  "date": "2030-03-25T23:00:00.000Z",
+                  "begin": "2030-03-26T18:00:00.000Z",
+                  "end": "2030-03-26T20:00:00.000Z"
+                }
+              ],
+              "location": null,
+              "firstEventDate": "2030-03-25T23:00:00.000Z",
+              "lastEventDate": "2030-03-25T23:00:00.000Z",
+              "heroImage": {
+                "id": 123,
+                "meta": {
+                  "size": 290477,
+                  "mimeType": "image/jpeg",
+                  "imageType": "normal",
+                  "uploadFolder": "/img/seed",
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1200,
+                      "isWebP": false
+                    },
+                    "480-360-jpg": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 360,
+                      "isWebP": false
+                    },
+                    "1080-810-jpg": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 810,
+                      "isWebP": false
+                    },
+                    "480-360-webp": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 360,
+                      "isWebP": true
+                    },
+                    "720-540-webp": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 540,
+                      "isWebP": true
+                    },
+                    "1080-810-webp": {
+                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 810,
+                      "isWebP": true
+                    }
+                  },
+                  "originalFileUrl": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                  "originalFileName": "27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                  "originalFilePath": "/seed/img/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg"
+                },
+                "status": 4,
+                "alt": {
+                  "de": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)",
+                  "en": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)"
+                },
+                "credits": {
+                  "de": "Foto: Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Photo: Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
+                }
+              }
+            }
+          ],
+          "__typename": "Homepage"
+        },
+        "frontendSettings": {
+          "centerOfGravity": {
+            "lat": 52.511721,
+            "lng": 13.497919
+          },
+          "mapJsonUrl": null,
+          "taxMapping": {
+            "eventType": "4",
+            "accessibility": "5",
+            "targetAudience": "2",
+            "typeOfInstitution": "1",
+            "typeOfOrganisation": "3"
+          },
+          "suggestionsIntro": {
+            "de": "<p>Sie kennen einen Kulturort in Lichtenberg, der auf der Karte fehlt? Schlagen Sie ihn vor – die Redaktion prüft jeden Vorschlag, bevor er veröffentlicht wird.</p>",
+            "en": "<p>Do you know a cultural venue in Lichtenberg that is missing from the map? Suggest it – the editors check every suggestion before it is published.</p>"
+          },
+          "suggestionsIntroEvent": {
+            "de": "<p>Hier können Sie eine Veranstaltung vorschlagen. Bitte geben Sie Ort, Datum und Uhrzeit möglichst genau an.</p>",
+            "en": "<p>Suggest an event here. Please give the venue, date and time as precisely as possible.</p>"
+          },
+          "quickSearchInfo": {
+            "de": "<p>Suchen Sie nach Orten, Veranstaltungen und Touren, z. B. „Bibliothek“ oder „Konzert“.</p>",
+            "en": "<p>Search for venues, events and tours, e.g. “library” or “concert”.</p>"
+          },
+          "suggestionsMetaDesc": {
+            "de": "Kulturort oder Veranstaltung in Lichtenberg vorschlagen.",
+            "en": "Suggest a cultural venue or event in Lichtenberg."
+          },
+          "suggestionsTandCInfo": {
+            "de": "<p>Mit dem Absenden bestätigen Sie, dass Sie die Rechte an Text und Bildern besitzen und der Veröffentlichung zustimmen.</p>",
+            "en": "<p>By submitting you confirm that you own the rights to the text and images and agree to their publication.</p>"
+          },
+          "defaultMetaDesc": {
+            "de": "<p>Die Kulturkarte Lichtenberg zeigt Kulturorte, Veranstaltungen und Touren im Bezirk.</p>",
+            "en": "<p>The Lichtenberg culture map shows cultural venues, events and tours in the district.</p>"
+          },
+          "taxonomies": [
+            {
+              "id": 1,
+              "name": {
+                "de": "Einrichtungsart",
+                "en": "Type of Institution"
+              },
+              "slug": {
+                "de": "einrichtungsart",
+                "en": "type"
+              },
+              "terms": [
+                {
+                  "id": 1,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "color": "#E5007D",
+                  "taxonomyId": 1,
+                  "colorDark": "#9E0057",
+                  "_count": {
+                    "locations": 18,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 2,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Einrichtungen der kulturellen Bildung",
+                    "en": "Institution of cultural education"
+                  },
+                  "slug": {
+                    "de": "einrichtungen-der-kulturellen-bildung",
+                    "en": "institution-of-cultural-education"
+                  },
+                  "color": "#F39200",
+                  "taxonomyId": 1,
+                  "colorDark": "#A86500",
+                  "_count": {
+                    "locations": 16,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 3,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Erinnerungsorte",
+                    "en": "Memorials"
+                  },
+                  "slug": {
+                    "de": "erinnerungsorte",
+                    "en": "memorials"
+                  },
+                  "color": "#6F6F6E",
+                  "taxonomyId": 1,
+                  "colorDark": "#3C3C3B",
+                  "_count": {
+                    "locations": 9,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 4,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freischaffende Künstler*innen",
+                    "en": "Artists"
+                  },
+                  "slug": {
+                    "de": "freischaffende-kuenstlerinnen",
+                    "en": "artists"
+                  },
+                  "color": "#951B81",
+                  "taxonomyId": 1,
+                  "colorDark": "#64125A",
+                  "_count": {
+                    "locations": 11,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 5,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kirchen",
+                    "en": "Churches"
+                  },
+                  "slug": {
+                    "de": "kirchen",
+                    "en": "churches"
+                  },
+                  "color": "#8B5A2B",
+                  "taxonomyId": 1,
+                  "colorDark": "#5C3B1C",
+                  "_count": {
+                    "locations": 6,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 6,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  },
+                  "color": "#0069B4",
+                  "taxonomyId": 1,
+                  "colorDark": "#00447A",
+                  "_count": {
+                    "locations": 42,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 7,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kulturinitiativen",
+                    "en": "Cultural Initiatives"
+                  },
+                  "slug": {
+                    "de": "kulturinitiativen",
+                    "en": "cultural-initiatives"
+                  },
+                  "color": "#009EE3",
+                  "taxonomyId": 1,
+                  "colorDark": "#006A99",
+                  "_count": {
+                    "locations": 10,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 8,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kunst im Stadtraum",
+                    "en": "Public Art"
+                  },
+                  "slug": {
+                    "de": "kunst-im-stadtraum",
+                    "en": "public-art"
+                  },
+                  "color": "#E30613",
+                  "taxonomyId": 1,
+                  "colorDark": "#99040D",
+                  "_count": {
+                    "locations": 10,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 9,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Stiftungen",
+                    "en": "Foundations"
+                  },
+                  "slug": {
+                    "de": "stiftungen",
+                    "en": "foundations"
+                  },
+                  "color": "#BE9E55",
+                  "taxonomyId": 1,
+                  "colorDark": "#80693A",
+                  "_count": {
+                    "locations": 4,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 10,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Universitäten/ Hochschulen",
+                    "en": "Universities"
+                  },
+                  "slug": {
+                    "de": "universitaeten-hochschulen",
+                    "en": "universities"
+                  },
+                  "color": "#3AAA35",
+                  "taxonomyId": 1,
+                  "colorDark": "#267023",
+                  "_count": {
+                    "locations": 4,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 11,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Unternehmen der Kreativwirtschaft",
+                    "en": "Creative Industry"
+                  },
+                  "slug": {
+                    "de": "unternehmen-der-kreativwirtschaft",
+                    "en": "creative-industry"
+                  },
+                  "color": "#00A19A",
+                  "taxonomyId": 1,
+                  "colorDark": "#006B66",
+                  "_count": {
+                    "locations": 11,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 2,
+              "name": {
+                "de": "Angebote für",
+                "en": "Target Audience"
+              },
+              "slug": {
+                "de": "angebote-fuer",
+                "en": "target-audience"
+              },
+              "terms": [
+                {
+                  "id": 12,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Familien",
+                    "en": "Families"
+                  },
+                  "slug": {
+                    "de": "familien",
+                    "en": "families"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 42,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 13,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kinder/Jugendliche",
+                    "en": "Children/Adolecents"
+                  },
+                  "slug": {
+                    "de": "kinderjugendliche",
+                    "en": "childrenadolecents"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 20,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 14,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Menschen mit Beeinträchtigungen",
+                    "en": "People with impairments"
+                  },
+                  "slug": {
+                    "de": "menschen-mit-beeintraechtigungen",
+                    "en": "people-with-impairments"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 2,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 15,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Migrant*innen",
+                    "en": "Migrants"
+                  },
+                  "slug": {
+                    "de": "migrantinnen",
+                    "en": "migrants"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 5,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 16,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Senior*innen",
+                    "en": "Senior Citizens"
+                  },
+                  "slug": {
+                    "de": "seniorinnen",
+                    "en": "senior-citizens"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 13,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 3,
+              "name": {
+                "de": "Trägerart",
+                "en": "Type of Organisation"
+              },
+              "slug": {
+                "de": "traegerart",
+                "en": "type-of-organisation"
+              },
+              "terms": [
+                {
+                  "id": 17,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freier Träger",
+                    "en": "Non-profit Institution"
+                  },
+                  "slug": {
+                    "de": "freier-traeger",
+                    "en": "non-profit-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 57,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 18,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Öffentlicher Träger",
+                    "en": "Public Institution"
+                  },
+                  "slug": {
+                    "de": "oeffentlicher-traeger",
+                    "en": "public-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 32,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 19,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Privatwirtschaftlich",
+                    "en": "Private Institution"
+                  },
+                  "slug": {
+                    "de": "privatwirtschaftlich",
+                    "en": "private-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 20,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 4,
+              "name": {
+                "de": "Veranstaltungsart",
+                "en": "Event Categories"
+              },
+              "slug": {
+                "de": "veranstaltungsart",
+                "en": "event-categories"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "slug": {
+                    "de": "ausstellungen",
+                    "en": "exhibitions"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 16
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 21,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "slug": {
+                    "de": "lesung",
+                    "en": "lecture"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 7
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 22,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Feste, Events",
+                    "en": "Festivals, Events"
+                  },
+                  "slug": {
+                    "de": "ecat-feste-events",
+                    "en": "ecat-en-festivals-events"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 23,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "slug": {
+                    "de": "ecat-kinder-jugendliche",
+                    "en": "ecat-en-children-youth"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 19
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 24,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Lesungen, Vorträge",
+                    "en": "Readings"
+                  },
+                  "slug": {
+                    "de": "ecat-lesungen-vortraege",
+                    "en": "ecat-en-readings"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 16
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 25,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "slug": {
+                    "de": "ecat-musik-konzerte",
+                    "en": "ecat-en-music-concerts"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 20
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 26,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Politik, Bürgerservice",
+                    "en": "Politics"
+                  },
+                  "slug": {
+                    "de": "ecat-politik-buergerservice",
+                    "en": "ecat-en-politics"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 3
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 27,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Senioren",
+                    "en": "Seniors"
+                  },
+                  "slug": {
+                    "de": "ecat-senioren",
+                    "en": "ecat-en-seniors"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 6
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 28,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freizeit, Sport",
+                    "en": "Free Time, Sports"
+                  },
+                  "slug": {
+                    "de": "ecat-freizeit-sport",
+                    "en": "ecat-en-free-time-sports"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 7
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 29,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bühnen, Filme",
+                    "en": "Stages, Movies"
+                  },
+                  "slug": {
+                    "de": "ecat-buehnen-filme",
+                    "en": "ecat-en-stages-movies"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 4
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 30,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Frauen",
+                    "en": "Women"
+                  },
+                  "slug": {
+                    "de": "ecat-frauen",
+                    "en": "ecat-en-women"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 7
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 31,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Gesundheit, Umwelt",
+                    "en": "Health, Environment"
+                  },
+                  "slug": {
+                    "de": "ecat-gesundheit-umwelt",
+                    "en": "ecat-en-health-environment"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 32,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Spaziergänge, Ausflüge",
+                    "en": "Walks, Excursions"
+                  },
+                  "slug": {
+                    "de": "ecat-spaziergaenge-ausfluege",
+                    "en": "ecat-en-walks-excursions"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 33,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Weihnachtszeit, Jahreswechsel",
+                    "en": "Christmas, New Year"
+                  },
+                  "slug": {
+                    "de": "ecat-weihnachtszeit-jahreswechsel",
+                    "en": "ecat-en-christmas-new-year"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 10
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 34,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Wochen- und Flohmärkte",
+                    "en": "Wochen- und Flohmärkte"
+                  },
+                  "slug": {
+                    "de": "ecat-wochen-und-flohmaerkte",
+                    "en": "ecat-en-wochen-und-flohmaerkte"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 35,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "slug": {
+                    "de": "ecat-tanz-theater",
+                    "en": "ecat-en-dance-theatre"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 12
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 36,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kunst, Kultur",
+                    "en": "Kunst, Kultur"
+                  },
+                  "slug": {
+                    "de": "ecat-kunst-kultur",
+                    "en": "ecat-en-kunst-kultur"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 14
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 37,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bildung, Schule",
+                    "en": "Bildung, Schule"
+                  },
+                  "slug": {
+                    "de": "ecat-bildung-schule",
+                    "en": "ecat-en-bildung-schule"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 3
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 38,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Infoveranstaltungen",
+                    "en": "information events"
+                  },
+                  "slug": {
+                    "de": "ecat-infoveranstaltungen",
+                    "en": "ecat-en-information-events"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 10
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 39,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Erinnerungskultur",
+                    "en": "Erinnerungskultur"
+                  },
+                  "slug": {
+                    "de": "ecat-erinnerungskultur",
+                    "en": "ecat-en-erinnerungskultur"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 6
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 40,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bibliotheken",
+                    "en": "Bibliotheken"
+                  },
+                  "slug": {
+                    "de": "ecat-bibliotheken",
+                    "en": "ecat-en-bibliotheken"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 21
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 41,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Galerien",
+                    "en": "Galerien"
+                  },
+                  "slug": {
+                    "de": "ecat-galerien",
+                    "en": "ecat-en-galerien"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 4
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 42,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Netzwerk der Wärme",
+                    "en": "Netzwerk der Wärme"
+                  },
+                  "slug": {
+                    "de": "ecat-netzwerk-der-waerme",
+                    "en": "ecat-en-netzwerk-der-waerme"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 19
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 5,
+              "name": {
+                "de": "Barrierefreiheit",
+                "en": "Accessibility Information"
+              },
+              "slug": {
+                "de": "barrierefreiheit",
+                "en": "accessibility-information"
+              },
+              "terms": [
+                {
+                  "id": 43,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "Rollstuhlgerecht",
+                    "en": "Wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "rollstuhlgerecht",
+                    "en": "wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 47,
+                    "events": 21
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 44,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "WC Rollstuhlgerecht",
+                    "en": "WC wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "wc-rollstuhlgerecht",
+                    "en": "wc-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 8,
+                    "events": 14
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 45,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "WC für Rollstuhl geeignet",
+                    "en": "WC suitable for wheelchair"
+                  },
+                  "slug": {
+                    "de": "wc-fuer-rollstuhl-geeignet",
+                    "en": "wc-suitable-for-wheelchair"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 46,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_bedingt_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "WC für Rollstuhl bedingt geeignet",
+                    "en": "WC conditionally wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "wc-fuer-rollstuhl-bedingt-geeignet",
+                    "en": "wc-conditionally-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 1,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 47,
+                  "hasReducedVisibility": false,
+                  "iconKey": "aufzug_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "Aufzug rollstuhlgerecht",
+                    "en": "Elevator wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "aufzug-rollstuhlgerecht",
+                    "en": "elevator-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 12,
+                    "events": 17
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 48,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "Rollstuhl geeignet",
+                    "en": "Wheelchair suitable"
+                  },
+                  "slug": {
+                    "de": "rollstuhl-geeignet",
+                    "en": "wheelchair-suitable"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 5,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 49,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlungeeignet.png",
+                  "name": {
+                    "de": "Nicht rollstuhlgeeignet",
+                    "en": "Not suitable for wheelchair"
+                  },
+                  "slug": {
+                    "de": "nicht-rollstuhlgeeignet",
+                    "en": "not-suitable-for-wheelchair"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 50,
+                  "hasReducedVisibility": true,
+                  "iconKey": "fahrradstellplatz.png",
+                  "name": {
+                    "de": "Fahrradabstellplatz",
+                    "en": "Bicycle parking"
+                  },
+                  "slug": {
+                    "de": "fahrradabstellplatz",
+                    "en": "bicycle-parking"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 51,
+                  "hasReducedVisibility": false,
+                  "iconKey": "parken_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "Ausgewiesener Behindertenparkplatz",
+                    "en": "Designated handicapped parking space"
+                  },
+                  "slug": {
+                    "de": "ausgewiesener-behindertenparkplatz",
+                    "en": "designated-handicapped-parking-space"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 4,
+                    "events": 14
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            }
+          ],
+          "__typename": "FrontendSettings"
+        }
+      }
+    }
+  ]
+}

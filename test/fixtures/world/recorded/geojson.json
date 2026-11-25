@@ -1,0 +1,2236 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47984,
+          52.515785
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-1",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "rathaus-lichtenberg",
+          "en": "lichtenberg-town-hall"
+        },
+        "title": {
+          "de": "Rathaus Lichtenberg",
+          "en": "Lichtenberg Town Hall"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.523876,
+          52.482236
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-2",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "kulturhaus-karlshorst-grosser-saal",
+          "en": "kulturhaus-karlshorst-great-hall"
+        },
+        "title": {
+          "de": "Kulturhaus Karlshorst, Großer Saal",
+          "en": "Kulturhaus Karlshorst, Great Hall"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.511683,
+          52.569486
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-3",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "jugendkunstschule-lichtenberg",
+          "en": "lichtenberg-youth-art-school"
+        },
+        "title": {
+          "de": "Jugendkunstschule Lichtenberg",
+          "en": "Lichtenberg Youth Art School"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.506118,
+          52.564976
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-4",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "anna-seghers-bibliothek-im-linden-center-hohenschoenhausen",
+          "en": "anna-seghers-library-in-the-linden-center"
+        },
+        "title": {
+          "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+          "en": "Anna Seghers Library in the Linden-Center"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.480987,
+          52.502893
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-5",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "museum-lichtenberg-im-stadthaus",
+          "en": "museum-lichtenberg-in-the-stadthaus"
+        },
+        "title": {
+          "de": "Museum Lichtenberg im Stadthaus",
+          "en": "Museum Lichtenberg in the Stadthaus"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47905,
+          52.511488
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-6",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "studio-bildende-kunst",
+          "en": "studio-for-fine-arts"
+        },
+        "title": {
+          "de": "Studio Bildende Kunst",
+          "en": "Studio for Fine Arts"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47051,
+          52.530627
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-7",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "anton-saefkow-bibliothek",
+          "en": "anton-saefkow-library"
+        },
+        "title": {
+          "de": "Anton-Saefkow-Bibliothek",
+          "en": "Anton Saefkow Library"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.481367,
+          52.513437
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-8",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "egon-erwin-kisch-bibliothek",
+          "en": "egon-erwin-kisch-library"
+        },
+        "title": {
+          "de": "Egon-Erwin-Kisch-Bibliothek",
+          "en": "Egon Erwin Kisch Library"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.520922,
+          52.497855
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-9",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "bodo-uhse-bibliothek",
+          "en": "bodo-uhse-library"
+        },
+        "title": {
+          "de": "Bodo-Uhse-Bibliothek",
+          "en": "Bodo Uhse Library"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.498613,
+          52.567681
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-10",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "studio-im-hochhaus",
+          "en": "studio-im-hochhaus"
+        },
+        "title": {
+          "de": "Studio im HOCHHAUS",
+          "en": "Studio im HOCHHAUS"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.490529,
+          52.549162
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-11",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "mies-van-der-rohe-haus",
+          "en": "mies-van-der-rohe-house"
+        },
+        "title": {
+          "de": "Mies van der Rohe Haus",
+          "en": "Mies van der Rohe House"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.487109,
+          52.501137
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-12",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "max-taut-aula-fischerstrschlichtallee",
+          "en": "max-taut-hall"
+        },
+        "title": {
+          "de": "Max-Taut-Aula, Fischerstr./Schlichtallee",
+          "en": "Max Taut Hall"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.502368,
+          52.513255
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-13",
+        "color": "#6F6F6E",
+        "primaryTermId": 3,
+        "slug": {
+          "de": "zentralfriedhof-friedrichsfeldefeierhalle",
+          "en": "friedrichsfelde-central-cemetery-funeral-hall"
+        },
+        "title": {
+          "de": "Zentralfriedhof Friedrichsfelde/Feierhalle",
+          "en": "Friedrichsfelde Central Cemetery, Funeral Hall"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.483649,
+          52.503871
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-14",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "blo-ateliers",
+          "en": "blo-studios"
+        },
+        "title": {
+          "de": "BLO-Ateliers",
+          "en": "BLO Studios"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47984,
+          52.515785
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-15",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "ratskeller-galerie-fuer-zeitgenoessische-kunst",
+          "en": "ratskeller-gallery-of-contemporary-art"
+        },
+        "title": {
+          "de": "Ratskeller - Galerie für zeitgenössische Kunst",
+          "en": "Ratskeller – Gallery of Contemporary Art"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.523876,
+          52.482236
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-16",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "kulturhaus-karlshorstsaal",
+          "en": "kulturhaus-karlshorst-hall"
+        },
+        "title": {
+          "de": "Kulturhaus Karlshorst/Saal",
+          "en": "Kulturhaus Karlshorst, Hall"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.523876,
+          52.482236
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-17",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "kulturhaus-karlshorststudiobuehne",
+          "en": "kulturhaus-karlshorst-studio-stage"
+        },
+        "title": {
+          "de": "Kulturhaus Karlshorst/Studiobühne",
+          "en": "Kulturhaus Karlshorst, Studio Stage"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.502539,
+          52.571912
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-18",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "nachbarschaftshaus-im-ostseeviertel",
+          "en": "neighbourhood-centre-ostseeviertel"
+        },
+        "title": {
+          "de": "Nachbarschaftshaus im Ostseeviertel",
+          "en": "Neighbourhood Centre Ostseeviertel"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.523876,
+          52.482236
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-19",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "kulturhaus-karlshorst",
+          "en": "kulturhaus-karlshorst"
+        },
+        "title": {
+          "de": "Kulturhaus Karlshorst",
+          "en": "Kulturhaus Karlshorst"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47984,
+          52.515785
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-20",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "rathaus-lichtenberg-im-ratssaal",
+          "en": "lichtenberg-town-hall-council-chamber"
+        },
+        "title": {
+          "de": "Rathaus Lichtenberg im Ratssaal",
+          "en": "Lichtenberg Town Hall, Council Chamber"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.484137,
+          52.550158
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-21",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "strandbad-orankesee",
+          "en": "orankesee-lido"
+        },
+        "title": {
+          "de": "Strandbad Orankesee",
+          "en": "Orankesee Lido"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.486868,
+          52.502646
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-22",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "betreuungswerk-berlin-kbw-ev",
+          "en": "betreuungswerk-berlin-kbw"
+        },
+        "title": {
+          "de": "Betreuungswerk Berlin - KBW e.V.",
+          "en": "Betreuungswerk Berlin – KBW"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.502539,
+          52.571912
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-23",
+        "color": "#009EE3",
+        "primaryTermId": 7,
+        "slug": {
+          "de": "verein-fuer-aktive-vielfalt-ev",
+          "en": "association-for-active-diversity"
+        },
+        "title": {
+          "de": "Verein für aktive Vielfalt e.V.",
+          "en": "Association for Active Diversity"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.539333,
+          52.486227
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-24",
+        "color": "#6F6F6E",
+        "primaryTermId": 3,
+        "slug": {
+          "de": "museum-berlin-karlshorst",
+          "en": "museum-berlin-karlshorst"
+        },
+        "title": {
+          "de": "Museum Berlin-Karlshorst",
+          "en": "Museum Berlin-Karlshorst"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.502539,
+          52.571912
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-25",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "cafe-kloesnack",
+          "en": "cafe-kloesnack"
+        },
+        "title": {
+          "de": "Café Klösnack",
+          "en": "Café Klösnack"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.479556,
+          52.503053
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-26",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "linienverzweiger",
+          "en": "line-junction-public-art"
+        },
+        "title": {
+          "de": "Linienverzweiger",
+          "en": "Line Junction (public art)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.509432,
+          52.577478
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-27",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "benn-wartenberg",
+          "en": "benn-wartenberg"
+        },
+        "title": {
+          "de": "BENN Wartenberg",
+          "en": "BENN Wartenberg"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499949,
+          52.572545
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-28",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "kinder-und-familienzentrum-leuchtturm",
+          "en": "leuchtturm-childrens-and-family-centre"
+        },
+        "title": {
+          "de": "Kinder- und Familienzentrum Leuchtturm",
+          "en": "Leuchtturm Children's and Family Centre"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.497517,
+          52.509659
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-29",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "galerie-weitling",
+          "en": "weitling-gallery"
+        },
+        "title": {
+          "de": "Galerie Weitling",
+          "en": "Weitling Gallery"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.496592,
+          52.506917
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-30",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "kiezladen-weitlingkiez",
+          "en": "weitlingkiez-neighbourhood-shop"
+        },
+        "title": {
+          "de": "Kiezladen Weitlingkiez",
+          "en": "Weitlingkiez Neighbourhood Shop"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.493989,
+          52.500479
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-31",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "atelierhaus-lueckstrasse",
+          "en": "lueckstrasse-studio-house"
+        },
+        "title": {
+          "de": "Atelierhaus Lückstraße",
+          "en": "Lückstraße Studio House"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.475632,
+          52.505199
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-32",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "tanzstudio-kaskel",
+          "en": "kaskel-dance-studio"
+        },
+        "title": {
+          "de": "Tanzstudio Kaskel",
+          "en": "Kaskel Dance Studio"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.47896,
+          52.501957
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-33",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "nachbarschaftscafe-noeldner",
+          "en": "noeldner-neighbourhood-cafe"
+        },
+        "title": {
+          "de": "Nachbarschaftscafé Nöldner",
+          "en": "Nöldner Neighbourhood Café"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.478103,
+          52.50272
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-34",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "druckwerkstatt-tuerrschmidt",
+          "en": "tuerrschmidt-print-workshop"
+        },
+        "title": {
+          "de": "Druckwerkstatt Türrschmidt",
+          "en": "Türrschmidt Print Workshop"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.48124,
+          52.501418
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-35",
+        "color": "#8B5A2B",
+        "primaryTermId": 5,
+        "slug": {
+          "de": "erloeserkirche-lichtenberg",
+          "en": "church-of-the-redeemer-lichtenberg"
+        },
+        "title": {
+          "de": "Erlöserkirche Lichtenberg",
+          "en": "Church of the Redeemer, Lichtenberg"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.494979,
+          52.504445
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-37",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "klavierschule-am-bahnhof-lichtenberg",
+          "en": "piano-school-at-lichtenberg-station"
+        },
+        "title": {
+          "de": "Klavierschule am Bahnhof Lichtenberg",
+          "en": "Piano School at Lichtenberg Station"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499518,
+          52.507547
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-38",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "fotostudio-margarete",
+          "en": "margarete-photo-studio"
+        },
+        "title": {
+          "de": "Fotostudio Margarete",
+          "en": "Margarete Photo Studio"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.498872,
+          52.507928
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-39",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "lesecafe-woennich",
+          "en": "woennich-reading-cafe"
+        },
+        "title": {
+          "de": "Lesecafé Wönnich",
+          "en": "Wönnich Reading Café"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.481125,
+          52.504311
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-41",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "keramikwerkstatt-kaskel",
+          "en": "kaskel-ceramics-workshop"
+        },
+        "title": {
+          "de": "Keramikwerkstatt Kaskel",
+          "en": "Kaskel Ceramics Workshop"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.496275,
+          52.505406
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-42",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "wandbild-weitlingstrasse",
+          "en": "weitlingstrasse-mural"
+        },
+        "title": {
+          "de": "Wandbild Weitlingstraße",
+          "en": "Weitlingstraße Mural"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.487485,
+          52.514507
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-43",
+        "color": "#6F6F6E",
+        "primaryTermId": 3,
+        "slug": {
+          "de": "stasi-museum",
+          "en": "stasi-museum"
+        },
+        "title": {
+          "de": "Stasi-Museum",
+          "en": "Stasi Museum"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.480857,
+          52.524274
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-44",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "kunstraum-moellendorff",
+          "en": "moellendorff-art-space"
+        },
+        "title": {
+          "de": "Kunstraum Möllendorff",
+          "en": "Möllendorff Art Space"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.488436,
+          52.514231
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-45",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "jugendclub-magdalena",
+          "en": "magdalena-youth-club"
+        },
+        "title": {
+          "de": "Jugendclub Magdalena",
+          "en": "Magdalena Youth Club"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.485145,
+          52.5122
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-46",
+        "color": "#BE9E55",
+        "primaryTermId": 9,
+        "slug": {
+          "de": "stiftung-kiezkultur-lichtenberg",
+          "en": "lichtenberg-neighbourhood-culture-foundation"
+        },
+        "title": {
+          "de": "Stiftung Kiezkultur Lichtenberg",
+          "en": "Lichtenberg Neighbourhood Culture Foundation"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.487412,
+          52.511865
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-47",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "agentur-ostlicht",
+          "en": "ostlicht-agency"
+        },
+        "title": {
+          "de": "Agentur Ostlicht",
+          "en": "Ostlicht Agency"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.480316,
+          52.516089
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-49",
+        "color": "#009EE3",
+        "primaryTermId": 7,
+        "slug": {
+          "de": "chor-lichtenberg",
+          "en": "lichtenberg-choir"
+        },
+        "title": {
+          "de": "Chor Lichtenberg",
+          "en": "Lichtenberg Choir"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.479131,
+          52.514184
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-50",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "tonstudio-allee",
+          "en": "allee-recording-studio"
+        },
+        "title": {
+          "de": "Tonstudio Allee",
+          "en": "Allee Recording Studio"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.498462,
+          52.514253
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-51",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "atelier-siegfried",
+          "en": "siegfried-studio"
+        },
+        "title": {
+          "de": "Atelier Siegfried",
+          "en": "Siegfried Studio"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.48043,
+          52.518324
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-52",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "kreativwerkstatt-moellendorff",
+          "en": "moellendorff-creative-workshop"
+        },
+        "title": {
+          "de": "Kreativwerkstatt Möllendorff",
+          "en": "Möllendorff Creative Workshop"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.495901,
+          52.513284
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-53",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "skulptur-oskar",
+          "en": "sculpture-oskar"
+        },
+        "title": {
+          "de": "Skulptur „Oskar“",
+          "en": "Sculpture “Oskar”"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.48075,
+          52.510883
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-54",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "gedenkrelief-harro-schulze-boysen",
+          "en": "harro-schulze-boysen-memorial-relief"
+        },
+        "title": {
+          "de": "Gedenkrelief Harro Schulze-Boysen",
+          "en": "Harro Schulze-Boysen Memorial Relief"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.481938,
+          52.511023
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-55",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "schmuckvase-an-der-mildred-harnack-schule",
+          "en": "ornamental-vase-at-the-mildred-harnack-school"
+        },
+        "title": {
+          "de": "Schmuckvase an der Mildred-Harnack-Schule",
+          "en": "Ornamental Vase at the Mildred Harnack School"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.479648,
+          52.516602
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-56",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "graffitimauer-im-stadtpark",
+          "en": "graffiti-wall-in-the-city-park"
+        },
+        "title": {
+          "de": "Graffitimauer im Stadtpark",
+          "en": "Graffiti Wall in the City Park"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.477528,
+          52.516253
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-57",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "mosaik-an-der-parkaue",
+          "en": "parkaue-mosaic"
+        },
+        "title": {
+          "de": "Mosaik an der Parkaue",
+          "en": "Parkaue Mosaic"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.475963,
+          52.516728
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-58",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "brunnen-an-der-parkaue",
+          "en": "parkaue-fountain"
+        },
+        "title": {
+          "de": "Brunnen an der Parkaue",
+          "en": "Parkaue Fountain"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.528162,
+          52.502674
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-59",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "schloss-friedrichsfelde",
+          "en": "friedrichsfelde-palace"
+        },
+        "title": {
+          "de": "Schloss Friedrichsfelde",
+          "en": "Friedrichsfelde Palace"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.526857,
+          52.509214
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-60",
+        "color": "#3AAA35",
+        "primaryTermId": 10,
+        "slug": {
+          "de": "hochschule-fuer-wirtschaft-und-recht-campus-lichtenberg",
+          "en": "berlin-school-of-economics-and-law-lichtenberg-campus"
+        },
+        "title": {
+          "de": "Hochschule für Wirtschaft und Recht, Campus Lichtenberg",
+          "en": "Berlin School of Economics and Law, Lichtenberg Campus"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.505127,
+          52.510484
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-61",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "kulturtreff-friedrichsfelde",
+          "en": "friedrichsfelde-culture-meeting-point"
+        },
+        "title": {
+          "de": "Kulturtreff Friedrichsfelde",
+          "en": "Friedrichsfelde Culture Meeting Point"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.519273,
+          52.505942
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-62",
+        "color": "#8B5A2B",
+        "primaryTermId": 5,
+        "slug": {
+          "de": "dorfkirche-friedrichsfelde",
+          "en": "friedrichsfelde-village-church"
+        },
+        "title": {
+          "de": "Dorfkirche Friedrichsfelde",
+          "en": "Friedrichsfelde Village Church"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.520081,
+          52.502971
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-63",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "galerie-am-tierpark",
+          "en": "gallery-at-the-tierpark"
+        },
+        "title": {
+          "de": "Galerie am Tierpark",
+          "en": "Gallery at the Tierpark"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.511184,
+          52.510095
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-64",
+        "color": "#BE9E55",
+        "primaryTermId": 9,
+        "slug": {
+          "de": "stiftung-tierparknachbarn",
+          "en": "tierpark-neighbours-foundation"
+        },
+        "title": {
+          "de": "Stiftung Tierparknachbarn",
+          "en": "Tierpark Neighbours Foundation"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.528391,
+          52.510843
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-66",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "kuenstlerinnenhof-friedrichsfelde",
+          "en": "friedrichsfelde-artists-yard"
+        },
+        "title": {
+          "de": "Künstler*innenhof Friedrichsfelde",
+          "en": "Friedrichsfelde Artists' Yard"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.481749,
+          52.579072
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-67",
+        "color": "#F39200",
+        "primaryTermId": 2,
+        "slug": {
+          "de": "naturhof-malchow",
+          "en": "malchow-nature-farm"
+        },
+        "title": {
+          "de": "Naturhof Malchow",
+          "en": "Malchow Nature Farm"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.501706,
+          52.548951
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-68",
+        "color": "#8B5A2B",
+        "primaryTermId": 5,
+        "slug": {
+          "de": "taborkirche-hohenschoenhausen",
+          "en": "tabor-church-hohenschoenhausen"
+        },
+        "title": {
+          "de": "Taborkirche Hohenschönhausen",
+          "en": "Tabor Church Hohenschönhausen"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.497001,
+          52.571087
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-69",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "kiezatelier-zingster",
+          "en": "zingster-neighbourhood-studio"
+        },
+        "title": {
+          "de": "Kiezatelier Zingster",
+          "en": "Zingster Neighbourhood Studio"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.474672,
+          52.537207
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-70",
+        "color": "#009EE3",
+        "primaryTermId": 7,
+        "slug": {
+          "de": "kulturverein-fennpfuhl",
+          "en": "fennpfuhl-culture-association"
+        },
+        "title": {
+          "de": "Kulturverein Fennpfuhl",
+          "en": "Fennpfuhl Culture Association"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.478159,
+          52.527276
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-71",
+        "color": "#BE9E55",
+        "primaryTermId": 9,
+        "slug": {
+          "de": "stiftung-fennpfuhl",
+          "en": "fennpfuhl-foundation"
+        },
+        "title": {
+          "de": "Stiftung Fennpfuhl",
+          "en": "Fennpfuhl Foundation"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.465395,
+          52.524639
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-72",
+        "color": "#00A19A",
+        "primaryTermId": 11,
+        "slug": {
+          "de": "kreativhaus-storkower",
+          "en": "storkower-creative-house"
+        },
+        "title": {
+          "de": "Kreativhaus Storkower",
+          "en": "Storkower Creative House"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.508992,
+          52.527922
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-73",
+        "color": "#E30613",
+        "primaryTermId": 8,
+        "slug": {
+          "de": "kunstpfad-herzberge",
+          "en": "herzberge-art-trail"
+        },
+        "title": {
+          "de": "Kunstpfad Herzberge",
+          "en": "Herzberge Art Trail"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.479929,
+          52.520586
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-74",
+        "color": "#8B5A2B",
+        "primaryTermId": 5,
+        "slug": {
+          "de": "dorfkirche-lichtenberg",
+          "en": "lichtenberg-village-church"
+        },
+        "title": {
+          "de": "Dorfkirche Lichtenberg",
+          "en": "Lichtenberg Village Church"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.477348,
+          52.512033
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-75",
+        "color": "#8B5A2B",
+        "primaryTermId": 5,
+        "slug": {
+          "de": "st-mauritius",
+          "en": "st-mauritius-church"
+        },
+        "title": {
+          "de": "St. Mauritius",
+          "en": "St. Mauritius Church"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.4864,
+          52.49619
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-76",
+        "color": "#009EE3",
+        "primaryTermId": 7,
+        "slug": {
+          "de": "kulturinitiative-rummelsburger-bucht",
+          "en": "rummelsburg-bay-culture-initiative"
+        },
+        "title": {
+          "de": "Kulturinitiative Rummelsburger Bucht",
+          "en": "Rummelsburg Bay Culture Initiative"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.525818,
+          52.492763
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-77",
+        "color": "#3AAA35",
+        "primaryTermId": 10,
+        "slug": {
+          "de": "hochschule-fuer-technik-und-wirtschaft-campus-treskowallee",
+          "en": "htw-berlin-treskowallee-campus"
+        },
+        "title": {
+          "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
+          "en": "HTW Berlin, Treskowallee Campus"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.526239,
+          52.483373
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-78",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "galerie-karlshorst",
+          "en": "karlshorst-gallery"
+        },
+        "title": {
+          "de": "Galerie Karlshorst",
+          "en": "Karlshorst Gallery"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.533989,
+          52.488173
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-80",
+        "color": "#3AAA35",
+        "primaryTermId": 10,
+        "slug": {
+          "de": "katholische-hochschule-fuer-sozialwesen",
+          "en": "catholic-university-of-applied-social-sciences"
+        },
+        "title": {
+          "de": "Katholische Hochschule für Sozialwesen",
+          "en": "Catholic University of Applied Social Sciences"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.482621,
+          52.512337
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-81",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-complete-de",
+          "en": "location-complete-en"
+        },
+        "title": {
+          "de": "Location: complete (DE)",
+          "en": "Location: complete (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.497041,
+          52.507714
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-82",
+        "color": "#660D36",
+        "primaryTermId": null,
+        "slug": {
+          "de": "location-minimal-de",
+          "en": "location-minimal-en"
+        },
+        "title": {
+          "de": "Location: minimal (DE)",
+          "en": "Location: minimal (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.517983,
+          52.50906
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-86",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-published-de",
+          "en": "location-published-en"
+        },
+        "title": {
+          "de": "Location: published (DE)",
+          "en": "Location: published (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499451,
+          52.507326
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-91",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-de-only-de",
+          "en": ""
+        },
+        "title": {
+          "de": "Location: DE only (DE)",
+          "en": ""
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.519452,
+          52.504494
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-92",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "",
+          "en": "location-en-only-en"
+        },
+        "title": {
+          "de": "",
+          "en": "Location: EN only (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499496,
+          52.519571
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-93",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+          "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+        },
+        "title": {
+          "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+          "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.482227,
+          52.503259
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-94",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+          "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+        },
+        "title": {
+          "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
+          "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499742,
+          52.509608
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-95",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-html-description-de",
+          "en": "location-html-description-en"
+        },
+        "title": {
+          "de": "Location: HTML description (DE)",
+          "en": "Location: HTML description (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.482701,
+          52.502283
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-96",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-visible-from-next-week-de",
+          "en": "location-visible-from-next-week-en"
+        },
+        "title": {
+          "de": "Location: visible from next week (DE)",
+          "en": "Location: visible from next week (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.479204,
+          52.516889
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-97",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-visible-until-yesterday-de",
+          "en": "location-visible-until-yesterday-en"
+        },
+        "title": {
+          "de": "Location: visible until yesterday (DE)",
+          "en": "Location: visible until yesterday (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.480416,
+          52.5093
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-98",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-used-by-tour-stop-de",
+          "en": "location-used-by-tour-stop-en"
+        },
+        "title": {
+          "de": "Location: used by tour stop (DE)",
+          "en": "Location: used by tour stop (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.488627,
+          52.511744
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-99",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-many-events-de",
+          "en": "location-many-events-en"
+        },
+        "title": {
+          "de": "Location: many events (DE)",
+          "en": "Location: many events (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          0,
+          0
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-100",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-no-coordinates-de",
+          "en": "location-no-coordinates-en"
+        },
+        "title": {
+          "de": "Location: no coordinates (DE)",
+          "en": "Location: no coordinates (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.513189,
+          52.504127
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-101",
+        "color": "#E5007D",
+        "primaryTermId": 1,
+        "slug": {
+          "de": "location-same-address-a-de",
+          "en": "location-same-address-a-en"
+        },
+        "title": {
+          "de": "Location: same address A (DE)",
+          "en": "Location: same address A (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.513189,
+          52.504127
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-102",
+        "color": "#009EE3",
+        "primaryTermId": 7,
+        "slug": {
+          "de": "location-same-address-b-de",
+          "en": "location-same-address-b-en"
+        },
+        "title": {
+          "de": "Location: same address B (DE)",
+          "en": "Location: same address B (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.513263,
+          52.504127
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-103",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-next-to-another-de",
+          "en": "location-next-to-another-en"
+        },
+        "title": {
+          "de": "Location: next to another (DE)",
+          "en": "Location: next to another (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.484558,
+          52.513651
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-104",
+        "color": "#951B81",
+        "primaryTermId": 4,
+        "slug": {
+          "de": "location-3-institution-types-de",
+          "en": "location-3-institution-types-en"
+        },
+        "title": {
+          "de": "Location: 3 institution types (DE)",
+          "en": "Location: 3 institution types (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.503138,
+          52.496735
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-105",
+        "color": "#660D36",
+        "primaryTermId": null,
+        "slug": {
+          "de": "location-no-terms-de",
+          "en": "location-no-terms-en"
+        },
+        "title": {
+          "de": "Location: no terms (DE)",
+          "en": "Location: no terms (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.494428,
+          52.504228
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-106",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-owned-by-contributor-de",
+          "en": "location-owned-by-contributor-en"
+        },
+        "title": {
+          "de": "Location: owned by contributor (DE)",
+          "en": "Location: owned by contributor (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.527079,
+          52.48811
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-107",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-image-processing-failed-de",
+          "en": "location-image-processing-failed-en"
+        },
+        "title": {
+          "de": "Location: image processing failed (DE)",
+          "en": "Location: image processing failed (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.493563,
+          52.514325
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-108",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-many-images-de",
+          "en": "location-many-images-en"
+        },
+        "title": {
+          "de": "Location: many images (DE)",
+          "en": "Location: many images (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.497919,
+          52.592524
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-109",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-edge-of-the-area-de",
+          "en": "location-edge-of-the-area-en"
+        },
+        "title": {
+          "de": "Location: edge of the area (DE)",
+          "en": "Location: edge of the area (EN)"
+        }
+      }
+    }
+  ]
+}

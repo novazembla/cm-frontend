@@ -189,7 +189,7 @@ Each decision has a kind:
 - **Kind:** process (part of D23).
 
 ### D28 The pinned moment
-- **What:** page tests pin both clocks to `2030-03-28T10:37:00+01:00` (Thursday, Europe/Berlin, before the DST change on 2030-03-31). WP3 shifts the recorded data to that day.
+- **What:** page tests pin both clocks to `2030-03-28T10:37:00+01:00` (Thursday, Europe/Berlin, before the DST change on 2030-03-31). WP3 records the data on the pinned day (D33).
 - **Why:** in the future, so the one-year consent cookie doesn't expire against the real clock; near a DST change, so date code is exercised.
 - **Who:** owner, 2026-11-24 (Q28).
 - **Kind:** round.
@@ -213,3 +213,53 @@ Each decision has a kind:
 - **Who:** orchestrator, following the Opus review of WP2, 2026-11-24. Reported to the owner.
 - **Kind:** round (seam).
 - **Undo:** `git revert` of the WP2 commit.
+
+### D32 The recording API runs from a separate monorepo worktree on `staging`
+- **What:** the recording run uses a `git worktree` of `cm-monorepo` on `staging`, in a directory outside both repos, with its own `npm install` and core/Prisma build. The main monorepo checkout never switches branch.
+- **Why:** another session works in the main checkout on `chore/upgrade`, and `e2e:serve-api` serves whatever is checked out.
+- **Temporary:** only so that both repos can work in parallel. The recorder and the e2e runner take the monorepo path as a setting, not a fixed worktree path. The worktree is removed at the latest when the round closes.
+- **Alternatives:** an export with `git archive`; checking out `staging` in the main checkout (ruled out).
+- **Who:** owner, 2026-11-25.
+- **Kind:** round.
+- **Undo:** `git worktree remove` of that worktree.
+
+### D33 The recording API runs on the pinned clock
+- **What:** the recorder starts the API with an offset clock that starts at the pin (D28), through a preload from this repo in `NODE_OPTIONS`. No date is shifted. A self-check stops a run whose API ignored the clock. Shifting after recording stays as a fallback mode of the recorder.
+- **Why:** a whole-day shift moves the weekdays the seed relies on, and the app's list queries send dates computed from "today".
+- **Alternatives:** shift after recording, only on Thursdays or on any weekday.
+- **Who:** owner, 2026-11-25 (Q31). Rewords D28.
+- **Kind:** round.
+
+### D34 One source image per photo
+- **What:** the repo keeps one file per photo: the seed's source image (the owner resized them to about 300 kB or less). Every size URL in the recorded answers points at that file, served by the mock.
+- **Why:** small repo; the sizes look the same to the tests.
+- **Alternatives:** the 480 px variants; every variant.
+- **Who:** owner, 2026-11-25 (Q32).
+- **Kind:** round.
+
+### D35 The recorded world is the default scenario
+- **What:** `world` becomes the default scenario of the page tests; each smoke spec gets `test.use({ scenario: "smoke" })`, with no assertion change.
+- **Who:** owner, 2026-11-25 (Q33).
+- **Kind:** round.
+
+### D36 WP3 owns extra paths
+- **What:** besides the plan's list, WP3 owns the `{ unmatched }` hook in `test/mock-api/server.mjs`, `test/mock-api/scenarios/world.mjs` and the registry line in `index.mjs`, `test/mock-api/world.test.ts`, `scripts/test/record-clock-preload.cjs`, `test/browser/world/`, the default in `test/browser/fixtures/index.ts`, the smoke `test.use` lines and the README rows. The fixture check runs as a Vitest file inside the gate.
+- **Who:** owner, 2026-11-25 (Q34).
+- **Kind:** round.
+
+### D37 Missing seed pages are known bugs; page tests check presence, not content
+- **What:** nav and footer pages without a seed page are recorded as not found and listed as known bugs, each proven by a `[BUG]` test that expects the page with its title. The seed gets the pages in a later round. In general, page tests check that content is present (and maybe its title), not the content itself, unless rendering that content is the subject of the test.
+- **Who:** owner, 2026-11-25 (Q35).
+- **Kind:** rule (tests): `docs/testing/README.md` gets the second sentence in WP3b.
+
+### D38 WP4 and WP5 run now, in parallel with WP3
+- **What:** the round goes on past WP3. WP4 (app shell) and WP5 (lists and filters) start while WP3 is still running. They are jsdom steps with small inline inputs, so they need no recorded data (plan §7). Each step still gets its own gate and commit, one gate at a time.
+- **Why:** the owner asked to prepare the next steps in advance and to speed up delivery (2026-11-25).
+- **Who:** orchestrator, on the owner's request; the owner confirmed on 2026-11-25 that the stop after WP3 no longer applies (Q36).
+- **Kind:** round.
+
+### D39 Up to five agents at once; WP8 is prepared ahead
+- **What:** up to five agents run at once (this replaces "one page-test agent and two jsdom agents" in plan §7). WP6 starts now. WP8 is prepared now: case list and specs written against the recorded world, typechecked, but not run. Its first Playwright run waits until WP3b is committed. Only one agent runs Playwright at a time; until WP3b, no agent runs it.
+- **Why:** the owner asked to speed up delivery, with at most five agents (2026-11-25). Page tests still share one port and one `.next` folder.
+- **Who:** owner (the limit and WP8), 2026-11-25; the run order is the orchestrator's.
+- **Kind:** round.

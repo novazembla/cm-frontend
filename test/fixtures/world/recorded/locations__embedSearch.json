@@ -1,0 +1,219 @@
+{
+  "key": "locations:embedSearch",
+  "documentSha": "dd32f4ef692632a1ba830d6a5e37d1fe78ff6112acedc607949ae7d5ce0f070b",
+  "entries": [
+    {
+      "label": "embed search \"Location\"",
+      "variables": {
+        "where": {
+          "fullText": {
+            "contains": "Location",
+            "mode": "insensitive"
+          }
+        }
+      },
+      "data": {
+        "locations": {
+          "locations": [
+            {
+              "id": 81,
+              "title": {
+                "de": "Location: complete (DE)",
+                "en": "Location: complete (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 82,
+              "title": {
+                "de": "Location: minimal (DE)",
+                "en": "Location: minimal (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 86,
+              "title": {
+                "de": "Location: published (DE)",
+                "en": "Location: published (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 91,
+              "title": {
+                "de": "Location: DE only (DE)",
+                "en": ""
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 92,
+              "title": {
+                "de": "",
+                "en": "Location: EN only (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 93,
+              "title": {
+                "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 94,
+              "title": {
+                "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
+                "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 95,
+              "title": {
+                "de": "Location: HTML description (DE)",
+                "en": "Location: HTML description (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 96,
+              "title": {
+                "de": "Location: visible from next week (DE)",
+                "en": "Location: visible from next week (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 97,
+              "title": {
+                "de": "Location: visible until yesterday (DE)",
+                "en": "Location: visible until yesterday (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 98,
+              "title": {
+                "de": "Location: used by tour stop (DE)",
+                "en": "Location: used by tour stop (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 99,
+              "title": {
+                "de": "Location: many events (DE)",
+                "en": "Location: many events (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 100,
+              "title": {
+                "de": "Location: no coordinates (DE)",
+                "en": "Location: no coordinates (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 101,
+              "title": {
+                "de": "Location: same address A (DE)",
+                "en": "Location: same address A (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 102,
+              "title": {
+                "de": "Location: same address B (DE)",
+                "en": "Location: same address B (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 103,
+              "title": {
+                "de": "Location: next to another (DE)",
+                "en": "Location: next to another (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 104,
+              "title": {
+                "de": "Location: 3 institution types (DE)",
+                "en": "Location: 3 institution types (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 105,
+              "title": {
+                "de": "Location: no terms (DE)",
+                "en": "Location: no terms (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 106,
+              "title": {
+                "de": "Location: owned by contributor (DE)",
+                "en": "Location: owned by contributor (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 107,
+              "title": {
+                "de": "Location: image processing failed (DE)",
+                "en": "Location: image processing failed (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Location: many images (DE)",
+                "en": "Location: many images (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 109,
+              "title": {
+                "de": "Location: edge of the area (DE)",
+                "en": "Location: edge of the area (EN)"
+              },
+              "__typename": "Location"
+            }
+          ],
+          "totalCount": 22,
+          "__typename": "LocationQueryResult"
+        }
+      }
+    },
+    {
+      "label": "embed search \"zzzz\"",
+      "variables": {
+        "where": {
+          "fullText": {
+            "contains": "zzzz",
+            "mode": "insensitive"
+          }
+        }
+      },
+      "data": {
+        "locations": {
+          "locations": [],
+          "totalCount": 0,
+          "__typename": "LocationQueryResult"
+        }
+      }
+    }
+  ]
+}

@@ -313,6 +313,19 @@ async function handle(req, res) {
       });
     }
     const result = typeof handler === "function" ? await handler(variables, { pin: process.env.CM_CLOCK_PIN }) : handler;
+    if (typeof result?.unmatched === "string") {
+      // a known operation, but nothing recorded for these variables: counted like an unknown operation
+      entry.unmatched = true;
+      process.stderr.write(`mock-api: ${result.unmatched}\n`);
+      return finishResult({
+        status: 200,
+        headers: {},
+        body: {
+          data: null,
+          errors: [{ message: `mock-api: ${result.unmatched}`, extensions: { code: "MOCK_UNKNOWN_VARIABLES" } }],
+        },
+      });
+    }
     return finishResult(normalise(result));
   }
 

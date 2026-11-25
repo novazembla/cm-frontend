@@ -1,0 +1,4124 @@
+{
+  "key": "quickSearch",
+  "documentSha": "844b65161eee3659019c86bc0b438f1d7045f79c7f6cbde3b33005ea681faeef",
+  "entries": [
+    {
+      "label": "quick search \"Location:\" (de)",
+      "variables": {
+        "search": "Location:",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 22,
+            "items": [
+              {
+                "id": 92,
+                "title": {
+                  "de": "",
+                  "en": "Location: EN only (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "",
+                  "en": "location-en-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504494,
+                  "lng": 13.519452,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "Location: 3 institution types (DE)",
+                  "en": "Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 91,
+                "title": {
+                  "de": "Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "Location: HTML description (DE)",
+                  "en": "Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 81,
+                "title": {
+                  "de": "Location: complete (DE)",
+                  "en": "Location: complete (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-complete-de",
+                  "en": "location-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.512337,
+                  "lng": 13.482621,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "Location: edge of the area (DE)",
+                  "en": "Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "Location: image processing failed (DE)",
+                  "en": "Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "Location: many events (DE)",
+                  "en": "Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "Location: many images (DE)",
+                  "en": "Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 82,
+                "title": {
+                  "de": "Location: minimal (DE)",
+                  "en": "Location: minimal (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-minimal-de",
+                  "en": "location-minimal-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507714,
+                  "lng": 13.497041,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "Location: next to another (DE)",
+                  "en": "Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "Location: no coordinates (DE)",
+                  "en": "Location: no coordinates (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-coordinates-de",
+                  "en": "location-no-coordinates-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 0,
+                  "lng": 0,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 105,
+                "title": {
+                  "de": "Location: no terms (DE)",
+                  "en": "Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "Location: owned by contributor (DE)",
+                  "en": "Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "Location: published (DE)",
+                  "en": "Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 101,
+                "title": {
+                  "de": "Location: same address A (DE)",
+                  "en": "Location: same address A (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-a-de",
+                  "en": "location-same-address-a-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 102,
+                "title": {
+                  "de": "Location: same address B (DE)",
+                  "en": "Location: same address B (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-b-de",
+                  "en": "location-same-address-b-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 98,
+                "title": {
+                  "de": "Location: used by tour stop (DE)",
+                  "en": "Location: used by tour stop (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-used-by-tour-stop-de",
+                  "en": "location-used-by-tour-stop-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5093,
+                  "lng": 13.480416,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 96,
+                "title": {
+                  "de": "Location: visible from next week (DE)",
+                  "en": "Location: visible from next week (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-from-next-week-de",
+                  "en": "location-visible-from-next-week-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502283,
+                  "lng": 13.482701,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "Location: visible until yesterday (DE)",
+                  "en": "Location: visible until yesterday (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-until-yesterday-de",
+                  "en": "location-visible-until-yesterday-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516889,
+                  "lng": 13.479204,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"Event:\" (de)",
+      "variables": {
+        "search": "Event:",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "event",
+            "totalCount": 20,
+            "items": [
+              {
+                "id": 91,
+                "title": {
+                  "de": "",
+                  "en": "Event: EN only (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "",
+                  "en": "event-en-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 77,
+                "title": {
+                  "de": "Event: 1 date (DE)",
+                  "en": "Event: 1 date (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-1-date-de",
+                  "en": "event-1-date-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 78,
+                "title": {
+                  "de": "Event: 12 dates (DE)",
+                  "en": "Event: 12 dates (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-12-dates-de",
+                  "en": "event-12-dates-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "Event: 3 locations (DE)",
+                  "en": "Event: 3 locations (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-3-locations-de",
+                  "en": "event-3-locations-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513437,
+                  "lng": 13.481367,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 8,
+                    "slug": {
+                      "de": "egon-erwin-kisch-bibliothek",
+                      "en": "egon-erwin-kisch-library"
+                    },
+                    "title": {
+                      "de": "Egon-Erwin-Kisch-Bibliothek",
+                      "en": "Egon Erwin Kisch Library"
+                    },
+                    "lat": 52.513437,
+                    "lng": 13.481367,
+                    "__typename": "Location"
+                  },
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  },
+                  {
+                    "id": 59,
+                    "slug": {
+                      "de": "schloss-friedrichsfelde",
+                      "en": "friedrichsfelde-palace"
+                    },
+                    "title": {
+                      "de": "Schloss Friedrichsfelde",
+                      "en": "Friedrichsfelde Palace"
+                    },
+                    "lat": 52.502674,
+                    "lng": 13.528162,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 90,
+                "title": {
+                  "de": "Event: DE only (DE)",
+                  "en": ""
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 92,
+                "title": {
+                  "de": "Event: HTML description (DE)",
+                  "en": "Event: HTML description (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-html-description-de",
+                  "en": "event-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 76,
+                "title": {
+                  "de": "Event: complete (DE)",
+                  "en": "Event: complete (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-complete-de",
+                  "en": "event-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.515785,
+                  "lng": 13.47984,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 1,
+                    "slug": {
+                      "de": "rathaus-lichtenberg",
+                      "en": "lichtenberg-town-hall"
+                    },
+                    "title": {
+                      "de": "Rathaus Lichtenberg",
+                      "en": "Lichtenberg Town Hall"
+                    },
+                    "lat": 52.515785,
+                    "lng": 13.47984,
+                    "__typename": "Location"
+                  },
+                  {
+                    "id": 5,
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "lat": 52.502893,
+                    "lng": 13.480987,
+                    "__typename": "Location"
+                  },
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 88,
+                "title": {
+                  "de": "Event: ends at midnight (DE)",
+                  "en": "Event: ends at midnight (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-ends-at-midnight-de",
+                  "en": "event-ends-at-midnight-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 85,
+                "title": {
+                  "de": "Event: free (DE)",
+                  "en": "Event: free (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-free-de",
+                  "en": "event-free-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "Event: homepage highlight (DE)",
+                  "en": "Event: homepage highlight (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-homepage-highlight-de",
+                  "en": "event-homepage-highlight-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "Event: imported from berlin.de (DE)",
+                  "en": "Event: imported from berlin.de (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-imported-from-berlinde-de",
+                  "en": "event-imported-from-berlinde-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "Event: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "Event: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "event-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 81,
+                "title": {
+                  "de": "Event: multi-day (DE)",
+                  "en": "Event: multi-day (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-multi-day-de",
+                  "en": "event-multi-day-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 84,
+                "title": {
+                  "de": "Event: next year (DE)",
+                  "en": "Event: next year (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-next-year-de",
+                  "en": "event-next-year-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "Event: no location (address only) (DE)",
+                  "en": "Event: no location (address only) (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-no-location-address-only-de",
+                  "en": "event-no-location-address-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 89,
+                "title": {
+                  "de": "Event: organiser (DE)",
+                  "en": "Event: organiser (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-organiser-de",
+                  "en": "event-organiser-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 83,
+                "title": {
+                  "de": "Event: past and upcoming (DE)",
+                  "en": "Event: past and upcoming (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-past-and-upcoming-de",
+                  "en": "event-past-and-upcoming-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 87,
+                "title": {
+                  "de": "Event: price range text (DE)",
+                  "en": "Event: price range text (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-price-range-text-de",
+                  "en": "event-price-range-text-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 80,
+                "title": {
+                  "de": "Event: this weekend (DE)",
+                  "en": "Event: this weekend (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-this-weekend-de",
+                  "en": "event-this-weekend-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "Event: ticket fee (DE)",
+                  "en": "Event: ticket fee (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-ticket-fee-de",
+                  "en": "event-ticket-fee-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"Lichtenberg\" (de)",
+      "variables": {
+        "search": "Lichtenberg",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 25,
+            "items": [
+              {
+                "id": 92,
+                "title": {
+                  "de": "",
+                  "en": "Location: EN only (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "",
+                  "en": "location-en-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504494,
+                  "lng": 13.519452,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 47,
+                "title": {
+                  "de": "Agentur Ostlicht",
+                  "en": "Ostlicht Agency"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "agentur-ostlicht",
+                  "en": "ostlicht-agency"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511865,
+                  "lng": 13.487412,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 4,
+                "title": {
+                  "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                  "en": "Anna Seghers Library in the Linden-Center"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "anna-seghers-bibliothek-im-linden-center-hohenschoenhausen",
+                  "en": "anna-seghers-library-in-the-linden-center"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.564976,
+                  "lng": 13.506118,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 7,
+                "title": {
+                  "de": "Anton-Saefkow-Bibliothek",
+                  "en": "Anton Saefkow Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "anton-saefkow-bibliothek",
+                  "en": "anton-saefkow-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.530627,
+                  "lng": 13.47051,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 51,
+                "title": {
+                  "de": "Atelier Siegfried",
+                  "en": "Siegfried Studio"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "atelier-siegfried",
+                  "en": "siegfried-studio"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514253,
+                  "lng": 13.498462,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 31,
+                "title": {
+                  "de": "Atelierhaus Lückstraße",
+                  "en": "Lückstraße Studio House"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "atelierhaus-lueckstrasse",
+                  "en": "lueckstrasse-studio-house"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.500479,
+                  "lng": 13.493989,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 27,
+                "title": {
+                  "de": "BENN Wartenberg",
+                  "en": "BENN Wartenberg"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "benn-wartenberg",
+                  "en": "benn-wartenberg"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.577478,
+                  "lng": 13.509432,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 14,
+                "title": {
+                  "de": "BLO-Ateliers",
+                  "en": "BLO Studios"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "blo-ateliers",
+                  "en": "blo-studios"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503871,
+                  "lng": 13.483649,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 22,
+                "title": {
+                  "de": "Betreuungswerk Berlin - KBW e.V.",
+                  "en": "Betreuungswerk Berlin – KBW"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "betreuungswerk-berlin-kbw-ev",
+                  "en": "betreuungswerk-berlin-kbw"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502646,
+                  "lng": 13.486868,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 9,
+                "title": {
+                  "de": "Bodo-Uhse-Bibliothek",
+                  "en": "Bodo Uhse Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "bodo-uhse-bibliothek",
+                  "en": "bodo-uhse-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.497855,
+                  "lng": 13.520922,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 58,
+                "title": {
+                  "de": "Brunnen an der Parkaue",
+                  "en": "Parkaue Fountain"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "brunnen-an-der-parkaue",
+                  "en": "parkaue-fountain"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516728,
+                  "lng": 13.475963,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 25,
+                "title": {
+                  "de": "Café Klösnack",
+                  "en": "Café Klösnack"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "cafe-kloesnack",
+                  "en": "cafe-kloesnack"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.571912,
+                  "lng": 13.502539,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 49,
+                "title": {
+                  "de": "Chor Lichtenberg",
+                  "en": "Lichtenberg Choir"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "chor-lichtenberg",
+                  "en": "lichtenberg-choir"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516089,
+                  "lng": 13.480316,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 62,
+                "title": {
+                  "de": "Dorfkirche Friedrichsfelde",
+                  "en": "Friedrichsfelde Village Church"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "dorfkirche-friedrichsfelde",
+                  "en": "friedrichsfelde-village-church"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.505942,
+                  "lng": 13.519273,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 74,
+                "title": {
+                  "de": "Dorfkirche Lichtenberg",
+                  "en": "Lichtenberg Village Church"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "dorfkirche-lichtenberg",
+                  "en": "lichtenberg-village-church"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.520586,
+                  "lng": 13.479929,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 34,
+                "title": {
+                  "de": "Druckwerkstatt Türrschmidt",
+                  "en": "Türrschmidt Print Workshop"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "druckwerkstatt-tuerrschmidt",
+                  "en": "tuerrschmidt-print-workshop"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50272,
+                  "lng": 13.478103,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 8,
+                "title": {
+                  "de": "Egon-Erwin-Kisch-Bibliothek",
+                  "en": "Egon Erwin Kisch Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "egon-erwin-kisch-bibliothek",
+                  "en": "egon-erwin-kisch-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513437,
+                  "lng": 13.481367,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 35,
+                "title": {
+                  "de": "Erlöserkirche Lichtenberg",
+                  "en": "Church of the Redeemer, Lichtenberg"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "erloeserkirche-lichtenberg",
+                  "en": "church-of-the-redeemer-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.501418,
+                  "lng": 13.48124,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 38,
+                "title": {
+                  "de": "Fotostudio Margarete",
+                  "en": "Margarete Photo Studio"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "fotostudio-margarete",
+                  "en": "margarete-photo-studio"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507547,
+                  "lng": 13.499518,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 78,
+                "title": {
+                  "de": "Galerie Karlshorst",
+                  "en": "Karlshorst Gallery"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-karlshorst",
+                  "en": "karlshorst-gallery"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.483373,
+                  "lng": 13.526239,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 29,
+                "title": {
+                  "de": "Galerie Weitling",
+                  "en": "Weitling Gallery"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-weitling",
+                  "en": "weitling-gallery"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509659,
+                  "lng": 13.497517,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 63,
+                "title": {
+                  "de": "Galerie am Tierpark",
+                  "en": "Gallery at the Tierpark"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-am-tierpark",
+                  "en": "gallery-at-the-tierpark"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502971,
+                  "lng": 13.520081,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 54,
+                "title": {
+                  "de": "Gedenkrelief Harro Schulze-Boysen",
+                  "en": "Harro Schulze-Boysen Memorial Relief"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "gedenkrelief-harro-schulze-boysen",
+                  "en": "harro-schulze-boysen-memorial-relief"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510883,
+                  "lng": 13.48075,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 56,
+                "title": {
+                  "de": "Graffitimauer im Stadtpark",
+                  "en": "Graffiti Wall in the City Park"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "graffitimauer-im-stadtpark",
+                  "en": "graffiti-wall-in-the-city-park"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516602,
+                  "lng": 13.479648,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 77,
+                "title": {
+                  "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
+                  "en": "HTW Berlin, Treskowallee Campus"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "hochschule-fuer-technik-und-wirtschaft-campus-treskowallee",
+                  "en": "htw-berlin-treskowallee-campus"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.492763,
+                  "lng": 13.525818,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "event",
+            "totalCount": 20,
+            "items": [
+              {
+                "id": 41,
+                "title": {
+                  "de": "Ausstellung \"Organic Geometric\" - Kunst aus recycelten Materialien ",
+                  "en": "Ausstellung \"Organic Geometric\" - Kunst aus recycelten Materialien "
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-ausstellung-organic-geometric-kunst-aus-recycelten-materialien-198871",
+                  "en": "event-ausstellung-organic-geometric-kunst-aus-recycelten-materialien-198871"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.515785,
+                  "lng": 13.47984,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 15,
+                    "slug": {
+                      "de": "ratskeller-galerie-fuer-zeitgenoessische-kunst",
+                      "en": "ratskeller-gallery-of-contemporary-art"
+                    },
+                    "title": {
+                      "de": "Ratskeller - Galerie für zeitgenössische Kunst",
+                      "en": "Ratskeller – Gallery of Contemporary Art"
+                    },
+                    "lat": 52.515785,
+                    "lng": 13.47984,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 2,
+                "title": {
+                  "de": "Ausstellung 111 Jahre Sparta Lichtenberg",
+                  "en": "Ausstellung 111 Jahre Sparta Lichtenberg"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-ausstellung-111-jahre-sparta-lichtenberg-161091",
+                  "en": "event-ausstellung-111-jahre-sparta-lichtenberg-161091"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502893,
+                  "lng": 13.480987,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 5,
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "lat": 52.502893,
+                    "lng": 13.480987,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 51,
+                "title": {
+                  "de": "Carlshorster Musikbühne - Schwedische Weihnacht",
+                  "en": "Carlshorster Musikbühne - Schwedische Weihnacht"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-carlshorster-musikbuehne-schwedische-weihnacht-199813",
+                  "en": "event-carlshorster-musikbuehne-schwedische-weihnacht-199813"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 2,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst-grosser-saal",
+                      "en": "kulturhaus-karlshorst-great-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst, Großer Saal",
+                      "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 1,
+                "title": {
+                  "de": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!",
+                  "en": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229",
+                  "en": "event-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502893,
+                  "lng": 13.480987,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 5,
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "lat": 52.502893,
+                    "lng": 13.480987,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 53,
+                "title": {
+                  "de": "Der tanzende Sonntag",
+                  "en": "Der tanzende Sonntag"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-der-tanzende-sonntag-199822",
+                  "en": "event-der-tanzende-sonntag-199822"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 11,
+                "title": {
+                  "de": "Der tanzende Sonntag",
+                  "en": "Der tanzende Sonntag"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-der-tanzende-sonntag-191147",
+                  "en": "event-der-tanzende-sonntag-191147"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 2,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst-grosser-saal",
+                      "en": "kulturhaus-karlshorst-great-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst, Großer Saal",
+                      "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 63,
+                "title": {
+                  "de": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg",
+                  "en": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267",
+                  "en": "event-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502893,
+                  "lng": 13.480987,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 5,
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "lat": 52.502893,
+                    "lng": 13.480987,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 74,
+                "title": {
+                  "de": "Fahnenhissung zum Internationalen Tag gegen Gewalt an Frauen",
+                  "en": "Fahnenhissung zum Internationalen Tag gegen Gewalt an Frauen"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-fahnenhissung-zum-internationalen-tag-gegen-gewalt-an-frauen-201873",
+                  "en": "event-fahnenhissung-zum-internationalen-tag-gegen-gewalt-an-frauen-201873"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.515785,
+                  "lng": 13.47984,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 1,
+                    "slug": {
+                      "de": "rathaus-lichtenberg",
+                      "en": "lichtenberg-town-hall"
+                    },
+                    "title": {
+                      "de": "Rathaus Lichtenberg",
+                      "en": "Lichtenberg Town Hall"
+                    },
+                    "lat": 52.515785,
+                    "lng": 13.47984,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 44,
+                "title": {
+                  "de": "Gebrauchsanleitung Pubertät",
+                  "en": "Gebrauchsanleitung Pubertät"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-gebrauchsanleitung-pubertaet-199171",
+                  "en": "event-gebrauchsanleitung-pubertaet-199171"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.564976,
+                  "lng": 13.506118,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 4,
+                    "slug": {
+                      "de": "anna-seghers-bibliothek-im-linden-center-hohenschoenhausen",
+                      "en": "anna-seghers-library-in-the-linden-center"
+                    },
+                    "title": {
+                      "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                      "en": "Anna Seghers Library in the Linden-Center"
+                    },
+                    "lat": 52.564976,
+                    "lng": 13.506118,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 73,
+                "title": {
+                  "de": "Informationsvormittag mit Buffet",
+                  "en": "Informationsvormittag mit Buffet"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-informationsvormittag-mit-buffet-201867",
+                  "en": "event-informationsvormittag-mit-buffet-201867"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.577478,
+                  "lng": 13.509432,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 27,
+                    "slug": {
+                      "de": "benn-wartenberg",
+                      "en": "benn-wartenberg"
+                    },
+                    "title": {
+                      "de": "BENN Wartenberg",
+                      "en": "BENN Wartenberg"
+                    },
+                    "lat": 52.577478,
+                    "lng": 13.509432,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 55,
+                "title": {
+                  "de": "Karlshorster im Gespräch",
+                  "en": "Karlshorster im Gespräch"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-karlshorster-im-gespraech-199831",
+                  "en": "event-karlshorster-im-gespraech-199831"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 33,
+                "title": {
+                  "de": "Karlshorster im Gespräch",
+                  "en": "Karlshorster im Gespräch"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-karlshorster-im-gespraech-198029",
+                  "en": "event-karlshorster-im-gespraech-198029"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 75,
+                "title": {
+                  "de": "Kinderrechteaktionstag",
+                  "en": "Kinderrechteaktionstag"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-kinderrechteaktionstag-201882",
+                  "en": "event-kinderrechteaktionstag-201882"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.569486,
+                  "lng": 13.511683,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 3,
+                    "slug": {
+                      "de": "jugendkunstschule-lichtenberg",
+                      "en": "lichtenberg-youth-art-school"
+                    },
+                    "title": {
+                      "de": "Jugendkunstschule Lichtenberg",
+                      "en": "Lichtenberg Youth Art School"
+                    },
+                    "lat": 52.569486,
+                    "lng": 13.511683,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 32,
+                "title": {
+                  "de": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien",
+                  "en": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026",
+                  "en": "event-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 64,
+                "title": {
+                  "de": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“",
+                  "en": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561",
+                  "en": "event-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502893,
+                  "lng": 13.480987,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 5,
+                    "slug": {
+                      "de": "museum-lichtenberg-im-stadthaus",
+                      "en": "museum-lichtenberg-in-the-stadthaus"
+                    },
+                    "title": {
+                      "de": "Museum Lichtenberg im Stadthaus",
+                      "en": "Museum Lichtenberg in the Stadthaus"
+                    },
+                    "lat": 52.502893,
+                    "lng": 13.480987,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 62,
+                "title": {
+                  "de": "Orankelichter Kulturweihnachtsmarkt im Strandbad Orankesee ",
+                  "en": "Orankelichter Kulturweihnachtsmarkt im Strandbad Orankesee "
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-orankelichter-kulturweihnachtsmarkt-im-strandbad-orankesee-200218",
+                  "en": "event-orankelichter-kulturweihnachtsmarkt-im-strandbad-orankesee-200218"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.550158,
+                  "lng": 13.484137,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 21,
+                    "slug": {
+                      "de": "strandbad-orankesee",
+                      "en": "orankesee-lido"
+                    },
+                    "title": {
+                      "de": "Strandbad Orankesee",
+                      "en": "Orankesee Lido"
+                    },
+                    "lat": 52.550158,
+                    "lng": 13.484137,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 60,
+                "title": {
+                  "de": "Veranstaltung I Geschichten zu verschenken ",
+                  "en": "Veranstaltung I Geschichten zu verschenken "
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-veranstaltung-i-geschichten-zu-verschenken-200155",
+                  "en": "event-veranstaltung-i-geschichten-zu-verschenken-200155"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513437,
+                  "lng": 13.481367,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 8,
+                    "slug": {
+                      "de": "egon-erwin-kisch-bibliothek",
+                      "en": "egon-erwin-kisch-library"
+                    },
+                    "title": {
+                      "de": "Egon-Erwin-Kisch-Bibliothek",
+                      "en": "Egon Erwin Kisch Library"
+                    },
+                    "lat": 52.513437,
+                    "lng": 13.481367,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 65,
+                "title": {
+                  "de": "Workshop Frauengesundheit/Verhütung",
+                  "en": "Workshop Frauengesundheit/Verhütung"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-workshop-frauengesundheitverhuetung-200564",
+                  "en": "event-workshop-frauengesundheitverhuetung-200564"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.571912,
+                  "lng": 13.502539,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 23,
+                    "slug": {
+                      "de": "verein-fuer-aktive-vielfalt-ev",
+                      "en": "association-for-active-diversity"
+                    },
+                    "title": {
+                      "de": "Verein für aktive Vielfalt e.V.",
+                      "en": "Association for Active Diversity"
+                    },
+                    "lat": 52.571912,
+                    "lng": 13.502539,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 71,
+                "title": {
+                  "de": "Workshop: Finanzielle Unabhängigkeit für Frauen",
+                  "en": "Workshop: Finanzielle Unabhängigkeit für Frauen"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-workshop-finanzielle-unabhaengigkeit-fuer-frauen-201861",
+                  "en": "event-workshop-finanzielle-unabhaengigkeit-fuer-frauen-201861"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.572545,
+                  "lng": 13.499949,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 28,
+                    "slug": {
+                      "de": "kinder-und-familienzentrum-leuchtturm",
+                      "en": "leuchtturm-childrens-and-family-centre"
+                    },
+                    "title": {
+                      "de": "Kinder- und Familienzentrum Leuchtturm",
+                      "en": "Leuchtturm Children's and Family Centre"
+                    },
+                    "lat": 52.572545,
+                    "lng": 13.499949,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 72,
+                "title": {
+                  "de": "Workshop: Selbstbehauptung und Selbstverteidigung",
+                  "en": "Workshop: Selbstbehauptung und Selbstverteidigung"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-workshop-selbstbehauptung-und-selbstverteidigung-201864",
+                  "en": "event-workshop-selbstbehauptung-und-selbstverteidigung-201864"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.577478,
+                  "lng": 13.509432,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 27,
+                    "slug": {
+                      "de": "benn-wartenberg",
+                      "en": "benn-wartenberg"
+                    },
+                    "title": {
+                      "de": "BENN Wartenberg",
+                      "en": "BENN Wartenberg"
+                    },
+                    "lat": 52.577478,
+                    "lng": 13.509432,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "page",
+            "totalCount": 12,
+            "items": [
+              {
+                "id": 3,
+                "title": {
+                  "de": "Impressum",
+                  "en": "Imprint"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "impressum",
+                  "en": "imprint"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 13,
+                "title": {
+                  "de": "Kiezporträt Alt-Hohenschönhausen",
+                  "en": "Neighbourhood Portrait Alt-Hohenschönhausen"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-alt-hohenschoenhausen",
+                  "en": "neighbourhood-portrait-alt-hohenschoenhausen"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 14,
+                "title": {
+                  "de": "Kiezporträt Falkenberg",
+                  "en": "Neighbourhood Portrait Falkenberg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-falkenberg",
+                  "en": "neighbourhood-portrait-falkenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 15,
+                "title": {
+                  "de": "Kiezporträt Fennpfuhl",
+                  "en": "Neighbourhood Portrait Fennpfuhl"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-fennpfuhl",
+                  "en": "neighbourhood-portrait-fennpfuhl"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 16,
+                "title": {
+                  "de": "Kiezporträt Friedrichsfelde",
+                  "en": "Neighbourhood Portrait Friedrichsfelde"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-friedrichsfelde",
+                  "en": "neighbourhood-portrait-friedrichsfelde"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 17,
+                "title": {
+                  "de": "Kiezporträt Karlshorst",
+                  "en": "Neighbourhood Portrait Karlshorst"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-karlshorst",
+                  "en": "neighbourhood-portrait-karlshorst"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 18,
+                "title": {
+                  "de": "Kiezporträt Lichtenberg",
+                  "en": "Neighbourhood Portrait Lichtenberg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-lichtenberg",
+                  "en": "neighbourhood-portrait-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 19,
+                "title": {
+                  "de": "Kiezporträt Malchow",
+                  "en": "Neighbourhood Portrait Malchow"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-malchow",
+                  "en": "neighbourhood-portrait-malchow"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 20,
+                "title": {
+                  "de": "Kiezporträt Neu-Hohenschönhausen",
+                  "en": "Neighbourhood Portrait Neu-Hohenschönhausen"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-neu-hohenschoenhausen",
+                  "en": "neighbourhood-portrait-neu-hohenschoenhausen"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 21,
+                "title": {
+                  "de": "Kiezporträt Rummelsburg",
+                  "en": "Neighbourhood Portrait Rummelsburg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-rummelsburg",
+                  "en": "neighbourhood-portrait-rummelsburg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 1,
+                "title": {
+                  "de": "Kultur in Lichtenberg",
+                  "en": "Culture Map Project"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kultur-in-lichtenberg",
+                  "en": "culture-map-project"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 33,
+                "title": {
+                  "de": "Kulturnetzwerk Lichtenberg",
+                  "en": "Lichtenberg Culture Network"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kulturnetzwerk-lichtenberg",
+                  "en": "lichtenberg-culture-network"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "tour",
+            "totalCount": 4,
+            "items": [
+              {
+                "id": 1,
+                "title": {
+                  "de": "Tour: complete (DE)",
+                  "en": "Tour: complete (EN)"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "tour-complete-de",
+                  "en": "tour-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 11,
+                "title": {
+                  "de": "Den Weitlingkiez entdecken",
+                  "en": "Discovering the Weitlingkiez"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "den-weitlingkiez-entdecken",
+                  "en": "discovering-the-weitlingkiez"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 12,
+                "title": {
+                  "de": "Bibliotheken in Lichtenberg",
+                  "en": "Libraries in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "bibliotheken-in-lichtenberg",
+                  "en": "libraries-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 13,
+                "title": {
+                  "de": "Erinnerungsorte in Lichtenberg",
+                  "en": "Places of Remembrance in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "erinnerungsorte-in-lichtenberg",
+                  "en": "places-of-remembrance-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"zzzz\" (de)",
+      "variables": {
+        "search": "zzzz",
+        "lang": "de",
+        "modules": [
+          "location",
+          "page",
+          "tour",
+          "event"
+        ]
+      },
+      "data": {
+        "quickSearch": []
+      }
+    },
+    {
+      "label": "quick search \"Location:\" (en)",
+      "variables": {
+        "search": "Location:",
+        "lang": "en",
+        "modules": [
+          "location",
+          "page",
+          "tour"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 22,
+            "items": [
+              {
+                "id": 91,
+                "title": {
+                  "de": "Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "Location: 3 institution types (DE)",
+                  "en": "Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 92,
+                "title": {
+                  "de": "",
+                  "en": "Location: EN only (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "",
+                  "en": "location-en-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504494,
+                  "lng": 13.519452,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "Location: HTML description (DE)",
+                  "en": "Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 81,
+                "title": {
+                  "de": "Location: complete (DE)",
+                  "en": "Location: complete (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-complete-de",
+                  "en": "location-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.512337,
+                  "lng": 13.482621,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "Location: edge of the area (DE)",
+                  "en": "Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "Location: image processing failed (DE)",
+                  "en": "Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "Location: many events (DE)",
+                  "en": "Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "Location: many images (DE)",
+                  "en": "Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 82,
+                "title": {
+                  "de": "Location: minimal (DE)",
+                  "en": "Location: minimal (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-minimal-de",
+                  "en": "location-minimal-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507714,
+                  "lng": 13.497041,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "Location: next to another (DE)",
+                  "en": "Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "Location: no coordinates (DE)",
+                  "en": "Location: no coordinates (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-coordinates-de",
+                  "en": "location-no-coordinates-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 0,
+                  "lng": 0,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 105,
+                "title": {
+                  "de": "Location: no terms (DE)",
+                  "en": "Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "Location: owned by contributor (DE)",
+                  "en": "Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "Location: published (DE)",
+                  "en": "Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 101,
+                "title": {
+                  "de": "Location: same address A (DE)",
+                  "en": "Location: same address A (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-a-de",
+                  "en": "location-same-address-a-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 102,
+                "title": {
+                  "de": "Location: same address B (DE)",
+                  "en": "Location: same address B (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-b-de",
+                  "en": "location-same-address-b-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 98,
+                "title": {
+                  "de": "Location: used by tour stop (DE)",
+                  "en": "Location: used by tour stop (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-used-by-tour-stop-de",
+                  "en": "location-used-by-tour-stop-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5093,
+                  "lng": 13.480416,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 96,
+                "title": {
+                  "de": "Location: visible from next week (DE)",
+                  "en": "Location: visible from next week (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-from-next-week-de",
+                  "en": "location-visible-from-next-week-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502283,
+                  "lng": 13.482701,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "Location: visible until yesterday (DE)",
+                  "en": "Location: visible until yesterday (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-until-yesterday-de",
+                  "en": "location-visible-until-yesterday-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516889,
+                  "lng": 13.479204,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"Event:\" (en)",
+      "variables": {
+        "search": "Event:",
+        "lang": "en",
+        "modules": [
+          "location",
+          "page",
+          "tour"
+        ]
+      },
+      "data": {
+        "quickSearch": []
+      }
+    },
+    {
+      "label": "quick search \"Lichtenberg\" (en)",
+      "variables": {
+        "search": "Lichtenberg",
+        "lang": "en",
+        "modules": [
+          "location",
+          "page",
+          "tour"
+        ]
+      },
+      "data": {
+        "quickSearch": [
+          {
+            "module": "location",
+            "totalCount": 25,
+            "items": [
+              {
+                "id": 91,
+                "title": {
+                  "de": "Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 50,
+                "title": {
+                  "de": "Tonstudio Allee",
+                  "en": "Allee Recording Studio"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "tonstudio-allee",
+                  "en": "allee-recording-studio"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514184,
+                  "lng": 13.479131,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 4,
+                "title": {
+                  "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                  "en": "Anna Seghers Library in the Linden-Center"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "anna-seghers-bibliothek-im-linden-center-hohenschoenhausen",
+                  "en": "anna-seghers-library-in-the-linden-center"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.564976,
+                  "lng": 13.506118,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 7,
+                "title": {
+                  "de": "Anton-Saefkow-Bibliothek",
+                  "en": "Anton Saefkow Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "anton-saefkow-bibliothek",
+                  "en": "anton-saefkow-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.530627,
+                  "lng": 13.47051,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 23,
+                "title": {
+                  "de": "Verein für aktive Vielfalt e.V.",
+                  "en": "Association for Active Diversity"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "verein-fuer-aktive-vielfalt-ev",
+                  "en": "association-for-active-diversity"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.571912,
+                  "lng": 13.502539,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 27,
+                "title": {
+                  "de": "BENN Wartenberg",
+                  "en": "BENN Wartenberg"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "benn-wartenberg",
+                  "en": "benn-wartenberg"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.577478,
+                  "lng": 13.509432,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 14,
+                "title": {
+                  "de": "BLO-Ateliers",
+                  "en": "BLO Studios"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "blo-ateliers",
+                  "en": "blo-studios"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503871,
+                  "lng": 13.483649,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 60,
+                "title": {
+                  "de": "Hochschule für Wirtschaft und Recht, Campus Lichtenberg",
+                  "en": "Berlin School of Economics and Law, Lichtenberg Campus"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "hochschule-fuer-wirtschaft-und-recht-campus-lichtenberg",
+                  "en": "berlin-school-of-economics-and-law-lichtenberg-campus"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509214,
+                  "lng": 13.526857,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 22,
+                "title": {
+                  "de": "Betreuungswerk Berlin - KBW e.V.",
+                  "en": "Betreuungswerk Berlin – KBW"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "betreuungswerk-berlin-kbw-ev",
+                  "en": "betreuungswerk-berlin-kbw"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502646,
+                  "lng": 13.486868,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 9,
+                "title": {
+                  "de": "Bodo-Uhse-Bibliothek",
+                  "en": "Bodo Uhse Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "bodo-uhse-bibliothek",
+                  "en": "bodo-uhse-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.497855,
+                  "lng": 13.520922,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 25,
+                "title": {
+                  "de": "Café Klösnack",
+                  "en": "Café Klösnack"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "cafe-kloesnack",
+                  "en": "cafe-kloesnack"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.571912,
+                  "lng": 13.502539,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 80,
+                "title": {
+                  "de": "Katholische Hochschule für Sozialwesen",
+                  "en": "Catholic University of Applied Social Sciences"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "katholische-hochschule-fuer-sozialwesen",
+                  "en": "catholic-university-of-applied-social-sciences"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.488173,
+                  "lng": 13.533989,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 35,
+                "title": {
+                  "de": "Erlöserkirche Lichtenberg",
+                  "en": "Church of the Redeemer, Lichtenberg"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "erloeserkirche-lichtenberg",
+                  "en": "church-of-the-redeemer-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.501418,
+                  "lng": 13.48124,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 8,
+                "title": {
+                  "de": "Egon-Erwin-Kisch-Bibliothek",
+                  "en": "Egon Erwin Kisch Library"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "egon-erwin-kisch-bibliothek",
+                  "en": "egon-erwin-kisch-library"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513437,
+                  "lng": 13.481367,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 70,
+                "title": {
+                  "de": "Kulturverein Fennpfuhl",
+                  "en": "Fennpfuhl Culture Association"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturverein-fennpfuhl",
+                  "en": "fennpfuhl-culture-association"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.537207,
+                  "lng": 13.474672,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 71,
+                "title": {
+                  "de": "Stiftung Fennpfuhl",
+                  "en": "Fennpfuhl Foundation"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "stiftung-fennpfuhl",
+                  "en": "fennpfuhl-foundation"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.527276,
+                  "lng": 13.478159,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 66,
+                "title": {
+                  "de": "Künstler*innenhof Friedrichsfelde",
+                  "en": "Friedrichsfelde Artists' Yard"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kuenstlerinnenhof-friedrichsfelde",
+                  "en": "friedrichsfelde-artists-yard"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510843,
+                  "lng": 13.528391,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 13,
+                "title": {
+                  "de": "Zentralfriedhof Friedrichsfelde/Feierhalle",
+                  "en": "Friedrichsfelde Central Cemetery, Funeral Hall"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "zentralfriedhof-friedrichsfeldefeierhalle",
+                  "en": "friedrichsfelde-central-cemetery-funeral-hall"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513255,
+                  "lng": 13.502368,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 61,
+                "title": {
+                  "de": "Kulturtreff Friedrichsfelde",
+                  "en": "Friedrichsfelde Culture Meeting Point"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "kulturtreff-friedrichsfelde",
+                  "en": "friedrichsfelde-culture-meeting-point"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510484,
+                  "lng": 13.505127,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 59,
+                "title": {
+                  "de": "Schloss Friedrichsfelde",
+                  "en": "Friedrichsfelde Palace"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "schloss-friedrichsfelde",
+                  "en": "friedrichsfelde-palace"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502674,
+                  "lng": 13.528162,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 62,
+                "title": {
+                  "de": "Dorfkirche Friedrichsfelde",
+                  "en": "Friedrichsfelde Village Church"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "dorfkirche-friedrichsfelde",
+                  "en": "friedrichsfelde-village-church"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.505942,
+                  "lng": 13.519273,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 63,
+                "title": {
+                  "de": "Galerie am Tierpark",
+                  "en": "Gallery at the Tierpark"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "galerie-am-tierpark",
+                  "en": "gallery-at-the-tierpark"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502971,
+                  "lng": 13.520081,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 56,
+                "title": {
+                  "de": "Graffitimauer im Stadtpark",
+                  "en": "Graffiti Wall in the City Park"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "graffitimauer-im-stadtpark",
+                  "en": "graffiti-wall-in-the-city-park"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516602,
+                  "lng": 13.479648,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 77,
+                "title": {
+                  "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
+                  "en": "HTW Berlin, Treskowallee Campus"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "hochschule-fuer-technik-und-wirtschaft-campus-treskowallee",
+                  "en": "htw-berlin-treskowallee-campus"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.492763,
+                  "lng": 13.525818,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 54,
+                "title": {
+                  "de": "Gedenkrelief Harro Schulze-Boysen",
+                  "en": "Harro Schulze-Boysen Memorial Relief"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "gedenkrelief-harro-schulze-boysen",
+                  "en": "harro-schulze-boysen-memorial-relief"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510883,
+                  "lng": 13.48075,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "page",
+            "totalCount": 12,
+            "items": [
+              {
+                "id": 1,
+                "title": {
+                  "de": "Kultur in Lichtenberg",
+                  "en": "Culture Map Project"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kultur-in-lichtenberg",
+                  "en": "culture-map-project"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 3,
+                "title": {
+                  "de": "Impressum",
+                  "en": "Imprint"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "impressum",
+                  "en": "imprint"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 33,
+                "title": {
+                  "de": "Kulturnetzwerk Lichtenberg",
+                  "en": "Lichtenberg Culture Network"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kulturnetzwerk-lichtenberg",
+                  "en": "lichtenberg-culture-network"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 13,
+                "title": {
+                  "de": "Kiezporträt Alt-Hohenschönhausen",
+                  "en": "Neighbourhood Portrait Alt-Hohenschönhausen"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-alt-hohenschoenhausen",
+                  "en": "neighbourhood-portrait-alt-hohenschoenhausen"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 14,
+                "title": {
+                  "de": "Kiezporträt Falkenberg",
+                  "en": "Neighbourhood Portrait Falkenberg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-falkenberg",
+                  "en": "neighbourhood-portrait-falkenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 15,
+                "title": {
+                  "de": "Kiezporträt Fennpfuhl",
+                  "en": "Neighbourhood Portrait Fennpfuhl"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-fennpfuhl",
+                  "en": "neighbourhood-portrait-fennpfuhl"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 16,
+                "title": {
+                  "de": "Kiezporträt Friedrichsfelde",
+                  "en": "Neighbourhood Portrait Friedrichsfelde"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-friedrichsfelde",
+                  "en": "neighbourhood-portrait-friedrichsfelde"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 17,
+                "title": {
+                  "de": "Kiezporträt Karlshorst",
+                  "en": "Neighbourhood Portrait Karlshorst"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-karlshorst",
+                  "en": "neighbourhood-portrait-karlshorst"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 18,
+                "title": {
+                  "de": "Kiezporträt Lichtenberg",
+                  "en": "Neighbourhood Portrait Lichtenberg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-lichtenberg",
+                  "en": "neighbourhood-portrait-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 19,
+                "title": {
+                  "de": "Kiezporträt Malchow",
+                  "en": "Neighbourhood Portrait Malchow"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-malchow",
+                  "en": "neighbourhood-portrait-malchow"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 20,
+                "title": {
+                  "de": "Kiezporträt Neu-Hohenschönhausen",
+                  "en": "Neighbourhood Portrait Neu-Hohenschönhausen"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-neu-hohenschoenhausen",
+                  "en": "neighbourhood-portrait-neu-hohenschoenhausen"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 21,
+                "title": {
+                  "de": "Kiezporträt Rummelsburg",
+                  "en": "Neighbourhood Portrait Rummelsburg"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "kiezportraet-rummelsburg",
+                  "en": "neighbourhood-portrait-rummelsburg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          },
+          {
+            "module": "tour",
+            "totalCount": 4,
+            "items": [
+              {
+                "id": 1,
+                "title": {
+                  "de": "Tour: complete (DE)",
+                  "en": "Tour: complete (EN)"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "tour-complete-de",
+                  "en": "tour-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 11,
+                "title": {
+                  "de": "Den Weitlingkiez entdecken",
+                  "en": "Discovering the Weitlingkiez"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "den-weitlingkiez-entdecken",
+                  "en": "discovering-the-weitlingkiez"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 12,
+                "title": {
+                  "de": "Bibliotheken in Lichtenberg",
+                  "en": "Libraries in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "bibliotheken-in-lichtenberg",
+                  "en": "libraries-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 13,
+                "title": {
+                  "de": "Erinnerungsorte in Lichtenberg",
+                  "en": "Places of Remembrance in Lichtenberg"
+                },
+                "type": "tour",
+                "slug": {
+                  "de": "erinnerungsorte-in-lichtenberg",
+                  "en": "places-of-remembrance-in-lichtenberg"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              }
+            ],
+            "__typename": "SearchResult"
+          }
+        ]
+      }
+    },
+    {
+      "label": "quick search \"zzzz\" (en)",
+      "variables": {
+        "search": "zzzz",
+        "lang": "en",
+        "modules": [
+          "location",
+          "page",
+          "tour"
+        ]
+      },
+      "data": {
+        "quickSearch": []
+      }
+    }
+  ]
+}

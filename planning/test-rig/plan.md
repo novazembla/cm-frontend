@@ -1,6 +1,6 @@
 # Plan: round `test-rig`
 
-Status: approved by the owner on 2026-11-24 (run up to WP3, then stop). WP0, WP1 (WP1a, WP1b) and WP2 done. WP3 waits for the dev seed on `cm-monorepo` `staging` (D22).
+Status: approved by the owner on 2026-11-24; on 2026-11-25 the owner lifted the stop after WP3 (D38). WP0, WP1 (WP1a, WP1b) and WP2 done. The seed is on `staging` (D22 met); WP3 runs as WP3a (tooling), the recording, and WP3b (recorded world), per D32–D37.
 Kind: test
 Branch: `chore/upgrade` (from `staging`; D13)
 Decisions: `planning/test-rig/decisions.md`
