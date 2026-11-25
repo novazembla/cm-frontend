@@ -104,6 +104,20 @@ describe("map popup texts", () => {
   });
 });
 
+describe("map popup position", () => {
+  it("[BUG] FE-913 the popup shows the pin that is tapped last, also when two pins have the same position", async () => {
+    const cultureMap: any = { map: {}, tHelper: await helperFor("de"), POPUP_OFFSET_MOUSE: [0, 0], POPUP_OFFSET_TOUCH: [0, 0] };
+    cultureMap.map.getZoom = () => 10;
+    rec.input = "touch";
+    const popup = new MapPopup(cultureMap);
+    // the legs of a spiderfied cluster all carry the position of the cluster
+    popup.show([13.5, 52.5], "Leg A", "#000", "/ort/a");
+    popup.show([13.5, 52.5], "Leg B", "#000", "/ort/b");
+    const shown = rec.popups[0].content as any;
+    expect(shown.querySelector(".title").innerText).toBe("Leg B");
+  });
+});
+
 describe("user location dot", () => {
   it("[BUG] FE-902 switching the location off and on again at the same position draws the dot again", () => {
     const location = new MapUserLocation({ map: {} } as any);

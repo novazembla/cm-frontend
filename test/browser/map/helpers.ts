@@ -1,0 +1,270 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Page, TestInfo } from "@playwright/test";
+import { expect } from "../fixtures";
+import { POINT_LAYER, type MapHelper, type RenderedFeature } from "../fixtures/map";
+import { BANDS, type BandName } from "../../support/viewport";
+import { swipe } from "../shell/helpers";
+
+export { declineTracking } from "../shell/helpers";
+export { POINT_LAYER };
+
+// What the map specs share: the recorded points, real input on the map, and the bookkeeping that brings a
+// chosen point to a place where the canvas itself (not the drawer or a button) is the topmost element.
+
+export type { Pt } from "../fixtures/bands";
+import type { Pt } from "../fixtures/bands";
+export type LngLat = [number, number];
+
+/** The map's limits: `config/index.ts` › `bounds` (the map's `maxBounds`). */
+export const LIMITS = { west: 12.583801, south: 52.154557, east: 14.117298, north: 52.869959 };
+/** The largest zoom the map comes to rest at: `CultureMap.init` zooms back from above `maxZoom - 1`. */
+export const REST_ZOOM = 19;
+
+// ---- the recorded world --------------------------------------------------------------------------------------
+
+const RECORDED = join(__dirname, "../../fixtures/world/recorded");
+
+type Geo = {
+  geometry: { coordinates: LngLat };
+  properties: { id: string; primaryTermId: number | null; slug: { de: string; en: string }; title: { de: string; en: string } };
+};
+
+export const geojsonFeatures = (): Geo[] => JSON.parse(readFileSync(join(RECORDED, "geojson.json"), "utf8")).features;
+export const geoPin = (id: string): Geo => {
+  const found = geojsonFeatures().find((f) => f.properties.id === id);
+  if (!found) throw new Error(`the recorded geojson has no point ${id}`);
+  return found;
+};
+
+const stable = (v: unknown): string =>
+  JSON.stringify(v, (_k, x) =>
+    x && typeof x === "object" && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : x
+  );
+
+/** The ids the recorded `locationsIds` answer holds for these `where` variables. */
+export function recordedIds(where: unknown): number[] {
+  const file = JSON.parse(readFileSync(join(RECORDED, "locationsIds.json"), "utf8"));
+  const entry = file.entries.find((e: { variables: unknown }) => stable(e.variables) === stable({ where }));
+  if (!entry) throw new Error(`locationsIds is not recorded for where ${stable(where)}`);
+  return entry.data.locationIds.ids;
+}
+
+/** `where` of the location filter with institution term 3 ("Erinnerungsorte") and nothing else. */
+export const WHERE_TOI_3 = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
+
+// ---- band ----------------------------------------------------------------------------------------------------
+
+export { bandOf, isTouch } from "../fixtures/bands";
+
+// ---- opening and clearing ------------------------------------------------------------------------------------
+
+/** The camera every map test starts from (the config's centre and zoom): set once the first fit is done. */
+export const START = { lng: 13.493659, lat: 52.52559, zoom: 13 };
+
+export async function openMap(page: Page, map: MapHelper, path = "/karte", camera: "start" | "fitted" = "start") {
+  await page.goto(path);
+  await map.waitForCanvas();
+  await map.waitForMapReady();
+  // "fitted": the test looks at what the page's own fit to the bounds did, so it keeps that camera
+  if (camera === "start") await map.jumpTo(START.lng, START.lat, START.zoom);
+}
+
+const drawerOf = (page: Page) => page.locator(".motionDragContainer");
+
+/** Below 992 px the drawer covers the map: a tap on the strip outside it closes it (as a visitor would). */
+export async function closeDrawerBelow992(page: Page, info: TestInfo) {
+  const { width } = bandOf(info);
+  if (width >= 992) return;
+  const drawer = drawerOf(page);
+  await expect(drawer).toBeVisible();
+  const open = (await drawer.boundingBox())!.x;
+  await page.touchscreen.tap(width - 8, 300);
+  await expect.poll(async () => (await drawer.boundingBox())!.x).toBeLessThan(open - 100);
+}
+
+export { areFree } from "../fixtures/bands";
+import { areFree, bandOf } from "../fixtures/bands";
+
+/** The free canvas point nearest to the right half of the viewport. */
+export async function freeSpot(page: Page, inset = 90): Promise<Pt> {
+  const spot = await page.evaluate((edge) => {
+    // the drawer sits on the left: look for room from three quarters of the width, so a drag to the left stays on the map
+    const cx = innerWidth * 0.75;
+    const cy = innerHeight / 2;
+    const candidates: { x: number; y: number }[] = [];
+    for (let y = edge; y <= innerHeight - edge; y += 30) for (let x = edge; x <= innerWidth - edge; x += 30) candidates.push({ x, y });
+    candidates.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+    return candidates.find((p) => document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas")) ?? null;
+  }, inset);
+  expect(spot, "a free spot on the canvas").not.toBeNull();
+  return spot!;
+}
+
+/** A free canvas spot at least `gap` px away from every drawn point and cluster (so a click there hits no feature). */
+export async function emptySpot(page: Page, map: MapHelper, gap = 60, inset = 90): Promise<Pt> {
+  const drawn = [...(await placed(map, "clusters")), ...(await placed(map, POINT_LAYER))].map((p) => p.at);
+  const spot = await page.evaluate(
+    ([avoid, edge, far]) => {
+      const cx = innerWidth / 2;
+      const cy = innerHeight / 2;
+      const candidates: { x: number; y: number }[] = [];
+      for (let y = edge; y <= innerHeight - edge; y += 20) for (let x = edge; x <= innerWidth - edge; x += 20) candidates.push({ x, y });
+      candidates.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+      return (
+        candidates.find(
+          (p) =>
+            document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas") &&
+            avoid.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= far)
+        ) ?? null
+      );
+    },
+    [drawn, inset, gap] as const
+  );
+  expect(spot, "a spot on the canvas with no point near it").not.toBeNull();
+  return spot!;
+}
+
+/** The longitude and latitude under a viewport point, from the probe's bounds (the map has no pitch or bearing). */
+export async function lngLatAt(page: Page, map: MapHelper, p: Pt): Promise<LngLat> {
+  const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+  const [[west, south], [east, north]] = await map.bounds();
+  const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const unmerc = (y: number) => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
+  const fx = (p.x - box.x) / box.width;
+  const fy = (p.y - box.y) / box.height;
+  return [west + (east - west) * fx, unmerc(merc(north) + (merc(south) - merc(north)) * fy)];
+}
+
+// ---- real input ----------------------------------------------------------------------------------------------
+
+export async function press(page: Page, p: Pt, touch: boolean) {
+  if (touch) await page.touchscreen.tap(p.x, p.y);
+  else await page.mouse.click(p.x, p.y);
+}
+
+/** Drags the map by `delta`: touch fingers on the touch bands, the mouse button otherwise. */
+export async function dragBy(page: Page, from: Pt, delta: Pt, touch: boolean) {
+  const to = { x: from.x + delta.x, y: from.y + delta.y };
+  if (touch) return swipe(page, from, to, 8);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+/** Two fingers around `center`, from `fromGap` to `toGap` px apart (touch events through the DevTools protocol). */
+export async function pinch(page: Page, center: Pt, fromGap: number, toGap: number, steps = 10) {
+  const cdp = await page.context().newCDPSession(page);
+  const at = (gap: number) => [
+    { x: center.x - gap / 2, y: center.y },
+    { x: center.x + gap / 2, y: center.y },
+  ];
+  try {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(fromGap) });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(fromGap + ((toGap - fromGap) * i) / steps) });
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally {
+    await cdp.detach();
+  }
+}
+
+/** One zoom-in step anchored at `at`: a pinch on touch, the mouse wheel otherwise. Waits for the next idle. */
+export async function zoomInAt(page: Page, map: MapHelper, at: Pt, touch: boolean) {
+  await map.afterMove(async () => {
+    if (touch) await pinch(page, at, 60, 180);
+    else {
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.wheel(0, -400);
+    }
+  });
+}
+
+// ---- features on the screen ----------------------------------------------------------------------------------
+
+export type Placed = { feature: RenderedFeature; at: Pt };
+
+export async function placed(map: MapHelper, layerId: string): Promise<Placed[]> {
+  const out: Placed[] = [];
+  for (const feature of await map.uniqueFeatures(layerId)) {
+    if (feature.coordinates) out.push({ feature, at: await map.screenPoint(feature.coordinates[0], feature.coordinates[1]) });
+  }
+  return out;
+}
+
+/** Of the rendered features of a layer, those on free canvas. */
+export async function freePlaced(page: Page, map: MapHelper, layerId: string, inset = 90): Promise<Placed[]> {
+  const all = await placed(map, layerId);
+  const free = await areFree(page, all.map((p) => p.at), inset);
+  return all.filter((_p, i) => free[i]);
+}
+
+/**
+ * Sets the camera so that the point `c` lies on free canvas (clear of the drawer and the controls) at `zoom`,
+ * and returns where it is on the screen. The map is set with `jumpTo`, no dragging: first with the point in the
+ * middle, then moved by the distance to the nearest free spot.
+ */
+export async function bringIntoView(page: Page, map: MapHelper, c: LngLat, _touch: boolean, zoom?: number): Promise<Pt> {
+  const z = zoom ?? (await map.zoom());
+  await map.jumpTo(c[0], c[1], z);
+  const at = await map.screenPoint(c[0], c[1]);
+  if ((await areFree(page, [at]))[0]) return at;
+  const target = await freeSpot(page);
+  const [lng, lat] = await lngLatAt(page, map, { x: at.x - (target.x - at.x), y: at.y - (target.y - at.y) });
+  await map.jumpTo(lng, lat, z);
+  const now = await map.screenPoint(c[0], c[1]);
+  expect((await areFree(page, [now]))[0], `the point ${c.join(",")} is on free canvas`).toBe(true);
+  return now;
+}
+
+/**
+ * Brings the recorded point to free canvas, zoomed in until it is drawn as a single point of the point layer
+ * (17, then 18, 19). Returns the point's place on the screen.
+ */
+export async function focusPin(page: Page, map: MapHelper, id: string, touch: boolean): Promise<Pt> {
+  const c = geoPin(id).geometry.coordinates;
+  for (const zoom of [17, 18, REST_ZOOM]) {
+    const at = await bringIntoView(page, map, c, touch, zoom);
+    const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
+    const mine = drawn.find((p) => p.feature.properties.id === id);
+    // alone on the screen: no other pin or cluster within 40 px, so a hover or a click can only mean this pin
+    if (mine && drawn.every((p) => p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40)) return mine.at;
+  }
+  throw new Error(`${id} is not drawn alone at zoom ${REST_ZOOM}`);
+}
+
+/** Moves the mouse onto a point the way a visitor does: from beside it, so the layer's mouseenter fires. */
+export async function hoverOn(page: Page, at: Pt) {
+  await page.mouse.move(at.x - 40, at.y - 40);
+  await page.mouse.move(at.x, at.y, { steps: 6 });
+}
+
+export const popupOf = (page: Page) => page.locator(".maplibregl-popup");
+
+/** Number of `routeChangeStart` events of the Next.js router since `watchRoutes`. */
+export async function watchRoutes(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __routes?: string[]; next: { router: { events: { on(e: string, f: (u: string) => void): void } } } };
+    w.__routes = [];
+    w.next.router.events.on("routeChangeStart", (url) => w.__routes!.push(url));
+  });
+}
+export const routesSeen = (page: Page) => page.evaluate(() => (window as unknown as { __routes: string[] }).__routes);
+
+/** "97 Orte gefunden" / "1 Ort gefunden" / "12 locations found": the number in the result line of the list. */
+export async function resultCount(page: Page): Promise<number> {
+  const line = page.getByText(/^\d+ (Orte?|locations?) (gefunden|found)$/);
+  await expect(line).toBeVisible();
+  return Number((await line.innerText()).match(/^\d+/)![0]);
+}
+
+/** The sum of what the map draws in view: single points count one, a cluster its `point_count`. */
+export async function drawnTotal(map: MapHelper): Promise<number> {
+  const singles = (await map.uniqueFeatures(POINT_LAYER)).length;
+  const clusters = (await map.uniqueFeatures("clusters")).reduce((n, f) => n + Number(f.properties.point_count ?? 0), 0);
+  return singles + clusters;
+}

@@ -848,8 +848,8 @@ function testHooksEnabled() {
 }
 
 /**
- * Test-only hook, enabled by NEXT_PUBLIC_TEST_HOOKS: a read-only `window.cmMapProbe` that reports the
- * map's state. Every call replaces the property, so it always follows the map that was created last.
+ * Test-only hook, enabled by NEXT_PUBLIC_TEST_HOOKS: a frozen `window.cmMapProbe` that reports the
+ * map's state and sets its camera. Every call replaces the property, so it always follows the map that was created last.
  */
 function installMapProbe(map: maplibregl.Map) {
   if (typeof window === "undefined") return;
@@ -898,6 +898,10 @@ function installMapProbe(map: maplibregl.Map) {
       const p = map.project([lng, lat]);
       const r = map.getCanvas().getBoundingClientRect();
       return { x: r.left + p.x, y: r.top + p.y };
+    },
+    // sets the camera in one step, without an animation
+    jumpTo: (lng: number, lat: number, zoom: number) => {
+      map.jumpTo({ center: [lng, lat], zoom });
     },
   };
   Object.defineProperty(probe, "idle", { get: () => idle, enumerable: true });

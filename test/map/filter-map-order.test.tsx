@@ -1,0 +1,65 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import { renderApp } from "../support/renderApp";
+import { locationRow, resetApolloCache, settingsWithTaxonomies } from "./graphqlStub";
+import KarteFilterPage from "~/pages/karte/[filter]";
+
+// The map object is a recorder of what the page asks it to show: "all" for a view that loads every location,
+// "filtered" for the ids of the filter. A map that is not ready yet runs these jobs in the order they were asked for,
+// so the last of them decides what the map draws.
+const asked = vi.hoisted(() => ({ list: [] as string[] }));
+vi.mock("~/services/CultureMap", () => {
+  const noop = () => {};
+  return {
+    CultureMap: class {
+      setView = () => asked.list.push("all");
+      setCurrentViewData = () => asked.list.push("all");
+      setFilteredViewData = (ids: string[]) => asked.list.push(`filtered:${ids.join(",")}`);
+      showCurrentView = noop;
+      fitToCurrentViewBounds = noop;
+    },
+  };
+});
+
+const Karte = (props: any) => <KarteFilterPage {...props} />;
+
+beforeEach(async () => {
+  Element.prototype.scrollIntoView = vi.fn();
+  asked.list.length = 0;
+  await resetApolloCache();
+  window.history.replaceState(null, "", "/");
+});
+
+/** Answers `locationsIds` at once and holds back `locations` until `release` is called. */
+function answerIdsFirst() {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: unknown, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      let data: unknown;
+      if (body.operationName === "locationsIds") data = { locationIds: { __typename: "LocationIds", ids: [1, 2] } };
+      else if (body.operationName === "locations") {
+        await gate;
+        data = {
+          locations: { __typename: "LocationList", totalCount: 2, locations: [locationRow(1), locationRow(2)] },
+        };
+      } else throw new Error(`no handler for ${body.operationName}`);
+      return new Response(JSON.stringify({ data }), { status: 200, headers: { "content-type": "application/json" } });
+    })
+  );
+  return release;
+}
+
+describe("location filter: the map and the list", () => {
+  it("[BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer", async () => {
+    const release = answerIdsFirst();
+    await renderApp({ Component: Karte, locale: "de", pageProps: { filter: "toi=10", frontendSettings: settingsWithTaxonomies } });
+    await waitFor(() => expect(asked.list).toContain("filtered:loc-1,loc-2"));
+    release();
+    await waitFor(() => expect(screen.getByText("2 Orte gefunden")).toBeTruthy());
+    const data = asked.list.filter((job) => job === "all" || job.startsWith("filtered"));
+    expect(data.at(-1)).toBe("filtered:loc-1,loc-2");
+  });
+});

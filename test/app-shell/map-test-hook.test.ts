@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The map is created with the options below; the library is replaced so no WebGL is needed.
+const jumps: unknown[] = [];
 const created: { options: Record<string, unknown>; listeners: Record<string, () => void> }[] = [];
 
 vi.mock("maplibre-gl", () => {
@@ -16,6 +17,9 @@ vi.mock("maplibre-gl", () => {
     addControl() {}
     getZoom() {
       return 7;
+    }
+    jumpTo(options: unknown) {
+      jumps.push(options);
     }
     getLayer(id: string) {
       return id === "points" ? {} : undefined;
@@ -58,6 +62,7 @@ async function initMap() {
 describe("map test hook", () => {
   beforeEach(() => {
     created.length = 0;
+    jumps.length = 0;
     vi.resetModules();
     // init() asks the API for the points; never answered, nothing is contacted
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
@@ -82,7 +87,7 @@ describe("map test hook", () => {
     expect("cmMapProbe" in window).toBe(false);
   });
 
-  it("with the variable set to 1: fadeDuration is 0 and a read-only probe follows idle and movestart", async () => {
+  it("with the variable set to 1: fadeDuration is 0 and a frozen probe follows idle and movestart", async () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_HOOKS", "1");
     const map = await initMap();
     expect(map.options.fadeDuration).toBe(0);
@@ -114,6 +119,14 @@ describe("map test hook", () => {
       "use strict";
       probe.idle = false;
     }).toThrow();
+  });
+
+  it("the probe sets the camera in one step with jumpTo", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_HOOKS", "1");
+    await initMap();
+    const probe = (window as unknown as { cmMapProbe: { jumpTo(lng: number, lat: number, zoom: number): void } }).cmMapProbe;
+    probe.jumpTo(13.4, 52.5, 15);
+    expect(jumps).toEqual([{ center: [13.4, 52.5], zoom: 15 }]);
   });
 
   it("a second map replaces the probe, so it never reports the first one", async () => {

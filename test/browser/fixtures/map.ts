@@ -20,6 +20,8 @@ type Probe = {
   hasLayer(layerId: string): boolean;
   renderedFeatures(layerId: string): RenderedFeature[];
   screenPoint(lng: number, lat: number): { x: number; y: number };
+  /** Sets the camera without animation (needs the test hook's `jumpTo`). */
+  jumpTo(lng: number, lat: number, zoom: number): void;
 };
 
 declare global {
@@ -112,6 +114,10 @@ export class MapHelper {
   }
   renderedFeatures(layerId: string) {
     return this.page.evaluate((id) => window.cmMapProbe!.renderedFeatures(id), layerId);
+  }
+  /** Puts the camera at `lng`, `lat`, `zoom` in one step and waits for the map to settle. */
+  async jumpTo(lng: number, lat: number, zoom: number) {
+    await this.afterMove(() => this.page.evaluate(([x, y, z]) => window.cmMapProbe!.jumpTo(x, y, z), [lng, lat, zoom] as const));
   }
   screenPoint(lng: number, lat: number) {
     return this.page.evaluate(([x, y]) => window.cmMapProbe!.screenPoint(x, y), [lng, lat] as const);

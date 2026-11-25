@@ -1,0 +1,95 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "../fixtures";
+import {
+  WHERE_TOI_3,
+  closeDrawerBelow992,
+  declineTracking,
+  geoPin,
+  openMap,
+  recordedIds,
+  resultCount,
+} from "./helpers";
+
+// M2 the filter form and its URL, M8 what the map shows after a filter. (M3, the map in step with the list, is pinned in jsdom: test/map/filter-map-order.test.tsx.)
+// Browser-only: the real router (reload of a filter address, the /en/map twin) and the real map. The request variables of the
+// filter, the list and "load more", the keyword, the reset and the address written by the filter are pinned in jsdom
+// (test/map/locations-filter.test.tsx, reset-button.test.tsx). The filter used: institution term 3 ("Erinnerungsorte"), the cluster switch.
+
+const form = (page: Page) => page.locator("form");
+const section = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+test.describe("filter and URL", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("M2-2 the address of a filter reloads as the same filter: box ticked, same list, map ready", async ({ page, map }) => {
+    await openMap(page, map, "/karte/toi=3");
+    const n = recordedIds(WHERE_TOI_3).length;
+    await expect.poll(() => resultCount(page)).toBe(n);
+    await expect(page.getByRole("checkbox", { name: "Erinnerungsorte" })).toBeChecked();
+
+    await page.reload();
+    await map.waitForCanvas();
+    await map.waitForMapReady();
+    await expect.poll(() => resultCount(page)).toBe(n);
+    await expect(page.getByRole("checkbox", { name: "Erinnerungsorte" })).toBeChecked();
+    await expect(page).toHaveURL(/\/karte\/toi=3$/);
+  });
+
+  test("M2-4 the cluster switch swaps the map between clusters and single points, and the address follows it", async ({ page, map }) => {
+    await openMap(page, map);
+    expect((await map.uniqueFeatures("clusters")).length).toBeGreaterThan(0);
+
+    await section(page, "Weitere Einstellungen").click();
+    await form(page).getByText("Naheliegende Orte gruppieren", { exact: true }).click();
+    await expect(page).toHaveURL(/\/karte\/cluster=0$/);
+    await expect.poll(async () => (await map.uniqueFeatures("unclustered-locations")).length).toBeGreaterThan(0);
+    expect(await map.uniqueFeatures("clusters")).toEqual([]);
+
+    await form(page).getByText("Naheliegende Orte gruppieren", { exact: true }).click();
+    await expect(page).toHaveURL(/\/karte$/);
+    await expect.poll(async () => (await map.uniqueFeatures("clusters")).length).toBeGreaterThan(0);
+    expect(await map.uniqueFeatures("unclustered-locations")).toEqual([]);
+  });
+
+  test("M2-6 the English twin takes the same address and shows English texts", async ({ page, map }) => {
+    await openMap(page, map, "/en/map/toi=3");
+    const n = recordedIds(WHERE_TOI_3).length;
+    await expect.poll(() => resultCount(page)).toBe(n);
+    await expect(page.getByText(`${n} location${n === 1 ? "" : "s"} found`)).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/map\/toi=3$/);
+    await expect(page.getByRole("button", { name: "Reset all filters" })).toBeVisible();
+  });
+});
+
+// the drawer and the controls cover different parts of the map per band (drawer from 992 px, phone layout below 720 px)
+test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  // FE-906: fitToBounds computes its camera and then eases to the raw options
+  test("[BUG] FE-906 M8-1 after a filter the map shows every filtered point, clear of the drawer, the controls and the edges", async ({ page, map }, info) => {
+    await openMap(page, map, "/karte/toi=3", "fitted");
+    await expect.poll(() => resultCount(page)).toBe(recordedIds(WHERE_TOI_3).length);
+    await closeDrawerBelow992(page, info);
+    const coordinates = recordedIds(WHERE_TOI_3).flatMap((id) => {
+      try {
+        return [{ id, at: geoPin(`loc-${id}`).geometry.coordinates }];
+      } catch {
+        return []; // a location without a point on the map
+      }
+    });
+    expect(coordinates.length).toBeGreaterThan(0);
+
+    const hidden = async () =>
+      page.evaluate((list) => {
+        const out: number[] = [];
+        for (const { id, at } of list) {
+          const r = window.cmMapProbe!.screenPoint(at[0], at[1]);
+          const inside = r.x >= 40 && r.y >= 40 && r.x <= innerWidth - 40 && r.y <= innerHeight - 40;
+          if (!inside || !document.elementFromPoint(r.x, r.y)?.matches(".maplibregl-canvas")) out.push(id);
+        }
+        return out;
+      }, coordinates);
+    await map.waitForMapReady();
+    await expect.poll(hidden, { message: "filtered locations that are off the screen or under the drawer" }).toEqual([]);
+  });
+});

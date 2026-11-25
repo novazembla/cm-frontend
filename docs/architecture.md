@@ -37,7 +37,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 ## The app shell
 
-`pages/_app.tsx` wraps every page: `appWithTranslation` → `ConfigContextProvider` → `AppApolloProvider` → `ChakraProvider` (theme) → `SettingsContextProvider` → `MapContextProvider` → the page's `getLayout`. `LayoutFull` renders the map next to the content; the map itself is created only when the map component mounts (`CultureMap.init`), because it needs WebGL. With `NEXT_PUBLIC_TEST_HOOKS=1`, `CultureMap.init` turns the map's fades off and exposes a read-only test probe, `window.cmMapProbe`, that the page tests read. The value is inlined at build time, so a production build must never set it; only the page-test server does.
+`pages/_app.tsx` wraps every page: `appWithTranslation` → `ConfigContextProvider` → `AppApolloProvider` → `ChakraProvider` (theme) → `SettingsContextProvider` → `MapContextProvider` → the page's `getLayout`. `LayoutFull` renders the map next to the content; the map itself is created only when the map component mounts (`CultureMap.init`), because it needs WebGL. With `NEXT_PUBLIC_TEST_HOOKS=1`, `CultureMap.init` turns the map's fades off and exposes a test probe, `window.cmMapProbe`, that lets the page tests read the map and set its camera. The value is inlined at build time, so a production build must never set it; only the page-test server does.
 
 ## Relation to the monorepo
 
