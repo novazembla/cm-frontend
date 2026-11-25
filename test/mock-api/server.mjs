@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { operationKey } from "./operation-key.mjs";
+import { failureKind } from "./failure-triggers.mjs";
 import { scenarios } from "./scenarios/index.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -348,6 +349,23 @@ async function handle(req, res) {
   };
 
   if (invalidBody) return unmatched(400, "POST /graphql with a body that is not JSON");
+
+  // A reserved failure slug always fails, before any override or scenario is asked. It is an answered request, not an unmatched one.
+  const failure = isGraphql ? failureKind(variables) : null;
+  if (failure === "http500") {
+    return finishResult({ status: 500, headers: {}, body: { error: "mock-api: forced HTTP 500" } });
+  }
+  if (failure === "graphql") {
+    return finishResult({
+      status: 200,
+      headers: {},
+      body: { data: null, errors: [{ message: "mock-api: forced GraphQL error", extensions: { code: "MOCK_FORCED_FAILURE" } }] },
+    });
+  }
+  if (failure === "drop") {
+    entry.status = 0; // no answer: the connection is cut
+    return req.socket.destroy();
+  }
 
   const override = takeOverride(key, testId);
   if (override) {

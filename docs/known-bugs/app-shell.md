@@ -68,7 +68,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Severity:** low
 - **Class:** SEO
 - **Module:** app-shell
-- **What the code does:** `Page404` and `Page500` render a `NextHeadSeo` with the title "Seite nicht gefunden - KULTURKARTE Lichtenberg" (500: the error message plus the app title), but the document title stays "KULTURKARTE Lichtenberg" (`document.title` and `og:title`), also ten seconds after the page is drawn. A location page sets its own title with the same component, so the page title of these pages is lost somewhere in the layout. The tour list shows the same symptom (`/touren`, not yet covered by a test).
+- **What the code does:** `Page404` and `Page500` render a `NextHeadSeo` with the title "Seite nicht gefunden - KULTURKARTE Lichtenberg" (500: the error message plus the app title), but the document title stays "KULTURKARTE Lichtenberg" (`document.title` and `og:title`), also ten seconds after the page is drawn. A location page sets its own title with the same component, so the page title of these pages is lost somewhere in the layout. Under parallel error renders the 500 page can crash before its title is set (FE-1315). The tour list shows the same symptom (`/touren`, not yet covered by a test).
 - **What it should do:** show the title the page sets, in the language of the page.
 - **Where:** `pages/404.tsx › Page404`, `pages/500.tsx › Page500`
 - **Proven by:** `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 de: the not-found page sets its own document title`
@@ -170,3 +170,25 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** lead to the route twin of the page in the other language (as the navigation does), and to the slug of that language on detail pages.
 - **Where:** `components/ui/InlineLanguageButtons.tsx › InlineLanguageButtons`
 - **Proven by:** `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 DE to EN on the tour list: the switch lands on the English route name`
+
+## Backend errors
+
+### FE-1311 A GraphQL error on the 404 or 500 page gives a page without settings
+- **Severity:** low
+- **Class:** DATA
+- **Module:** app-shell
+- **Pattern:** `settings-error-ignored`
+- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the 404 and the 500 page.
+- **What it should do:** throw, so that the build fails or ISR keeps the last good page.
+- **Where:** `pages/404.tsx › getStaticProps`, `pages/500.tsx › getStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1311 a GraphQL error while the 404 or 500 page renders fails the render, not a page without settings`
+
+### FE-1315 A slug page whose data fails to load shows "Application error" instead of the 500 page
+- **Severity:** high
+- **Class:** ROUTING
+- **Module:** app-shell
+- **What the code does:** when `getStaticProps` of a slug page throws (the API answers HTTP 500 or cannot be reached), the production server answers with status 500 and sends the prerendered 500 page (with its props). In the browser the component of the requested route then runs without its data and throws a `TypeError` (`Cannot read properties of undefined (reading 'title')`, `'teaser'` for the tour), and the visitor sees only "Application error: a client-side exception has occurred". The deeper cause is open: how the client gets from the 500 page's data to the original route's component.
+- **What it should do:** show the 500 page with its message and the shell, in the language of the request.
+- **Where:** `components/modules/location.tsx › ModuleComponentLocation`, `components/modules/event.tsx › ModuleComponentEvent`, `components/modules/page.tsx › ModuleComponentPage`, `components/modules/tour.tsx › ModuleComponentTour` (cause open)
+- **Proven by:** `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 location (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+

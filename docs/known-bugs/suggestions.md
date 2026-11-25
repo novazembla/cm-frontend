@@ -107,3 +107,15 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** move `begin` and `end` to the picked day, with their times.
 - **Where:** `components/modules/suggest-event-dates.tsx › SuggestEventDates`
 - **Proven by:** `test/suggestions/event-dates-pick.test.tsx › event dates: the calendar [BUG] FE-1201 after another day is picked, the begin and end are on that day`
+
+## Backend errors
+
+### FE-1309 A GraphQL error on a suggestion form page gives a page without settings
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** suggestions
+- **Pattern:** `settings-error-ignored`
+- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the suggestion form pages.
+- **What it should do:** throw when the answer has no settings, so that Next.js answers 500 and shows the 500 page.
+- **Where:** `pages/ort-vorschlagen.tsx › getStaticProps`, `pages/suggest-a-location.tsx › getStaticProps`, `pages/veranstaltung-vorschlagen.tsx › getStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1309 a GraphQL error while a suggestion form page renders answers 500, not a page without settings`

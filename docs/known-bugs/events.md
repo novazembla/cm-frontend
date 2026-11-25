@@ -105,6 +105,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Severity:** medium
 - **Class:** DATA
 - **Module:** events
+- **Pattern:** `graphql-errors-ignored`
 - **What the code does:** when the API answers the list request with an error, the page shows the loading dots and the count line "0 Event gefunden", and never the error message.
 - **What it should do:** show the error message and neither a count nor a card.
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
@@ -155,3 +156,25 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/event.tsx › ModuleComponentEvent`
 - **Proven by:** `test/locations/event-detail.test.tsx › event detail page: the photo credit [BUG] FE-715 a hero image without credits shows no credit line`
 - **Also:** FE-711
+
+## Backend errors
+
+### FE-1302 A GraphQL error on an event page answers 404
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** events
+- **Pattern:** `detail-error-as-not-found`
+- **What the code does:** when the API answers the request with a GraphQL `errors` array and no data, `getStaticProps` treats it like an unknown slug and returns `notFound` with `revalidate: 240`. The visitor gets the 404 page, and the server keeps that 404 for four minutes, although the page exists. Next.js serves that 404 and keeps it until the revalidate time passes. Routes: `pages/veranstaltung/[slug].tsx`, `pages/event/[slug].tsx`.
+- **What it should do:** throw, so that Next.js answers 500 and shows the 500 page, and renews the page at the next request. Only an answer without errors and without data is a 404.
+- **Where:** `components/modules/event.tsx › ModuleEventGetStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: the detail routes answer 500, not 404 [BUG] FE-1302 a GraphQL error while an event page renders answers 500, not a (cached) 404`
+
+### FE-1307 A GraphQL error on an event list page gives a page without settings
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **Pattern:** `settings-error-ignored`
+- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the four event list pages.
+- **What it should do:** throw when the answer has no settings, so that Next.js answers 500 and shows the 500 page.
+- **Where:** `pages/veranstaltungen/index.tsx › getStaticProps`, `pages/veranstaltungen/[filter].tsx › getStaticProps`, `pages/events/index.tsx › getStaticProps`, `pages/events/[filter].tsx › getStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1307 a GraphQL error while an event list page renders answers 500, not a page without settings`

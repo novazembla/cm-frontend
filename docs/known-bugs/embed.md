@@ -33,3 +33,15 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** one request for the word typed, after the pause.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
 - **Proven by:** `test/embed/location-search.test.tsx › embed creator: select, the location search [BUG] FE-1203 asks the API once for the word typed, not once per keystroke`
+
+## Backend errors
+
+### FE-1310 A GraphQL error on an embed page gives a page without settings
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** embed
+- **Pattern:** `settings-error-ignored`
+- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the four embed pages.
+- **What it should do:** throw when the answer has no settings, so that Next.js answers 500 and shows the 500 page.
+- **Where:** `pages/embed/create/search.tsx › getStaticProps`, `pages/embed/create/select.tsx › getStaticProps`, `pages/embed/search/index.tsx › getStaticProps`, `pages/embed/search/[filter].tsx › getStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1310 a GraphQL error while an embed page renders answers 500, not a page without settings`

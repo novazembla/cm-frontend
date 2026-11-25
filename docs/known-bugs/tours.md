@@ -54,3 +54,16 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** lead to the tour page (`/tour/<slug>`), in both languages.
 - **Where:** `components/modules/tourIntroduction.tsx › ModuleComponentTourIntroduction`
 - **Proven by:** `test/tours/tour-contents.test.tsx › tour introduction [BUG] FE-1104 the back arrow of the introduction leads to the tour, not to the introduction itself`
+
+## Backend errors
+
+### FE-1304 A GraphQL error on a tour, a tour stop or the tour list answers 404
+- **Severity:** medium
+- **Class:** DATA, ROUTING
+- **Module:** tours
+- **Pattern:** `detail-error-as-not-found`
+- **What the code does:** when the API answers the request with a GraphQL `errors` array and no data, `getStaticProps` treats it like an unknown slug (or an empty tour list) and returns `notFound` with `revalidate: 240`. The visitor gets the 404 page, and the server keeps that 404 for four minutes, although the page exists. Next.js serves that 404 and keeps it until the revalidate time passes. Routes: `pages/tour/[slug].tsx`, `pages/tour/[slug]/[stop].tsx`, `pages/embed/tour/[slug].tsx`, `pages/touren.tsx`, `pages/tours.tsx`, `pages/embed/create/tour.tsx`.
+- **What it should do:** throw, so that Next.js answers 500 and shows the 500 page, and renews the page at the next request. Only an answer without errors and without data is a 404.
+- **Where:** `components/modules/tour.tsx › ModuleTourGetStaticProps`, `components/modules/tourStop.tsx › ModuleTourStopGetStaticProps`, `components/modules/tours.tsx › ModuleToursGetStaticProps`
+- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: the detail routes answer 500, not 404 [BUG] FE-1304 a GraphQL error while a tour, a tour stop or the tour list renders answers 500, not a (cached) 404`
+

@@ -7,6 +7,7 @@ import { declineTracking, PATHS, shellReady } from "./helpers";
 // The content of both pages in both languages is pinned in test/app-shell/error-pages.test.tsx.
 const ERR = {
   notFound: "Seite nicht gefunden",
+  notFoundEn: "Page not found",
   server: "Ein interner Fehler verhindert leider die Darstellung dieses Inhaltes",
 };
 
@@ -30,7 +31,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
 
   test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page }) => {
     await page.goto("/500");
-    await shellReady(page);
+    await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: ERR.server })).toBeVisible();
     await expect(page).toHaveTitle(new RegExp(`^${ERR.server} - `));
   });
@@ -42,6 +43,32 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
       expect(res!.status()).toBe(404);
       await shellReady(page);
       await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
+    });
+  }
+
+  // the tour stop route, and the English names of every route pair (the tour has one name for both languages)
+  for (const path of ["/tour/does-not-exist/1", "/tour/tour-complete-de/99"]) {
+    test(`S10-4 an unknown tour or a stop past the last one at ${path} shows the not-found page`, async ({ page }) => {
+      const res = await page.goto(path);
+      expect(res!.status()).toBe(404);
+      await shellReady(page);
+      await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
+    });
+  }
+
+  test("S10-5 an unknown path in English answers 404 and shows the English not-found page", async ({ page }) => {
+    const res = await page.goto(PATHS.notFoundEn);
+    expect(res!.status()).toBe(404);
+    await shellReady(page);
+    await expect(page.getByRole("heading", { level: 1, name: ERR.notFoundEn })).toBeVisible();
+  });
+
+  for (const path of ["/en/location/does-not-exist", "/en/event/does-not-exist", "/en/page/does-not-exist", "/en/tour/does-not-exist", "/en/tour/does-not-exist/1"]) {
+    test(`S10-6 an unknown slug at ${path} shows the English not-found page`, async ({ page }) => {
+      const res = await page.goto(path);
+      expect(res!.status()).toBe(404);
+      await shellReady(page);
+      await expect(page.getByRole("heading", { level: 1, name: ERR.notFoundEn })).toBeVisible();
     });
   }
 });
