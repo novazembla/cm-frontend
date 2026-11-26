@@ -386,3 +386,33 @@ Each decision has a kind:
 - **Why:** where the map starts varies (initial fit, a render delay), so drag-based helpers landed on different pins; 18 of 43 map tests failed even at 1 worker. WP12's embed tests have the same need.
 - **Who:** owner (Q57, A), 2026-11-25.
 - **Kind:** seam.
+
+### D61 Coverage of the browser layers (WPcov2)
+- **What:** Q58 A: `next.config.js` gets an env-gated coverage build: `CM_COVERAGE_BUILD=1` turns on server source maps and turns off server and client minification; the coverage build uses its own folder `.next-pagecov`; without the flag the config resolves as before. Q59 A: dev dependencies `monocart-coverage-reports` and `vitest-monocart-coverage` in one install, exact versions; the move of `acorn` in the production tree, within semver, is accepted and checked with one `npm run build` against the mock. Q60 A: e2e is measured in the browser only if a spike shows the `next dev` bundles map back, otherwise not measured; the page tests' dev pass is not measured. Defaults: one shared include module for jsdom and browser coverage, a root `mcr.config.mjs`, `[BUG]` tests counted, coverage outside the gate, extra tabs not measured.
+- **Why:** D48 asks for coverage of jsdom, the browser layers and a merged total; the server build has no source maps without the switch.
+- **Who:** owner, 2026-11-25.
+- **Kind:** process (seam: build config).
+
+### D62 Screenshots include open interactive states (WP13)
+- **What:** `test:visual` also shoots open comboboxes and autocompletes, the open date selector, the open quick search with results, the homepage highlights (carousel and card list) and the opened embed selectors. The component states are taken on desktop only (owner); the homepage highlights in both of their layouts (carousel below 720 px, card list from 720 px).
+- **Why:** owner: the resting pages alone do not show what a styling upgrade breaks in these widgets.
+- **Who:** owner, 2026-11-25.
+- **Kind:** scope.
+
+### D63 Screenshots: header at every breakpoint, the whole content of a page
+- **What:** `test:visual` shoots the header on both sides of every threshold that changes it (theme breakpoints and the header's own 1360 px rule), including the width where the primary navigation goes into one line; English once at the widest width. Page shots capture the whole content: on desktop the viewport is made as tall as the scrolling content panel, on mobile the same or the full page; map shots stay at the viewport. The embedded tour shots (embed page and tour creator preview) show the tour itself: the map canvas with stops and path, made deterministic by a forced answer order. Element clips leave at least 20 px around the element on every edge.
+- **Why:** owner: the desktop band misses the header's own breakpoint, and most important content was below the fold in the baselines.
+- **Who:** owner, 2026-11-26.
+- **Kind:** scope.
+
+### D64 One visual run writes the reworked baselines
+- **What:** after the D63 rework, a single `test:visual` run writes the new baselines; the two repeat runs with no differences (plan WP13 gate) are not done for this set. The earlier set passed them.
+- **Why:** owner: time.
+- **Who:** owner, 2026-11-26.
+- **Kind:** process. Consequence: the waits, the fixed clock and the hiding of moving parts passed repeat runs twice before (the first set and the creator re-shoot). Unrepeated are only the new mechanisms: header shots via a resized viewport, the content-tall viewport, and the embedded tour with its canvas visible (a known race held by a forced answer order). These go to the handover's "Not verified".
+
+### D65 The WP13 baselines are approved
+- **What:** the owner approves the full set of WP13 screenshot baselines in `test/browser/__screenshots__/` as the reference for `test:visual`.
+- **Why:** reviewed in the slideshow of the set.
+- **Who:** owner, 2026-11-26.
+- **Kind:** scope.

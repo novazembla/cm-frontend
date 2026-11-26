@@ -52,6 +52,15 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
 - **Proven by:** `test/embed/location-search.test.tsx › embed creator: select, the location search [BUG] FE-1203 asks the API once for the word typed, not once per keystroke`
 
+### FE-1501 The result list of the select creator's search box is not lined up with its input
+- **Severity:** low
+- **Class:** FORM-UI
+- **Module:** embed
+- **What the code does:** the list of results opens in a box that is not placed under the input: on a desktop window its left edge lies left of the input's (at the window's edge), and it sits lower than the library's gap. `FieldAutocomplete` hands the box only the `popperRef` of Chakra's `usePopper`, not the props of `getPopperProps` (its `position` and style), so the library's placement (`matchWidth`, offset) very likely does not take effect on the box; the cause is read from the code, not yet proven by changing it.
+- **What it should do:** show the list as a dropdown directly under the input: same left edge, at least as wide, top right below the input's bottom (the library's gap of 8 px).
+- **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
+- **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box [BUG] FE-1501 the result list lines up with the search input: same left edge, not narrower, right under it`
+
 ## Backend errors
 
 ### FE-1310 A GraphQL error on an embed page gives a page without settings

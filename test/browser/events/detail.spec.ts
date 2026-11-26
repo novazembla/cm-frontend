@@ -14,16 +14,23 @@ test.describe("folded list of dates (a browser: the height of the folded block, 
     const block = page.getByText(TEXT.upcomingDates, { exact: true }).locator("xpath=..");
     await expect(block).toBeVisible();
 
+    // Offsets from the top of the block, not from the viewport: a click may scroll the page first (mobile).
+    const offset = async (button: typeof block) => {
+      const [b, t] = [await button.boundingBox(), await block.boundingBox()];
+      expect(b, "the button has a box").not.toBeNull();
+      expect(t, "the block has a box").not.toBeNull();
+      return b!.y - t!.y;
+    };
     const more = block.getByText(TEXT.showAll, { exact: true });
-    const folded = (await more.boundingBox())!.y;
+    const folded = await offset(more);
     await more.click();
     const less = block.getByText(TEXT.showLess, { exact: true });
     await expect(less).toBeVisible();
-    await expect.poll(async () => (await less.boundingBox())!.y).toBeGreaterThan(folded + 40);
+    await expect.poll(() => offset(less)).toBeGreaterThan(folded + 40);
 
     await less.click();
     await expect(block.getByText(TEXT.showAll, { exact: true })).toBeVisible();
-    await expect.poll(async () => (await block.getByText(TEXT.showAll, { exact: true }).boundingBox())!.y).toBeLessThan(folded + 2);
+    await expect.poll(() => offset(block.getByText(TEXT.showAll, { exact: true }))).toBeLessThan(folded + 2);
   });
 });
 
