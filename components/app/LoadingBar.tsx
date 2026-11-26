@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/router";
-import { Box } from "@chakra-ui/react";
+import { LoadingBarStrip } from "./LoadingBarStrip";
 import {
   useMenuButtonContext,
   useQuickSearchContext,
@@ -104,9 +104,6 @@ export const LoadingBar = ({
   }, [loading, showBar, hideBar, setInitialLoadDone, initialLoadDone]);
 
   return (
-    <Box
-      bg={color}
-      className={`loadingbar ${barVisible ? "loading" : ""}`}
-    ></Box>
+    <LoadingBarStrip color={color} visible={barVisible} />
   );
 };

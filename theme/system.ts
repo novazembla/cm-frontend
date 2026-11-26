@@ -56,6 +56,12 @@ const config = defineConfig({
       easings: { ...foundations.easings, ...tokens.easings },
     }),
     keyframes: {
+      "loading-bar-cross": {
+        "0%": { width: "0%", left: "0px", right: "auto" },
+        "49.99%": { width: "100%", left: "0px", right: "auto" },
+        "50%": { width: "100%", left: "auto", right: "0px" },
+        "99.99%": { width: "0%", left: "auto", right: "0px" },
+      },
       "expand-height": {
         from: { height: "var(--collapsed-height, 0)" },
         to: { height: "var(--height)" },
