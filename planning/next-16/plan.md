@@ -1,9 +1,9 @@
 # Plan: round `next-16` (quick path)
 
-Status: draft, committed 2026-11-26 at the owner's request; the round is not open yet. It starts at the owner's go after `chakra-3` closes. Open: Q9–Q12 (§6). Decisions go to `planning/next-16/decisions.md` at go. Briefs and the breaking-change sweep: `work/next-16/`.
+Status: open since 2026-11-26 (owner go after chakra-3 closed). Q8–Q13 answered (decisions.md).
 Kind: upgrade
-Branch: per Q10 (recommended: `chore/next-16`, created by the owner from chakra-3's last commit or from `staging` once chakra-3 is merged).
-Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the owner's request ("quick path", 2026-11-26). What the backlog plan had and this plan drops is listed in §7; it moved to `planning/backlog/tooling.md` (Q8, answered). Followed by the `deps` round (`planning/deps/plan.md`), which builds on this round's choices (ESLint 9, ID blocks 26–28).
+Branch: `chore/upgrade` (D-Q10).
+Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the owner's request ("quick path", 2026-11-26). What the backlog plan had and this plan drops is listed in §7; it moved to `planning/backlog/tooling.md` (Q8, answered). Followed by the `deps` round (`planning/deps/plan.md`), which builds on this round's choices (Biome lint, ID blocks 26–28).
 
 ## 1. Goal, non-goals, contract
 - **Goal:** Next.js 14.2.33 → 16.4.6 on Turbopack (dev and build), React 18 → 19, after a tests-first WP0, in two steps:
@@ -29,7 +29,7 @@ Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the own
 - `next` 14.2.33 → 16.4.6 (exact). WP1.
 - `react`, `react-dom` ^18 → 19.x latest (exact). WP1.
 - `@types/react`, `@types/react-dom` ^18 → 19.x latest (exact). WP1.
-- `eslint` 8 → 9.x latest (`maintenance` tag; exact), `eslint-config-next` 14 → 16.4.6 (exact); `.eslintrc.json` → `eslint.config.mjs`. WP1 (Q9).
+- `eslint` and `eslint-config-next` removed; `@biomejs/biome` added (exact, devDependency); `.eslintrc.json` → `biome.json`. WP1 (D-Q9, D-Q13).
 - `next-images`, `@next/bundle-analyzer`: removed. WP1.
 - `postcss` (owner, 2026-11-26): the `overrides.postcss` pin 8.4.31 is removed (it matched Next 14; today it already forces Vite's `^8.5.3` down, `npm ls` shows "overridden"; `next@16.4.6` pins 8.5.23). The direct devDependencies `postcss` and `autoprefixer` are removed: the repo has no PostCSS config and no file imports either; Next and Vite bring their own. After the install `npm ls postcss` shows one 8.5.x, not overridden. If it shows a split that breaks the build, fall back to `overrides.postcss: "^8.5.23"` and report. WP1.
 - Nothing else moves. The lockfile diff of WP1 shows only these packages and their own dependencies.
@@ -45,8 +45,8 @@ Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the own
 
 ### WP1 Next 16 + React 19: compile and lint
 - **Kind:** implementing. Runs alone (install).
-- **Changes:** the dependency map; `next.config.js` (no `next-images`, no analyzer, no `webpack()`, no `images.domains`; coverage build: `experimental.turbopackMinify: false` instead of the webpack minimize switch; config keys moved or renamed per `sweep.md`); `components/ui/SVG.tsx` and every use of its values (`.src` where a string is needed); React 19 type fixes; `eslint.config.mjs` (today's `next/core-web-vitals`, today's scope `pages/` and `components/`, the new react-hooks 7 compiler rules **off**, each listed); `lint` = `eslint pages components`; `build:analyze` → Next 16's analyzer command, or removed if it has none; `--no-lint` dropped in the three rig files; Next's own edits to `next-env.d.ts` / `tsconfig.json`.
-- **Owns:** `package.json`, `package-lock.json`, `next.config.js`, `.eslintrc.json` (deleted), `eslint.config.mjs` (new), `next-env.d.ts`, `tsconfig.json`, `components/ui/SVG.tsx` and its users, the files typecheck or lint names, `playwright.config.ts`, `scripts/test/run-build.mjs`, `scripts/test/run-coverage.mjs`, `test/support/renderApp.tsx` and `test/app-shell/error-pages.test.tsx` only if an internal import path moved.
+- **Changes:** the dependency map; `next.config.js` (no `next-images`, no analyzer, no `webpack()`, no `images.domains`; coverage build: `experimental.turbopackMinify: false` instead of the webpack minimize switch; config keys moved or renamed per `sweep.md`); `components/ui/SVG.tsx` and every use of its values (`.src` where a string is needed); React 19 type fixes; `biome.json` (lint rules equal to today's `next/core-web-vitals` as far as Biome has them, today's scope `pages/` and `components/`, 0 errors; formatter configured with the monorepo's settings, not run; D-Q13); `lint` = `biome lint pages components`; `build:analyze` → Next 16's analyzer command, or removed if it has none; `--no-lint` dropped in the three rig files; Next's own edits to `next-env.d.ts` / `tsconfig.json`.
+- **Owns:** `package.json`, `package-lock.json`, `next.config.js`, `.eslintrc.json` (deleted), `biome.json` (new), `next-env.d.ts`, `tsconfig.json`, `components/ui/SVG.tsx` and its users, the files typecheck or lint names, `playwright.config.ts`, `scripts/test/run-build.mjs`, `scripts/test/run-coverage.mjs`, `test/support/renderApp.tsx` and `test/app-shell/error-pages.test.tsx` only if an internal import path moved.
 - **Behaviour:** none changes on purpose. No test file other than the two import paths is touched in WP1.
 - **Gate (Q11, round decision):** `npm run typecheck` 0 errors; `npm run lint` 0 errors, 0 warnings; one production build against the mock API through the page-test main pass with a single smoke file (`CM_TEST_RUN_ID=next-16-wp1 npm run test:browser:main -- test/browser/smoke/content.spec.ts`), which builds and serves every page type at build time. Lockfile diff: only the planned packages. **jsdom and the rest of the page tests are not run**; the commit message says so.
 - **Undo:** `git revert` (WP1 and WP2 together if WP2 is committed).
@@ -56,7 +56,7 @@ Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the own
 - **Changes:**
   - Run `verify:step` (`CM_TEST_RUN_ID=next-16-wp2`) and fix what is red. Runbook §10 holds: a red normal test is a regression of the upgrade, fixed in production code, unless the cause is the rig or a Next/React internal the test relies on (classified per test).
   - The three silent rig items, whether red or not: guards check the port / Next's lockfile instead of `<distDir>/trace`; the warm-up gets a settle signal that does not count `hot-update` requests; the HMR URL `/_next/hmr`. Each with its smoke test (§5).
-  - Docs: `docs/architecture.md` (Next 16, Turbopack, React 19, ESLint flat config), `docs/testing/README.md` (HMR path, warm-up, guards), `.claude/agents/orchestrator.md` (traps that changed: `next lint` gone, dev output under `<distDir>/dev`, `--no-lint` gone).
+  - Docs: `docs/architecture.md` (Next 16, Turbopack, React 19, Biome lint), `docs/testing/README.md` (HMR path, warm-up, guards), `.claude/agents/orchestrator.md` (traps that changed: `next lint` gone, dev output under `<distDir>/dev`, `--no-lint` gone).
 - **Gate:** `verify:step` RESULT OK, 0 regressions against the WP0 bug report (the WP0 tests green unchanged); then `test:visual` (+ `visual:review`; owner approves any difference: SVG URLs, Turbopack CSS order); then `test:e2e` against a `staging` checkout of the monorepo (`--monorepo <path>`; the e2e dev-server guard is one of the fixed rig items); then `test:build` (alone, under the locks).
 
 ## 5. Harness changes and smoke tests
@@ -68,10 +68,10 @@ Replaces: `planning/backlog/next-16.md` (seven steps) with two steps, at the own
 ## 6. Owner questions
 Full text in `work/next-16-questions.md` (the file wins). Defaults by analogy: the quick-path block at the top of its second part.
 - **Q8 what the quick path drops:** answered 2026-11-26: Biome, fallow, format, the deploy script and e2e coverage to `planning/backlog/tooling.md`; the tests-first pins stay (WP0); the round is verified by every test layer, `test:e2e` included.
-- **Q9 lint on 16:** recommended ESLint 9 flat config, today's rules and scope, the new react-hooks compiler rules off. Open.
-- **Q10 branch:** `chore/next-16` from chakra-3's last commit, from `staging` after the merge, or `chore/upgrade`. Open. (The `deps` plan, D8, assumes the rounds follow each other on `chore/upgrade`.)
-- **Q11 gates and baseline:** recommended WP1 committed after typecheck, lint and one build only; baseline reused from chakra-3's final verification if `HEAD` is unchanged. Open.
-- **Q12 14 → 16 directly:** recommended. Open.
+- **Q9 lint on 16:** answered: Biome. **Q13** scope: (a), Biome lint with today's checks; format configured, not run (decisions.md).
+- **Q10 branch:** `chore/next-16` from chakra-3's last commit, from `staging` after the merge, or `chore/upgrade`. Answered: `chore/upgrade`. (The `deps` plan, D8, assumes the rounds follow each other on `chore/upgrade`.)
+- **Q11 gates and baseline:** recommended WP1 committed after typecheck, lint and one build only; baseline reused from chakra-3's final verification if `HEAD` is unchanged. Answered: (a).
+- **Q12 14 → 16 directly:** answered: (a).
 - **postcss (owner, 2026-11-26):** the override pin and the direct `postcss` / `autoprefixer` devDependencies go in WP1.
 
 ## 7. What the backlog plan had and this round drops (Q8, answered: to `planning/backlog/tooling.md`)

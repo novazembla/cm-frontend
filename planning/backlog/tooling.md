@@ -5,16 +5,12 @@ Kind: upgrade (tooling).
 Owner decisions that carry over from the earlier next-16 backlog plan (answered 2026-11-26; full text in the git history of `planning/backlog/next-16.md`): D1, D3, D4, D5, D6, D7. They become this round's decisions when it starts.
 Runs after the `deps` round (`planning/deps/plan.md`), which already removes several unused packages and bumps `prettier`; re-measure fallow after it.
 
-## 1. Biome lint replaces ESLint (D4, D5, D6)
-- **Where lint stands:** after `next-16`, lint is ESLint 9 with a flat config (`eslint.config.mjs`).
-  - It uses `eslint-config-next/core-web-vitals`, with the new React Compiler rules of `eslint-plugin-react-hooks` 7 switched off.
-  - Its scope is `pages/` and `components/`.
-- **Target:** `@biomejs/biome` at the monorepo's version.
-  - Rules: the monorepo's `apps/backend` set for all app code and tests, its scripts set for `scripts/` and root files, plus Biome's Next rules that replace `core-web-vitals`.
+## 1. Biome lint: the monorepo's rule set (D4, D5, D6)
+- **Where lint stands after `next-16` (D-Q13 there):** Biome already replaced ESLint, with a rule set equal to the old `next/core-web-vitals` checks, scoped to `pages/` and `components/`. Biome's formatter is configured with the monorepo's settings but not run. ESLint, `eslint-config-next` and `.eslintrc.json` are gone. The checks Biome has no rule for are listed in `next-16`'s handover.
+- **Target:** the monorepo's rules: its `apps/backend` set for all app code and tests, its scripts set for `scripts/` and root files, plus the Next rules already on.
   - Scope: everything, `test/` and `scripts/` included; recorded fixtures are excluded.
   - Strictness: `--error-on-warnings`, 0 errors and 0 warnings.
-  - ESLint, `eslint-config-next` and `eslint.config.mjs` are removed.
-- **Size, measured with the monorepo config:**
+- **Size, measured with the monorepo config before `next-16`:**
   - 737 findings: 303 errors and 434 warnings.
   - By folder: test 254, components 222, services 102, pages 59, provider 45.
   - Safe fixes clear 130; about 330 remain after unsafe fixes and need review.
@@ -22,7 +18,7 @@ Runs after the `deps` round (`planning/deps/plan.md`), which already removes sev
 - **Overrides:** only where Next requires a shape a rule forbids, each with a reason. Examples:
   - `useComponentExportOnlyModules` on `pages/**`, which export `getStaticProps`;
   - `noCommonJs` on `next.config.js` and `next-i18next.config.js`, unless those files move to ESM.
-- **Must ask the owner first:** whether to turn on the React Compiler rules that were switched off in `next-16`, or their Biome equivalents.
+- **Must ask the owner first:** whether to turn on React-Compiler-style checks.
 - **Docs:** `docs/architecture.md`, `docs/runbook.md` (the silencing grep covers `biome-ignore` and `fallow-ignore`), `CLAUDE.md`, `.claude/agents/{worker,reviewer,orchestrator}.md`.
 
 ## 2. fallow and dead code (D4)
@@ -38,7 +34,7 @@ Runs after the `deps` round (`planning/deps/plan.md`), which already removes sev
 - **A deleted export that a test imports** means the test pinned dead code. The owner decides per test.
 
 ## 3. Biome format replaces Prettier (D4)
-- Biome's formatter with the monorepo's settings (double quotes, 80 columns). One `biome format --write` commit holds nothing but the reformat, and its hash goes into `.git-blame-ignore-revs`.
+- Biome's formatter (configured in `next-16`, not yet run). One `biome format --write` commit holds nothing but the reformat, and its hash goes into `.git-blame-ignore-revs`.
 - **Measured:** 354 of 421 files change.
 - `prettierrc.json` is removed. It was never read, because the file name has no leading dot.
 - `format`, `format:check`, and `lint` also runs `format:check`.
