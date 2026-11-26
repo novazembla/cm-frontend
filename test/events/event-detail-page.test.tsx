@@ -133,3 +133,24 @@ describe("event page: English twin", () => {
     expect(screen.getAllByRole("link").some((a) => a.getAttribute("href") === "/en/events")).toBe(true);
   });
 });
+
+describe("event page: plain-text values", () => {
+  it("markup in the ticket fee and in the website address is shown as text and never becomes an element", async () => {
+    const event = structuredClone(eventOf("event-complete-en"));
+    event.ticketFee = '<b id="injected-bold">5 EUR</b>';
+    event.isFree = false;
+    event.socialMedia.website = 'https://x.example/"><i id="injected-italic">x</i>';
+    await renderApp({
+      Component: (props: any) => <eventPage.default {...props} />,
+      locale: "en",
+      pageProps: { frontendSettings: world.settings, event },
+      router: createTestRouter("en", { query: { slug: event.slug.en }, asPath: `/en/event/${event.slug.en}` }),
+    });
+    expect(document.getElementById("injected-bold")).toBeNull();
+    expect(document.getElementById("injected-italic")).toBeNull();
+    expect(valueOf("Addmission Fee").textContent).toBe(event.ticketFee);
+    expect(screen.getByRole("link", { name: event.socialMedia.website }).getAttribute("href")).toBe(
+      event.socialMedia.website
+    );
+  });
+});

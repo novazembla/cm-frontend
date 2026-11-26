@@ -43,6 +43,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Severity:** low
 - **Class:** DATA
 - **Module:** map
+- **Pattern:** `debounce-recreated-per-call`
 - **What the code does:** every keystroke creates its own timer (`debounce(...)()` is called anew each time), and the callback reads the input's value when it fires. While the visitor keeps typing with pauses under 500 ms, a search goes out for every timer that fires with a new value: `abc`, `abcd`, `abcde` typed 300 ms apart send `abcd` and `abcde`.
 - **What it should do:** send one search, 500 ms after the last keystroke.
 - **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
@@ -213,7 +214,10 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** with a filter, the page asks for the ids of the matching locations to filter the map. The page reads the error of that request but never shows it: no message appears, and the map keeps showing every location, so map and list are out of step. This holds for an HTTP error, an unreachable API and a GraphQL `errors` answer (the last one is dropped by the client's default error policy).
 - **What it should do:** show the error message when the request fails, in every one of the three ways.
 - **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 a GraphQL errors answer to the filter's location ids shows the error message`
+- **Proven by:**
+  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 a GraphQL errors answer to the filter's location ids shows the error message`
+  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 de: an HTTP 500 while the filter's location ids load shows the error message`
+  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 en: an unreachable API while the filter's location ids load shows the error message`
 
 ### FE-1314 A GraphQL error on the quick search shows no error message
 - **Severity:** medium

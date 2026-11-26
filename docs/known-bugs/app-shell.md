@@ -71,7 +71,9 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** `Page404` and `Page500` render a `NextHeadSeo` with the title "Seite nicht gefunden - KULTURKARTE Lichtenberg" (500: the error message plus the app title), but the document title stays "KULTURKARTE Lichtenberg" (`document.title` and `og:title`), also ten seconds after the page is drawn. A location page sets its own title with the same component, so the page title of these pages is lost somewhere in the layout. Under parallel error renders the 500 page can crash before its title is set (FE-1315). The tour list shows the same symptom (`/touren`, not yet covered by a test).
 - **What it should do:** show the title the page sets, in the language of the page.
 - **Where:** `pages/404.tsx › Page404`, `pages/500.tsx › Page500`
-- **Proven by:** `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 de: the not-found page sets its own document title`
+- **Proven by:**
+  - `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 de: the not-found page sets its own document title`
+  - `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 de: the 500 page sets its own document title`
 
 ## Content links
 
@@ -169,7 +171,9 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** the switch in the header links to the same path with the other locale. On the tour list `/touren` it leads to `/en/touren`, on `/en/tours` to `/tours`, on the location form `/ort-vorschlagen` to `/en/ort-vorschlagen` and back to `/suggest-a-location`: every page works, but under the route name of the other language. The navigation and the canonical addresses use the proper twin (`/en/tours`), so the same page has two addresses per language. Only the map page ends on its own twin, because its module rewrites the address afterwards.
 - **What it should do:** lead to the route twin of the page in the other language (as the navigation does), and to the slug of that language on detail pages.
 - **Where:** `components/ui/InlineLanguageButtons.tsx › InlineLanguageButtons`
-- **Proven by:** `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 DE to EN on the tour list: the switch lands on the English route name`
+- **Proven by:**
+  - `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 DE to EN on the tour list: the switch lands on the English route name`
+  - `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 EN to DE on the tour list: the switch lands on the German route name`
 
 ## Backend errors
 
@@ -190,5 +194,20 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** when `getStaticProps` of a slug page throws (the API answers HTTP 500 or cannot be reached), the production server answers with status 500 and sends the prerendered 500 page (with its props). In the browser the component of the requested route then runs without its data and throws a `TypeError` (`Cannot read properties of undefined (reading 'title')`, `'teaser'` for the tour), and the visitor sees only "Application error: a client-side exception has occurred". The deeper cause is open: how the client gets from the 500 page's data to the original route's component.
 - **What it should do:** show the 500 page with its message and the shell, in the language of the request.
 - **Where:** `components/modules/location.tsx › ModuleComponentLocation`, `components/modules/event.tsx › ModuleComponentEvent`, `components/modules/page.tsx › ModuleComponentPage`, `components/modules/tour.tsx › ModuleComponentTour` (cause open)
-- **Proven by:** `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 location (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+- **Proven by:**
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 location (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 event (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 content page (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 tour (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-2 tour stop (de): an HTTP 500 while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 location (de): an unreachable API while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 event (de): an unreachable API while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 content page (de): an unreachable API while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-1 tour (de): an unreachable API while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-2 tour stop (de): an unreachable API while the page renders answers 500 and shows the 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-3 location (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-3 event (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-3 content page (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-3 tour (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`
+  - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-4 tour stop (en): an unreachable API while the page renders answers 500 and shows the English 500 page`
 

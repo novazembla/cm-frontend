@@ -416,3 +416,15 @@ Each decision has a kind:
 - **Why:** reviewed in the slideshow of the set.
 - **Who:** owner, 2026-11-26.
 - **Kind:** scope.
+
+### D66 Repeat runs in the final verification
+- **What:** the plan's "test:browser and test:visual pass, each run twice" is met as follows. `test:browser`: the three consecutive full gates on the final tests (WP13, hardening, WPcov2), each green with no regression, count as the repeat runs; the final `verify:step` adds one more. `test:visual`: one compare run against the approved baselines in the final verification; it is also the first repeat of the mechanisms D64 lists.
+- **Why:** owner, for the visual set: "one run is enough"; the browser tests already ran green three times in a row on the final code.
+- **Who:** orchestrator, 2026-11-26 (owner unattended; logged).
+- **Kind:** process.
+
+### D67 Case rows tested without their ID in the title
+- **What:** the must-have rows M3, E1, E3, F3, F4 and V1 count as covered by tests that do not carry the row ID in their titles: M3 `test/map/filter-map-order.test.tsx` and `test/map/locations-filter.test.tsx`; E1 `test/events/events-date-ranges.test.tsx`; E3 `test/events/events-filter.test.tsx`, `events-filter-panels.test.tsx`; F3 `test/suggestions/location-form-flow.test.tsx`, `event-form.test.tsx`; F4 `test/suggestions/event-dates-pick.test.tsx`; V1 `test/browser/visual/*.visual.spec.ts`. The titles are not renamed. `test/browser/shell/backend-errors.spec.ts` uses `S11-n` for backend errors although row S11 is the loading bar; left as is and named in the handover.
+- **Why:** the tests exist and pin the rows; renaming titles changes `[BUG]` Proven-by lines and the review list for no gain.
+- **Who:** orchestrator, 2026-11-26 (owner unattended; logged).
+- **Kind:** process.
