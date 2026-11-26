@@ -183,3 +183,9 @@
 - **When:** WP6.
 - **Who:** orchestrator (2026-11-26), provisional.
 - **Undo:** revert the WP6 commit.
+
+### D19 Numeric dates on English pages are DD/MM/YYYY
+- **Kind:** rule (`docs/rules/site.md` › Languages; confirms the sentence WP6 wrote under D18)
+- **What:** a date shown as numbers on an English page reads DD/MM/YYYY (28/03/2030); German pages keep the German form (28.3.2030). The suggestion form's date field (WP6), the event list, the event cards and the event page already follow it; no code change. The English form's screenshot with 28/03/2030 becomes its baseline.
+- **Who:** owner (2026-11-26: first "DD.MM.YYYY", corrected minutes later to "sorry, use slashes")
+- **Undo:** change the `site.md` sentence and `components/forms/calendarDay.ts › formatDayForField`.
