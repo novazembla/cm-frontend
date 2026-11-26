@@ -47,7 +47,7 @@ export const FieldRadioGroup = ({
   return (
     <FormControl
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
+      isInvalid={!!flattenedErrors[name]?.message}
       isRequired={isRequired}
     >
       <chakra.fieldset>
@@ -70,7 +70,7 @@ export const FieldRadioGroup = ({
                       pr="6"
                       mb="2"
                       sx={{
-                        svg: {
+                        "& svg": {
                           display: "none",
                         },
                       }}

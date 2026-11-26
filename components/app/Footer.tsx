@@ -1,9 +1,10 @@
-import { Box, chakra, Flex, IconButton, Img, VStack } from "@chakra-ui/react";
+import { Box, chakra, Flex, IconButton, VStack } from "@chakra-ui/react";
 import Image from "next/image";
 import ActiveLink from "~/components/ui/ActiveLink";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { SVG } from "~/components/ui/SVG";
+import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { useConfigContext } from "~/provider";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -63,8 +64,8 @@ export const Footer = ({
           }}
         >
           <IconButton
+            {...unstyledButtonProps}
             mb="1.5"
-            variant="unstyled"
             aria-label={t("menu.button.backToTop", "Back to top")}
             icon={
               
@@ -97,7 +98,7 @@ export const Footer = ({
         </Box>
         <Flex
           sx={{
-            a: {
+            "& a": {
               mb: "0.6em",
               _last: {
                 marginBottom: 0,
@@ -124,7 +125,7 @@ export const Footer = ({
               direction="column"
               mb="1.6em"
               sx={{
-                a: {
+                "& a": {
                   mb: "0.6em",
                 },
               }}
@@ -245,7 +246,7 @@ export const Footer = ({
               top="0"
               left="0"
             >
-              <Img
+              <chakra.img
                 src={`/img/visit_berlin_${i18n.language}.png`}
                 width="100%"
                 height="auto"

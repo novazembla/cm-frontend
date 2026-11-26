@@ -1,4 +1,3 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "@chakra-ui/icons";
 import {
   Box,
   Button,
@@ -14,6 +13,8 @@ import {
 } from "@chakra-ui/react";
 import { useCalendar } from '@h6s/calendar/dist/index.js';
 import { useTranslation } from "next-i18next";
+import { ChevronLeftIcon, ChevronRightIcon } from "~/components/ui/SVG";
+import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 
 export const Calendar = ({
   defaultDate,
@@ -47,7 +48,7 @@ export const Calendar = ({
           className="tabbedFocus"
           icon={<ChevronLeftIcon />}
           onClick={navigation.toPrev}
-          variant="unstyled"
+          {...unstyledButtonProps}
           color="cm.accentLight"
           fontSize="2xl"
           _hover={{
@@ -65,7 +66,7 @@ export const Calendar = ({
           })}
         </Box>
         <IconButton
-          variant="unstyled"
+          {...unstyledButtonProps}
           aria-label={t("event.calendar.nextMonth", "Next month")}
           className="tabbedFocus"
           icon={<ChevronRightIcon />}
@@ -82,12 +83,12 @@ export const Calendar = ({
         />
       </Flex>
 
-      <Table w="100%" maxW="300px" variant="unstyled" mx="auto">
+      <Table w="100%" maxW="300px" mx="auto">
         <Thead>
           <Tr>
             {headers.weekdays.map(({ key, value }) => {
               return (
-                <Th key={key} px="1" textAlign="center">
+                <Th key={key} px="1" textAlign="center" color="inherit" borderBottom="0">
                   <chakra.span textStyle="calendar" fontWeight="bold">
                     {value.toLocaleDateString(i18n?.language ?? "de", {
                       weekday: "short",
@@ -113,6 +114,7 @@ export const Calendar = ({
                         color="#999"
                         textStyle="calendar"
                         textAlign="center"
+                        borderBottom="0"
                       >
                         <Box
                           w="30px"
@@ -139,9 +141,10 @@ export const Calendar = ({
                       pt="0"
                       px="1"
                       pb="2"
+                      borderBottom="0"
                     >
                       <Button
-                        variant="unstyled"
+                        {...unstyledButtonProps}
                         w="30px"
                         h="30px"
                         minW="30px"
@@ -171,7 +174,6 @@ export const Calendar = ({
                         _active={{
                           bg: "cm.accentLight",
                           color: "white",
-                          borderColor: "cm.accenLight",
                         }}
                         onClick={(event) => {
                           event.stopPropagation();

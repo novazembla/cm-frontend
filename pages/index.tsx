@@ -318,7 +318,6 @@ export const Home = ({ homepage }: { homepage: any }) => {
                 href={`/page/${getMultilangValue(
                   homepage?.missionStatementPage?.slug
                 )}/`}
-                passHref
               >
                 <chakra.a
                   w={isMobile ? "30px" : "40px"}
@@ -397,7 +396,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
             layerStyle="lightGray"
             overflow="hidden"
             sx={{
-              article: {
+              "& article": {
                 mb: !isMobile ? "20px" : "0",
                 mr: !isMobile ? "0" : "20px",
               },

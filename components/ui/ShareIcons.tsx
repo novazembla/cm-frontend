@@ -17,7 +17,7 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
   const [copied, setIsCopied] = useState(false);
   return (
     <Flex justifyContent="flex-end">
-      <HStack spacing="0.75em" justifyContent="right">
+      <HStack gap="0.75em" justifyContent="right">
         <chakra.a
           className="svgHoverRI tabbedFocus"
           href={`http://www.facebook.com/sharer.php?u=${encodeURIComponent(

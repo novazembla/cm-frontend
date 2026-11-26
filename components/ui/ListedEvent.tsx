@@ -107,6 +107,7 @@ function ContentTablet({
           <chakra.h2 className="headline" color="cm.text">
             <LinkOverlay
               as={NextLink}
+              className="linkOverlay"
               href={`${i18n.language === "en" ? "/en" : ""}/${
                 i18n.language === "de" ? "veranstaltung" : "event"
               }/${getMultilangValue(event?.slug)}`}
@@ -122,10 +123,10 @@ function ContentTablet({
         textTransform="uppercase"
         textStyle="categories"
       >
-        <Box w="33.33%" textStyle="">
+        <Box w="33.33%">
           {t("event.label.category", "Category")}
         </Box>
-        <Box w="66.66%" textStyle="">
+        <Box w="66.66%">
           {t("event.label.eventLocation", "Event Location")}
         </Box>
       </Flex>
@@ -188,6 +189,7 @@ function ContentMobile({
         <chakra.h2 className="headline" color="cm.text">
           <LinkOverlay
             as={NextLink}
+            className="linkOverlay"
             href={`${i18n.language === "en" ? "/en" : ""}/${
               i18n.language === "de" ? "veranstaltung" : "event"
             }/${getMultilangValue(event?.slug)}`}
@@ -223,7 +225,7 @@ function ContentMobile({
         textTransform="uppercase"
         textStyle="categories"
       >
-        <Box w="66.66%" textStyle="">
+        <Box w="66.66%">
           {t("event.label.eventLocation", "Event Location")}
         </Box>
       </Flex>

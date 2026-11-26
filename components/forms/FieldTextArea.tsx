@@ -148,7 +148,7 @@ export const FieldTextArea = ({
   return (
     <FormControl
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
+      isInvalid={!!flattenedErrors[name]?.message}
       {...{ isRequired, isDisabled }}
     >
       {settings?.hideLabel ? (

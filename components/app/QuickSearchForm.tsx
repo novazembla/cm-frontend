@@ -28,6 +28,7 @@ import { object, string, InferType } from "yup";
 
 import { LoadingIcon } from "~/components/ui/LoadingIcon";
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
+import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { SVG } from "~/components/ui/SVG";
 import { PageTitle } from "~/components/ui/PageTitle";
 
@@ -223,7 +224,7 @@ export const QuickSearchForm = () => {
               xl: "97px",
             }}
             sx={{
-              a: {
+              "& a": {
                 display: "inline-block",
                 marginBottom: "0.3em",
                 _last: {
@@ -291,7 +292,7 @@ export const QuickSearchForm = () => {
                                 inputFieldRef.current = e; // you can still assign to ref
                               }}
                               sx={{
-                                "[aria-invalid=true]": {
+                                "& [aria-invalid=true]": {
                                   borderTop: "10px",
                                   boxShadow: "0 0 0 1px #F56565 !important",
                                 },
@@ -302,7 +303,7 @@ export const QuickSearchForm = () => {
                       />
                     </FormControl>
                     <IconButton
-                      variant="unstyled"
+                      {...unstyledButtonProps}
                       icon={
                         <SVG
                           type="arrow-right"

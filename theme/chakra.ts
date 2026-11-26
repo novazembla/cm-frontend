@@ -4,10 +4,8 @@ import {
   withDefaultSize,
   withDefaultColorScheme,
 } from "@chakra-ui/react";
-import { createBreakpoints } from "@chakra-ui/theme-tools";
 import { components } from "./components";
 
-import { chakraToBreakpointArray } from "./helpers";
 import {
   breakpoints,
   colors,
@@ -17,14 +15,7 @@ import {
   radii,
   shadows,
   textStyles,
-  type StyleTokens,
 } from "./tokens";
-
-// v2 theme values take positional arrays; the tokens hold breakpoint objects
-const toV2Style = (style: StyleTokens) =>
-  Object.fromEntries(
-    Object.entries(style).map(([k, v]) => [k, typeof v === "string" ? v : chakraToBreakpointArray(v)]),
-  );
 
 // https://smart-swatch.netlify.app/#b248bb
 // https://codepen.io/sosuke/pen/Pjoqqp
@@ -55,12 +46,12 @@ const themeConfig = {
       },
       body: {
         bg: "#fff",
-        ...toV2Style(globalSizes.body),
+        ...globalSizes.body,
       },
       "h1": {
         fontWeight: "bold",
         margin: "0 0 0.6em 0",
-        ...toV2Style(globalSizes.h1),
+        ...globalSizes.h1,
 
         "&:last-child": {
           mb: "0",
@@ -70,7 +61,7 @@ const themeConfig = {
       "h2, h3, h4, h5, h6": {
         fontWeight: "bold",
         margin: "0 0 0.4em 0",
-        ...toV2Style(globalSizes["h2, h3, h4, h5, h6"]),
+        ...globalSizes["h2, h3, h4, h5, h6"],
         "&:last-child": {
           mb: "0",
         },
@@ -79,7 +70,7 @@ const themeConfig = {
         mt: "1.5em",
       },
       "h1.highlight,h2.highlight,h3.highlight,.highlight": {
-        ...toV2Style(globalSizes["h1.highlight,h2.highlight,h3.highlight,.highlight"]),
+        ...globalSizes["h1.highlight,h2.highlight,h3.highlight,.highlight"],
         textTransform: "uppercase",
         fontWeight: "bold",
       },
@@ -136,8 +127,9 @@ const themeConfig = {
       "p + p > button": {
         mt: 2,
       },
-      ".chakra-linkbox__overlay::before": {
-        zIndex: "1 !important",
+      // the map popup's background; the rest of its style is in styles/globals.scss
+      ".popup": {
+        bg: "blur.white",
       },
       ".translationMissing": {
         color: "#999"
@@ -151,10 +143,8 @@ const themeConfig = {
   colors,
   shadows,
   radii,
-  layerStyles: { ...layerStyles, page: toV2Style(layerStyles.page) },
-  textStyles: Object.fromEntries(
-    Object.entries(textStyles).map(([name, style]) => [name, toV2Style(style)]),
-  ),
+  layerStyles,
+  textStyles,
 };
 
 const defaultPropsForFormComponentents = (components: string[]): object => {

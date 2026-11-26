@@ -40,17 +40,6 @@ export const LayoutFull = ({ children }: AppProps) => {
   useEffect(() => {
     let mounted = true;
     if (typeof window !== "undefined") {
-      if (navigator.userAgent.toLowerCase().indexOf("firefox") > -1) {
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredGray",
-          "rgba(180,180,180,0.95)"
-        );
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredWhite",
-          "rgba(255,255,255,0.95)"
-        );
-      }
-
       if ("fonts" in document) {
         document.fonts.ready.then(() => {
           if (mounted) setFontsLoaded(true);

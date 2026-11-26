@@ -25,7 +25,7 @@ export const TwoColFieldRow = ({
   }
 
   return <SimpleGrid {...props} _first={{mt:0}} sx={{
-    "> div:nth-of-type(2n)": {
+    "& > div:nth-of-type(2n)": {
       mt:"0"
     }
   }} w="100%">{children}</SimpleGrid>;

@@ -1,9 +1,6 @@
 // Defaults are defined here:
 // https://github.com/chakra-ui/chakra-ui/tree/main/packages/theme/src/components
 
-import { isNonEmptyArray } from "@apollo/client/utilities";
-import { chakraToBreakpointArray } from "./helpers";
-
 export const components = {
   Accordion: {
     baseStyle: {
@@ -49,9 +46,6 @@ export const components = {
   Button: {
     baseStyle: {
       borderRadius: "0",
-      _focus: {
-        boxShadow: "blue",
-      },
       textDecoration: "none !important",
       _hover: {
         color: "white",
@@ -133,29 +127,16 @@ export const components = {
 
         _hover: {
           bg: "white",
-          ".svg": {
-            filter:
-              "filter: invert(13%) sepia(17%) saturate(7488%) hue-rotate(306deg) brightness(99%) contrast(106%);",
-          },
         },
         _focus: {
           bg: "white",
           shadow: "0 0px 3px 1px #E42B20",
-        },
-        _active: {
-          ".svg": {
-            filter:
-              "filter: invert(13%) sepia(17%) saturate(7488%) hue-rotate(306deg) brightness(99%) contrast(106%);",
-          },
         },
       },
     },
   },
   Checkbox: {
     baseStyle: {
-      icon: {
-        diplay: "none",
-      },
       control: {
         borderColor: "cm.accentLight",
         borderRadius: "10px",
@@ -192,16 +173,16 @@ export const components = {
   Heading: {
     sizes: {
       "2xl": {
-        lineHeight: chakraToBreakpointArray({
+        lineHeight: {
           base: "25px",
           md: "31px",
           xl: "31px",
-        }),
-        fontSize: chakraToBreakpointArray({
+        },
+        fontSize: {
           base: "22px",
           md: "28px",
           xl: "28px",
-        }),
+        },
       },
     },
   },
@@ -218,9 +199,6 @@ export const components = {
           _focus: {
             borderColor: "#fff",
             boxShadow: "0 0 3px 3px #E42B20",
-          },
-          _autofill: {
-            bg: "wine.300",
           },
           _invalid: {
             _focus: {
@@ -245,9 +223,6 @@ export const components = {
           _hover: {
             borderColor: "gray.500",
           },
-          _autofill: {
-            bg: "wine.300",
-          },
         },
       },
     },
@@ -265,9 +240,6 @@ export const components = {
           borderColor: "#fff",
           boxShadow: "0 0 3px 3px #E42B20",
         },
-        _autofill: {
-          bg: "wine.300",
-        },
         _invalid: {
           _focus: {
             borderColor: "#fff",
@@ -283,10 +255,6 @@ export const components = {
   },
   Link: {
     baseStyle: {
-      color: "wine.600",
-      _hover: {
-        color: "wine.800",
-      },
       _focus: {
         boxShadow: "none",
       },
@@ -294,9 +262,6 @@ export const components = {
   },
   Radio: {
     baseStyle: {
-      icon: {
-        diplay: "none",
-      },
       control: {
         borderColor: "cm.accentLight",
         borderRadius: "10px",
@@ -326,9 +291,6 @@ export const components = {
     baseStyle: {
       track: {
         bg: "gray.400",
-        _invalid: {
-          bg: "cm.accentLights",
-        },
         _checked: {
           bg: "cm.accentDark",
         },

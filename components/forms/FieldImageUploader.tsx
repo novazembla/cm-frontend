@@ -337,7 +337,7 @@ export const FieldImageUploader = ({
     <>
       <FormControl
         id={id}
-        isInvalid={flattenedErrors[name]?.message || isDragReject}
+        isInvalid={!!(flattenedErrors[name]?.message || isDragReject)}
         {...{ isRequired, isDisabled }}
       >
         <FormLabel htmlFor={`${id}_dropzone`} mb="0.5">

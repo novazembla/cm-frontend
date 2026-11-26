@@ -4,7 +4,14 @@ import { useLazyQuery, DocumentNode } from "@apollo/client";
 import debounce from "lodash/debounce";
 import { useFormContext } from "react-hook-form";
 import { flattenErrors } from "./helpers";
-import { usePopper } from "@chakra-ui/react";
+import {
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  size,
+  useFloating,
+} from "@floating-ui/react";
 
 import {
   FormLabel,
@@ -54,8 +61,25 @@ export const FieldAutocomplete = ({
   searchQueryDataKey: string;
 }) => {
   const { t, getMultilangValue } = useAppTranslations();
-  const { popperRef, referenceRef, update } = usePopper({
-    matchWidth: true,
+  // The list sits 8 px under the input and is as wide as the input. Its position is worked out when the field
+  // appears and again on scroll and resize, not when the layout around it moves.
+  const { refs, floatingStyles, update } = useFloating({
+    placement: "bottom",
+    middleware: [
+      offset(8),
+      flip({ padding: 8 }),
+      shift(),
+      size({
+        apply({ rects, elements }) {
+          elements.floating.style.width = `${rects.reference.width}px`;
+        },
+      }),
+    ],
+    whileElementsMounted: (reference, floating, updatePosition) =>
+      autoUpdate(reference, floating, updatePosition, {
+        elementResize: false,
+        layoutShift: false,
+      }),
   });
 
   const [lastSearch, setLastSearch] = useState("");
@@ -154,7 +178,7 @@ export const FieldAutocomplete = ({
 
   useEffect(() => {
     if (typeof window !== "undefined")
-      // popper is places using the SSR generated code.
+      // the list is placed using the SSR generated code.
       // it needs an update to position correctly on component load
       setTimeout(update, 100);
 
@@ -164,7 +188,7 @@ export const FieldAutocomplete = ({
   return (
     <FormControl
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
+      isInvalid={!!flattenedErrors[name]?.message}
       {...{ isRequired, isDisabled }}
     >
       {settings?.hideLabel ? (
@@ -181,13 +205,13 @@ export const FieldAutocomplete = ({
 
       <Box>
         <Box {...getComboboxProps()}>
-          <Box ref={referenceRef}>
+          <Box ref={refs.setReference}>
             <Input
               {...getInputProps()}
               placeholder={settings?.placeholder ?? ""}
             />
           </Box>
-          <Box ref={popperRef} zIndex={1000}>
+          <Box ref={refs.setFloating} style={floatingStyles} zIndex={1000}>
             <chakra.ul
               {...getMenuProps()}
               border={

@@ -36,6 +36,11 @@ body {
   max-width: 100%;
 }
 
+// the link of a link box stretches over the whole box; the stretched area has to lie above the box's content
+.linkOverlay::before {
+  z-index: 1 !important;
+}
+
 .clampTwoLines {
   overflow: hidden;
   // hyphens: auto;
@@ -94,7 +99,6 @@ body {
   border: 1.5px solid;
   border-radius: 10px;
   padding: 6px 8px;
-  background: var(--chakra-colors-blur-white);
   backdrop-filter: blur(20px);
   background-blend-mode: lighten;
 

@@ -98,7 +98,7 @@ export const MobileNav = () => {
                         <Flex w="100%" minH="100%" h="100%">
                           <Flex
                             sx={{
-                              a: {
+                              "& a": {
                                 display: "inline-block",
                                 marginBottom: "0.3em",
                                 _last: {

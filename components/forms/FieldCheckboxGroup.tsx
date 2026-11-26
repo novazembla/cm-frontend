@@ -48,7 +48,7 @@ export const FieldCheckboxGroup = ({
   return (
     <FormControl
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
+      isInvalid={!!flattenedErrors[name]?.message}
       {...{ isRequired, isDisabled }}
     >
       <chakra.fieldset>
@@ -69,13 +69,12 @@ export const FieldCheckboxGroup = ({
                       key={`${name}_${option.id}`}
                       value={`${option.id}`}
                       isDisabled={isDisabled}
-                      isInvalid={flattenedErrors[name]?.message}
+                      isInvalid={!!flattenedErrors[name]?.message}
                       pr="6"
                       isRequired={isRequired}
                       mb="2"
-                      maxW={{ base: "50%", t: "33.33%", d: "25%" }}
                       sx={{
-                        svg: {
+                        "& svg": {
                           display: "none",
                         },
                       }}

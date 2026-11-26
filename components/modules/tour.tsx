@@ -381,7 +381,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
           layerStyle="lightGray"
           overflow="hidden"
           sx={{
-            article: {
+            "& article": {
               mb: !isMobile ? "20px" : "0",
               mr: !isMobile ? "0" : "20px",
             },
@@ -482,7 +482,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                                         ? {
                                             mixBlendMode: "screen",
 
-                                            "img, picture": {
+                                            "& img, & picture": {
                                               filter: " grayscale(1)",
                                             },
                                           }
@@ -552,7 +552,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                             <chakra.h1
                               mb="0.3em !important"
                               sx={{
-                                a: {
+                                "& a": {
                                   _hover: {
                                     color: "#333 !important",
                                   },
@@ -567,11 +567,11 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                                 textStyle="headline"
                                 textDecoration="none"
                                 minH={isMobile ? "50px" : undefined}
-                                className={
+                                className={`linkOverlay ${
                                   isMobile
                                     ? "clampTwoLines"
                                     : "clampFourLines"
-                                }
+                                }`}
                               >
                                 <MultiLangValue json={tour.title} />
                               </LinkOverlay>
@@ -586,9 +586,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                             }/tour/${getMultilangValue(tour.slug)}/0`}
                             textStyle="headline"
                             textDecoration="none"
-                            className={
+                            className={`linkOverlay ${
                               isMobile ? "clampTwoLines" : "clampFourLines"
-                            }
+                            }`}
                           >
                             <Flex
                               textStyle="categoriesHighlight"
@@ -704,7 +704,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                           w={isMobile ? "100%" : "66.66%"}
                         >
                           <Flex
-                            textStyle="categoriesTourStop"
                             color={color}
                             h="35px"
                             alignItems="flex-end"
@@ -712,7 +711,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                           <chakra.h2
                             mb="0.3em !important"
                             sx={{
-                              a: {
+                              "& a": {
                                 _hover: {
                                   color: "#333 !important",
                                 },

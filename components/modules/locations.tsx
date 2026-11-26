@@ -656,7 +656,7 @@ export const ModuleComponentLocations = ({
                   >
                     <AccordionItem
                       sx={{
-                        "> div": {
+                        "& > div": {
                         "overflow": isKeywordOpened ? "visible !important" : undefined
                       }
                      }}

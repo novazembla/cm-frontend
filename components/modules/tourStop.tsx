@@ -269,7 +269,7 @@ export const ModuleComponentTourStop = ({
                     mb="0.3em !important"
                     textStyle="headline"
                     sx={{
-                      a: {
+                      "& a": {
                         _hover: {
                           color: "#333 !important",
                         },

@@ -99,7 +99,7 @@ export const CardLocation = ({
                   sx={{
                     mixBlendMode: "screen",
 
-                    "img, picture": {
+                    "& img, & picture": {
                       filter: " grayscale(1)",
                     },
                   }}
@@ -114,7 +114,7 @@ export const CardLocation = ({
                     objectFit="cover"
                     cropPosition={location?.heroImage?.cropPosition}
                     imgCssProps={{
-                      borderTopRightRadius: "var(--chakra-radii-lg)",
+                      borderTopRightRadius: "lg",
                     }}
                   />
                 </Box>
@@ -149,7 +149,7 @@ export const CardLocation = ({
           <chakra.h2
             mb="0.3em !important"
             sx={{
-              a: {
+              "& a": {
                 _hover: {
                   color: "#333 !important",
                 },
@@ -164,7 +164,9 @@ export const CardLocation = ({
               textStyle="headline"
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
-              className={isMobile ? "clampTwoLines" : "clampThreeLines"}
+              className={`linkOverlay ${
+                isMobile ? "clampTwoLines" : "clampThreeLines"
+              }`}
             >
               <MultiLangValue json={location.title} />
             </LinkOverlay>

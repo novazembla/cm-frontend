@@ -75,6 +75,7 @@ The rules are in runbook §10. In addition:
 - **Embedding on loopback:** Chrome refuses to frame a loopback address from `about:blank` or another loopback origin (local-network-access check). Tests of the embed code use a same-origin host page; the page's own headers prove it may be framed elsewhere.
 - **The gate worktree** links `node_modules` to this repo's: an install changes both. Its test reports hold the worktree's absolute paths, so run `check-bugs` on them inside the gate worktree. Before `git worktree remove`, delete the `node_modules` link on its own. It has no `.env.local`, and `next.config.js` parses `NEXT_PUBLIC_API_URL` at load, so `next lint` fails there: run the gate and `test:visual` in it with `NEXT_PUBLIC_API_URL=http://127.0.0.1:4599` on the command line (the page tests set their own).
 - **Monorepo checkout for e2e:** `../cm-monorepo` may be on another branch; pass `--monorepo` a checkout of `staging` to `test:e2e` and `test:coverage:e2e`, never `--allow-commit` without the owner.
+- **Screenshot differences are wiped by the next Playwright run:** every `test:browser` or `test:visual` run clears `test-results/browser/playwright-artifacts-*`. Build the review page (`npm run visual:review`) right after `test:visual` and before any other page-test run.
 - **zsh** does not split `$VAR` into words: name paths explicitly in `git add` and `rm`.
 
 ## 7. Briefs

@@ -14,7 +14,6 @@ import {
   useMenuButtonContext,
   useQuickSearchContext,
 } from "~/provider";
-import { chakraToBreakpointArray } from "~/theme";
 import { Logo } from "./Logo";
 
 export const Header = (/* props */) => {
@@ -46,11 +45,11 @@ export const Header = (/* props */) => {
   return (
     <Box
       m="0"
-      px={chakraToBreakpointArray({
+      px={{
         base: "20px",
         md: "45px",
         "2xl": "0px",
-      })}
+      }}
       position="fixed"
       w="100%"
       top="0"
@@ -110,7 +109,7 @@ export const Header = (/* props */) => {
                 "2xl": "0",
               }}
               sx={{
-                a: {
+                "& a": {
                   textTransform: "uppercase",
                   marginTop: "0.4em",
                   marginLeft: {

@@ -5,17 +5,16 @@ import React, {
   MouseEvent,
   useRef,
   useEffect,
+  useState,
 } from "react";
 import { useFormContext } from "react-hook-form";
 
 import {
   FormControl,
   FormLabel,
+  Box,
   Input,
-  InputGroup,
-  InputRightElement,
   IconButton,
-  useBoolean,
   VisuallyHidden,
 } from "@chakra-ui/react";
 
@@ -62,7 +61,7 @@ export const FieldInput = ({
   type: string;
 }) => {
   const fieldRef = useRef<HTMLInputElement | null>(null);
-  const [revealFlag, setRevealFlag] = useBoolean();
+  const [revealFlag, setRevealFlag] = useState(false);
   const { t } = useTranslation();
 
   const {
@@ -114,7 +113,7 @@ export const FieldInput = ({
   const visibilityClickEvent: MouseEventHandler<HTMLButtonElement> = (
     event: MouseEvent
   ) => {
-    setRevealFlag.toggle();
+    setRevealFlag((flag) => !flag);
     fieldRef?.current?.focus();
   };
 
@@ -132,6 +131,8 @@ export const FieldInput = ({
         onChangeHandler(event);
       }}
       {...fieldProps}
+      // room for the button of the password field
+      pe={type === "password" ? "2.5rem" : undefined}
       ref={(e: HTMLInputElement) => {
         ref(e);
         fieldRef.current = e; // you can still assign to ref
@@ -164,9 +165,20 @@ export const FieldInput = ({
 
   if (type === "password") {
     input = (
-      <InputGroup size="md">
+      <Box w="100%" display="flex" position="relative" isolation="isolate">
         {input}
-        <InputRightElement width="2.5rem">
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          position="absolute"
+          top="0"
+          right="0"
+          zIndex={2}
+          w="2.5rem"
+          h="2.5rem"
+          fontSize="md"
+        >
           <IconButton
             border="1px"
             borderColor="gray.300"
@@ -186,15 +198,15 @@ export const FieldInput = ({
             minW="1.75rem"
             icon={revealFlag ? <HiOutlineEyeOff /> : <HiOutlineEye />}
           />
-        </InputRightElement>
-      </InputGroup>
+        </Box>
+      </Box>
     );
   }
 
   return (
     <FormControl
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
+      isInvalid={!!flattenedErrors[name]?.message}
       {...{ isRequired, isDisabled }}
     >
       {settings?.hideLabel ? (

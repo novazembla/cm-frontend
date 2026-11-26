@@ -103,7 +103,7 @@ export const SuggestEventDates = () => {
                 display={{ base: "flex", md: "table-row" }}
                 flexWrap="wrap"
                 borderBottom={{
-                  base: "var(--chakra-borders-1px)",
+                  base: "1px solid",
                   md: "none",
                 }}
                 borderColor="cm.accentDark"
@@ -133,7 +133,7 @@ export const SuggestEventDates = () => {
                   paddingBottom={{ base: "0", md: "4" }}
                   borderBottom={{
                     base: "none",
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   <VisuallyHidden display={{ base: "none", md: "block" }}>
@@ -186,7 +186,7 @@ export const SuggestEventDates = () => {
                   w={{ base: "30%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
@@ -268,7 +268,7 @@ export const SuggestEventDates = () => {
                   w={{ base: "30%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   {/* eslint-disable-next-line jsx-a11y/label-has-for */}
@@ -345,7 +345,7 @@ export const SuggestEventDates = () => {
                   w={{ base: "40%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   <VisuallyHidden display={{ base: "none", md: "block" }}>

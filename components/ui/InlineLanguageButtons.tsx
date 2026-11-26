@@ -13,7 +13,7 @@ export const InlineLanguageButtons = () => {
   const router = useRouter();
 
   return (
-    <HStack spacing="2">
+    <HStack gap="2">
       {config.activeLanguages &&
         config.activeLanguages
           .reduce((acc: any, lang: any) => {

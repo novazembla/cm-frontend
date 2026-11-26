@@ -185,7 +185,7 @@ export const Map = ({ layout }: { layout: string }) => {
         <Flex
           direction="column"
           sx={{
-            div: {
+            "& div": {
               _last: {
                 mb: 0,
               },
@@ -390,11 +390,9 @@ export const Map = ({ layout }: { layout: string }) => {
                 paddingInlineEnd="0"
                 w={buttonDiameter}
                 h={buttonDiameter}
-                bg="transparent"
-                sx={
-                  geolocationActive
-                    ? { shadow: "0 0px 3px 1px #E42B20", bg: "white" }
-                    : {}
+                bg={geolocationActive ? "white" : "transparent"}
+                shadow={
+                  geolocationActive ? "0 0px 3px 1px #E42B20" : undefined
                 }
                 onClick={geolocationToggle}
               />

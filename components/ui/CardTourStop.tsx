@@ -88,7 +88,7 @@ export const CardTourStop = ({
                   sx={{
                     mixBlendMode: "screen",
 
-                    "img, picture": {
+                    "& img, & picture": {
                       filter: " grayscale(1)",
                     },
                   }}
@@ -103,7 +103,7 @@ export const CardTourStop = ({
                     objectFit="cover"
                     cropPosition={image?.cropPosition}
                     imgCssProps={{
-                      borderTopRightRadius: "var(--chakra-radii-lg)",
+                      borderTopRightRadius: "lg",
                     }}
                   />
                 </Box>
@@ -162,7 +162,7 @@ export const CardTourStop = ({
           <chakra.h2
             mb="0.3em !important"
             sx={{
-              a: {
+              "& a": {
                 _hover: {
                   color: "#333 !important",
                 },
@@ -177,7 +177,9 @@ export const CardTourStop = ({
               textStyle="headline"
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
-              className={isMobile ? "clampTwoLines" : "clampThreeLines"}
+              className={`linkOverlay ${
+                isMobile ? "clampTwoLines" : "clampThreeLines"
+              }`}
             >
               <MultiLangValue json={tourStop.title} />
             </LinkOverlay>

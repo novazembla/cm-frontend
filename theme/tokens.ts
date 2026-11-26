@@ -2,7 +2,7 @@
 
 export type BreakpointKey = "base" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type Responsive = Partial<Record<BreakpointKey, string>>;
-export type StyleTokens = Record<string, string | Responsive>;
+export type StyleTokens = { [property: string]: string | Responsive | StyleTokens };
 
 export const breakpoints: Record<Exclude<BreakpointKey, "base">, string> = {
   // 16px default font size * ...em
@@ -94,22 +94,29 @@ export const layerStyles = {
     },
   },
   lightGray: {
-    bg: "var(--chakra-colors-blur-gray)",
+    bg: "blur.gray",
   },
   white: {
-    bg: "var(--chakra-colors-blur-white)",
+    bg: "blur.white",
   },
+  // Firefox (the only engine that knows -moz-appearance) gets the nearly opaque colours
   blurredLightGray: {
-    bg: "var(--chakra-colors-blur-blurredGray)",
+    bg: "blur.blurredGray",
     backdropFilter: "blur(20px)",
     backgroundBlendMode: "lighten",
     backgroundAttachment: "fixed",
+    "@supports (-moz-appearance: none)": {
+      bg: "blur.gray",
+    },
   },
   blurredWhite: {
-    bg: "var(--chakra-colors-blur-blurredWhite)",
+    bg: "blur.blurredWhite",
     backdropFilter: "blur(20px)",
     backgroundBlendMode: "lighten",
     backgroundAttachment: "fixed",
+    "@supports (-moz-appearance: none)": {
+      bg: "blur.white",
+    },
   },
   pageContainerWhite: {
     bg: "white",

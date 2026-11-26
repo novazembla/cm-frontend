@@ -709,7 +709,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                     </AccordionItem>
                     <AccordionItem
                       sx={{
-                        "> div": {
+                        "& > div": {
                         "overflow": isKeywordOpened ? "visible !important" : undefined
                       }
                      }}
