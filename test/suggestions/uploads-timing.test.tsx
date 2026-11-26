@@ -49,7 +49,7 @@ const dropzoneInput = () => document.getElementById("heroImage_dropzone") as HTM
 const openUploader = () => fireEvent.click(screen.getByLabelText(T.rights));
 const choose = async (file: File) => {
   await act(async () => {
-    fireEvent.change(dropzoneInput(), { target: { files: [file] } });
+    fireEvent.input(dropzoneInput(), { target: { files: [file] } });
   });
 };
 const GOOD = () => fileOfSize("pic.jpg", 500 * 1024);
@@ -103,6 +103,19 @@ describe("image upload over time", () => {
     await advance(200);
     expect(screen.queryByText(T.tooLarge)).toBeNull();
     expect(screen.getByText(T.prompt)).toBeTruthy();
+  });
+
+  it("the same refused file chosen again after the message has gone is refused again with the message", async () => {
+    await renderApp({ Component: LocationForm, locale: "de" });
+    openUploader();
+    const big = fileOfSize("big.jpg", 4 * 1024 * 1024);
+    await choose(big);
+    await vi.waitFor(() => expect(screen.getByText(T.tooLarge)).toBeTruthy());
+    await advance(2100);
+    expect(screen.queryByText(T.tooLarge)).toBeNull();
+
+    await choose(big);
+    await vi.waitFor(() => expect(screen.getByText(T.tooLarge)).toBeTruthy());
   });
 
   it("asks for the status of the uploaded image every five seconds until it is ready, then no more", async () => {

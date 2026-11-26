@@ -1,12 +1,12 @@
 import React, { useState, useMemo, ChangeEventHandler, useEffect } from "react";
 import axios from "axios";
-import { useDropzone } from "react-dropzone";
 import {
   Box,
   Flex,
   chakra,
   Text,
   Field,
+  useFileUpload,
 } from "@chakra-ui/react";
 import { FieldLabel } from "./FieldLabel";
 import { IconButton } from "~/components/ui/IconButton";
@@ -34,6 +34,31 @@ const humanFileSize = (
   return `${(size / Math.pow(1024, i)).toFixed(decimalPlaces)} ${
     ["B", "KB", "MB", "GB", "TB"][i]
   }`;
+};
+
+// The upload is ours: the file never stays in the picker, so the same file can be chosen again.
+const NO_FILES: File[] = [];
+
+// What a drag carries is only known by its type while it is dragged: one file whose type fits the accept list is
+// welcome, anything else is not (a file without a type cannot be judged by its extension yet).
+const verdictOf = (
+  dataTransfer: DataTransfer | null,
+  accept: string
+): "accept" | "reject" => {
+  const files = Array.from(dataTransfer?.items ?? []).filter(
+    (item) => item.kind === "file"
+  );
+  if (files.length !== 1 || !files[0].type) return "reject";
+  const type = files[0].type;
+  const fits = accept
+    .split(",")
+    .map((pattern) => pattern.trim())
+    .some((pattern) =>
+      pattern.endsWith("/*")
+        ? type.startsWith(pattern.slice(0, -1))
+        : pattern === type
+    );
+  return fits ? "accept" : "reject";
 };
 
 const baseStyle = {
@@ -158,104 +183,113 @@ export const FieldImageUploader = ({
     clearErrors,
   } = useFormContext();
 
-  const {
-    getRootProps,
-    getInputProps,
-    isDragActive,
-    isDragAccept,
-    isDragReject,
-  } = useDropzone({
-    maxSize: settings?.maxFileSize ?? 1024 * 1024 * 2,
-    minSize: settings?.minFileSize ?? undefined,
-    disabled: isDisabled,
-    multiple: false,
-    accept: settings?.accept ?? "image/*",
-    onDropRejected: async (files) => {
-      const file = files.shift();
+  const accept = settings?.accept ?? "image/*";
+  const [dragVerdict, setDragVerdict] = useState<"accept" | "reject">();
 
-      if (!file || file.errors.length === 0) return;
+  const uploadFile = async (file: File) => {
+    try {
+      setIsUploading(true);
+      setIsUploadError(false);
 
-      setShowFileDropError(true);
-      setFileDropError(file.errors[0].code);
-    },
-    onDropAccepted: async (files) => {
-      try {
-        setIsUploading(true);
-        setIsUploadError(false);
+      const formData = new FormData();
+      formData.append("image", file);
 
-        const formData = new FormData();
-        formData.append("image", files[0]);
+      const cancelToken = createNewCancelToken();
 
-        const cancelToken = createNewCancelToken();
+      if (setActiveUploadCounter)
+        setActiveUploadCounter((state: number) => state + 1);
 
-        if (setActiveUploadCounter)
-          setActiveUploadCounter((state: number) => state + 1);
-
-        await axios
-          .request({
-            method: "post",
-            url: `${config.apiUrl}/${route}`,
-            cancelToken,
-            withCredentials: true,
-            data: formData,
-            onUploadProgress: (ev) => {
-              if (getCancelToken()) {
-                setProgressInfo({
-                  loaded: ev.loaded ?? 0,
-                  total: ev.total ?? 0,
-                  percent: ev.total
-                    ? Math.round((ev.loaded ?? 0 / ev.total) * 100)
-                    : 0,
-                });
-              }
-            },
-          })
-          .then(({ data }: { data: any }) => {
+      await axios
+        .request({
+          method: "post",
+          url: `${config.apiUrl}/${route}`,
+          cancelToken,
+          withCredentials: true,
+          data: formData,
+          onUploadProgress: (ev) => {
             if (getCancelToken()) {
-              setIsUploading(false);
-              setImageIsDeleted(false);
-
-              if (setActiveUploadCounter)
-                setActiveUploadCounter((state: number) => state - 1);
-
-              if (data?.id) {
-                clearErrors(name);
-                setUploadedImgId(data?.id ?? undefined);
-                setValue(name, data?.id, {
-                  shouldDirty: shouldSetFormDirtyOnUpload,
-                });
-                if (typeof onUpload === "function")
-                  onUpload.call(this, data?.id);
-              }
+              setProgressInfo({
+                loaded: ev.loaded ?? 0,
+                total: ev.total ?? 0,
+                percent: ev.total
+                  ? Math.round((ev.loaded ?? 0 / ev.total) * 100)
+                  : 0,
+              });
             }
-          })
-          .catch((error) => {
+          },
+        })
+        .then(({ data }: { data: any }) => {
+          if (getCancelToken()) {
+            setIsUploading(false);
+            setImageIsDeleted(false);
+
             if (setActiveUploadCounter)
               setActiveUploadCounter((state: number) => state - 1);
 
-            if (isCancel(error)) return;
-
-            if (getCancelToken()) {
-              setIsUploading(false);
-              setProgressInfo(initialProgressInfo);
-              setIsUploadError(true);
+            if (data?.id) {
+              clearErrors(name);
+              setUploadedImgId(data?.id ?? undefined);
+              setValue(name, data?.id, {
+                shouldDirty: shouldSetFormDirtyOnUpload,
+              });
+              if (typeof onUpload === "function")
+                onUpload.call(this, data?.id);
             }
-          });
-      } catch (err) {
-        console.error(err);
-      }
+          }
+        })
+        .catch((error) => {
+          if (setActiveUploadCounter)
+            setActiveUploadCounter((state: number) => state - 1);
+
+          if (isCancel(error)) return;
+
+          if (getCancelToken()) {
+            setIsUploading(false);
+            setProgressInfo(initialProgressInfo);
+            setIsUploadError(true);
+          }
+        });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const fileUpload = useFileUpload({
+    ids: { hiddenInput: `${name}_dropzone` },
+    name: `${name}_dropzone`,
+    accept,
+    maxFiles: 1,
+    acceptedFiles: NO_FILES,
+    required: false,
+    disabled: isDisabled,
+    maxFileSize: settings?.maxFileSize ?? 1024 * 1024 * 2,
+    minFileSize: settings?.minFileSize ?? 0,
+    onFileAccept: ({ files }) => {
+      uploadFile(files[0]);
+    },
+    onFileReject: ({ files }) => {
+      const [refused] = files;
+
+      if (!refused || refused.errors.length === 0) return;
+
+      setShowFileDropError(true);
+      setFileDropError(refused.errors[0]);
+      // the same file refused again has to report again
+      queueMicrotask(() => fileUpload.clearRejectedFiles());
     },
   });
+  const dragAccept = fileUpload.dragging && dragVerdict === "accept";
+  const dragReject = fileUpload.dragging && dragVerdict === "reject";
+  const dropzoneProps = fileUpload.getDropzoneProps();
 
   const style = useMemo(
     () => ({
       ...baseStyle,
-      ...(isDragActive ? { activeStyle } : {}),
-      ...(isDragAccept ? acceptStyle : {}),
-      ...(isDragAccept ? acceptStyle : {}),
-      ...(isDragReject || showFileDropError ? rejectStyle : {}),
+      ...(fileUpload.dragging ? { activeStyle } : {}),
+      ...(dragAccept ? acceptStyle : {}),
+      ...(dragReject || showFileDropError ? rejectStyle : {}),
     }),
-    [isDragActive, isDragReject, isDragAccept, showFileDropError]
+    [fileUpload.dragging, dragReject, dragAccept, showFileDropError]
   );
 
   let currentImage: any =
@@ -313,19 +347,19 @@ export const FieldImageUploader = ({
   let fileDropErrorMessage = "";
 
   switch (fileDropError) {
-    case "file-too-large":
+    case "FILE_TOO_LARGE":
       fileDropErrorMessage = t(
         "imageuploader.droperror.toolarge",
         "Chosen file is too large"
       );
       break;
-    case "file-too-small":
+    case "FILE_TOO_SMALL":
       fileDropErrorMessage = t(
         "imageuploader.droperror.toosmall",
         "Chosen file is too small"
       );
       break;
-    case "file-invalid-type":
+    case "FILE_INVALID_TYPE":
       fileDropErrorMessage = t(
         "imageuploader.droperror.invalidtype",
         "Type of chosen file is not accepted"
@@ -335,15 +369,30 @@ export const FieldImageUploader = ({
 
   const flattenedErrors = flattenErrors(errors);
 
+  const showIdle = !isUploading || progressInfo.total < 0.01;
+  const showProgress = isUploading && progressInfo.total > 0.01;
+  const promptId = `${id}_prompt`;
+  const sizeInfoId = `${id}_sizeinfo`;
+  const dropErrorId = `${id}_droperror`;
+  // the zone is named by the label only, so what it says and shows is its description
+  const describedBy =
+    [
+      showIdle && showFileDropError ? dropErrorId : undefined,
+      showIdle && !showFileDropError ? promptId : undefined,
+      showIdle && fileSizeInfo ? sizeInfoId : undefined,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
   return (
     <>
       <Field.Root
         id={id}
-        invalid={!!(flattenedErrors[name]?.message || isDragReject)}
+        invalid={!!(flattenedErrors[name]?.message || dragReject)}
         required={isRequired}
         disabled={isDisabled}
       >
-        <FieldLabel htmlFor={`${id}_dropzone`} mb="0.5">
+        <FieldLabel id={`${id}_label`} htmlFor={`${id}_dropzone`} mb="0.5">
           {label}
         </FieldLabel>
 
@@ -365,35 +414,47 @@ export const FieldImageUploader = ({
 
         {!showImage && (
           <>
-            <input
-              name={`${name}_dropzone`}
-              id={`${name}_dropzone`}
-              {...getInputProps()}
-            />
+            <input {...fileUpload.getHiddenInputProps()} />
 
             <Box
+              {...fileUpload.getRootProps()}
               position="relative"
               pb={`${settings?.aspectRatioPB ?? 66.66}%`}
               h="0"
               w="100%"
             >
               <Flex
-                {...getRootProps({ className: "dropzone" })}
+                {...dropzoneProps}
+                className="dropzone"
+                // the zone is a button named by the label of its field, not by the machine's own "dropzone"
+                aria-label={undefined}
+                aria-labelledby={`${id}_label`}
+                aria-describedby={describedBy}
+                onKeyDown={(event) => {
+                  dropzoneProps.onKeyDown?.(event);
+                  // the picker opens on Space and Enter; the page must not scroll with it
+                  if (event.key === " " || event.key === "Enter")
+                    event.preventDefault();
+                }}
+                onDragOver={(event) => {
+                  dropzoneProps.onDragOver?.(event);
+                  setDragVerdict(verdictOf(event.dataTransfer, accept));
+                }}
                 justifyContent="center"
                 textAlign="center"
                 alignItems="center"
                 flexDirection="column"
                 css={style}
               >
-                {(!isUploading || progressInfo.total < 0.01) && (
+                {showIdle && (
                   <>
                     {showFileDropError && (
-                      <Text color="white" fontWeight="bold">
+                      <Text id={dropErrorId} color="white" fontWeight="bold">
                         {fileDropErrorMessage}
                       </Text>
                     )}
                     {!showFileDropError && (
-                      <Text w="90%">
+                      <Text id={promptId} w="90%">
                         {t(
                           "imageuploader.pleasedroporclick",
                           "Drag & drop an image here, or click to select one"
@@ -401,11 +462,15 @@ export const FieldImageUploader = ({
                       </Text>
                     )}
 
-                    {fileSizeInfo && <Text fontSize="sm">{fileSizeInfo}</Text>}
+                    {fileSizeInfo && (
+                      <Text id={sizeInfoId} fontSize="sm">
+                        {fileSizeInfo}
+                      </Text>
+                    )}
                   </>
                 )}
 
-                {isUploading && progressInfo.total > 0.01 && (
+                {showProgress && (
                   <>
                     <chakra.span fontSize="md">
                       {t("imageuploader.uploading", "Uploading")}
@@ -417,42 +482,43 @@ export const FieldImageUploader = ({
                         %
                       </chakra.span>
                     </chakra.span>
-
-                    <IconButton
-                      position="absolute"
-                      top="3"
-                      right="3"
-                      fontSize="2xl"
-                      width="40px"
-                      height="40px"
-                      icon={<SVG type="cross" wrapped width={60} height={60} fill />}
-                      color="cm.accentLight"
-                      bg="transparent"
-                      borderColor="transparent"
-                      _hover={{
-                        color: "cm.accentDark",
-                      }}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        event.stopPropagation();
-                        const canceler = getCanceler();
-                        if (typeof canceler === "function") canceler();
-                        setIsUploading(false);
-                      }}
-                      aria-label={t(
-                        "imageuploader.cancelupload",
-                        "Cancel upload"
-                      )}
-                      title={t("imageuploader.cancelupload", "Cancel upload")}
-                      className="svgHover tabbedFocus"
-                      _focus={{
-                        bg: "transparent",
-                        boxShadow: "none",
-                      }}
-                    />
                   </>
                 )}
               </Flex>
+              {showProgress && (
+                <IconButton
+                  position="absolute"
+                  top="calc({spacing.3} + 1px)"
+                  right="calc({spacing.3} + 1px)"
+                  fontSize="2xl"
+                  width="40px"
+                  height="40px"
+                  icon={<SVG type="cross" wrapped width={60} height={60} fill />}
+                  color="cm.accentLight"
+                  bg="transparent"
+                  borderColor="transparent"
+                  _hover={{
+                    color: "cm.accentDark",
+                  }}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const canceler = getCanceler();
+                    if (typeof canceler === "function") canceler();
+                    setIsUploading(false);
+                  }}
+                  aria-label={t(
+                    "imageuploader.cancelupload",
+                    "Cancel upload"
+                  )}
+                  title={t("imageuploader.cancelupload", "Cancel upload")}
+                  className="svgHover tabbedFocus"
+                  _focus={{
+                    bg: "transparent",
+                    boxShadow: "none",
+                  }}
+                />
+              )}
             </Box>
           </>
         )}

@@ -63,6 +63,17 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/suggestions/uploads.test.tsx › submit while an upload is running [BUG] FE-605 does not send the event suggestion while an image upload is running`
 - **Also:** FE-604
 
+### FE-2401 Two dropped files turn the upload zone red with no text
+- **Severity:** low
+- **Class:** FORM-UI
+- **Module:** suggestions
+- **What the code does:** dropping two files at once is refused as "too many files", and the zone turns red for two seconds. That refusal has no text, so the visitor sees an empty red zone and does not learn why.
+- **What it should do:** show a short message in both languages that only one image can be chosen, as for a file that is too large.
+- **Where:** `components/forms/FieldImageUploader.tsx › FieldImageUploader`
+- **Proven by:**
+  - `test/suggestions/uploads.test.tsx › image upload (de) [BUG] FE-2401 two dropped files are refused with a message, not with a silent red zone`
+  - `test/suggestions/uploads.test.tsx › image upload (en) [BUG] FE-2401 two dropped files are refused with a message, not with a silent red zone`
+
 ## Event form
 
 ### FE-606 The event type terms are dropped when the settings have no institution taxonomy

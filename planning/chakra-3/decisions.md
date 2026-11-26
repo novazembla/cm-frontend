@@ -211,3 +211,16 @@
 - **When:** WP8.
 - **Who:** orchestrator (2026-11-26), provisional.
 - **Undo:** revert the WP8 commit.
+
+### D22 WP9 details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover)
+- **What:**
+  - the loading bar keeps its DOM and ARIA (no `progressbar` role: a feature idea, not a bug);
+  - the global Sass rules move into the Chakra system ahead of the reset, the font faces into `styles/fonts.css`; `sass` leaves the dependencies;
+  - the upload zone is a `button` named by its field's label (it was a nameless tab stop; fixed red→green under D9 and listed in the handover as a role change);
+  - FE-2401 (two dropped files give a red zone with no text) is recorded, not fixed: the fix needs new texts in both languages;
+  - three commits, one per piece.
+- **Why:** design note WP9 and its answers.
+- **When:** WP9.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP9 commits.

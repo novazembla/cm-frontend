@@ -110,7 +110,7 @@ const dropzoneInput = () =>
 
 const choose = async (file: File) => {
   await act(async () => {
-    fireEvent.change(dropzoneInput(), { target: { files: [file] } });
+    fireEvent.input(dropzoneInput(), { target: { files: [file] } });
   });
 };
 
@@ -138,6 +138,80 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
 
     await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it("dragging a file that is not an image over the zone marks the field invalid; an image does not", async () => {
+    await renderApp({ Component: LocationForm, locale });
+    openUploader(locale);
+    const zone = document.querySelector(".dropzone") as HTMLElement;
+    const field = dropzoneInput().closest("[data-scope='field'][data-part='root']") ?? document.getElementById("heroImage")!;
+    const dragOver = async (type: string) => {
+      const dataTransfer = { types: ["Files"], items: [{ kind: "file", type }], files: [] };
+      await act(async () => {
+        fireEvent.dragEnter(zone, { dataTransfer });
+        fireEvent.dragOver(zone, { dataTransfer });
+      });
+    };
+
+    await dragOver("image/png");
+    expect(field.hasAttribute("data-invalid")).toBe(false);
+    await act(async () => {
+      fireEvent.dragLeave(zone, { dataTransfer: { types: ["Files"], items: [], files: [] } });
+    });
+    await dragOver("application/pdf");
+    expect(field.hasAttribute("data-invalid")).toBe(true);
+  });
+
+  it("the upload zone is a button named by the label of the field", async () => {
+    await renderApp({ Component: LocationForm, locale });
+    openUploader(locale);
+    const name = locale === "de" ? /^Bild/ : /^Image/;
+    const zone = screen.getByRole("button", { name });
+    expect(zone.classList.contains("dropzone")).toBe(true);
+  });
+
+  it("Space on the upload zone does not scroll the page", async () => {
+    await renderApp({ Component: LocationForm, locale });
+    openUploader(locale);
+    const zone = screen.getByRole("button", { name: locale === "de" ? /^Bild/ : /^Image/ });
+    const space = fireEvent.keyDown(zone, { key: " ", code: "Space" });
+    expect(space).toBe(false);
+    const enter = fireEvent.keyDown(zone, { key: "Enter", code: "Enter" });
+    expect(enter).toBe(false);
+  });
+
+  it("the upload zone is described by its prompt", async () => {
+    await renderApp({ Component: LocationForm, locale });
+    openUploader(locale);
+    const zone = screen.getByRole("button", { name: locale === "de" ? /^Bild/ : /^Image/ });
+    const ids = (zone.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+    const description = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    expect(description).toContain(T.prompt);
+  });
+
+  it("[BUG] FE-2401 two dropped files are refused with a message, not with a silent red zone", async () => {
+    await renderApp({ Component: LocationForm, locale });
+    openUploader(locale);
+    const zone = document.querySelector(".dropzone") as HTMLElement;
+    const files = [GOOD(), fileOfSize("pic2.jpg", 500 * 1024)];
+    const items = files.map((f) => ({
+      kind: "file",
+      type: f.type,
+      getAsFile: () => f,
+      webkitGetAsEntry: () => ({ isFile: true, isDirectory: false }),
+    }));
+    const dataTransfer = { types: ["Files"], files, items };
+    await act(async () => {
+      fireEvent.dragEnter(zone, { dataTransfer });
+      fireEvent.dragOver(zone, { dataTransfer });
+      fireEvent.drop(zone, { dataTransfer });
+    });
+
+    expect(request).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText(T.prompt)).toBeNull());
+    const lines = Array.from(zone.querySelectorAll("p"));
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.map((p) => p.textContent?.trim())).not.toContain("");
   });
 
   it("posts the chosen file to the suggestion image route with credentials", async () => {
