@@ -39,8 +39,6 @@
     "@babel/plugin-syntax-import-assertions": "^7.17.12",
     "@chakra-ui/react": "3.38.0",
     "@emotion/react": "11.14.0",
-    "@floating-ui/react": "^0.26.2",
-    "@h6s/calendar": "2.0.2",
     "@hookform/resolvers": "^2.8.2",
     "@svgr/webpack": "^6.2.0",
     "axios": "^1.12.2",

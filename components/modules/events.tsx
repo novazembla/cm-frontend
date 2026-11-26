@@ -132,7 +132,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
   const [extendedValidationSchema, setExtendedValidationSchema] =
     useState(EventsFilterSchema);
-  const [customDate, setCustomDate] = useState<Date | null>(new Date());
+  const [customDate, setCustomDate] = useState<Date | null>(null);
 
   const settings = useSettingsContext();
 
@@ -695,15 +695,10 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                           {getValues("eventDateRange") === "ownDate" && (
                             <Box mt="1em" mb="1em">
                               <Calendar
-                                defaultDate={customDate}
-                                onDateSelect={(value) => {
-                                  setValue(
-                                    "customDate",
-                                    new Date(value.setHours(0, 0, 0, 0))
-                                  );
-                                  setCustomDate(
-                                    new Date(value.setHours(0, 0, 0, 0))
-                                  );
+                                value={customDate}
+                                onDateSelect={(day) => {
+                                  setValue("customDate", day);
+                                  setCustomDate(day);
                                 }}
                               />
                             </Box>

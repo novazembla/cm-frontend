@@ -16,6 +16,9 @@ The site supports German and English only. German is the default and has no URL 
 **A missing text falls back to a language that has it**
 A text that is empty in the page language shows the default language's text; when that is empty too, the first other language that has one. Only when no language has a text does the site show nothing (or its "translation not found" note). Where a missing-translation note is requested, it comes before the fallback text.
 
+**Dates are written in the page language**
+A date shown as text follows the page language: German pages use the German form (28.3.2030), English pages the British form (28/03/2030), never the American order.
+
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 
@@ -31,6 +34,9 @@ The map canvas is hidden from screen readers (`aria-hidden`). Every map point is
 
 **Tracking needs consent**
 The analytics script (umami) is loaded only after the visitor has allowed tracking; the choice is stored in the cookie `cm-allow-tracking`.
+
+**The calendar follows the ARIA grid pattern**
+The calendar of the date filter and the one of the suggestion form are a grid of days: one stop in the Tab order, the arrow keys, Home, End, Page Up and Page Down move between days, and the days before today are marked as disabled.
 
 ## Suggestion forms
 

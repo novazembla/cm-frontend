@@ -13,7 +13,7 @@ test.describe("calendar of the own date (a browser: the drawn width, a click on 
     await expect(page.getByText(TEXT.month.march, { exact: true })).toBeVisible();
 
     // the calendar lies inside the viewport, and nothing scrolls sideways
-    const box = (await page.getByRole("table").boundingBox())!;
+    const box = (await page.getByRole("grid").boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

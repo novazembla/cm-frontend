@@ -35,6 +35,14 @@ if (typeof window !== "undefined") {
   define(window, "scrollTo", noop);
   define(Element.prototype, "scrollIntoView", noop);
   define(Element.prototype, "scrollTo", noop);
+  // the date picker's dismiss layer builds selectors from element ids; jsdom has no CSS.escape. This one escapes what a
+  // selector cannot hold as it is (the ids in use are letters, digits, colons and dashes).
+  if (typeof (globalThis as { CSS?: { escape?: unknown } }).CSS?.escape !== "function") {
+    const escape = (value: unknown) => String(value).replace(/[^\w-]/g, (char) => `\\${char}`);
+    const css = (globalThis as { CSS?: object }).CSS ?? {};
+    Object.defineProperty(css, "escape", { value: escape, writable: true, configurable: true });
+    Object.defineProperty(globalThis, "CSS", { value: css, writable: true, configurable: true });
+  }
 }
 
 // No network in tests: a request the app makes fails the test loudly instead of

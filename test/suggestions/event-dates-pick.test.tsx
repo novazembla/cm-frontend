@@ -20,7 +20,7 @@ const day30 = () => screen.getByRole("button", { name: /^Tag auswählen .*\b30\b
 const pickThe30th = async () => {
   fireEvent.click(dateInput());
   await screen.findByRole("button", { name: /^Tag auswählen .*\b30\b/ });
-  // the popover draws its calendar anew once it has its id: take the button that stays
+  // the picker moves the focus into its calendar a moment after it has opened
   await act(async () => {});
   fireEvent.click(day30());
 };
@@ -56,7 +56,7 @@ describe("event dates: the calendar", () => {
     expect(lastData().dates.create[0].date).toEqual(new Date("2030-03-29T23:00:00Z"));
   });
 
-  it("[BUG] FE-1201 after another day is picked, the begin and end are on that day", async () => {
+  it("after another day is picked, the begin and end are on that day", async () => {
     await renderApp({ Component: Form, locale: "de" });
     await pickThe30th();
     await waitFor(() => expect(dateInput().value).toBe("30.3.2030"));

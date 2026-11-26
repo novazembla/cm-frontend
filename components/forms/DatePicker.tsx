@@ -1,106 +1,70 @@
-import { Box, Input } from "@chakra-ui/react";
-import {
-  autoUpdate,
-  flip,
-  FloatingFocusManager,
-  offset,
-  shift,
-  useDismiss,
-  useFloating,
-  useClick,
-  useId,
-  useInteractions,
-  useRole,
-} from "@floating-ui/react";
-import { useRef, useState } from "react";
-import { Calendar } from "./Calendar";
+import { DatePicker as Picker, Input, useDatePickerContext } from "@chakra-ui/react";
+import { useTranslation } from "next-i18next";
+import { formatDayForField, toCalendarDay, toLocalMidnight } from "./calendarDay";
+import { CalendarMonth, useCalendarRootProps } from "./CalendarMonth";
 
-export const DatePicker = ({ name, value , onChange }: {
+// The read-only field that opens the calendar. The field itself is the trigger, so the focus returns to it when the
+// calendar closes.
+const Field = ({ value, language }: { value: Date | null; language: string }) => {
+  const picker = useDatePickerContext();
+  return (
+    <Picker.Control>
+      <Picker.Trigger asChild>
+        <Input
+          type="text"
+          readOnly
+          value={value ? formatDayForField(value, language) : ""}
+          css={{
+            _focus: {
+              borderColor: "cm.accentLight",
+            },
+          }}
+          onKeyDown={(event) => {
+            // a text field gets no click from Enter, which opens the calendar for the mouse
+            if (event.key === "Enter") {
+              event.preventDefault();
+              picker.setOpen(true);
+            }
+          }}
+        />
+      </Picker.Trigger>
+    </Picker.Control>
+  );
+};
+
+export const DatePicker = ({
+  name,
+  value,
+  onChange,
+}: {
   name: string;
-  value: Date | null,
-  onChange: any;
+  value: Date | null;
+  onChange: (day: Date) => void;
 }) => {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-
-  const [isOpen, setIsOpen] = useState(false);
-
-  const { refs, floatingStyles, context } = useFloating({
-    open: isOpen,
-    onOpenChange: setIsOpen,
-    middleware: [
-      offset(10),
-      flip({ fallbackAxisSideDirection: "end" }),
-      shift(),
-    ],
-    whileElementsMounted: autoUpdate,
-  });
-
-  const click = useClick(context);
-  const dismiss = useDismiss(context);
-  const role = useRole(context);
-
-  const { getReferenceProps, getFloatingProps } = useInteractions([
-    click,
-    dismiss,
-    role,
-  ]);
-
-  const headingId = useId();
+  const { i18n, t } = useTranslation();
+  const language = i18n?.language ?? "de";
+  const rootProps = useCalendarRootProps();
+  const dateLabel = t("module.events.forms.eventdates.table.column.date.label", "Date");
 
   return (
-    <>
-      <Input
-        readOnly
-        {...getReferenceProps()}
-        ref={(r: any) => {
-          inputRef.current = r;
-          refs.setReference(r);
-        }}
-        defaultValue={value?.toLocaleDateString("de")}
-        css={{
-          _focus: {
-            borderColor: "cm.accentLight"
-          }
-        }}
-      />
-
-      {isOpen && (
-        <FloatingFocusManager context={context} modal={true} returnFocus={true} closeOnFocusOut={true}>
-          <div
-            className="Popover"
-            ref={refs.setFloating}
-            style={{ ...floatingStyles, zIndex: 100 }}
-            aria-labelledby={headingId}
-            {...getFloatingProps()}
-          >
-            <Box
-              borderColor="cm.accentDark"
-              borderWidth="1px"
-              p="2"
-              backgroundColor="#fff"
-            >
-              <Calendar
-                defaultDate={value ?? null}
-                key={`${headingId}-calendar-${name}`}
-                onDateSelect={(date) => {
-                  if (inputRef.current) {
-                    if (date) {
-                      inputRef.current.value = date.toLocaleDateString("de");
-                    } else {
-                      inputRef.current.value = "";
-                    }
-
-                    onChange?.(date);
-
-                    inputRef.current.focus();
-                  }
-                  setIsOpen(false);
-                }}
-              />
-            </Box>
-          </div>
-        </FloatingFocusManager>
-      )}
-    </>
+    <Picker.Root
+      {...rootProps}
+      name={name}
+      lazyMount
+      unmountOnExit
+      positioning={{ placement: "bottom", gutter: 10, overflowPadding: 0 }}
+      value={value ? [toCalendarDay(value)] : []}
+      onValueChange={({ value: [day] }) => {
+        if (day) onChange(toLocalMidnight(day));
+      }}
+      translations={{ ...rootProps.translations, trigger: () => dateLabel, content: dateLabel }}
+    >
+      <Field value={value} language={language} />
+      <Picker.Positioner className="Popover">
+        <Picker.Content>
+          <CalendarMonth />
+        </Picker.Content>
+      </Picker.Positioner>
+    </Picker.Root>
   );
 };

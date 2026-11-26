@@ -29,4 +29,9 @@ describe("jsdom setup: stubs for Ark UI", () => {
   it("provides window.scrollTo", () => {
     expect(typeof window.scrollTo).toBe("function");
   });
+
+  it("provides CSS.escape, which escapes what a selector cannot hold", () => {
+    expect(CSS.escape("date-picker::r1:")).toBe("date-picker\\:\\:r1\\:");
+    expect(document.querySelector(`#${CSS.escape(":r1:")}`)).toBeNull();
+  });
 });

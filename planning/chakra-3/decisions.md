@@ -169,3 +169,17 @@
 - **When:** WP5.
 - **Who:** orchestrator (2026-11-26), provisional.
 - **Undo:** revert the WP5 commit.
+
+### D18 WP6 details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round, plus two rule sentences in `docs/rules/site.md` (the calendar follows the ARIA grid pattern, D2; dates on English pages are British, DD/MM/YYYY) committed with WP6
+- **What:**
+  - the date field is named by its column label ("Datum"/"Date"), as FE-1601 named the place field;
+  - Ark's extras are accepted: one Tab stop per calendar, a live region announcing the pick, a popover without a focus trap;
+  - a click on a next-month day turns the calendar to that month (library default);
+  - past days, including the previous month's days in the first row, are disabled day buttons (`aria-disabled`) instead of plain boxes; one assertion checks both 28s of the March 2030 grid;
+  - FE-609's expected value is "28/03/2030" (the test's old "3/28/2030" contradicted its own entry); the English form's screenshot shows the British date and awaits the owner's approval;
+  - no `min` (past days come from `isDateUnavailable`); the browser's time zone; a `CSS.escape` stub only where jsdom lacks it.
+- **Why:** design note WP6, its answers and its review; look and URL unchanged.
+- **When:** WP6.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP6 commit.

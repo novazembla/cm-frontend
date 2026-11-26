@@ -76,15 +76,6 @@ Rules: `docs/known-bugs/README.md`.
 
 ## Event dates
 
-### FE-607 A cloned date row shifts its times by one hour across the change to summer time
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** suggestions
-- **What the code does:** "Clone current line" adds 24 hours in milliseconds. A row cloned from 30 March 2030 (10:00 to 18:00) to 31 March, the day Berlin changes to summer time, gets 11:00 to 19:00 local.
-- **What it should do:** keep the wall-clock times: add one calendar day in Berlin time.
-- **Where:** `components/modules/suggest-event-dates.tsx › SuggestEventDates`
-- **Proven by:** `test/suggestions/event-form.test.tsx › event dates [BUG] FE-607 keeps the wall-clock times when a cloned row crosses the change to summer time`
-
 ### FE-608 The begin and end time inputs have the wrong labels
 - **Severity:** medium
 - **Class:** A11Y
@@ -93,24 +84,6 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** unique ids, begin labelled "Begin" and end labelled "End".
 - **Where:** `components/modules/suggest-event-dates.tsx › SuggestEventDates`
 - **Proven by:** `test/suggestions/event-form.test.tsx › event dates [BUG] FE-608 labels the begin time input as Begin and the end time input as End`
-
-### FE-609 The date of an event row is shown in the German format on English pages
-- **Severity:** low
-- **Class:** I18N
-- **Module:** suggestions
-- **What the code does:** `DatePicker` formats the date with `toLocaleDateString("de")`, on the page and after a pick. An English visitor sees `28.3.2030`; the calendar popup next to it follows the page language.
-- **What it should do:** format the date in the page language; English pages use the British format (DD/MM/YYYY), never the US order.
-- **Where:** `components/forms/DatePicker.tsx › DatePicker`
-- **Proven by:** `test/suggestions/event-form.test.tsx › event dates [BUG] FE-609 shows the date in the format of the page language`
-
-### FE-1201 Picking another day in the calendar leaves the begin and end on the first day
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** suggestions
-- **What the code does:** the calendar's pick sets only the row's `date`. `begin` and `end` keep the day the row started with, until the visitor edits a time. A visitor who picks 30 March for an event that starts on the 28th by default sends `date` 30 March and times on 28 March.
-- **What it should do:** move `begin` and `end` to the picked day, with their times.
-- **Where:** `components/modules/suggest-event-dates.tsx › SuggestEventDates`
-- **Proven by:** `test/suggestions/event-dates-pick.test.tsx › event dates: the calendar [BUG] FE-1201 after another day is picked, the begin and end are on that day`
 
 ## Backend errors
 

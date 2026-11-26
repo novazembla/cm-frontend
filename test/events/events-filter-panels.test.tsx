@@ -151,11 +151,13 @@ describe("own date and the calendar", () => {
     const heads = screen.getAllByRole("columnheader");
     expect(heads).toHaveLength(7);
     expect(heads[0].textContent).toMatch(/^Mo/);
-    // today and the days after it can be picked; the days before it are drawn, but are no buttons
-    expect(dayButton(28)).not.toBeNull();
-    expect(dayButton(31)).not.toBeNull();
-    expect(dayButton(27)).toBeNull();
-    expect(dayButton(1)).toBeNull();
+    // today and the days after it can be picked; the days before it are drawn as disabled
+    // 28 February is drawn as well (disabled), and comes first
+    const twentyEights = screen.getAllByRole("button", { name: /^Tag auswählen/ }).filter((b) => b.textContent === "28");
+    expect(twentyEights.map((b) => b.getAttribute("aria-disabled"))).toEqual(["true", null]);
+    expect(dayButton(31)!.getAttribute("aria-disabled")).toBeNull();
+    expect(dayButton(27)!.getAttribute("aria-disabled")).toBe("true");
+    expect(dayButton(1)!.getAttribute("aria-disabled")).toBe("true");
     // choosing "own date" alone filters nothing
     expect(clauses(lastEvents().where)).toHaveLength(1);
   });
@@ -185,7 +187,9 @@ describe("own date and the calendar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vorheriger Monat" }));
     fireEvent.click(screen.getByRole("button", { name: "Vorheriger Monat" }));
     await waitFor(() => expect(screen.getByText("Februar 2030")).toBeTruthy());
-    expect(screen.queryAllByRole("button", { name: /^Tag auswählen/ })).toHaveLength(0);
+    const february = screen.queryAllByRole("button", { name: /^Tag auswählen/ });
+    expect(february.length).toBeGreaterThan(0);
+    expect(february.every((b) => b.getAttribute("aria-disabled") === "true")).toBe(true);
   });
 
   it("the address of an own date opens the calendar on that day's month, the radio picked", async () => {

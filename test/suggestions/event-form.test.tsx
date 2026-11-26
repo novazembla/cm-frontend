@@ -361,7 +361,7 @@ describe("event dates", () => {
     expect(lastData().dates.create[0].date).toEqual(new Date("2030-03-27T23:00:00Z"));
   });
 
-  it("[BUG] FE-607 keeps the wall-clock times when a cloned row crosses the change to summer time", async () => {
+  it("keeps the wall-clock times when a cloned row crosses the change to summer time", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     await renderApp({ Component: Form, locale: "de" });
     for (let i = 0; i < 3; i++) {
@@ -387,8 +387,8 @@ describe("event dates", () => {
     expect(new Set(timeInputs().map((i) => i.id)).size).toBe(2);
   });
 
-  it("[BUG] FE-609 shows the date in the format of the page language", async () => {
+  it("shows the date in the format of the page language", async () => {
     await renderApp({ Component: Form, locale: "en" });
-    expect(dateInputs()[0].value).toBe("3/28/2030");
+    expect(dateInputs()[0].value).toBe("28/03/2030");
   });
 });

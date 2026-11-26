@@ -9,7 +9,6 @@ import {
 } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
 
-import { FloatingFocusManager } from "@floating-ui/react";
 import { useState } from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 import { useTranslation } from "next-i18next";
@@ -17,6 +16,7 @@ import { HiOutlineTrash } from "react-icons/hi";
 import { MdPlusOne } from "react-icons/md";
 
 import { isValidDate, parseDateToTime } from "~/utils";
+import { nextCalendarDay, withDayOf } from "../forms/calendarDay";
 import { DatePicker } from "../forms/DatePicker";
 import TimeField from "../forms/TimeField";
 
@@ -26,7 +26,7 @@ export const SuggestEventDates = () => {
     Record<string, boolean>
   >({});
 
-  const { control, getValues } = useFormContext();
+  const { control, getValues, setValue } = useFormContext();
 
   const { fields, remove, insert } = useFieldArray({
     control,
@@ -163,7 +163,14 @@ export const SuggestEventDates = () => {
 
                       return (
                         <DatePicker
-                          onChange={onChange}
+                          onChange={(day) => {
+                            onChange(day);
+                            // begin and end move to the picked day, with their times
+                            for (const part of ["begin", "end"] as const) {
+                              const time = getValues(`dates[${index}].${part}`);
+                              if (isValidDate(time)) setValue(`dates[${index}].${part}`, withDayOf(time, day));
+                            }
+                          }}
                           value={date}
                           name={name}
                         />
@@ -389,17 +396,15 @@ export const SuggestEventDates = () => {
                         fontSize="xl"
                         onClick={() => {
                           const values = getValues(`dates[${index}]`);
-                          const oneDayInMs = 60 * 60 * 24 * 1000;
-
                           insert(index + 1, {
                             date: isValidDate(values.date)
-                              ? new Date(values.date.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.date)
                               : new Date(),
                             begin: isValidDate(values.begin)
-                              ? new Date(values.begin.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.begin)
                               : new Date(new Date().setHours(10, 0, 0, 0)),
                             end: isValidDate(values.end)
-                              ? new Date(values.end.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.end)
                               : new Date(new Date().setHours(18, 0, 0, 0)),
                           });
                         }}
