@@ -37,14 +37,37 @@ Status: taken 2026-11-26. D1–D3 were answered for the backlog maplibre plan an
 - **What:** `graphql` becomes a direct dependency at 17.x. If the mock-API key test or `record-frontend-documents.mjs --check` shows a difference, it is 16.15.x instead and 17 is held.
 - **Undo:** pin 16.15.x.
 
-### D7 TypeScript 6.0.x; 7 held (round)
-- **What:** TypeScript 6.0.x in WP2, with the `tsconfig.json` edits typecheck asks for (`target: es5` and `baseUrl` are deprecated) and type fixes, with no runtime change. TypeScript 7 is held until `typescript-eslint` accepts it. If the edits grow beyond `tsconfig.json` and type fixes, WP2 stops and asks.
-- **Alternatives:** stay on 5.9.3.
-- **Who:** owner, 2026-11-26 (Q5: "TS6").
-- **Undo:** revert WP2, or pin 5.9.3.
+### D7 TypeScript 7 (round)
+- **What:** TypeScript 7.0.x in WP2, with the `tsconfig.json` edits typecheck asks for (`target: es5` and `baseUrl` were deprecated in 6 and removed in 7) and type fixes, with no runtime change. If a package needs the JS compiler API and breaks under 7, it is 6.0.3 instead, and 7 is held with its reason. If the edits grow beyond `tsconfig.json` and type fixes, WP2 skips TypeScript (D9).
+- **Alternatives:** 6.0.3 (the first answer, while `typescript-eslint` capped TypeScript below 6.1); stay on 5.9.3.
+- **Who:** owner, 2026-11-26. Q5 said "TS6". Once next-16 replaced ESLint with Biome: "please raise your target to TS 7 then. no reason to stay with 6".
+- **Undo:** revert WP2, or pin 6.0.3.
 
 ### D8 Branch `chore/upgrade` (round)
 - **What:** the round runs on `chore/upgrade`, continuing after `chakra-3` and `next-16` on the same branch. The orchestrator neither creates nor switches branches. Each step is one commit there. The owner pushes and merges into `staging`.
 - **Alternatives:** `chore/deps` from `staging` after next-16 is merged; `chore/deps` from next-16's last commit.
 - **Who:** owner, 2026-11-26 (Q6: "chore/upgrade").
 - **Undo:** none needed.
+
+### D9 Overnight run without the owner (round)
+- **What:** the owner is away for the night of 2026-11-26 and told the orchestrator to "make your own decisions, use the advisor for feedback, skip tasks if you're blocked". The orchestrator follows these rules. Each one is recorded in the morning report.
+  - **Start:** on the `next-16` session's "done" message, or failing that, once a final next-16 commit is in `git log` and both test-rig locks are free. The round runs alongside the still-open `planning/next-16/`; the owner closes both in the morning. That pre-authorises the run, so the "another open round" stop does not apply.
+  - **Go checks:**
+    - `scripts/test/bug-scopes.mjs`, `planning/next-16/*` and next-16's new specs are committed. Another session's uncommitted file is never staged; if this round needs it, it waits or skips.
+    - The blocks after next-16's last one.
+    - `npm view` for every target version.
+  - **WP1 spiderfy baselines:** committed as **new, pending owner approval**. The orchestrator looks at every shot before the commit. The review page and its images are copied to `work/deps/visual-wp1/` straight away. If the owner rejects them, WP3's comparison is rerun.
+  - **WP2 screenshot differences:**
+    - Differences that come only from D5: proceed.
+    - Any other difference: WP2 is not committed. The review page is kept, and WP2 and WP3 are skipped. The uncommitted WP2 work stays in the tree for the owner.
+    - The WP3 spike may still run in a throwaway worktree.
+  - **WP2 gate red without a clear cause:** split by library group (Apollo, forms, i18n, tooling) without asking. A group that stays blocked is held at its current version and skipped. The other groups are committed.
+  - **WP3:**
+    - The code is committed with `verify:step` green.
+    - The canvas baselines are **not** updated: no `--update-snapshots` outside the new no-WebGL shots. `test:visual` stays red on the known differences, and their review page is kept in `work/deps/visual-wp3/`.
+    - The D3 notice text uses the proposed wording, pending the owner's approval.
+  - **D6:** a key change falls back to `graphql` 16.15 without asking.
+  - **Behaviour questions:** the option that keeps today's behaviour. If there is none, the item is skipped. No rule change beyond D2 and D3; no contract change.
+  - Never push, merge or close the round.
+- **Who:** owner, 2026-11-26 (delegation), rules by the orchestrator with the advisor.
+- **Undo:** the owner reviews the morning report; every step is its own commit.
