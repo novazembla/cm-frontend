@@ -2,6 +2,7 @@ import { accordionSlotRecipe } from "./accordion";
 import { buttonRecipe } from "./button";
 import { checkboxSlotRecipe } from "./checkbox";
 import { collapsibleSlotRecipe } from "./collapsible";
+import { comboboxSlotRecipe } from "./combobox";
 import { fieldSlotRecipe } from "./field";
 import { inputRecipe } from "./input";
 import { linkRecipe } from "./link";
@@ -21,6 +22,7 @@ export const slotRecipes = {
   accordion: accordionSlotRecipe,
   checkbox: checkboxSlotRecipe,
   collapsible: collapsibleSlotRecipe,
+  combobox: comboboxSlotRecipe,
   field: fieldSlotRecipe,
   radioGroup: radioGroupSlotRecipe,
   switch: switchSlotRecipe,

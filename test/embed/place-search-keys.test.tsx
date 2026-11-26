@@ -42,10 +42,15 @@ const render = async (locale: "de" | "en" = "de") => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
 };
 
-// The only input of the form; the name argument is not used to look it up, and the `combobox` role is not pinned.
+// The only input of the form; the name argument is not used to look it up (the accessible name is pinned in its own test).
 const field = (_name?: string) => document.querySelector("form input") as HTMLInputElement;
 
+// zag's machine handles an event in a microtask, so a click or key press shows its effect after one turn.
+const settle = () => act(async () => {});
+
 const type = async (box: HTMLElement, value: string) => {
+  // a user focuses the field before typing
+  act(() => box.focus());
   fireEvent.change(box, { target: { value } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1000);
@@ -55,7 +60,7 @@ const type = async (box: HTMLElement, value: string) => {
 describe("embed creator: select, the place search with the keyboard", () => {
   it("the search field has an accessible name", async () => {
     await render();
-    expect(screen.queryByRole("textbox", { name: "Ortsname" })).not.toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Ortsname" })).not.toBeNull();
   });
 
   it("ArrowDown reaches an option and Enter picks it", async () => {
@@ -64,11 +69,14 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await type(box, "Ort");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.keyDown(box, { key: "ArrowDown" });
+    await settle();
     fireEvent.keyDown(box, { key: "Enter" });
+    await settle();
     const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
     expect(code.value).toContain('/embed/search/ids=7"');
+    // the closed list leaves the DOM on the next animation frame (real time)
+    await vi.waitFor(() => expect(screen.queryByText("Ort 8")).toBeNull());
     expect(screen.getByText("Ort 7")).toBeTruthy();
-    expect(screen.queryByText("Ort 8")).toBeNull();
   });
 
   it("Escape closes the list", async () => {
@@ -76,8 +84,11 @@ describe("embed creator: select, the place search with the keyboard", () => {
     const box = field("Ortsname");
     await type(box, "Ort");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    await settle(); // the list registers its dismiss layer in a microtask
     fireEvent.keyDown(box, { key: "Escape" });
-    expect(screen.queryByRole("option")).toBeNull();
+    await settle();
+    // the closed list leaves the DOM on the next animation frame (real time)
+    await vi.waitFor(() => expect(screen.queryByRole("option")).toBeNull());
   });
 
   it("the input is empty after a pick", async () => {
@@ -86,6 +97,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await type(box, "Ort");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
+    await settle();
     expect(field("Ortsname").value).toBe("");
   });
 
@@ -94,9 +106,11 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await type(field("Ortsname"), "Ort");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
+    await settle();
     await type(field("Ortsname"), "Orte");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.click(screen.getByRole("option", { name: "Ort 8" }));
+    await settle();
     const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
     expect(code.value).toContain('/embed/search/ids=7,8"');
     expect(screen.getAllByRole("button", { name: "Ort von der Liste entfernen" })).toHaveLength(2);
@@ -125,6 +139,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await type(field("location name"), "Pla");
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.click(screen.getByRole("option", { name: "Place 7" }));
+    await settle();
     expect(field("location name").value).toBe("");
     expect(screen.getByRole("button", { name: "Remove location from list" })).toBeTruthy();
     found = [];

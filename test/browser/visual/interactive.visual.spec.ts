@@ -292,7 +292,8 @@ test.describe("visual: select creator, place search states", { tag: ["@desktop"]
         await expect(p.getByRole("option").nth(1)).toBeVisible();
         await p.keyboard.press("ArrowDown");
         await p.keyboard.press("ArrowDown");
-        await expect(p.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+        const second = await p.getByRole("option").nth(1).getAttribute("id");
+        await expect(p.getByRole("combobox")).toHaveAttribute("aria-activedescendant", second!);
       },
     });
   });

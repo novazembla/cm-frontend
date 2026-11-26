@@ -1,24 +1,17 @@
-import { useState, useEffect } from "react";
-import { useCombobox } from "downshift";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLazyQuery, DocumentNode } from "@apollo/client";
 import debounce from "lodash/debounce";
 import { useFormContext } from "react-hook-form";
 import { flattenErrors } from "./helpers";
-import {
-  autoUpdate,
-  flip,
-  offset,
-  shift,
-  size,
-  useFloating,
-} from "@floating-ui/react";
 
 import {
-  Box,
+  Combobox,
   Input,
-  chakra,
   VisuallyHidden,
   Field,
+  chakra,
+  createListCollection,
+  useComboboxStyles,
 } from "@chakra-ui/react";
 import { FieldLabel } from "~/components/forms/FieldLabel";
 
@@ -33,6 +26,19 @@ export interface FieldAutocompleteSettings {
   placeholder?: string;
   hideLabel?: boolean;
 }
+
+// The distance between the input and the list below it.
+const LIST_GAP = 8;
+
+// The "searching" row looks like the "nothing found" row.
+const LoadingRow = ({ children }: { children: React.ReactNode }) => {
+  const styles = useComboboxStyles();
+  return (
+    <chakra.div css={styles.empty} cursor="pointer">
+      {children}
+    </chakra.div>
+  );
+};
 
 export const FieldAutocomplete = ({
   settings,
@@ -61,29 +67,6 @@ export const FieldAutocomplete = ({
   searchQueryDataKey: string;
 }) => {
   const { t, getMultilangValue } = useAppTranslations();
-  // The list sits 8 px under the input and is as wide as the input. Its position is worked out when the field
-  // appears and again on scroll and resize, not when the layout around it moves.
-  const { refs, floatingStyles, update } = useFloating({
-    placement: "bottom",
-    middleware: [
-      offset(8),
-      flip({ padding: 8 }),
-      shift(),
-      size({
-        apply({ rects, elements }) {
-          elements.floating.style.width = `${rects.reference.width}px`;
-        },
-      }),
-    ],
-    whileElementsMounted: (reference, floating, updatePosition) =>
-      autoUpdate(reference, floating, updatePosition, {
-        elementResize: false,
-        layoutShift: false,
-      }),
-  });
-
-  const [lastSearch, setLastSearch] = useState("");
-  const [currentItem, setCurrentItem] = useState<any>();
 
   const [findItems, { loading, data, error }] = useLazyQuery(searchQueryGQL, {
     fetchPolicy: "no-cache",
@@ -91,99 +74,89 @@ export const FieldAutocomplete = ({
 
   const {
     formState: { errors },
-    register,
-    watch,
-    setValue,
   } = useFormContext();
 
-  const findItemsButChill = debounce((inputValue: string) => {
-    if (lastSearch !== inputValue) {
-      setLastSearch(inputValue);
-      findItems({
-        variables: {
-          where: {
-            fullText: {
-              contains: inputValue,
-              mode: "insensitive",
+  // One debounced function for the life of the component, so that keystrokes inside the pause join into one request.
+  // The query function is read through a ref: its identity changes between renders.
+  const findRef = useRef(findItems);
+  findRef.current = findItems;
+  const lastTerm = useRef("");
+  const search = useMemo(
+    () =>
+      debounce((term: string) => {
+        if (term === lastTerm.current) return;
+        lastTerm.current = term;
+        findRef.current({
+          variables: {
+            where: {
+              fullText: {
+                contains: term,
+                mode: "insensitive",
+              },
             },
           },
-        },
-      });
+        });
+      }, 350),
+    []
+  );
+  useEffect(() => () => search.cancel(), [search]);
+
+  const [inputValue, setInputValue] = useState("");
+  const [wantsOpen, setWantsOpen] = useState(false);
+
+  const items = useMemo(() => {
+    let searchResult: FieldAutocompleteItem[] = [];
+    if (
+      data &&
+      searchQueryDataKey in data &&
+      searchQueryDataKey in data[searchQueryDataKey] &&
+      data[searchQueryDataKey]?.totalCount > 0
+    ) {
+      searchResult = data[searchQueryDataKey][searchQueryDataKey].map(
+        (item: any) => ({
+          id: item.id,
+          label: getMultilangValue(item.title),
+        })
+      );
+
+      searchResult.sort(
+        (item: FieldAutocompleteItem, item2: FieldAutocompleteItem) => {
+          if (item.label < item2.label) {
+            return -1;
+          }
+          if (item2.label > item.label) {
+            return 1;
+          }
+          return 0;
+        }
+      );
     }
-  }, 350);
+    return searchResult;
+  }, [data, getMultilangValue, searchQueryDataKey]);
 
-  let searchResult = [];
-  if (
-    data &&
-    searchQueryDataKey in data &&
-    searchQueryDataKey in data[searchQueryDataKey] &&
-    data[searchQueryDataKey]?.totalCount > 0
-  ) {
-    searchResult = data[searchQueryDataKey][searchQueryDataKey].map(
-      (item: any, index: number) => ({
-        id: item.id,
-        label: getMultilangValue(item.title),
-      })
-    );
+  // The default label function is new on every render; reading it through a ref keeps the collection stable.
+  const toStringRef = useRef(resultItemToString);
+  toStringRef.current = resultItemToString;
+  const collection = useMemo(
+    () =>
+      createListCollection({
+        items: loading ? [] : items,
+        itemToString: (item: FieldAutocompleteItem) =>
+          toStringRef.current(item),
+        itemToValue: (item: FieldAutocompleteItem) => String(item.id),
+      }),
+    [items, loading]
+  );
 
-    searchResult.sort(
-      (item: FieldAutocompleteItem, item2: FieldAutocompleteItem) => {
-        if (item.label < item2.label) {
-          return -1;
-        }
-        if (item2.label > item.label) {
-          return 1;
-        }
-        return 0;
-      }
-    );
-  }
-
-  const {
-    isOpen,
-    inputValue,
-    getMenuProps,
-    getInputProps,
-    getLabelProps,
-    getComboboxProps,
-    getItemProps,
-    highlightedIndex,
-    reset,
-  } = useCombobox({
-    initialSelectedItem: undefined,
-    items: searchResult,
-    onStateChange: ({ inputValue, type, selectedItem, isOpen }) => {
-      switch (type) {
-        case useCombobox.stateChangeTypes.InputChange:
-          if (typeof inputValue === "string" && inputValue.length > 2)
-            findItemsButChill(inputValue);
-
-          break;
-        case useCombobox.stateChangeTypes.InputKeyDownEnter:
-        case useCombobox.stateChangeTypes.ItemClick:
-          if (!selectedItem) return;
-
-          onSelect(selectedItem);
-          reset();
-          break;
-
-        default:
-          break;
-      }
-    },
-    itemToString: resultItemToString,
-  });
+  // The list shows only while a search is under way or has answered, never as an empty box.
+  const showList =
+    wantsOpen && inputValue.length > 2 && Boolean(loading || data || error);
 
   const flattenedErrors = flattenErrors(errors);
 
-  useEffect(() => {
-    if (typeof window !== "undefined")
-      // the list is placed using the SSR generated code.
-      // it needs an update to position correctly on component load
-      setTimeout(update, 100);
-
-    // eslint-disable-next-line
-  }, []);
+  const labelElement = (
+    <FieldLabel mb="0.5">{label}</FieldLabel>
+  );
 
   return (
     <Field.Root
@@ -193,131 +166,71 @@ export const FieldAutocomplete = ({
       disabled={isDisabled}
     >
       {settings?.hideLabel ? (
-        <VisuallyHidden>
-          <FieldLabel {...getLabelProps()} mb="0.5">
-            {label}
-          </FieldLabel>
-        </VisuallyHidden>
+        <VisuallyHidden>{labelElement}</VisuallyHidden>
       ) : (
-        <FieldLabel {...getLabelProps()} mb="0.5">
-          {label}
-        </FieldLabel>
+        labelElement
       )}
 
-      <Box>
-        <Box {...getComboboxProps()}>
-          <Box ref={refs.setReference}>
+      <Combobox.Root
+        collection={collection}
+        inputValue={inputValue}
+        onInputValueChange={({ inputValue: value }) => {
+          setInputValue(value);
+          if (value.length > 2) search(value);
+          else search.cancel();
+        }}
+        open={showList}
+        onOpenChange={({ open }) => setWantsOpen(open)}
+        value={[]}
+        onSelect={({ itemValue }) => {
+          const picked = collection.find(itemValue);
+          if (picked) onSelect(picked);
+        }}
+        selectionBehavior="clear"
+        allowCustomValue
+        loading={loading}
+        positioning={{
+          placement: "bottom-start",
+          sameWidth: true,
+          gutter: LIST_GAP,
+        }}
+        lazyMount
+        unmountOnExit
+      >
+        <Combobox.Control>
+          <Combobox.Input asChild>
             <Input
-              {...getInputProps()}
               aria-required={isRequired ? "true" : undefined}
               placeholder={settings?.placeholder ?? ""}
             />
-          </Box>
-          <Box ref={refs.setFloating} style={floatingStyles} zIndex={1000}>
-            <chakra.ul
-              {...getMenuProps()}
-              border={
-                isOpen &&
-                inputValue &&
-                inputValue.length > 2 &&
-                (loading || data || error)
-                  ? "1px solid"
-                  : "none"
-              }
-              borderRadius="md"
-              bg="#fff"
-              borderColor="cm.accentLight"
-              p="0"
-              m="0"
-              maxH="310px"
-              overflowY="auto"
-            >
-              {isOpen &&
-                inputValue &&
-                inputValue.length > 2 &&
-                (loading || error || data) && (
-                  <>
-                    {data &&
-                      searchResult &&
-                      !loading &&
-                      searchResult.map((item: any, index: number) => {
-                        return (
-                          <chakra.li
-                            listStyleType="none"
-                            p="1"
-                            
-                            key={`${item}${index}`}
-                            {...getItemProps({ item, index })}
-                          >
-                            <chakra.span
-                              display="block"
-                              overflow="hidden"
-                              textOverflow="ellipsis"
-                              w="100%"
-                              whiteSpace="nowrap"
-                              borderColor="gray.400"
-                              cursor="pointer"
-                              h="42px"
-                              px="2"
-                              borderRadius="md"
-                              lineHeight="42px"
-                              bg={
-                                highlightedIndex === index
-                                  ? "gray.200"
-                                  : "transparent"
-                              }
-                            >
-                              {item.label}
-                            </chakra.span>
-                          </chakra.li>
-                        );
-                      })}
-
-                    {(searchResult?.length === 0 || error) &&
-                      !loading &&
-                      inputValue.length > 2 && (
-                        <chakra.li
-                          listStyleType="none"
-                          m="1"
-                          px="2"
-                          borderColor="gray.400"
-                          cursor="default"
-                          h="42px"
-                          borderRadius="md"
-                          lineHeight="42px"
-                          key={`not-found`}
-                        >
-                          {t(
-                            "forms.select.autocomplete.search.notfound",
-                            "Nothing found"
-                          )}
-                        </chakra.li>
-                      )}
-
-                    {loading && (
-                      <chakra.li
-                        listStyleType="none"
-                        m="1"
-                        px="2"
-                        borderColor="gray.400"
-                        cursor="pointer"
-                        h="42px"
-                        borderRadius="md"
-                        lineHeight="42px"
-                        key={`not-found`}
-                      >
-                        {t(
-                          "forms.select.autocomplete.search.loading",
-                          "Searching the database"
-                        )}
-                      </chakra.li>
-                    )}
-                  </>
+          </Combobox.Input>
+        </Combobox.Control>
+        <Combobox.Positioner>
+          <Combobox.Content>
+            {collection.items.map((item) => (
+              <Combobox.Item key={item.id} item={item}>
+                <Combobox.ItemText>{item.label}</Combobox.ItemText>
+              </Combobox.Item>
+            ))}
+            {!loading && (
+              <Combobox.Empty>
+                {t(
+                  "forms.select.autocomplete.search.notfound",
+                  "Nothing found"
                 )}
-            </chakra.ul>
-          </Box>
-        </Box>
-      </Box>
+              </Combobox.Empty>
+            )}
+            {loading && (
+              <LoadingRow>
+                {t(
+                  "forms.select.autocomplete.search.loading",
+                  "Searching the database"
+                )}
+              </LoadingRow>
+            )}
+          </Combobox.Content>
+        </Combobox.Positioner>
+      </Combobox.Root>
     </Field.Root>
   );
 };

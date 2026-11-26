@@ -41,17 +41,16 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/locationsEmbed.tsx › ModuleComponentLocationsEmbed`
 - **Proven by:** `test/embed/embedded-map.test.tsx › embedded map: the filter segment [BUG] FE-1206 an empty ids list asks the API for no location: no request, or an id list that is empty`
 
-## Embed creators
+## Place search
 
-### FE-1203 The location search of the select creator asks the API for every keystroke
+### FE-2001 The place search announces its result count in English on German pages
 - **Severity:** low
-- **Class:** DATA
+- **Class:** A11Y
 - **Module:** embed
-- **Pattern:** `debounce-recreated-per-call`
-- **What the code does:** `FieldAutocomplete` makes a new debounced function on every render and calls the one of the current render for each input change, so the debounce never joins two keystrokes. `lastSearch`, read from the same render, is still empty for each of them. Typing "Location" sends six requests (from three characters on), each after its own 350 ms.
-- **What it should do:** one request for the word typed, after the pause.
+- **What the code does:** the combobox of the place search announces the number of results in a polite live region with the texts of its library ("2 results", "No results", "Loading results"). The texts are not translated, so a screen reader on a German page speaks English.
+- **What it should do:** announce the result count in the language of the page, with texts from the locale files.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
-- **Proven by:** `test/embed/location-search.test.tsx › embed creator: select, the location search [BUG] FE-1203 asks the API once for the word typed, not once per keystroke`
+- **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box › [BUG] FE-2001 the result count announced to screen readers is in the language of the page`
 
 ## Backend errors
 

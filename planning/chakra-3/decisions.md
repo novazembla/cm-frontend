@@ -158,3 +158,14 @@
 - **What:** the 13 shots of the D12 gate become the baselines: the three `select-creator-*` shots (list aligned since FE-1501, place 92 titled), `quick-search` desktop, `karte` in five bands, `karte-real-style` desktop and mobile, `drawer-closed-chevron` desktop and tablet-landscape (the English-only location's card now shows on German pages). Copied from the approved PNGs of that run, not re-shot.
 - **Who:** owner (2026-11-26, "all screens look great. all changes are approved")
 - **Undo:** `git revert` of the baseline commit.
+
+### D17 WP5 details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover)
+- **What:**
+  - `createListCollection` in `useMemo` (not `useListCollection`); the list stays out of the DOM while closed (`lazyMount`, `unmountOnExit`), so the jsdom tests wait one frame for it to leave (`waitFor`, setup only; the list is `hidden` at once for visitors);
+  - blurring the place search with an option highlighted keeps the typed text (downshift wrote the highlighted label into the field without picking it);
+  - the English screen-reader announcements of the result count on German pages are recorded as FE-2001, not fixed (they need new texts in both locales).
+- **Why:** design note WP5 and its review; the look and the pinned behaviour stay as before.
+- **When:** WP5.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP5 commit.

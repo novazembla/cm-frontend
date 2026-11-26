@@ -30,10 +30,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The input of the search box (the `combobox` role sits on its wrapper, and the input's id is made by the combobox). */
+/** The input of the search box (it carries the `combobox` role). */
 const searchBox = () => document.querySelector("form input") as HTMLInputElement;
 
 const typeSlowly = async (box: HTMLElement, word: string) => {
+  // a user focuses the field before typing
+  act(() => box.focus());
   for (let i = 1; i <= word.length; i++) {
     fireEvent.change(box, { target: { value: word.slice(0, i) } });
     await act(async () => {
@@ -70,14 +72,16 @@ describe("embed creator: select, the location search", () => {
     });
     await vi.waitFor(() => expect(screen.getByRole("option", { name: "Ort 7" })).toBeTruthy());
     fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
+    await act(async () => {});
 
     const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
     expect(code.value).toContain('<iframe src="/embed/search/ids=7"');
     expect(document.querySelector("iframe")?.getAttribute("src")).toBe("/embed/search/ids=7");
-    expect(screen.getByText("Ort 7")).toBeTruthy();
+    // the closed list leaves the DOM on the next animation frame (real time)
+    await vi.waitFor(() => expect(screen.getByText("Ort 7")).toBeTruthy());
   });
 
-  it("[BUG] FE-1203 asks the API once for the word typed, not once per keystroke", async () => {
+  it("asks the API once for the word typed, not once per keystroke", async () => {
     await renderApp({
       Component: Select,
       locale: "de",

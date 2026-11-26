@@ -4,7 +4,7 @@ import { NEXT_ORIGIN, declineTracking, embedSrc, iframeCode } from "./helpers";
 // X1 the search creator, with what only a browser shows: the preview is a real iframe that loads the embedded map of
 // this same site (the code's address is the site's own address), and Copy goes through the real clipboard, which the
 // context may read and write here. What the options do to the code is proven in jsdom (test/embed/search-creator.test.tsx,
-// embed-code.test.tsx); the English code (it points at the German embed page, as embeds are German only) and the location search (FE-1203) are proven there too.
+// embed-code.test.tsx); the English code (it points at the German embed page, as embeds are German only) and the location search are proven there too.
 
 const COPY = "HTML kopieren";
 const PREVIEW = "Vorschau";
