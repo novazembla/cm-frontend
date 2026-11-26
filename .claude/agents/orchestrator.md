@@ -65,6 +65,13 @@ The rules are in runbook §10. In addition:
 - **Prettier:** the config file is named `prettierrc.json` (no leading dot), so Prettier does not read it. Do not reformat files wholesale; ask the owner before fixing the name, because it changes the formatting of every file.
 - **`_middleware.ts`** at the root is the old Next.js 12 beta name and is not loaded by current Next.js; the sitemap goes through the rewrites in `next.config.js` and `pages/api/sitemap/`.
 - **Language in tests:** pin the locale per test and assert that language's text. The default language is German.
+- **Shared machine:** cm-monorepo sessions use the same Docker and ports. Every long run takes `/tmp/cm-test-rig.lock` (mkdir, an `owner` file with holder, run and since) and `/tmp/fe-test-rig-pw.lock`, each as its own command; release each with its own standalone command, also on failure, and message the waiting session. Put this into every brief that runs Playwright, e2e, an install or a build.
+- **Positions in page tests:** `boundingBox()` is relative to the viewport, and a click scrolls first. Measure against an element that scrolls with the target, or read both boxes together after the page stands still.
+- **Tour map load order:** the tour page and the embedded tour clear the map's queued jobs when their tour is set, so whether the layer of all places is drawn depends on which answer comes first. A test that clicks or measures on a tour map forces "map data after the page" (`holdMapData` / `releaseMapData` in the map test helpers).
+- **Embedding on loopback:** Chrome refuses to frame a loopback address from `about:blank` or another loopback origin (local-network-access check). Tests of the embed code use a same-origin host page; the page's own headers prove it may be framed elsewhere.
+- **The gate worktree** links `node_modules` to this repo's: an install changes both. Its test reports hold the worktree's absolute paths, so run `check-bugs` on them inside the gate worktree. Before `git worktree remove`, delete the `node_modules` link on its own.
+- **Monorepo checkout for e2e:** `../cm-monorepo` may be on another branch; pass `--monorepo` a checkout of `staging` to `test:e2e` and `test:coverage:e2e`, never `--allow-commit` without the owner.
+- **zsh** does not split `$VAR` into words: name paths explicitly in `git add` and `rm`.
 
 ## 7. Agent briefs
 The contents are in runbook §6 and §7. Always say explicitly:
