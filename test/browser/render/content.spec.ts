@@ -18,8 +18,11 @@ const forBand = (band: BandName, ...list: Landmark[]) => (BANDS[band].width < 72
 
 // FE-1107: the arrow of the mission statement is an anchor inside an anchor; React logs it as a DOM nesting warning on
 // `next dev`. The warning is left out of the load check of the home page; the bug has its own [BUG] test below.
-const NESTED_ANCHOR = /validateDOMNesting\(\.\.\.\).* <a> a\b/; // React prints "%s cannot appear as a descendant of <%s>" with "<a>" and "a" as arguments
-const KNOWN_ON_HOME = [NESTED_ANCHOR]; // FE-1107
+// React logs it twice, with the tags as arguments: "In HTML, %s cannot be a descendant of <%s>." ("<a>", "a") and
+// "<%s> cannot contain a nested %s." ("a", "<a>").
+const NESTED_ANCHOR = /cannot be a descendant of <%s>\.[\s\S]* <a> a\b/;
+const NESTED_ANCHOR_PARENT = /<%s> cannot contain a nested %s\.[\s\S]* a <a>/;
+const KNOWN_ON_HOME = [NESTED_ANCHOR, NESTED_ANCHOR_PARENT]; // FE-1107
 
 const TOUR = "tour-complete-de";
 const PAGES = [

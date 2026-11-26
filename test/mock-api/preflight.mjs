@@ -2,10 +2,9 @@
 // something the page tests need is missing.
 import net from "node:net";
 import http from "node:http";
-import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { nextHolders } from "../../scripts/test/next-holders.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MOCK_PORT = 4580;
@@ -44,18 +43,10 @@ if (!mapOk) {
   );
 }
 
-// `next dev` keeps .next/trace open; a second Next process in this repo would corrupt the shared .next.
-const trace = join(root, ".next", "trace");
-if (existsSync(trace)) {
-  let holders = "";
-  try {
-    holders = execFileSync("lsof", ["-t", trace], { encoding: "utf8" }).trim();
-  } catch {
-    // lsof exits 1 when nothing holds the file open
-  }
-  if (holders) {
-    fail(
-      `another process (pid ${holders.split("\n").join(", ")}) has .next/trace open: a Next.js dev server of this repo is running. Stop it; page tests share .next/ and cannot run beside \`npm run dev\`.`
-    );
-  }
+// `next dev` keeps .next/dev/lock open; a second Next process in this repo would corrupt the shared .next.
+const holders = nextHolders(root, ".next");
+if (holders.length) {
+  fail(
+    `another process (pid ${holders.join(", ")}) has a lock in .next: a Next.js process of this repo is running. Stop it; page tests share .next/ and cannot run beside \`npm run dev\`.`
+  );
 }

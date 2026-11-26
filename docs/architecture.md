@@ -43,7 +43,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 - **The API is the only data source** and is not in this repo. Its rules (who sees what, the preview token, CORS, error codes) are in the monorepo's `docs/rules/`.
 - **The monorepo pins this repo's GraphQL documents.** Its script `scripts/test/record-frontend-documents.mjs` reads every GraphQL document in this repo (read-only) into a committed fixture, and a contract test there checks it. A changed query here therefore shows up as a contract difference there (`docs/rules/contract.md`).
-- **Deploy:** `scripts/cm_frontend_deploy.sh` in the monorepo, run by hand on the host: pull, `npm ci`, `next build`, swap the build folder into place, restart the site under monit. `start-next-on-passenger.js` starts Next.js on hosts that run Passenger.
+- **Deploy:** `scripts/cm_frontend_deploy.sh` in the monorepo, run by hand on the host: pull, `npm ci`, `next build`, swap the build folder into place, restart the site under monit.
 
 ## Adding a page or feature
 

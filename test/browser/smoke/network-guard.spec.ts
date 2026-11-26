@@ -45,7 +45,7 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
     // listen from the moment the socket exists, so the first frame cannot be missed
     const firstFrame = new Promise<{ closed: () => boolean }>((done) => {
       page.on("websocket", (ws) => {
-        if (ws.url() === "ws://127.0.0.1:4501/_next/webpack-hmr") {
+        if (ws.url() === "ws://127.0.0.1:4501/_next/hmr") {
           ws.on("framereceived", () => done({ closed: () => ws.isClosed() }));
         }
       });

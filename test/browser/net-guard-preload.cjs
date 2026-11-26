@@ -41,3 +41,30 @@ net.Socket.prototype.connect = function guardedConnect(...args) {
   }
   return originalConnect.apply(this, args);
 };
+
+// Next.js's dev server asks the npm registry which Next.js version is the latest, when the first browser connects to its
+// HMR socket (the "version staleness" of the dev overlay). No setting turns that off, and the guard above refuses the
+// connection. That one request is answered here with "the installed version is the latest" before any socket exists, so
+// the guard itself stays as strict as it was and every other request still reaches it.
+const VERSION_CHECK_URL = "https://registry.npmjs.org/-/package/next/dist-tags";
+const originalFetch = globalThis.fetch;
+if (typeof originalFetch === "function") {
+  globalThis.fetch = function fetchWithVersionCheckAnswered(input, init) {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+    if (url === VERSION_CHECK_URL) {
+      let installed = "0.0.0";
+      try {
+        installed = require(require.resolve("next/package.json", { paths: [process.cwd()] })).version;
+      } catch {
+        // the answer then says 0.0.0
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ latest: installed, canary: installed }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+    }
+    return originalFetch.call(this, input, init);
+  };
+}

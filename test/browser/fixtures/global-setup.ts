@@ -38,9 +38,11 @@ export const WARM_ROUTES = [
 /**
  * What loads code on demand (`dynamic(`, `import(`): the quick search form (opened from the map's button, the
  * toolbar and the header), the embed code search, and the menu panel. `next dev` compiles such a chunk when it is
- * first asked for and then rebuilds the open page ("Fast Refresh", `hot-update` files, sometimes a full reload),
- * which would hit whichever test is open. One headless page opens each of them once; the pass is repeated until a
- * whole pass causes no `hot-update` request, i.e. until the compile has settled.
+ * first asked for and then rebuilds the open page ("Fast Refresh", sometimes a full reload), which would hit whichever
+ * test is open. One headless page opens each of them once; the pass is repeated until a whole pass is quiet: it asks
+ * for no script or style file under `/_next/static/` that an earlier pass did not ask for, and the dev server pushes
+ * no update to the open page over its HMR socket `/_next/hmr` (frames of the kinds `turbopack-message` and
+ * `reloadPage`; Turbopack makes no `hot-update` requests, and a Fast Refresh arrives as such a frame).
  */
 async function warmBrowser() {
   const browser = await chromium.launch();
@@ -53,9 +55,29 @@ async function warmBrowser() {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(120_000);
-    let rebuilds = 0;
+    const known = new Set<string>();
+    let fresh = 0;
+    let pushed = 0; // updates the dev server pushed to the open page during the pass
+    page.on("websocket", (ws) => {
+      if (new URL(ws.url()).pathname !== "/_next/hmr") return;
+      ws.on("framereceived", ({ payload }) => {
+        if (typeof payload !== "string") return;
+        try {
+          const { type } = JSON.parse(payload) as { type?: string };
+          // `built` is not counted: the server sends it on every connect, whatever changed
+          if (type === "turbopack-message" || type === "reloadPage") pushed += 1;
+        } catch {
+          // not a JSON frame
+        }
+      });
+    });
     page.on("request", (r) => {
-      if (r.url().includes("hot-update")) rebuilds += 1;
+      const url = new URL(r.url());
+      if (!/^\/_next\/static\/.+\.(js|css)$/.test(url.pathname)) return;
+      if (!known.has(url.pathname)) {
+        known.add(url.pathname);
+        fresh += 1;
+      }
     });
 
     const settled = async (p: Page) => p.waitForLoadState("networkidle");
@@ -86,9 +108,11 @@ async function warmBrowser() {
     };
 
     for (let attempt = 1; attempt <= 6; attempt++) {
-      rebuilds = 0;
+      fresh = 0;
+      pushed = 0;
       await pass();
-      if (rebuilds === 0) return;
+      // the first pass asks for every file for the first time, so it cannot show that the compile has settled
+      if (attempt > 1 && fresh === 0 && pushed === 0) return;
     }
     throw new Error("global setup: the dev server kept rebuilding pages in six warm-up passes");
   } finally {

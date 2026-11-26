@@ -20,7 +20,7 @@
  * in source mode the monorepo, the commit, Docker and port 4599; in url mode that the API answers.
  * Reports go to test-results/<run-id>/ (run id: --run-id, else $CM_TEST_RUN_ID, else "e2e"); the directory is emptied first.
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +28,7 @@ import { request } from "node:http";
 import net from "node:net";
 import { BUG_IN_TITLE, readReport } from "./check-bugs.mjs";
 import { resolveMonorepo } from "./record-world.mjs";
+import { nextHolders } from "./next-holders.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const NEXT_PORT = 4502;
@@ -89,20 +90,12 @@ if ((await get(`http://127.0.0.1:${MAP_PORT}/culturemap.json`)) !== 200) {
   fail(`the map container from cm-map does not answer on 127.0.0.1:${MAP_PORT}; run \`docker compose up -d\` in cm-map (Docker must run).`);
 }
 
-// `next dev` keeps <distDir>/trace open. The e2e tests build into .next-e2e (NEXT_DIST_DIR); only an older next.config.js
-// without that setting makes them share .next/ with the page tests.
+// `next dev` keeps <distDir>/dev/lock open (`next build`: <distDir>/lock). The e2e tests build into .next-e2e
+// (NEXT_DIST_DIR); only an older next.config.js without that setting makes them share .next/ with the page tests.
 const nextConfig = readFileSync(resolve(REPO_ROOT, "next.config.js"), "utf8");
 const distDir = nextConfig.includes("NEXT_DIST_DIR") ? ".next-e2e" : ".next";
-const trace = join(REPO_ROOT, distDir, "trace");
-if (existsSync(trace)) {
-  let holders = "";
-  try {
-    holders = execFileSync("lsof", ["-t", trace], { encoding: "utf8" }).trim();
-  } catch {
-    // lsof exits 1 when nothing holds the file open
-  }
-  if (holders) fail(`another process (pid ${holders.split("\n").join(", ")}) has ${distDir}/trace open: a Next.js dev server of this repo is running (page tests or \`npm run dev\`). Stop it first.`);
-}
+const holders = nextHolders(REPO_ROOT, distDir);
+if (holders.length) fail(`another process (pid ${holders.join(", ")}) has a lock in ${distDir}: a Next.js process of this repo is running (page tests or \`npm run dev\`). Stop it first.`);
 
 const env = { ...process.env, TZ: "Europe/Berlin", CM_TEST_RUN_ID: runId, CM_E2E_MODE: mode };
 

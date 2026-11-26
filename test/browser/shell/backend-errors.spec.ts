@@ -29,9 +29,28 @@ const PAGES = [
   ["tour", "/tour", "/en/tour"],
 ] as const;
 
+// The server sends the 500 page, then the client takes the page over and the route's component throws. A read before
+// that moment sees the server's page and passes by chance. So the page is read only once the client has had its turn:
+// all scripts are loaded and run (load), React has taken the container, and the render work that follows has been
+// flushed (two animation frames and a timer turn), and the network is quiet (so the page does not change under the read).
+async function settled(page: import("@playwright/test").Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() => {
+    const root = document.getElementById("__next");
+    return !!root && Object.keys(root).some((k) => k.startsWith("__reactContainer"));
+  });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))),
+      ),
+  );
+}
+
 async function expect500(page: import("@playwright/test").Page, path: string, lang: "de" | "en") {
-  const res = await page.goto(path);
+  const res = await page.goto(path, { waitUntil: "load" });
   expect(res!.status()).toBe(500);
+  await settled(page);
   await expect(page.getByRole("heading", { level: 1, name: ERR[lang].heading })).toBeVisible();
   await expect(page.getByText(ERR[lang].text, { exact: true })).toBeVisible();
 }

@@ -19,6 +19,8 @@ module.exports = {
     },
     distDir: process.env.NEXT_DIST_DIR || ".next",
     i18n,
+    // Off: in development Next writes an AGENTS.md into the project root when it detects a coding agent.
+    agentRules: false,
     productionBrowserSourceMaps: true,
     experimental: {
       scrollRestoration: true,

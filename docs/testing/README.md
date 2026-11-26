@@ -20,7 +20,7 @@ A network guard in the browser and in the test server process aborts every other
 
 - Browser: `npx playwright install chromium` (shared with `cm-monorepo`).
 - Docker running, and the `cm-map` container up on `127.0.0.1:4590` (`docker compose up -d` in `cm-map`). Page tests need it even with the flat map style: the map glyphs come from it.
-- The ports below. The preflight of the page tests checks that 4501 (Next.js) and 4580 (mock API) are free, that `cm-map` answers on 4590, and that no other Next.js dev server of this repo holds `.next/`; it stops the run with a plain message otherwise. It does not check 4502, which only the e2e tests use.
+- The ports below. The preflight of the page tests checks that 4501 (Next.js) and 4580 (mock API) are free, that `cm-map` answers on 4590, and that no other Next.js process of this repo holds `.next/` (it asks which process has `.next/dev/lock` or `.next/lock` open, helper `scripts/test/next-holders.mjs`, shared with `run-e2e.mjs` and `run-build.mjs`); it stops the run with a plain message otherwise. It does not check 4502, which only the e2e tests use.
 - **No `npm run dev` (and no `npm run build` or `test:build`) in this repo while page tests run.** Page tests start their own `next dev` on 4501 and share `.next/` with it.
 
 | Port | Service |
@@ -77,9 +77,9 @@ The gate's build check is the production build of the main page-test pass. `npm 
 | `test/browser/render/` | the render check of every page type and band: `expectRendered` (`expect-rendered.ts`, documented in its header) and one spec per module; a step that adds pages adds them here |
 | `test/browser/smoke/` | smoke tests of the rig (they run on the `smoke` scenario, in the dev pass) |
 | `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
-| `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the Next.js process (`next dev`, and `next build` and `next start` of the main pass): the pinned clock and the server-side network guard |
+| `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the Next.js process (`next dev`, and `next build` and `next start` of the main pass): the pinned clock (a complete `Date`: Next.js copies its own properties) and the server-side network guard (it also answers the dev server's request for the latest Next.js version, which no setting turns off, so that no connection is opened) |
 | `test/browser/__screenshots__/` | baselines of the visual tests |
-| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-coverage.mjs`, `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
+| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-coverage.mjs`, `run-e2e.mjs`, `next-holders.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
 
 New tests go into a folder per module name (`test/<module>/`, module names in bug policy §3.5), named `*.test.ts` or `*.test.tsx`.
 
@@ -119,7 +119,7 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
   - **`smoke/`** runs on dev and holds no `[BUG]` test (the dev pass leaves `[BUG]` tests out; they run in the main pass). A spec that needs another scenario, an override of a request the Next.js server makes (`getStaticProps`, `getServerSideProps`) or the server's refusals (`guard.takeServerRefused`) belongs there.
   - **Isolation in the main pass:** the fixtures send a per-test id (header `x-cm-test-id`, only to the mock). The mock keys by it the map style, the answers of stateful handlers, the log (`mock.requests`, `mock.waitForRequest`, `mock.takeUnmatched` see only the test's own rows) and `mock.override`. The Next.js server sends no id: its unmatched requests and the server-side guard refusals go to a run-level list, and a global teardown fails the run and names them.
   - **Prefetch:** a production build prefetches the data of every linked page, which runs the target's `getStaticProps` on the server. The fixtures reject those requests (`purpose: prefetch`, `/_next/data/`) in the browser, so no test sees them, the mock is not asked for pages no test is about, and the render check keeps its strict console rule in both passes. A real navigation's data request goes through.
-  - A new fixture or helper must not keep state at module level or in the mock that a second test could see; key it by the test id. A page file that is new needs no warm-up in the main pass; the dev pass warms one URL per page file (`WARM_ROUTES`).
+  - A new fixture or helper must not keep state at module level or in the mock that a second test could see; key it by the test id. A page file that is new needs no warm-up in the main pass; the dev pass warms one URL per page file (`WARM_ROUTES`), then repeats a browser pass until it asks for no `/_next/static/` script or style file that an earlier pass did not ask for (Turbopack makes no `hot-update` requests). The dev server's HMR socket is `/_next/hmr`.
 - Guards and routes use `route.fallback()` only, never `route.continue()` or `route.abort()` in a test, so the network guard keeps seeing every request.
 - Map: the **flat** style (default) loads no tiles and draws the app's own points; **real** (`mapStyle: "real"`) uses the style, tiles and glyphs of the `cm-map` container. Use real only where tiles matter.
 - Clock: the pinned moment is `2030-03-28T10:37:00+01:00`. In the default mode it **flows** in the browser from that moment (timers and `lodash` `debounce` keep working); it is **fixed** only where a test or a screenshot needs a standing clock (`clock: "fixed"`; a debounced handler never fires then). `clock: "off"` uses the real time. Use `page.clock.runFor` to move flowing time.

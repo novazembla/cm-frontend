@@ -15,10 +15,14 @@ function files(dir: string): string[] {
 }
 
 test.describe("build output of the main pass", { tag: ["@desktop"] }, () => {
-  test("the build id is the commit of HEAD", async () => {
-    test.skip(process.env.CM_PAGE_SERVER_SKIP_BUILD === "1", "the build was reused, so its commit is not known");
-    const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8", cwd: ROOT }).trim();
-    expect(readFileSync(join(BUILD, "BUILD_ID"), "utf8").trim()).toBe(head);
+  // next.config.js names the build after the commit it was built from (generateBuildId). The test checks that the id is
+  // a commit of this branch's history, not that it equals HEAD: other commits may land between the build and this test.
+  test("the build id is a commit of the branch the build was made from", async () => {
+    test.skip(process.env.CM_PAGE_SERVER_SKIP_BUILD === "1", "the build was reused and may come from another branch");
+    const id = readFileSync(join(BUILD, "BUILD_ID"), "utf8").trim();
+    expect(id).toMatch(/^[0-9a-f]{40}$/);
+    // exits non-zero (and throws) when the id is not an ancestor of HEAD, or not a commit at all
+    expect(() => execFileSync("git", ["merge-base", "--is-ancestor", id, "HEAD"], { cwd: ROOT, stdio: "ignore" })).not.toThrow();
   });
 
   test("the client scripts come with source maps that name their sources", async () => {

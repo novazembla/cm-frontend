@@ -20,9 +20,10 @@
  * This script does not take the test-rig locks; the caller does (.claude/agents/orchestrator.md, "Shared machine").
  * It runs alone: no page tests, no `npm run dev` of this repo meanwhile.
  */
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
+import { nextHolders } from "./next-holders.mjs";
 import { fileURLToPath } from "node:url";
 import { API_PORT, PASS_ENV, PASS_ENV_PREFIX, portBusy, resolveMonorepo, startApi, stopApi } from "./record-world.mjs";
 
@@ -146,17 +147,9 @@ async function main() {
 
   if (spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status !== 0) return "Docker does not answer (`docker info` failed); start Docker.";
 
-  // a running `next dev` or `next build` keeps <distDir>/trace open
-  const trace = join(REPO_ROOT, DIST_DIR, "trace");
-  if (existsSync(trace)) {
-    let holders = "";
-    try {
-      holders = execFileSync("lsof", ["-t", trace], { encoding: "utf8" }).trim();
-    } catch {
-      // lsof exits 1 when nothing holds the file open
-    }
-    if (holders) return `another process (pid ${holders.split("\n").join(", ")}) has ${DIST_DIR}/trace open: another Next.js process of this repo is using ${DIST_DIR}. Stop it first.`;
-  }
+  // a running `next dev` keeps <distDir>/dev/lock open, and `next build` keeps <distDir>/lock open
+  const holders = nextHolders(REPO_ROOT, DIST_DIR);
+  if (holders.length) return `another process (pid ${holders.join(", ")}) has a lock in ${DIST_DIR}: another Next.js process of this repo is using ${DIST_DIR}. Stop it first.`;
 
   // ---- the API ----
   console.log("starting the API (container, migrations, seed) ...");
