@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Page, TestInfo } from "@playwright/test";
+import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect } from "../fixtures";
 import { POINT_LAYER, type MapHelper, type RenderedFeature } from "../fixtures/map";
 import type { MockApi } from "../fixtures/mock-api";
@@ -50,6 +50,42 @@ export async function releaseMapData(mock: MockApi, seen: number, times = 1) {
   await mock.release(GEOJSON);
 }
 
+/** A place far from every recorded point, where `spiderWorld` puts its many places at one address. */
+export const SPIDER_PLACE: LngLat = [13.6, 52.6];
+const SPIDER_COUNT = 12;
+
+/** The ids of the places `spiderWorld` adds (their titles and slugs carry the number). */
+export const spiderIds = (count = SPIDER_COUNT) => Array.from({ length: count }, (_v, i) => `spider-${i + 1}`);
+
+/**
+ * Makes the map's own data hold `SPIDER_COUNT` more places at one address (`SPIDER_PLACE`), for the spiral layout, which starts at
+ * 12 legs. Only the test that asks for it sees them: the override is keyed by the test, the shared world keeps its counts.
+ * Call it before the page is opened. The new places carry the colour and slug of recorded places (a click on a leg is not tested here).
+ */
+export async function spiderWorld(mock: MockApi, count = SPIDER_COUNT) {
+  const known = geojsonFeatures().filter((f) => f.geometry.coordinates[0] > 1);
+  const added = spiderIds(count).map((id, i) => ({
+    type: "Feature",
+    geometry: { coordinates: SPIDER_PLACE, type: "Point" },
+    properties: { ...known[i % known.length].properties, id, title: { de: `Spider ${i + 1}`, en: `Spider ${i + 1}` } },
+  }));
+  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: [...geojsonFeatures(), ...added] } });
+}
+
+/**
+ * Makes the page a browser without WebGL: a canvas gives no `webgl`, `webgl2` or `experimental-webgl` context (the 2d context
+ * stays). Call it before the page is opened.
+ */
+export async function withoutWebGL(context: BrowserContext) {
+  await context.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      if (kind === "webgl" || kind === "webgl2" || kind === "experimental-webgl") return null;
+      return (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+}
+
 export const geoPin = (id: string): Geo => {
   const found = geojsonFeatures().find((f) => f.properties.id === id);
   if (!found) throw new Error(`the recorded geojson has no point ${id}`);
@@ -76,7 +112,9 @@ export const WHERE_TOI_3 = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } }
 
 // ---- band ----------------------------------------------------------------------------------------------------
 
-export { bandOf, isTouch } from "../fixtures/bands";
+/** The band of the running project; the visual projects are named `visual-<band>`. */
+export const bandOf = (info: TestInfo) => BANDS[info.project.name.replace(/^visual-/, "") as BandName];
+export const isTouch = (info: TestInfo) => bandOf(info).touch;
 
 // ---- opening and clearing ------------------------------------------------------------------------------------
 
@@ -105,7 +143,7 @@ export async function closeDrawerBelow992(page: Page, info: TestInfo) {
 }
 
 export { areFree } from "../fixtures/bands";
-import { areFree, bandOf } from "../fixtures/bands";
+import { areFree } from "../fixtures/bands";
 
 /** The free canvas point nearest to the right half of the viewport. */
 export async function freeSpot(page: Page, inset = 90): Promise<Pt> {
@@ -286,4 +324,39 @@ export async function drawnTotal(map: MapHelper): Promise<number> {
   const singles = (await map.uniqueFeatures(POINT_LAYER)).length;
   const clusters = (await map.uniqueFeatures("clusters")).reduce((n, f) => n + Number(f.properties.point_count ?? 0), 0);
   return singles + clusters;
+}
+
+// ---- spiderfy ------------------------------------------------------------------------------------------------
+
+/** The recorded same-address pins: two places at one address, and a third five metres away. */
+export const SAME_A = "loc-101";
+export const SAME_B = "loc-102";
+
+export const legs = (page: Page) => page.locator(".spider-leg-container");
+export const legPin = (page: Page, id: string) => page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
+
+/** The middle of a leg's pin in the viewport. */
+export async function legCenter(page: Page, id: string): Promise<Pt> {
+  const box = (await legPin(page, id).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * Clicks the cluster of the same-address pins at zoom 19, where it cannot split any further, so the click opens its legs.
+ * The legs are drawn when the cluster's leaves come back from the data worker, which can be after the move's idle.
+ * By default the cluster of the two recorded same-address pins (`SAME_A`, two legs); `at` and `count` name another one.
+ * Returns the cluster's coordinates as it was drawn at the click.
+ */
+export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = geoPin(SAME_A).geometry.coordinates, count = 2) {
+  const target = at;
+  await bringIntoView(page, map, target, touch, REST_ZOOM);
+  const near = (await freePlaced(page, map, "clusters")).filter(
+    (c) => Math.abs(c.feature.coordinates![0] - target[0]) < 3e-5 && Math.abs(c.feature.coordinates![1] - target[1]) < 3e-5
+  );
+  expect(near.length, "a cluster at the same-address pins").toBe(1);
+  expect(near[0].feature.properties.point_count, "the points of that cluster").toBe(count);
+  await map.afterMove(() => press(page, near[0].at, touch));
+  await expect(legs(page)).toHaveCount(count);
+  // where the cluster was drawn when it was clicked: the legs are anchored there
+  return near[0].feature.coordinates!;
 }

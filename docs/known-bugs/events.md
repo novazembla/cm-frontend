@@ -90,6 +90,7 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** use the plural for 0 ("0 Events gefunden", "0 events found").
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1002 a count of 0 is written in the plural`
+- **Also:** FE-2903
 
 ### FE-1003 The request after the first one drops the title order
 - **Severity:** low

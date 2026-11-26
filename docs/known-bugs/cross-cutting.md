@@ -44,3 +44,14 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** keep the key out of the spread props, or pass it directly to the element.
 - **Where:** `components/forms/FieldInput.tsx › FieldInput`
 - **Proven by:** `test/suggestions/field-input-key.test.tsx › text input field [BUG] FE-806 spreads no props object that carries a key into JSX`
+
+### FE-2902 The name of a day button in the date picker has no month
+- **Severity:** medium
+- **Class:** A11Y
+- **Module:** events, suggestions
+- **What the code does:** the day button's name is built from `dayAndMonth`, which `CalendarMonth` formats with `{ day, year }`. The result is "Tag auswählen 2030 (Tag: 30)" / "Select day 2030 (day: 30)": the month is missing, and the text is the formatter's year-and-day pattern.
+- **What it should do:** name the day and the month (for 30 March 2030 "… 30. März" / "… March 30"), as the key and the variable say.
+- **Where:** `components/forms/CalendarMonth.tsx › useCalendarRootProps`
+- **Proven by:**
+  - `test/app-shell/i18n-texts.test.tsx › the day buttons of the date picker: the month [BUG] FE-2902 the day button's name names the day and the month (de)`
+  - `test/app-shell/i18n-texts.test.tsx › the day buttons of the date picker: the month [BUG] FE-2902 the day button's name names the day and the month (en)`

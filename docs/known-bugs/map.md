@@ -37,6 +37,19 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/map/locations-filter.test.tsx › location filter: accordion [BUG] FE-503 a link with 'and=1' opens the panel with the 'and' switch, not the accessibility panel`
 - **Also:** FE-506
 
+### FE-2903 The result count of an empty location list uses the singular form
+- **Severity:** low
+- **Class:** I18N
+- **Module:** map
+- **Pattern:** `count-zero-singular`
+- **What the code does:** the count text takes the `_one` key and switches to `_other` only when the count is above 1. With no result the location list reads "0 Ort gefunden" and "0 location found".
+- **What it should do:** use the plural form for 0: "0 Orte gefunden", "0 locations found".
+- **Where:** `components/modules/locations.tsx`
+- **Proven by:**
+  - `test/app-shell/i18n-texts.test.tsx › the result count of the lists de [BUG] FE-2903 the location list with no result shows the plural form`
+  - `test/app-shell/i18n-texts.test.tsx › the result count of the lists en [BUG] FE-2903 the location list with no result shows the plural form`
+- **Also:** FE-1002
+
 ## Quick search
 
 ### FE-509 Quick search is delayed, not debounced
@@ -163,6 +176,18 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `services/MapPopup.ts › MapPopup.show`
 - **Proven by:** `test/map/map-services.test.ts › map popup position [BUG] FE-913 the popup shows the pin that is tapped last, also when two pins have the same position` (touch; the mouse case depends on the 60 and 185 ms timers and is not tested)
 
+### FE-2911 On a phone the popup of a pin or a spiderfy leg runs past the map's right edge
+- **Severity:** low
+- **Class:** MAP
+- **Module:** map
+- **Pattern:** `popup-touch-offset-fixed`
+- **What the code does:** with touch the popup is shifted by a fixed offset to the right of the pin (`POPUP_OFFSET_TOUCH`), for a pin and for a spiderfy leg alike. The map's own flip of the anchor to the other side is not enough near the right edge: a leg popup ends 30 px beyond the map, one of a pin 45 px from the edge 8 px beyond it, so the link arrow is cut off.
+- **What it should do:** the popup lies inside the map's box, whatever the place of the pin or leg.
+- **Where:** `services/MapPopup.ts › MapPopup.show`, `services/CultureMap.ts › CultureMap` (`POPUP_OFFSET_TOUCH`), `services/MapClusterDetail.ts › MapClusterDetail.init` (leg popup offset)
+- **Proven by:**
+  - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-4 the popup of a spiderfy leg stays inside the map on a phone`
+  - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone`
+
 ## Location filter, reset
 
 ### FE-905 "Reset all filters" does not disable itself after the reset
@@ -217,3 +242,17 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** show the error message.
 - **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
 - **Proven by:** `test/map/list-errors.test.tsx › quick search: a failing search request shows the error message [BUG] FE-1314 a GraphQL errors answer to the search shows the error message, not an empty result`
+
+## Map without WebGL
+
+### FE-2910 A browser without WebGL turns every map page into the framework's error page
+- **Severity:** medium
+- **Class:** MAP
+- **Module:** map
+- **What the code does:** the map is created when the page mounts, and `new maplibregl.Map` throws "Failed to initialize WebGL" when the browser gives no WebGL context. Nothing catches it, so the whole page is replaced by the framework's "Application error: a client-side exception has occurred" page: no header, no list, no content. This holds for the map page, the tour pages and the embedded map, in both languages.
+- **What it should do:** the page works without the map: header, lists and detail content stay, and the map area stays empty or holds a short notice. The map's failure must not reach the page.
+- **Where:** `components/app/Map.tsx › Map`, `services/CultureMap.ts › CultureMap.init`
+- **Proven by:**
+  - `test/browser/map/no-webgl.spec.ts › without WebGL [BUG] FE-2910 NW-2 /karte without WebGL still shows the page (header and content), not the framework's error page`
+  - `test/browser/map/no-webgl.spec.ts › without WebGL [BUG] FE-2910 NW-2 /en/map without WebGL still shows the page (header and content), not the framework's error page`
+  - `test/browser/map/no-webgl.spec.ts › without WebGL [BUG] FE-2910 NW-2 /tour/tour-complete-de without WebGL still shows the page (header and content), not the framework's error page`

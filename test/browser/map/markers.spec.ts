@@ -3,7 +3,6 @@ import { expect, test } from "../fixtures";
 import type { MapHelper } from "../fixtures/map";
 import {
   POINT_LAYER,
-  REST_ZOOM,
   areFree,
   bringIntoView,
   closeDrawerBelow992,
@@ -14,13 +13,18 @@ import {
   geoPin,
   geojsonFeatures,
   hoverOn,
+  legCenter,
+  legPin,
+  legs,
   isTouch,
   openMap,
   popupOf,
   press,
   routesSeen,
+  SAME_A,
+  SAME_B,
+  spiderfy,
   watchRoutes,
-  type Pt,
 } from "./helpers";
 
 // M4 pin -> popup -> page, M5 clusters and spiderfy, M9 popups after a language switch.
@@ -30,8 +34,6 @@ import {
 // the clustered view's listeners (FE-904); their browser twins M4-3, M4-7, M5-4 and M5-5 are dropped.
 
 const COMPLETE = "loc-81"; // "Location: complete"
-const SAME_A = "loc-101";
-const SAME_B = "loc-102";
 const SAME_NEXT = "loc-103"; // five metres from A and B: one cluster with them up to zoom 18, apart from zoom 19
 
 const titleDe = (id: string) => geoPin(id).properties.title.de;
@@ -176,31 +178,6 @@ test.describe("clusters", { tag: ["@mobile", "@desktop"] }, () => {
 
 // ---- spiderfy --------------------------------------------------------------------------------------------------
 
-const legs = (page: Page) => page.locator(".spider-leg-container");
-const legPin = (page: Page, id: string) => page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
-
-async function center(page: Page, id: string): Promise<Pt> {
-  const box = (await legPin(page, id).boundingBox())!;
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-/**
- * Clicks the cluster of the two same-address pins at zoom 19, where the pin five metres away is apart from it: such a
- * cluster cannot split any further, so the click opens its legs. The legs are drawn when the cluster's leaves come back
- * from the data worker, which can be after the move's idle.
- */
-async function spiderfy(page: Page, map: MapHelper, touch: boolean) {
-  const target = geoPin(SAME_A).geometry.coordinates;
-  await bringIntoView(page, map, target, touch, REST_ZOOM);
-  const near = (await freePlaced(page, map, "clusters")).filter(
-    (c) => Math.abs(c.feature.coordinates![0] - target[0]) < 3e-5 && Math.abs(c.feature.coordinates![1] - target[1]) < 3e-5
-  );
-  expect(near.length, "a cluster at the same-address pins").toBe(1);
-  expect(near[0].feature.properties.point_count, "the two same-address pins").toBe(2);
-  await map.afterMove(() => press(page, near[0].at, touch));
-  await expect(legs(page)).toHaveCount(2);
-}
-
 for (const [name, tags, touch] of [
   ["mouse", ["@desktop"], false],
   ["touch", ["@mobile"], true],
@@ -214,7 +191,7 @@ for (const [name, tags, touch] of [
       await spiderfy(page, map, touch);
       for (const id of [SAME_A, SAME_B]) await expect(legPin(page, id)).toBeVisible();
 
-      const a = await center(page, SAME_A);
+      const a = await legCenter(page, SAME_A);
       if (touch) await page.touchscreen.tap(a.x, a.y);
       else await hoverOn(page, a);
       await expect(popupOf(page).locator(".title")).toHaveText(titleDe(SAME_A));
@@ -228,7 +205,7 @@ test.describe("spiderfy legs by mouse", { tag: ["@desktop"] }, () => {
   test("M5-6 clicking a leg opens that location's page", async ({ page, map }) => {
     await openMap(page, map);
     await spiderfy(page, map, false);
-    const b = await center(page, SAME_B);
+    const b = await legCenter(page, SAME_B);
     await page.mouse.click(b.x, b.y);
     await expect(page).toHaveURL(/\/ort\/location-same-address-b-de$/);
   });

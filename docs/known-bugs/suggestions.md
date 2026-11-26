@@ -39,6 +39,15 @@ Rules: `docs/known-bugs/README.md`.
   - `test/suggestions/event-form.test.tsx › event form: title label [BUG] FE-603 labels the title input with its own label (en)`
 - **Also:** FE-602
 
+### FE-2901 A post code with a leading zero loses the zero
+- **Severity:** medium
+- **Class:** FORM-UI
+- **Module:** suggestions
+- **What the code does:** `SuggestionSchema` declares `postCode` as a `number()`, so the typed text is cast to a number and the zero in front is gone: `01067` (Dresden) goes to the API as `"1067"`, `0123` as `"123"`. The API cannot tell which post code the visitor meant.
+- **What it should do:** send the post code as the visitor typed it, apart from the blank-space handling that is there today.
+- **Where:** `components/modules/suggest-location.tsx › SuggestionSchema`
+- **Proven by:** `test/suggestions/validation-edge-cases.test.tsx › location form: post code [BUG] FE-2901 sends a post code with a leading zero as typed`
+
 ## Uploads
 
 ### FE-604 A location suggestion is sent while its image is still uploading
