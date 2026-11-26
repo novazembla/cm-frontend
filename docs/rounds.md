@@ -6,3 +6,4 @@ Open rounds have their record in `planning/<round>/` and no line here yet.
 
 | Round | Kind | Dates | Goal | Outcome | Tag |
 |---|---|---|---|---|---|
+| `test-rig` | test | 2026-11-24 to 2026-11-26 | build the test rig (jsdom, page tests in the browser, visual screenshots, e2e against a local API, coverage) and pin today's behaviour across breakpoints and input types | the four test layers run on this machine; every bug found is open and proven by a `[BUG]` test; screenshot baselines approved; no production change beyond the approved test seams; follow-ups in `planning/backlog/` | `round/test-rig` |
