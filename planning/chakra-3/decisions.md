@@ -93,3 +93,28 @@
 - **Catch-up:** FE-1601 (the place search field has no accessible name) was recorded in WP1 under the old practice; it is fixed after WP2 in `FieldAutocomplete` by wiring the label through the combobox's label props; the fix carries over to the Combobox in WP5.
 - **Who:** owner (2026-11-26: "please red-and-green smaller bug fixes like a missing accessibility name directly", "by the reporting agent")
 - **Undo:** `git revert` of the fix commit.
+
+### D10 WP3 clean-ups (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover)
+- **What:**
+  - theme typos and undefined text styles with no visible effect are removed; one with a visible effect is kept as it is and recorded as a bug (D1: the look stays 1:1);
+  - `console.log(chakraTheme)` in `pages/_app.tsx` is removed (development only, no visitor effect);
+  - unused imports in `theme/` are removed;
+  - the unitless radii (`"100"`, `"70"`, `"20"`) are not touched in WP3 and are checked in WP4.
+- **Who:** orchestrator, under the owner's instruction of 2026-11-26 to work without blocking questions
+- **Undo:** `git revert` of the WP3 commit, or restore a single line.
+
+### D11 The Chakra 3 system starts from the base config; WP4 details (provisional)
+- **Kind:** round, plan amendment (provisional: the owner reviews it with the handover)
+- **What:**
+  - `createSystem(defaultBaseConfig, …)` with `disableLayers: true`, `preflight: false`, the v2 `hover`/`active` conditions, the whole Chakra 2 foundations as tokens under `theme/tokens.ts`, and the v2 reset and global styles in `globalCss`, so no v3 default value can reach the page (D1);
+  - recipes are the Chakra 2 resolved styles; no `colorPalette` mechanism;
+  - named codemod transforms instead of `codemod upgrade`;
+  - IconButton becomes a project wrapper, CheckboxGroup and InputGroup are not used, `Img` → `chakra.img`;
+  - `aria-required="true"` stays on required inputs (a WP1 test pins it), set explicitly;
+  - Accordion and Collapsible keep the v2 animation timings (0.3 s open, 0.2 s close) through recipe keyframes;
+  - WP5–WP7 write their own Combobox, DatePicker, Dialog and Drawer recipes;
+  - one worker for WP4 (plan §7).
+- **Why:** the design note `work/chakra-3/design-wp4.md` (round scratch) found that `defaultConfig`, cascade layers and v3 preflight change rendered values; D1 requires the look to stay 1:1.
+- **Who:** orchestrator, under the owner's instruction of 2026-11-26 to work without blocking questions
+- **Undo:** revert the WP4 commit.

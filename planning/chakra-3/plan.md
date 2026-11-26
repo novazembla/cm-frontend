@@ -153,8 +153,8 @@ Each step is one commit and leaves the tree green. Production steps run one afte
 - **Kind:** groundwork (design note first: the system layout, the recipe pattern, how `cm` replaces `withDefaultColorScheme`, and the provider)
 - **Changes:**
   - **Install:** `@chakra-ui/react` 3.38.0 and a direct `@emotion/react` 11.14.0.
-  - **Codemod:** `npx @chakra-ui/codemod upgrade` runs first. Its output is reviewed file by file and not trusted.
-  - **System:** `theme/` becomes `createSystem(defaultConfig, defineConfig({ theme: { tokens, semanticTokens, textStyles, layerStyles, recipes, slotRecipes }, globalCss }))`, built from `theme/tokens.ts`.
+  - **Codemod (D11):** not `codemod upgrade` (interactive, installs `next-themes` and snippets, skips `components/ui/`); named transforms, each with `--dry` first, as listed in the WP4 design note. Their output is reviewed file by file and not trusted.
+  - **System (D11):** `theme/` becomes `createSystem(defaultBaseConfig, defineConfig({ disableLayers: true, preflight: false, conditions (v2 `hover`/`active`), { theme: { tokens, semanticTokens, textStyles, layerStyles, recipes, slotRecipes }, globalCss }))`, built from `theme/tokens.ts`.
   - **Light mode only:** without `next-themes`. The colour-mode settings go, and the system is light only.
   - **Provider:** `pages/_app.tsx` uses `<ChakraProvider value={system}>`. A new `pages/_document.tsx` is added only if server rendering needs it (the design note decides).
   - **`next.config.js`:** `experimental.optimizePackageImports: ["@chakra-ui/react"]`.
@@ -196,6 +196,7 @@ Each step is one commit and leaves the tree green. Production steps run one afte
   - `FieldAutocomplete` keeps its props and its outside behaviour. Inside, it uses `Combobox` with `useListCollection`, its own filter switched off (the server filters), a controlled `inputValue`, and `loading`. It keeps the 350 ms debounce and the three-character minimum.
   - "Not found" becomes `Combobox.Empty`.
   - `downshift` and the interim floating-ui code go.
+- **No default recipe (D11):** the system has no v3 recipes, so the step writes the Combobox slot recipe itself to match today's look.
 - **Owns:** `components/forms/FieldAutocomplete.tsx`, `components/modules/locationEmbedCodeSelect.tsx`, `test/embed/*`, `test/browser/embed/*`, `package.json`, `package-lock.json`.
 - **Closes:** FE-1203 (one request per word, D3); FE-1501 (list alignment), expected from the Combobox's same-width positioning. If FE-1501 stays red, the step fixes it.
 - **Test changes expected:**
@@ -212,6 +213,7 @@ Each step is one commit and leaves the tree green. Production steps run one afte
   - **Event filter:** `DatePicker.Root inline`, with `startOfWeek={1}`, the page language as `locale`, and `min` = today. It replaces `Calendar.tsx`. The URL keeps `date=ownDate&customDate=YYYY-MM-DD`.
   - **Event suggestion:** a `DatePicker` with a popover replaces `DatePicker.tsx`. The form value stays a JS `Date`. The conversion from Chakra's `DateValue` lives in one helper with its own tests.
   - **Removed:** `@h6s/calendar` and `@floating-ui/react`, plus the unused `FloatingFocusManager` import in `suggest-event-dates.tsx`.
+- **No default recipe (D11):** the step writes the DatePicker slot recipe itself to match today's look.
 - **Owns:** `components/forms/{Calendar,DatePicker}.tsx` (removed or replaced), `components/modules/{events,suggest-event-dates}.tsx`, `test/events/*`, `test/suggestions/*`, `test/browser/events/*`, the visual specs of both, `package.json`, `package-lock.json`.
 - **Closes:** FE-609 (date format follows the page language) and FE-1201 (begin and end follow the picked day), D2.
 - **Test changes expected:**
@@ -232,6 +234,7 @@ Each step is one commit and leaves the tree green. Production steps run one afte
   - **Removed:** `react-focus-lock` and `react-remove-scroll`.
   - **Animations:** the `framer-motion` animations of these three are replaced by Chakra's motion presets.
 - **Note:** this step leaves `framer-motion` only in `MainContent.tsx`; WP8 removes the rest.
+- **No default recipe (D11):** the step writes the Dialog/Drawer slot recipes itself to match today's look; zag needs `CSS.escape` in `test/setup.ts` (missing-only stub).
 - **Owns:** `components/app/{MobileNav,QuickSearch,QuickSearchForm,UserTracking,Header}.tsx`, `test/app-shell/*`, `test/browser/shell/*`, the visual specs of both.
 - **Test changes expected:** the library-detail assertions are rewritten at behaviour level, as listed in WP1. The header's ids and roles stay.
 - **Closes:** FE-1610, FE-1611 (Chakra's Drawer/Dialog return the focus to the opener).

@@ -42,7 +42,7 @@ const render = async (locale: "de" | "en" = "de") => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
 };
 
-// The only input of the form: it has no accessible name today (FE-1601), so it cannot be found by name yet; the `combobox` role is not pinned either.
+// The only input of the form; the name argument is not used to look it up, and the `combobox` role is not pinned.
 const field = (_name?: string) => document.querySelector("form input") as HTMLInputElement;
 
 const type = async (box: HTMLElement, value: string) => {
@@ -53,7 +53,7 @@ const type = async (box: HTMLElement, value: string) => {
 };
 
 describe("embed creator: select, the place search with the keyboard", () => {
-  it("[BUG] FE-1601 the search field has an accessible name", async () => {
+  it("the search field has an accessible name", async () => {
     await render();
     expect(screen.queryByRole("textbox", { name: "Ortsname" })).not.toBeNull();
   });

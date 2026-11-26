@@ -120,6 +120,7 @@ export const FieldAutocomplete = ({
     inputValue,
     getMenuProps,
     getInputProps,
+    getLabelProps,
     getComboboxProps,
     getItemProps,
     highlightedIndex,
@@ -168,12 +169,12 @@ export const FieldAutocomplete = ({
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel htmlFor={id} mb="0.5">
+          <FormLabel {...getLabelProps()} mb="0.5">
             {label}
           </FormLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel htmlFor={id} mb="0.5">
+        <FormLabel {...getLabelProps()} mb="0.5">
           {label}
         </FormLabel>
       )}
