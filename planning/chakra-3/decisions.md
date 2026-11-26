@@ -145,10 +145,16 @@
 - **Who:** owner (2026-11-26, "I could clear a 3px jump"); the bounds are the orchestrator's proposal, the owner may adjust them.
 - **Undo:** revert the `site.md` paragraph; D1 applies again.
 
-### D15 Steps after WP4 use a short step check; the full suite runs at the end of the round
+### D15 Steps after WP4 use a short step check; the full suite runs in WP10
 - **Kind:** round (practice; the runbook is updated when the round closes)
-- **What:** the step check of D12-fix, WP5–WP8 is `npm run typecheck && npm run lint && TZ=Europe/Berlin npm test`, then one main-pass page-test run (`npm run test:browser -- --pass main <files>`) of the step's own spec files plus the core files: `content/home`, `content/location`, `content/tours`, `content/tour-stops`, `events/list`, `events/detail`, `map/filters`, `forms/validation`, `shell/quick-search`, `shell/menu`, `shell/language`, `shell/consent`, `shell/errors`, `embed/creators` (all under `test/browser/`), then `CM_VISUAL=1 npx playwright test <visual files of the pages the step changes>`. `[BUG]` tests, the dev pass, the other page tests and all 116 screenshots run in WP9's full `verify:step` + `test:visual`.
+- **What:** the step check of D12-fix and WP5–WP9 is `npm run typecheck && npm run lint && TZ=Europe/Berlin npm test`, then one main-pass page-test run (`npm run test:browser -- --pass main <files>`) of the step's own spec files plus the core files: `content/home`, `content/location`, `content/tours`, `content/tour-stops`, `events/list`, `events/detail`, `map/filters`, `forms/validation`, `shell/quick-search`, `shell/menu`, `shell/language`, `shell/consent`, `shell/errors`, `embed/creators` (all under `test/browser/`), then `CM_VISUAL=1 npx playwright test <visual files of the pages the step changes>`. `[BUG]` tests, the dev pass, the other page tests and all 116 screenshots run in WP10's full `verify:step` + `test:visual`.
 - **Why:** a full step check takes about 20 minutes; the owner asked for the short check (2026-11-26).
-- **Risk:** a breakage outside the step's and the core files is found only in WP9; then the commits of WP5–WP8 are bisected.
+- **Risk:** a breakage outside the step's and the core files is found only in WP10; then the commits of WP5–WP9 are bisected.
 - **Who:** owner (2026-11-26, "use the expedited step verification for the further steps").
 - **Undo:** use `verify:step` per step again.
+
+### D16 The owner approves the 13 changed screenshots of the D12 step
+- **Kind:** round (screenshot approval)
+- **What:** the 13 shots of the D12 gate become the baselines: the three `select-creator-*` shots (list aligned since FE-1501, place 92 titled), `quick-search` desktop, `karte` in five bands, `karte-real-style` desktop and mobile, `drawer-closed-chevron` desktop and tablet-landscape (the English-only location's card now shows on German pages). Copied from the approved PNGs of that run, not re-shot.
+- **Who:** owner (2026-11-26, "all screens look great. all changes are approved")
+- **Undo:** `git revert` of the baseline commit.
