@@ -4,6 +4,7 @@ import { checkboxSlotRecipe } from "./checkbox";
 import { collapsibleSlotRecipe } from "./collapsible";
 import { comboboxSlotRecipe } from "./combobox";
 import { datePickerSlotRecipe } from "./date-picker";
+import { drawerSlotRecipe } from "./drawer";
 import { fieldSlotRecipe } from "./field";
 import { inputRecipe } from "./input";
 import { linkRecipe } from "./link";
@@ -25,6 +26,7 @@ export const slotRecipes = {
   collapsible: collapsibleSlotRecipe,
   combobox: comboboxSlotRecipe,
   datePicker: datePickerSlotRecipe,
+  drawer: drawerSlotRecipe,
   field: fieldSlotRecipe,
   radioGroup: radioGroupSlotRecipe,
   switch: switchSlotRecipe,

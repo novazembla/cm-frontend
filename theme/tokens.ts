@@ -62,6 +62,15 @@ export const shadows = {
     "rgba(0, 0, 0, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 5px 10px, rgba(0, 0, 0, 0.4) 0px 15px 40px",
 };
 
+// The fade of the side panels and of the toolbar buttons (the ease-in-out of the animation library the site used before).
+export const durations = {
+  fade: "0.3s",
+};
+
+export const easings = {
+  fade: "cubic-bezier(0.455, 0.03, 0.515, 0.955)",
+};
+
 export const radii = {
   none: "0",
   sm: "0.125rem",

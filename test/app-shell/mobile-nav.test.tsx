@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Header } from "~/components/app/Header";
 import { MobileNav } from "~/components/app/MobileNav";
 import { LoadingBar } from "~/components/app/LoadingBar";
@@ -31,7 +31,18 @@ async function show(locale: Locale, band: BandName, Component = Page) {
 }
 
 const state = () => screen.getByRole("status").textContent;
-const openMenu = () => fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+// A key press as the browser sends it: the library listens on keydown, the keyup follows.
+const pressKey = (key: string) => {
+  const target = document.activeElement ?? document.body;
+  fireEvent.keyDown(target, { key });
+  fireEvent.keyUp(target, { key });
+};
+// The library mounts the open panel a moment after the click: wait for it.
+const panelOpen = () => screen.findByRole("dialog", { name: /^(Menu|Menü)$/ });
+const openMenu = async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  await panelOpen();
+};
 
 describe("MobileNav on a phone", () => {
   it.each<BandName>(["xs", "mobile", "mobile-landscape"])(
@@ -59,7 +70,7 @@ describe("MobileNav on a phone", () => {
 
   it("the menu button opens the menu with the links of the language, full width", async () => {
     await show("en", "mobile");
-    openMenu();
+    await openMenu();
     expect(state()).toBe("menu:open search:closed");
     const nav = screen.getByRole("navigation", { name: "primary navigation" });
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
@@ -76,13 +87,14 @@ describe("MobileNav on a phone", () => {
   it("the menu in German has the events link", async () => {
     await show("de", "mobile");
     fireEvent.click(document.querySelector('button[aria-controls="menu"][aria-expanded="false"]')!);
+    await panelOpen();
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toContain("Veranstaltungen");
   });
 
   it("the close button inside the menu closes it", async () => {
     await show("en", "mobile");
-    openMenu();
+    await openMenu();
     const nav = screen.getByRole("navigation", { name: "primary navigation" });
     fireEvent.click(within(nav).getByRole("button", { name: "Close menu" }));
     expect(state()).toBe("menu:closed search:closed");
@@ -90,7 +102,7 @@ describe("MobileNav on a phone", () => {
 
   it("the toolbar button closes it again", async () => {
     await show("en", "mobile");
-    openMenu();
+    await openMenu();
     const toolbar = screen.getByRole("navigation", { name: "toolbar" });
     fireEvent.click(within(toolbar).getByRole("button", { name: "Close menu" }));
     expect(state()).toBe("menu:closed search:closed");
@@ -98,29 +110,31 @@ describe("MobileNav on a phone", () => {
 
   it("Escape closes the open menu", async () => {
     await show("en", "mobile");
-    openMenu();
-    fireEvent.keyUp(document.body, { key: "Escape" });
-    expect(state()).toBe("menu:closed search:closed");
+    await openMenu();
+    await waitFor(() => {
+      pressKey("Escape");
+      expect(state()).toBe("menu:closed search:closed");
+    });
   });
 
   it("other keys leave the menu open", async () => {
     await show("en", "mobile");
-    openMenu();
-    fireEvent.keyUp(document.body, { key: "Enter" });
-    fireEvent.keyUp(document.body, { key: "a" });
+    await openMenu();
+    pressKey("Enter");
+    pressKey("a");
     expect(state()).toBe("menu:open search:closed");
   });
 
   it("Escape with the menu closed changes nothing, and the search state stays", async () => {
     await show("en", "mobile");
     fireEvent.click(screen.getByRole("button", { name: "Open search" }));
-    fireEvent.keyUp(document.body, { key: "Escape" });
+    pressKey("Escape");
     expect(state()).toBe("menu:closed search:open");
   });
 
   it("a route change closes the menu", async () => {
     const events = await show("en", "mobile");
-    openMenu();
+    await openMenu();
     events.emit("routeChangeStart", "/map");
     expect(state()).toBe("menu:closed search:closed");
   });
@@ -136,7 +150,7 @@ describe("MobileNav on a phone", () => {
     await show("en", "mobile");
     fireEvent.click(screen.getByRole("button", { name: "Open search" }));
     expect(state()).toBe("menu:closed search:open");
-    openMenu();
+    await openMenu();
     expect(state()).toBe("menu:open search:closed");
   });
 
@@ -159,20 +173,22 @@ describe("MobileNav on a phone", () => {
 
   it("the open menu holds the focus (focus trap) and is a labelled navigation", async () => {
     await show("en", "mobile");
-    openMenu();
-    expect(document.querySelector("[data-focus-lock-disabled]")).not.toBeNull();
-    expect(screen.getByRole("navigation", { name: "primary navigation" })).toBeTruthy();
+    await openMenu();
+    // jsdom has no layout, so the trap finds no tabbable entry and holds the focus on the panel itself
+    const panel = await panelOpen();
+    expect(within(panel).getByRole("navigation", { name: "primary navigation" })).toBeTruthy();
+    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
   });
 
   it("the open menu locks the scrolling of the page", async () => {
     await show("en", "mobile");
-    openMenu();
-    expect(document.body.getAttribute("data-scroll-locked")).toBeTruthy();
+    await openMenu();
+    await waitFor(() => expect(getComputedStyle(document.body).overflow).toBe("hidden"));
   });
 
-  it("[BUG] FE-404 the open menu has a unique id", async () => {
+  it("the open menu has a unique id", async () => {
     await show("en", "mobile");
-    openMenu();
+    await openMenu();
     expect(document.querySelectorAll("#menu").length).toBe(1);
   });
 });
@@ -186,6 +202,7 @@ describe("MobileNav on a tablet", () => {
     await show("en", band, PageWithHeader);
     expect(screen.queryByRole("navigation", { name: "toolbar" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    await panelOpen();
     expect(state()).toBe("menu:open search:closed");
     const nav = screen.getByRole("navigation", { name: "primary navigation" });
     expect(within(nav).getByText("Menu")).toBeTruthy();

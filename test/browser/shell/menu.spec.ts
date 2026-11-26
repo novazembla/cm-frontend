@@ -20,14 +20,23 @@ const openMenuButton = (page: Page, band: BandName) =>
 /** The menu panel's own navigation. */
 const panel = (page: Page) => page.getByRole("navigation", { name: "primary navigation" });
 
-// The menu fades in (0.3 s) and attaches its Escape listener in an effect after it opens; once the fade is done the
-// listener is in place, so a key press cannot land before it.
+// The menu fades in (0.3 s) and its dismiss layer attaches after it opens; once the fade is done the listener is in
+// place, so a key press cannot land before it.
 const menuSettled = (page: Page) =>
   expect
-    .poll(() => panel(page).evaluate((nav) => getComputedStyle(nav.closest("#menu > div")!).opacity), {
-      message: "waiting for the menu to finish fading in",
-    })
-    .toBe("1");
+    .poll(
+      () =>
+        panel(page).evaluate((nav) => {
+          for (let el: Element | null = nav; el; el = el.parentElement) {
+            if (getComputedStyle(el).opacity !== "1") return false;
+          }
+          return true;
+        }),
+      {
+        message: "waiting for the menu to finish fading in",
+      }
+    )
+    .toBe(true);
 
 test.describe("mobile menu", { tag: MENU_BANDS }, () => {
   test.beforeEach(async ({ context, page }) => {
@@ -139,7 +148,7 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
   });
 
   // Focus goes back to the button that opened the menu; a keyboard visitor is not left at the top of the page.
-  test("[BUG] FE-1610 after Escape the focus is back on the button that opened the menu", async ({ page }, testInfo) => {
+  test("after Escape the focus is back on the button that opened the menu", async ({ page }, testInfo) => {
     const open = openMenuButton(page, testInfo.project.name as BandName);
     await open.click();
     await expect(panel(page)).toBeVisible();

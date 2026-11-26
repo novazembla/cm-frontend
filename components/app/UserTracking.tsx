@@ -9,7 +9,6 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 
 const COOKIE_NAME = "cm-allow-tracking";
-import FocusLock from "react-focus-lock";
 
 export const UserTracking = () => {
   const config = useConfigContext();
@@ -54,6 +53,7 @@ export const UserTracking = () => {
 
     router.events.on("routeChangeComplete", trackView);
     return () => {
+      router.events.off("routeChangeComplete", trackView);
       if (typeof document !== "undefined") {
         document.body.removeEventListener("keyup", tEscape);
       }
@@ -111,11 +111,9 @@ export const UserTracking = () => {
   return (
     <>
       {showPopup && (
-        <FocusLock autoFocus={false}>
           <chakra.aside
             layerStyle="blurredWhite"
-            role="alertdialog"
-            aria-modal="true"
+            role="region"
             aria-labelledby="cpopup_label"
             aria-describedby="cpopup_desc"
             position="fixed"
@@ -224,7 +222,6 @@ export const UserTracking = () => {
               </Box>
             </Flex>
           </chakra.aside>
-        </FocusLock>
       )}
     </>
   );

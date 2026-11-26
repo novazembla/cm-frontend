@@ -64,7 +64,7 @@ async function warmBrowser() {
       // consent banner, map, quick search and a result (a client-side navigation to a page)
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto("/gibt-es-nicht");
-      const banner = page.getByRole("alertdialog", { name: "Nutzungsverlauf" });
+      const banner = page.getByRole("region", { name: "Nutzungsverlauf" });
       if ((await context.cookies()).every((c) => c.name !== "cm-allow-tracking")) {
         await banner.getByRole("button", { name: "Nein, danke" }).click();
       }

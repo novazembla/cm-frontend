@@ -111,8 +111,17 @@ test.describe("visual: phone menu open", { tag: ["@mobile"] }, () => {
         const panel = p.getByRole("navigation", { name: "primary navigation" });
         await expect(panel).toBeVisible();
         await expect
-          .poll(() => panel.evaluate((nav) => getComputedStyle(nav.closest("#menu > div")!).opacity), { message: "waiting for the menu to finish fading in" })
-          .toBe("1");
+          .poll(
+            () =>
+              panel.evaluate((nav) => {
+                for (let el: Element | null = nav; el; el = el.parentElement) {
+                  if (getComputedStyle(el).opacity !== "1") return false;
+                }
+                return true;
+              }),
+            { message: "waiting for the menu to finish fading in" }
+          )
+          .toBe(true);
       },
     }));
 });
@@ -127,7 +136,7 @@ test.describe("visual: consent banner", { tag: ["@mobile", "@desktop"] }, () => 
       map,
       ready: async (p) => {
         await shellReady(p);
-        await expect(p.getByRole("alertdialog", { name: "Nutzungsverlauf" })).toBeVisible();
+        await expect(p.getByRole("region", { name: "Nutzungsverlauf" })).toBeVisible();
       },
     });
   });

@@ -1,6 +1,4 @@
 import { useState, useEffect, ChangeEvent, useRef, useMemo } from "react";
-import { RemoveScroll } from "react-remove-scroll";
-import FocusLock from "react-focus-lock";
 
 import {
   Flex,
@@ -125,26 +123,6 @@ export const QuickSearchForm = () => {
   const cultureMap = useMapContext();
 
   useEffect(() => {
-    const qSEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (isQuickSearchOpen) onQuickSearchToggle();
-      }
-    };
-
-    if (typeof document !== "undefined") {
-      document.body.addEventListener("keyup", qSEscape);
-    }
-
-    return () => {
-      if (typeof document !== "undefined") {
-        document.body.removeEventListener("keyup", qSEscape);
-      }
-    };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isQuickSearchOpen]);
-
-  useEffect(() => {
     if (currentSearchTerm !== searchTerm) {
       if (searchTerm.length > 2) {
         triggerSearch({
@@ -198,10 +176,10 @@ export const QuickSearchForm = () => {
       search: "",
     });
 
-    if (isQuickSearchOpen && inputFieldRef.current && !isMobile) {
+    if (isQuickSearchOpen && inputFieldRef.current) {
       inputFieldRef.current.focus();
     }
-  }, [isQuickSearchOpen, reset, isMobile]);
+  }, [isQuickSearchOpen, reset]);
 
   const isFieldInValid =
     (!isValid && isDirty) ||
@@ -209,8 +187,7 @@ export const QuickSearchForm = () => {
     (searchTerm.length > 3 && (!data || data?.quickSearch?.length === 0));
 
   return (
-    <RemoveScroll>
-      <FocusLock>
+    <div>
         <Flex
           layerStyle="pageBg"
           w="100%"
@@ -460,8 +437,7 @@ export const QuickSearchForm = () => {
             </Box>
           </Flex>
         </Flex>
-      </FocusLock>
-    </RemoveScroll>
+    </div>
   );
 };
 export default QuickSearchForm;

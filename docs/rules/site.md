@@ -35,6 +35,8 @@ The map canvas is hidden from screen readers (`aria-hidden`). Every map point is
 **Tracking needs consent**
 The analytics script (umami) is loaded only after the visitor has allowed tracking; the choice is stored in the cookie `cm-allow-tracking`.
 
+The consent banner asks but blocks nothing: it is a named region early in the page, not a modal dialog. It does not keep the focus or lock the scrolling of the page, and Escape hides it without storing a choice.
+
 **The calendar follows the ARIA grid pattern**
 The calendar of the date filter and the one of the suggestion form are a grid of days: one stop in the Tab order, the arrow keys, Home, End, Page Up and Page Down move between days, and the days before today are marked as disabled.
 

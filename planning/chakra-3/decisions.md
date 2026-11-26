@@ -189,3 +189,14 @@
 - **What:** a date shown as numbers on an English page reads DD/MM/YYYY (28/03/2030); German pages keep the German form (28.3.2030). The suggestion form's date field (WP6), the event list, the event cards and the event page already follow it; no code change. The English form's screenshot with 28/03/2030 becomes its baseline.
 - **Who:** owner (2026-11-26: first "DD.MM.YYYY", corrected minutes later to "sorry, use slashes")
 - **Undo:** change the `site.md` sentence and `components/forms/calendarDay.ts › formatDayForField`.
+
+### D20 WP7 details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover)
+- **What:**
+  - the phone menu and the quick-search panel are `role="dialog"` with their existing names and `aria-modal="false"`; they keep the focus trap, the scroll lock and Escape, and give the focus back to the opener (the toolbar's close button lies outside the panel, which `aria-modal="true"` would hide from screen readers);
+  - the consent banner is a `region` named by its existing title ("Nutzungsverlauf"/"Usage statistics"), with no focus lock; Escape still closes it without storing a choice;
+  - the toolbar crossfade uses the theme's fade keyframes with the same 0.3 s and the same easing.
+- **Why:** design note WP7, its answers and its review.
+- **When:** WP7.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP7 commit.

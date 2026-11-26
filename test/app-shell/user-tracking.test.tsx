@@ -15,7 +15,7 @@ async function show(locale: Locale = "en", routerOverrides = {}) {
   return { events, ...view };
 }
 
-const banner = () => screen.queryByRole("alertdialog");
+const banner = () => screen.queryByRole("region", { name: /Usage statistics|Nutzungsverlauf/ });
 const scripts = () => Array.from(document.head.querySelectorAll("script[data-website-id]"));
 
 beforeEach(() => {
@@ -46,11 +46,10 @@ describe("UserTracking banner", () => {
     expect(screen.getByRole("button", { name: "Ja, gerne" })).toBeTruthy();
   });
 
-  it("is a modal alert dialog named and described by its texts", async () => {
+  it("is a named region described by its texts, not modal", async () => {
     await show("en");
-    const dialog = screen.getByRole("alertdialog");
-    expect(dialog.getAttribute("aria-modal")).toBe("true");
-    expect(screen.getByRole("alertdialog", { name: "Usage statistics" })).toBe(dialog);
+    const dialog = screen.getByRole("region", { name: "Usage statistics" });
+    expect(dialog.getAttribute("aria-modal")).toBeNull();
     expect(document.getElementById(dialog.getAttribute("aria-describedby")!)!.textContent).toMatch(
       /anonymously record/
     );
@@ -120,7 +119,7 @@ describe("UserTracking banner", () => {
     added.forEach((fn) => expect(removed).toContain(fn));
   });
 
-  it("[BUG] FE-405 removes its route-change listener when it unmounts", async () => {
+  it("removes its route-change listener when it unmounts", async () => {
     const { events, unmount } = await show("en");
     expect(events.listeners("routeChangeComplete")).toBe(1);
     unmount();

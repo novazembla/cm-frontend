@@ -52,6 +52,8 @@ const config = defineConfig({
       fonts: { ...foundations.fonts, ...tokens.fonts },
       shadows: { ...foundations.shadows, ...tokens.shadows },
       radii: tokens.radii,
+      durations: { ...foundations.durations, ...tokens.durations },
+      easings: { ...foundations.easings, ...tokens.easings },
     }),
     keyframes: {
       "expand-height": {

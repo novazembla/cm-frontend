@@ -66,7 +66,7 @@ test.describe("quick search: keyboard, focus and scroll lock", { tag: BANDS_MOB_
   });
 
   // Focus goes back to the button that opened the search; a keyboard visitor is not left at the top of the page.
-  test("[BUG] FE-1611 after Escape the focus is back on the button that opened the search", async ({ page, map }) => {
+  test("after Escape the focus is back on the button that opened the search", async ({ page, map }) => {
     await page.goto(PATHS.toursEn);
     await shellReady(page);
     await map.waitForCanvas();
