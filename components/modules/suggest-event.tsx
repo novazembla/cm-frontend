@@ -4,7 +4,7 @@ import NextHeadSeo from "next-head-seo";
 import { useEffect, useState } from "react";
 import { FormProvider, useFieldArray, useForm } from "react-hook-form";
 import type * as yup from "yup";
-import { boolean, mixed, object, string } from "yup";
+import { boolean, object, string } from "yup";
 import {
   convertToHtml,
   getMetaDescriptionContent,
@@ -52,21 +52,21 @@ export const EventSuggestionSchema = object().shape({
   organiser: string(),
   isFree: boolean(),
   // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
-  ticketFee: mixed().when("isFree", {
+  ticketFee: string().when("isFree", {
     is: (value: any) => !!!value,
-    then: string()
-      .required("suggestion.ticketFee.required").max(100),
-    otherwise: string(),
+    then: (schema) =>
+      schema.required("suggestion.ticketFee.required").max(100),
+    otherwise: (schema) => schema,
   }),
-  alt: mixed().when("heroImage", {
+  alt: string().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
+    then: (schema) => schema.required(),
+    otherwise: (schema) => schema,
   }),
-  credits: mixed().when("heroImage", {
+  credits: string().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
+    then: (schema) => schema.required(),
+    otherwise: (schema) => schema,
   }),
   facebook: string().url(),
   instagram: string().url(),
@@ -77,12 +77,13 @@ export const EventSuggestionSchema = object().shape({
   suggestionComments: string(),
 
   // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: mixed().when("heroImage", {
+  suggestionSubmittersImageRightsConfirmation: boolean().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: boolean()
-      .required("suggestion.imageConfirmation.required")
-      .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: boolean(),
+    then: (schema) =>
+      schema
+        .required("suggestion.imageConfirmation.required")
+        .oneOf([true], "suggestion.imageConfirmation.required"),
+    otherwise: (schema) => schema,
   }),
 
   // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
@@ -144,7 +145,7 @@ export const ModuleComponentSuggestEvent = () => {
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema>
+    newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
   ) => {
     setHasFormError(false);
     try {

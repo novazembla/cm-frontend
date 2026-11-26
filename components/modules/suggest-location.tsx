@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
-import { boolean, object, mixed, number, string } from "yup";
+import { boolean, object, number, string } from "yup";
 import {
   getMultilangSortedList,
   isEmptyHtml,
@@ -53,15 +53,15 @@ export const SuggestionSchema = object().shape({
   postCode: number().typeError("validation.error.postcode").required(),
   city: string().required(),
   phone1: string(),
-  alt: mixed().when("heroImage", {
+  alt: string().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
+    then: (schema) => schema.required(),
+    otherwise: (schema) => schema,
   }),
-  credits: mixed().when("heroImage", {
+  credits: string().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
+    then: (schema) => schema.required(),
+    otherwise: (schema) => schema,
   }),
   email1: string().email(),
   facebook: string().url(),
@@ -73,12 +73,13 @@ export const SuggestionSchema = object().shape({
   suggestionSubmittersEmail: string().email().required(),
 
   // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: mixed().when("heroImage", {
+  suggestionSubmittersImageRightsConfirmation: boolean().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
-    then: boolean()
-      .required("suggestion.imageConfirmation.required")
-      .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: boolean(),
+    then: (schema) =>
+      schema
+        .required("suggestion.imageConfirmation.required")
+        .oneOf([true], "suggestion.imageConfirmation.required"),
+    otherwise: (schema) => schema,
   }),
 
   // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
@@ -134,7 +135,7 @@ export const ModuleComponentSuggestLocation = () => {
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema>
+    newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
   ) => {
     setHasFormError(false);
     try {
