@@ -41,8 +41,8 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 ## Relation to the monorepo
 
-- **The API is the only data source** and is not in this repo. Its rules (who sees what, the preview token, CORS, error codes) are in the monorepo's `docs/constitution.md`.
-- **The monorepo pins this repo's GraphQL documents.** Its script `scripts/test/record-frontend-documents.mjs` reads every GraphQL document in this repo (read-only) into a committed fixture, and a contract test there checks it. A changed query here therefore shows up as a contract difference there (constitution, "Contract with the API").
+- **The API is the only data source** and is not in this repo. Its rules (who sees what, the preview token, CORS, error codes) are in the monorepo's `docs/rules/`.
+- **The monorepo pins this repo's GraphQL documents.** Its script `scripts/test/record-frontend-documents.mjs` reads every GraphQL document in this repo (read-only) into a committed fixture, and a contract test there checks it. A changed query here therefore shows up as a contract difference there (`docs/rules/contract.md`).
 - **Deploy:** `scripts/cm_frontend_deploy.sh` in the monorepo, run by hand on the host: pull, `npm ci`, `next build`, swap the build folder into place, restart the site under monit. `start-next-on-passenger.js` starts Next.js on hosts that run Passenger.
 
 ## Adding a page or feature
@@ -52,8 +52,13 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 3. Load `frontendSettings` and the translations in `getStaticProps`, like the other pages.
 4. New texts: keys in both `public/locales/*/common.json` (`npm run i18n:extract`).
 5. Navigation: `config/index.ts`.
-6. A new or changed GraphQL document is a contract change for the API (constitution, "Contract with the API").
+6. A new or changed GraphQL document is a contract change for the API (`docs/rules/contract.md`).
 7. Tests: `docs/testing/README.md`. Before handing over: `npm run verify:step`.
+
+## Code rules
+
+- **No planning IDs in production code.** Production code (everything outside `test/`, `scripts/` and `docs/`) names no bug, plan, step or decision IDs. Comments explain the reason in plain words. In tests, bug IDs appear only in `[BUG]` titles.
+- **Lint.** ESLint runs through `next lint` with `next/core-web-vitals`. It covers the Next.js folders (`pages/`, `components/` and the other default folders), not `test/` or `scripts/`.
 
 ## Where to look
 

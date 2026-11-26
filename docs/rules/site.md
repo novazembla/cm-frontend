@@ -1,0 +1,33 @@
+# The site
+
+## Pages and data
+
+**Every page carries the settings**
+Every page loads `frontendSettings` in its data function and passes it as a page prop. The app shell needs it to mount.
+
+**Static pages with revalidation**
+Pages are built statically and revalidated in the background (`revalidate`); detail and filter pages use `fallback`. A build reads from the API configured in the environment.
+
+## Languages
+
+**Two languages, German first**
+The site supports German and English only. German is the default and has no URL prefix; English pages are under `/en`. Every text key exists in both `public/locales/de/common.json` and `public/locales/en/common.json` (`npm run i18n:status`).
+
+**Route twins**
+A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
+
+## Accessibility and privacy
+
+**The map is not the only way in**
+The map canvas is hidden from screen readers (`aria-hidden`). Every map point is reachable by keyboard and screen reader through the lists.
+
+**Tracking needs consent**
+The analytics script (umami) is loaded only after the visitor has allowed tracking; the choice is stored in the cookie `cm-allow-tracking`.
+
+## Suggestion forms
+
+**Admission costs are required**
+The event suggestion form requires the admission costs as free text (so ranges fit) unless the event is marked free, although the API accepts events without them.
+
+**Slugs transliterate German letters**
+Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip other accents (`utils/slugify.ts`).

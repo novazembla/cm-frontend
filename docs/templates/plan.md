@@ -9,7 +9,7 @@ Runbook: `docs/runbook.md`
 ## 1. Goal, non-goals, contract
 - **Goal:** <what the round delivers, one paragraph>
 - **Non-goals:** <what it does not do>
-- **Contract that stays:** the "Contract with the API" rules in `docs/constitution.md` (GraphQL documents unchanged unless a decision says otherwise), plus <anything else the round must keep>
+- **Contract that stays:** the rules in `docs/rules/contract.md` (GraphQL documents unchanged unless a decision says otherwise), plus <anything else the round must keep>
 - **Monorepo:** <none | the contract changes planned with it>
 
 ## 2. Facts that overrule earlier documents
@@ -60,7 +60,7 @@ Defaults by analogy (applied unless the owner objects): <list>
 ## 7. Orchestration
 - **Order:** <WP order and why>
 - **Run alone:** dependency, lockfile and build steps
-- **Agents:** Sonnet implements; Opus writes design notes for groundwork steps and reviews every behaviour-changing step.
+- **Agents:** `worker` implements; `design-note` writes the note before a groundwork step; one `reviewer` per behaviour-changing step; `runner` for targeted runs and log reading (`.claude/agents/`).
 - **At most** <n> working agents at a time.
 
 ## 8. Definition of done
@@ -68,5 +68,5 @@ Defaults by analogy (applied unless the owner objects): <list>
 - [ ] `npm run verify:step` RESULT OK, 0 regressions; bug report = baseline − closures + new bugs
 - [ ] `check-bugs --final`, `security-view --check`; upgrade also `npm run build`
 - [ ] every test change classified and on the handover review list
-- [ ] every **rule** decision is in `docs/constitution.md`, every **process** decision in the runbook or orchestrator file
+- [ ] every **rule** decision is in `docs/rules/`, every **process** decision in the runbook or an agent definition
 - [ ] handover written from `docs/templates/handover.md`

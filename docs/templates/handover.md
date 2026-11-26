@@ -45,7 +45,7 @@ Unchanged by the round, unless listed here; see `docs/known-security-issues.md` 
 |---|---|---|
 
 ## 8. Rule decisions and contract
-<what changed for visitors or the API, the constitution rule added or changed, contract changes and what the monorepo must do> | None.
+<what changed for visitors or the API, the rule added or changed in `docs/rules/`, contract changes and what the monorepo must do> | None.
 
 ## 9. Review list of test changes (runbook §10)
 - `[BUG] ID` removed on closure: <files>

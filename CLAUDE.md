@@ -21,7 +21,9 @@ The list holds open bugs only; a fixed bug's entry is deleted. No stored counts 
 
 ## Documents
 
-- Long-lived, kept current: `docs/architecture.md`, `docs/constitution.md` (rules the site and its contract with the API obey; a rule change edits it in the same commit as the code), `docs/runbook.md` (how rounds run; the orchestrator agent adds the practice), `docs/rounds.md` (closed rounds and their `round/*` tags).
+- **Product rules:** `docs/rules/` (`contract.md`: the contract with the API; `site.md`: pages, languages, accessibility and privacy, suggestion forms). Read the file of the area you work on. A rule change is an owner decision and edits the file in the same commit as the code.
+- **How the site is built, and the code rules:** `docs/architecture.md`.
+- **How rounds run:** `docs/runbook.md`; closed rounds and their `round/*` tags: `docs/rounds.md`. Multi-step work runs as a round with the `orchestrator` agent, which starts `worker`, `reviewer`, `design-note` and `runner` agents (`.claude/agents/`).
 - Round records live in `planning/<round>/` while the round is open and are deleted when it closes; unscheduled work is in `planning/backlog/`. Scratch goes to `work/` (gitignored).
 - No versions, counts or line numbers in long-lived docs; `docs/` never cites `work/`.
 
@@ -31,7 +33,7 @@ The list holds open bugs only; a fixed bug's entry is deleted. No stored counts 
 - Never read, print or copy `.env`, `.env.local` or other `.env*` files (except `.env.example`).
 - jsdom tests make no network request; page tests reach only `127.0.0.1` (the dev server and mock API they start, and `cm-map`); e2e tests also a loopback API. No test contacts a live or development API, and tests never read `../cm-monorepo`.
 - Page tests start their own `next dev` on port 4501 and share `.next/`: never run `npm run dev` or `npm run build` while they run.
-- A new, changed or removed GraphQL document is a contract change for the API: owner decision, planned with the monorepo (constitution, "Contract with the API").
+- A new, changed or removed GraphQL document is a contract change for the API: owner decision, planned with the monorepo (`docs/rules/contract.md`).
 - Most routes exist twice (German and English names, e.g. `pages/ort/` and `pages/location/`): a change to one usually needs its twin.
 - Agents do not commit, stage, stash, reset or switch branches unless the owner asks. The orchestrator commits each accepted step (`docs/runbook.md` §14); working agents never do.
 - Production code changes in test work only through seams agreed with the owner.

@@ -9,7 +9,12 @@ The test rig has the layers below. It carries the bug policy (`[BUG]` tests chec
 | Visual tests (outside the gate) | Playwright | `*.visual.spec.ts` | the same as page tests |
 | End-to-end tests (outside the gate) | Playwright | `test/e2e/` | in addition, an API on `127.0.0.1`: the dev API of the monorepo's seed, real clock and the real map style |
 
-The rule behind the table is in `docs/constitution.md` ("Tests stay on this machine").
+**Tests stay on this machine.** Tests never reach production or any host other than this machine, and never contact the live or a development API:
+- **jsdom tests:** the test setup replaces `fetch` with one that fails the test; data comes from fixtures in `test/fixtures/`.
+- **Page and visual tests:** the run sets every setting the app reads; values in `.env*` files never take effect.
+- **End-to-end tests:** the API is either started from the `cm-monorepo` working tree with a throwaway database, or an already running local install.
+
+A network guard in the browser and in the test server process aborts every other request and fails the test. Tests never read `../cm-monorepo`; only the e2e runner starts the API from it.
 
 ## Prerequisites for page tests
 
@@ -47,6 +52,7 @@ Ports that `cm-monorepo` uses are never used here.
 | `CM_TEST_RUN_ID=<id> npx playwright test <file> --project=desktop` | a targeted page test run |
 | `node scripts/test/check-bugs.mjs [--strict \| --final] [--summary] --run-id <id>` | the bug-list check on the reports of a run; `--summary` prints counts |
 | `node scripts/test/security-view.mjs [--check]` | regenerates (or checks) `docs/known-security-issues.md` |
+| `node scripts/test/clean-results.mjs <round> [--builds] [--yes]` | lists the `test-results/<round>…` folders of a closed round, with `--yes` deletes them; `--builds` also takes the test build folders (`.next-pagetest`, `.next-pagecov`, `.next-e2e`), which the next run builds again |
 
 A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a `[BUG]` test without one never runs. `test:browser` excludes `[BUG]` tests with `--grep-invert`; the project's own tag selection still applies, and `--bugs` runs add `--grep` for the `[BUG]` tests (both combine as an intersection).
 
@@ -117,7 +123,7 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 - Map: the **flat** style (default) loads no tiles and draws the app's own points; **real** (`mapStyle: "real"`) uses the style, tiles and glyphs of the `cm-map` container. Use real only where tiles matter.
 - Clock: the pinned moment is `2030-03-28T10:37:00+01:00`. In the default mode it **flows** in the browser from that moment (timers and `lodash` `debounce` keep working); it is **fixed** only where a test or a screenshot needs a standing clock (`clock: "fixed"`; a debounced handler never fires then). `clock: "off"` uses the real time. Use `page.clock.runFor` to move flowing time.
 - Errors and retries: provoke an API error with `mock.override`. The app's Apollo `RetryLink` (`services/apolloClient.ts`) makes at most 3 attempts in total per operation, with a delay that starts at 500 ms, grows exponentially up to 20 s and carries jitter. It retries a network error and an HTTP error status except 400, 403 and 404. GraphQL `errors` in a 200 answer are not retried. The delays are plain timers, so they run under every clock mode, including `fixed`; with the flowing clock, `page.clock.runFor` skips them. Count the requests the mock saw rather than assume one.
-- Selectors: role and accessible name, then label, then visible text with a pinned locale, then a stable `id` or `name`.
+- Selectors (every layer): role and accessible name first, then label, then visible text with the language pinned, then an existing stable `id` or `name`. `data-testid` is a rare last resort.
 
 ## Recording the world
 
@@ -159,7 +165,7 @@ Limits: the total merges whatever raw data of that run id is present and does no
 - jsdom has no WebGL, no real layout and no scrolling, and renders nothing through Next.js itself; `getStaticProps` and `getStaticPaths` can be called as functions with a stubbed Apollo answer. Such checks are page tests.
 - `MapContextProvider` keeps one map object per module load: within a test file, every test after the first gets the router and translations of the first render inside the map object. Tests that depend on the map object's language or route go into their own file.
 - The settings fixture is the recorded settings answer of the seed (real taxonomies and texts); a test that needs other settings builds them from it.
-- Tests do not check the GraphQL documents against the API's schema; the monorepo's contract test does that (constitution, "Contract with the API").
+- Tests do not check the GraphQL documents against the API's schema; the monorepo's contract test does that (`docs/rules/contract.md`).
 
 Page-test limits:
 - One run at a time: the ports, the mock's global scenario state and the single `.next` folder allow only one `next dev`.

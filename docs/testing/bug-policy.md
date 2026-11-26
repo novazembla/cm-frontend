@@ -1,6 +1,6 @@
 # Bug policy (binding for every agent and session)
 
-Taken over from the CultureMap monorepo's bug policy and adapted to this repo: frontend IDs (`FE-n`), frontend modules and classes, no cross-cutting register. Change it only with the owner.
+Taken over from the CultureMap monorepo's bug policy and adapted to this repo: frontend IDs (`FE-n`), frontend modules and classes. Change it only with the owner.
 
 ### 3.1 A finding is recorded only with its test
 

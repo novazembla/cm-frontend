@@ -1,9 +1,9 @@
 # Runbook
 
-How work on this repo is planned, run and closed. It covers both kinds of round, the test round and the upgrade round. The orchestrator agent (`.claude/agents/orchestrator.md`) adds the practical how-to: commands, known traps and what to tell the owner. This file holds the rules.
+How work on this repo is planned, run and closed. It covers both kinds of round, the test round and the upgrade round. This file holds the rules. The agent definitions in `.claude/agents/` carry the rest: `orchestrator.md` adds the practical how-to (commands, known traps, what to tell the owner); `worker.md`, `reviewer.md`, `design-note.md` and `runner.md` hold the rules each kind of subagent follows (§7).
 
 **Binding next to it:** the repo `CLAUDE.md` and `docs/testing/bug-policy.md`. Where they differ from this runbook, the bug policy wins.
-**Other long-lived documents:** `docs/architecture.md` (how the site is built), `docs/constitution.md` (the rules the site and its contract with the API obey), `docs/testing/README.md` (the test rig: commands, helpers, limits).
+**Other long-lived documents:** `docs/architecture.md` (how the site is built), `docs/rules/` (the rules the site and its contract with the API obey, one file per area), `docs/testing/README.md` (the test rig: commands, helpers, limits).
 
 This runbook names no module, round or decision. Those belong in a round's plan and handover. It follows the monorepo's runbook; the differences come from a smaller repo: one app, a runner for jsdom tests (Vitest) and one for page, visual and end-to-end tests (Playwright), no database, and an API that lives elsewhere.
 
@@ -30,7 +30,7 @@ This runbook names no module, round or decision. Those belong in a round's plan 
 
 | Place | What | Lifetime | Committed |
 |---|---|---|---|
-| `docs/` | architecture, constitution, this runbook, `rounds.md`, templates, bug policy, the test README, the bug lists, the security view, flaky tests | as long as the code; kept current | yes |
+| `docs/` | architecture, the product rules (`rules/`), this runbook, `rounds.md`, templates, bug policy, the test README, the bug lists, the security view, flaky tests | as long as the code; kept current | yes |
 | `planning/<round>/` | `plan.md`, `decisions.md`, `handover.md` of an open round | until the round closes (§15) | yes |
 | `planning/backlog/` | plans and collected work nobody has scheduled yet | until a round takes them on, or the owner drops them | yes |
 | `work/` | briefs, `_common.md`, scratchpad, design notes, baselines, logs, the owner question file (`<round>-questions.md`, §5), spike folders; every entry named `work/<round>…` | until the round closes | no (gitignored) |
@@ -53,16 +53,23 @@ Rules:
   - **accepts and commits** each step (§14), in both kinds of round. It never pushes, amends, rebases, resets or force-pushes;
   - fixes small things that change no behaviour without asking, and logs them: stale wording in the round's documents, typing-only fixes, comment fixes, harness glitches that do not change what a test asserts. Anything a visitor, the API or a test assertion could observe goes to the owner;
   - prepares the next step while the current one is in review or in the gate.
-- **Working agents** (one per step, **Sonnet**): write all code and tests and run the targeted checks. Before a **groundwork** step (the first shared module, seam, spike or design that later steps build on), a read-only **Opus** agent writes a design note (`work/<round>/design-WPn.md`). A working agent that meets a judgement call stops and reports.
-- **Reviewer** (Opus, a fresh read-only agent, one per step that changes behaviour or production code): gets the plan step and the diff, **not** the working agent's report and not the orchestrator's conclusion. For a security fix it tries bypasses.
-- **Advisor** (Opus): the `advisor` tool if the session has it, otherwise a read-only Opus agent. Only the orchestrator consults it: before the plan is final, on contract questions and seams, on test-or-code doubts, and before the final report. **Working agents and reviewers never call the `advisor` tool.**
+- **Working agents** (agent type `worker`, Sonnet, one per step) write all code and tests and run the targeted checks: every step, including WP0's harness work, seams, spikes, groundwork steps, dependency bumps and rote work. A working agent that meets a judgement call (a contract doubt, test or code wrong, a gap in the design note) stops and reports.
+- **Design note** (agent type `design-note`, Opus): before a **groundwork** step (the first shared module, seam, spike or design that later steps build on), it writes `work/<round>/design-WPn.md`: module interfaces, file layout, the pattern the later steps follow, and the traps the plan lists. It starts from a code map made by a Sonnet agent, not from its own reading of the tree. The working agent gets the note in its brief.
+- **Reviewer** (agent type `reviewer`, Opus, fresh and read-only; **one** per step that changes behaviour or production code, not one per half of a step):
+  - gets the plan step and the diff, **not** the working agent's report and not the orchestrator's conclusion;
+  - for a security fix, tries bypasses: the route twin, other input paths, the copies of the pattern;
+  - checks the working agent's breaking-change table against the diff and the guides, without redoing the research;
+  - runs a command only to prove or disprove a specific finding. It does not re-run the step's tests or the gate;
+  - a re-check after fixes goes to a fresh reviewer with a narrow brief (the finding and the fix diff), not back into the first reviewer's context.
+- **Runner** (agent type `runner`, Sonnet, read-only): runs the targeted test and check commands the orchestrator names, reads logs and reports, inspects screenshot differences, and reports a summary. The orchestrator uses it instead of taking long output into its own context.
+- **Advisor** (Opus): the `advisor` tool if the session has it, otherwise a read-only Opus agent. **Only the orchestrator consults it**, a handful of times per round: before the plan is final, on contract questions and seams, on test-or-code doubts and judgement calls agents report, and before the final report. No subagent calls it. Subagents inherit the tool together with a session reminder that tells them to call it, so the ban is written where each subagent reads it: the four agent definitions carry it, and the brief of any other agent (Explore, Plan, general-purpose) states it.
 - Read-only agents report findings; they write no tests and no entries.
 - **Only the orchestrator** (or an agent it authorises for one step) edits the pattern table in `docs/known-bugs/README.md`, `docs/testing/flaky-tests.md`, and the round's plan, decisions and handover. An agent edits its **own** bug entries.
 - **Bugs the orchestrator finds** while planning become planned `[BUG]` cases with pre-assigned IDs in the plan, or an entry with `**Proven by:** pending – <reason>` that the handover lists.
 
 ## 4. Phases
 
-1. **Read in.** The newest entries in `docs/rounds.md` and the handover of any open round, this runbook, the bug policy, the test README, the constitution's rules for the area, the bug-list entries of the area (`check-bugs --module <name>`) and the code. For an upgrade, also the library's current release notes. If the round touches GraphQL documents, read the monorepo's constitution ("Contract and consumers").
+1. **Read in.** The newest entries in `docs/rounds.md` and the handover of any open round, this runbook, the bug policy, the test README, the product rules of the area (`docs/rules/`), the bug-list entries of the area (`check-bugs --module <name>`) and the code. For an upgrade, also the library's current release notes. If the round touches GraphQL documents, read the monorepo's `docs/rules/contract.md`.
 2. **Plan** (`planning/<round>/plan.md`, from `docs/templates/plan.md`):
    - goal, non-goals and the contract the round must keep; facts that overrule earlier documents; steps, each with **Kind**, **Changes**, **Owns** (exact paths), **Closes**, **Keeps**, **Test changes expected**, **Contract impact**, **Gate** and **Undo**; harness changes and seams; owner questions; orchestration; definition of done.
    - **Test rounds** add one appendix per step with numbered cases (`M-A1`, …; the case ID ends the test title), `[BUG]` marked where a bug is expected, and the **pre-assigned new IDs** each step may use.
@@ -108,14 +115,14 @@ After each phase: update the scratchpad, log decisions, report to the owner in p
 **Decisions:**
 - During a round, decisions go into `planning/<round>/decisions.md`, numbered `D1`, `D2`, … Only the orchestrator (or the owner) edits the file.
 - Each decision: **What**, **Alternatives**, **Why**, **Who**, **Undo**, and its **Kind**:
-  - **rule:** a product, behaviour, contract, security or architecture rule that holds after the round. It also changes `docs/constitution.md`, in the same commit as the code it governs;
-  - **process:** a change to how rounds run. It also changes this runbook or the orchestrator file;
+  - **rule:** a product, behaviour, contract, security or architecture rule that holds after the round. It also changes the rule's file in `docs/rules/`, in the same commit as the code it governs;
+  - **process:** a change to how rounds run. It also changes this runbook or an agent definition;
   - **round:** only matters inside this round.
 - Documents outside the round folder never cite a round decision. They state the rule itself.
 
 ## 6. Briefs
 
-- One shared `work/<round>/_common.md` per round (contract, bug rules, the agent rules of §7, run rules, report format) and one short brief per step: owned paths, ID block, pre-assigned IDs, existing entries, leads to probe.
+- One shared `work/<round>/_common.md` per round with what is specific to the round (the contract it keeps, its run ids and ID blocks, its traps) and one short brief per step: owned paths, ID block, pre-assigned IDs, existing entries, leads to probe.
 - **Check every path in a brief with `ls` or `grep`.**
 - Name the existing tests of the same area, so agents copy their setup and do not duplicate them.
 - **Choosing the test layer** (every brief that writes tests repeats it):
@@ -129,30 +136,13 @@ After each phase: update the scratchpad, log decisions, report to the owner in p
 - **Upgrade steps** also get: the IDs the step closes with their Proven-by tests (`check-bugs --only <IDs>`) and **What it should do**; the **Keeps** tests; the sentence "behaviour outside the listed IDs stays unchanged; a normal test that fails is a regression of this step, not a new bug"; for dependency steps the exact versions, the upgrade guides and the plan's breaking-change list.
 - **Run ids, scopes and ID blocks:** each step gets its own run id (`CM_TEST_RUN_ID=<round>-wpN`), its scope in `bug-scopes.mjs` and an ID block (`block(n)`: `FE-n01…n19`, `SEC-n01…n19`, the next free n above the highest ID in use). The owner approves the blocks with the plan.
 - A **"lead to probe, report only"** checks a suspicion without committing to a test.
-- Ask for a compact report (≤ 50 lines) in a fixed format: 1. what changed; 2. per case: result (test rounds) or closed IDs (upgrade rounds); 3. bugs found and fixed, each with its red-first output; 4. new IDs and pattern rows to add; 5. the bug-report difference; 6. every changed test file with its kind (§10); 7. contract doubts and judgement calls; 8. requests for changes outside the step; 9. guides read; runtime and flakes.
+- The report format is in the agent definition; a brief changes it only where the step needs more.
 
-## 7. Rules every agent follows (copy into `_common.md`)
+## 7. Rules every agent follows
 
-- **Git:** branch as given. Never commit, stage, stash, reset, restore, checkout, switch branches or `git clean`.
-- **Environment:** never read, print or copy `.env`, `.env.local` or any other `.env*` file except `.env.example`; never print `process.env`.
-- **Isolation:** jsdom tests make no network request (the test setup fails any `fetch`); page tests reach only `127.0.0.1` (dev server, mock API, `cm-map`); e2e tests also a loopback API. No test contacts a live or development API; none reads `../cm-monorepo`. The constitution ("Tests stay on this machine") has the full rule. Installing the dependencies the plan names is infrastructure.
-- **Reading the web:** every agent reads the official migration guides, changelogs, release notes and API docs of the libraries its brief names, with `WebFetch` (read-only). It sends no project code, names or personal details anywhere. Briefs say this explicitly, because the no-network rule for tests was read as "no web".
-- **Scope:** changes only inside the owned paths. A needed change elsewhere is reported with the exact change. Without an explicit brief, never edit: other areas' test files, `test/setup.ts`, `test/support/`, `scripts/test/`, `vitest.config.mts`, `package.json`, the lockfile. The monorepo is read-only.
-- **Production code:** test rounds change none, except approved seams. Upgrade rounds change it only inside the owned paths; dependency changes only in the step that plans them, with exact versions, and alone.
-- **No IDs in production code:** no bug, step or decision IDs in production code or comments. In test titles only `[BUG] <ID>` and the case ID.
-- **No silencing:** no new `eslint-disable`, `@ts-ignore` or `@ts-expect-error`, and no lint or `tsconfig` relaxation, without a reason in the report.
-- **Assertions:**
-  - A `[BUG]` test asserts the intended behaviour and fails **by assertion**: no `it.fails`, no weakened assertions, no crash or timeout as the failure.
-  - Never change a normal test's assertion; never delete or skip a test, never add `.only`, `.skip` or `it.fails`; never update a snapshot with `-u` (§10 says who may).
-  - A normal test that fails: in a test round it is a new bug or a doubt to report; in an upgrade round it is a regression, so fix the code. If unsure whether the test or the code is wrong, stop and report.
-  - Never pin a known bug in a normal test.
-- **Selectors:** role + accessible name → label → visible text → existing stable `id`/`name`; `data-testid` only as a reported last resort.
-- **Races** are tested by controlling the order (resolve one promise, then the other), never with sleeps or retries. A flake is never retried into green.
-- **Bugs:** handle every bug under §8; close a bug only when its **What it should do** is fully delivered (§9); fix the cause, not the copy, and check the route twin.
-- **Judgement calls** are reported, not decided. **No `advisor` tool.**
-- **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>`, or `npx playwright test <file> --project=<band>`, with your `CM_TEST_RUN_ID`). Before a Playwright run, check that ports 4501, 4502 and 4580 are free. Never `npm run verify`, `verify:step`, `test:all` or `build`: the orchestrator runs the gate.
-- **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
-- **Before reporting:** `npm run typecheck` and `npm run lint` clean; for production code, the hygiene grep (§14).
+The rules are in the agent definitions, which each subagent gets as its own instructions: `.claude/agents/worker.md` (working agents: git, environment, isolation, web reading, scope, production code, assertions, selectors, races, bugs, targeted runs, `rm`, checks before reporting, report format), `reviewer.md`, `design-note.md` and `runner.md`. A brief does not repeat them.
+
+Start subagents by these types and pass no `model`: the definition sets it. An agent of another type (Explore, Plan, general-purpose) carries none of these rules, so its brief states them: read-only, no git state changes, no `.env*`, no `advisor` tool, the direct-`rm` rule; start it with `model: sonnet`.
 
 ## 8. Bugs, lists and the bug report
 
@@ -211,7 +201,7 @@ Everything in this table is logged in the step's report and the handover's revie
 
 ## 11. Contract, dependencies
 
-- **Contract:** the constitution's "Contract with the API". A step that adds, changes or removes a GraphQL document, or changes which reads carry the preview token, is a contract change: owner decision, planned with the monorepo, deployed together. Check from the monorepo with `node scripts/test/record-frontend-documents.mjs --check` (read-only on this repo).
+- **Contract:** `docs/rules/contract.md`. A step that adds, changes or removes a GraphQL document, or changes which reads carry the preview token, is a contract change: owner decision, planned with the monorepo, deployed together. Check from the monorepo with `node scripts/test/record-frontend-documents.mjs --check` (read-only on this repo).
 - **Versions:** exact pinned versions for what a round adds. Read the upgrade guide of every major the step crosses; list each breaking change in the plan step with how it is handled.
 - **Rendering libraries:** a step that upgrades a UI, styling or rendering library (component library, CSS-in-JS, animation, Next.js, React, the map library, fonts) also runs `test:visual`. The owner looks at every changed screenshot before the step is accepted.
 - **Majors per step: the blast radius decides.** Small (few call sites, behaviour pinned by tests): straight to the target major. Large (Next.js, React, Chakra, Apollo, the map library, routing or i18n): write the missing tests first, then stop at an intermediate major or split by area. A multi-major step that fails its gate is split, not retried blindly.
@@ -246,7 +236,7 @@ After §13:
 3. **Silencing grep:** new `.only`, `.skip`, `it.fails`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error` each have a reason, or go.
 4. **Classify every changed test file** under §10. An assertion change without an owner decision sends the step back.
 5. **Bug report** for the step's scope, then §9 step 10.
-6. **Review** by a fresh reviewer (§3), before the gate.
+6. **Review** by one fresh `reviewer` (§3), before the gate. A re-check after fixes is a new reviewer with the finding and the fix diff.
 7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`, alone: `typecheck`, `lint`, `test:all` (jsdom and page tests, `[BUG]` included, then `check-bugs`). It must end `RESULT: OK`. Add `npm run build` if dependencies, the build or `next.config.js` changed.
 8. **Bug-list edits** the step reported, then `check-bugs --final` and `security-view --check`.
 9. **Commit**, only when 1–8 passed and no agent is running:
@@ -260,29 +250,14 @@ After §13:
 
 Once the owner has accepted the handover and no run of the round is still going:
 
-1. **Sort the decisions** (§5): every **rule** decision is in `docs/constitution.md`, every **process** decision in this runbook or the orchestrator file; no long-lived document cites the round's decisions, plan or handover.
-2. **Move what lasts into `docs/`:** a new trap into the orchestrator file, new flakes into `flaky-tests.md`, an architecture change into `docs/architecture.md`. Unfinished items the owner wants kept go into `planning/backlog/` or the next round's plan.
+1. **Sort the decisions** (§5): every **rule** decision is in `docs/rules/`, every **process** decision in this runbook or an agent definition; no long-lived document cites the round's decisions, plan or handover.
+2. **Move what lasts into `docs/`:** a new trap or lesson into the orchestrator file or the agent definition it concerns, new flakes into `flaky-tests.md`, an architecture change into `docs/architecture.md`. Unfinished items the owner wants kept go into `planning/backlog/` or the next round's plan.
 3. **Make the handover self-contained:** it cites nothing in `work/`.
 4. **Commit** these changes. Then **tag** that commit `round/<round>`; the owner pushes tags with the branch.
 5. **Delete** `planning/<round>/` in the next commit.
 6. **One line in `docs/rounds.md`:** name, kind, dates, goal, outcome, tag.
 7. `CURRENT_ROUND` in `bug-scopes.mjs` stays; the next round's WP0 switches it. The round's scopes stay too.
-8. **Clean up test results:** each `test-results/<round>-*` folder with a direct `rm -rf <absolute path>`.
+8. **Clean up test results:** `node scripts/test/clean-results.mjs <round>` lists the round's `test-results/<round>…` folders (dry run); check the list, then run it again with `--yes`. `--except <prefix>` keeps another round whose name starts the same. Add `--builds` to delete the test build folders as well (`.next-pagetest`, `.next-pagecov`, `.next-e2e`; the next run builds them again), but only while no test run of any session is going.
 9. **Clean up work files:** `ls -la work/` and assign every entry; delete the round's entries (`work/<round>*` and unprefixed entries the round made or consumed), one direct `rm -rf <absolute path>` each; ask the owner about entries nobody's open round made. Agent worktrees: `git worktree list`, `git worktree remove --force <absolute path>`, `git branch -D <its branch>`. Check: `ls work/` and `git worktree list` show nothing of the round.
 
 To read an old round: `git show round/<round>:planning/<round>/handover.md`.
-
-## 16. What we learned
-
-Carried over from the monorepo's rounds; add this repo's own lessons here.
-
-- **Baseline first.** Without a baseline, a known flake looks like a regression.
-- **Ask the owner early, in one block.** "Defaults by analogy" approved in one go save many round trips.
-- **Pre-assign IDs** for expected bugs; agents then do not collide on numbers.
-- **WP0 must prove its helpers with smoke tests**; later steps only build on what exists.
-- **Fixtures must look like what the API sends.** A fixture field the API never leaves empty, left empty, hides real bugs (and the reverse).
-- **Check copies.** Here that means the route twin first.
-- **Review every behaviour-changing step.**
-- **Give agents facts and questions, not hypotheses.**
-- **Brief accuracy beats brief length.**
-- **Give page-test briefs a layer and band rule.** Without one, agents tag every test for every band and both languages, and the gate grows to many times its useful size.
