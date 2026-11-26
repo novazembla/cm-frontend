@@ -1,4 +1,5 @@
-import { gql, useQuery } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
 import { useEffect, useRef, useState } from "react";
 
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
@@ -60,7 +61,7 @@ const formatDate = (date: Date) => {
   ].join("-");
 };
 
-const eventsQuery = gql`
+const eventsQuery: TypedDocumentNode<any, any> = gql`
   query events($where: JSON, $orderBy: JSON, $pageIndex: Int, $pageSize: Int) {
     events(
       where: $where

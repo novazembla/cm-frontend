@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useQuery, useLazyQuery } from "@apollo/client";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
+import { ignoreAbort } from "~/services/ignoreAbort";
 
 import { CardLocation } from "~/components/ui/CardLocation";
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
@@ -102,12 +103,7 @@ export const ModuleComponentLocations = ({
   );
 
   const [layzLocationIdsQuery, layzLocationIdsQueryResult] = useLazyQuery(
-    locationsIdsQuery,
-    {
-      variables: {
-        where: locationsInitialQueryState.where,
-      },
-    }
+    locationsIdsQuery
   );
 
   const formMethods = useForm<any>({
@@ -500,11 +496,13 @@ export const ModuleComponentLocations = ({
 
       if (where.length > 0) {
         if (type === "listing") {
-          layzLocationIdsQuery({
-            variables: {
-              where: newQueryState.where,
-            },
-          });
+          ignoreAbort(
+            layzLocationIdsQuery({
+              variables: {
+                where: newQueryState.where,
+              },
+            })
+          );
         }
         if (where.length > 1 || termsToI?.length > 0) {
           setIsFiltered(true);

@@ -602,7 +602,7 @@ export const ModuleEventGetStaticProps: GetStaticProps = async (context) => {
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const { data }: { data?: any } = await client.query({
     query: eventQuery,
     variables: {
       slug: context?.params?.slug,

@@ -17,7 +17,9 @@ import { useQuickSearchContext, useSettingsContext } from "~/provider";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { useLazyQuery, gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
+import { ignoreAbort } from "~/services/ignoreAbort";
 import { useForm, Controller } from "react-hook-form";
 import { useMapContext } from "~/provider";
 
@@ -42,7 +44,7 @@ const debounce = (fn: Function, ms = 300) => {
   };
 };
 
-const searchQuery = gql`
+const searchQuery: TypedDocumentNode<any, any> = gql`
   query quickSearch($search: String!, $lang: String!, $modules: [String]!) {
     quickSearch(search: $search, lang: $lang, modules: $modules) {
       module
@@ -101,7 +103,6 @@ export const QuickSearchForm = () => {
   }, [i18n.language]);
 
   const [triggerSearch, { data, loading, error }] = useLazyQuery(searchQuery, {
-    variables: { search: "", lang: i18n.language, modules },
     fetchPolicy: "network-only",
   });
 
@@ -125,13 +126,15 @@ export const QuickSearchForm = () => {
   useEffect(() => {
     if (currentSearchTerm !== searchTerm) {
       if (searchTerm.length > 2) {
-        triggerSearch({
-          variables: {
-            search: searchTerm,
-            lang: i18n.language,
-            modules,
-          },
-        });
+        ignoreAbort(
+          triggerSearch({
+            variables: {
+              search: searchTerm,
+              lang: i18n.language,
+              modules,
+            },
+          })
+        );
       } else {
         // TODO: is it possible to show results in map for QS?
         // if (cultureMap) cultureMap.clear();
@@ -159,13 +162,15 @@ export const QuickSearchForm = () => {
   const onSubmit = async (newData: InferType<typeof SearchFormSchema>) => {
     setSearchTerm(newData.search);
     if (!loading) {
-      triggerSearch({
-        variables: {
-          search: newData.search,
-          lang: i18n.language,
-          modules,
-        },
-      });
+      ignoreAbort(
+        triggerSearch({
+          variables: {
+            search: newData.search,
+            lang: i18n.language,
+            modules,
+          },
+        })
+      );
     }
   };
 

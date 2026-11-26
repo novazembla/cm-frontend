@@ -20,7 +20,7 @@ export const getStaticProps: GetStaticProps = async (context) => {
   } = context;
   const client = getApolloClient();
   
-  const { data } = await client.query({
+  const { data }: { data?: any } = await client.query({
     query: settingsQuery,
   });
 

@@ -1,6 +1,6 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
-export const locationsIdsQuery = gql`
+export const locationsIdsQuery: TypedDocumentNode<any, any> = gql`
   query locationsIds($where: JSON) {
     locationIds(where: $where) {
       ids
@@ -20,7 +20,7 @@ export const locationsInitialQueryState = {
 };
 
 
-export const locationsQuery = gql`
+export const locationsQuery: TypedDocumentNode<any, any> = gql`
   query locations(
     $where: JSON
     $orderBy: JSON

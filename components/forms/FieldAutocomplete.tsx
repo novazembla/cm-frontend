@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLazyQuery, DocumentNode } from "@apollo/client";
+import type { TypedDocumentNode } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
+import { ignoreAbort } from "~/services/ignoreAbort";
 import debounce from "lodash/debounce";
 import { useFormContext } from "react-hook-form";
 import { flattenErrors } from "./helpers";
@@ -63,7 +65,7 @@ export const FieldAutocomplete = ({
   name: string;
   onSelect: (item: any) => void;
   resultItemToString?: (item: any) => string;
-  searchQueryGQL: DocumentNode;
+  searchQueryGQL: TypedDocumentNode<any, any>;
   searchQueryDataKey: string;
 }) => {
   const { t, getMultilangValue } = useAppTranslations();
@@ -86,16 +88,18 @@ export const FieldAutocomplete = ({
       debounce((term: string) => {
         if (term === lastTerm.current) return;
         lastTerm.current = term;
-        findRef.current({
-          variables: {
-            where: {
-              fullText: {
-                contains: term,
-                mode: "insensitive",
+        ignoreAbort(
+          findRef.current({
+            variables: {
+              where: {
+                fullText: {
+                  contains: term,
+                  mode: "insensitive",
+                },
               },
             },
-          },
-        });
+          })
+        );
       }, 350),
     []
   );

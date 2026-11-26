@@ -1,5 +1,6 @@
 import React from "react";
-import {ApolloProvider} from "@apollo/client";
+import type { ApolloClient } from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
 import { getApolloClient } from "~/services";
 
 export const AppApolloProvider = ({
@@ -7,7 +8,12 @@ export const AppApolloProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  return <ApolloProvider client={getApolloClient()}>{children}</ApolloProvider>;
+  return (
+    // The client is an ApolloClient; its type only differs in the result of `query`.
+    <ApolloProvider client={getApolloClient() as unknown as ApolloClient}>
+      {children}
+    </ApolloProvider>
+  );
 };
 
 export default AppApolloProvider;

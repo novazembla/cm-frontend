@@ -11,8 +11,8 @@ import MapFilterPage from "~/pages/map/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
 import EventsFilterPage from "~/pages/events/[filter]";
 
-vi.mock("@apollo/client", async (orig) => ({
-  ...(await orig<typeof import("@apollo/client")>()),
+vi.mock("@apollo/client/react", async (orig) => ({
+  ...(await orig<typeof import("@apollo/client/react")>()),
   useMutation: () => [mutationSpy],
 }));
 vi.mock("~/services/CultureMap", () => ({

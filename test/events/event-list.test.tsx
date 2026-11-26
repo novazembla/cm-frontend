@@ -131,7 +131,7 @@ describe("event list: German", () => {
     expect.soft(screen.queryByText("0 events found")).not.toBeNull();
   });
 
-  it("[BUG] FE-1004 a failing request shows the error message, and neither a count nor a card", async () => {
+  it("a failing request shows the error message, and neither a count nor a card", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal(
       "fetch",

@@ -132,7 +132,7 @@ export const ModuleComponentTours = ({
 export const ModuleToursGetStaticProps: GetStaticProps = async (context) => {
   const client = getApolloClient();
 
-  const { data } = await client.query({
+  const { data }: { data?: any } = await client.query({
     query: toursQuery,
     variables: initialQueryState,
   });

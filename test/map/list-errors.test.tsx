@@ -9,7 +9,7 @@ import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
 import EventsFilterPage from "~/pages/events/[filter]";
 import { locationRow, resetApolloCache, settingsWithTaxonomies } from "./graphqlStub";
 
-// When a list or search request fails in the browser, the error message shows (the events list: FE-1004, test/events/event-list.test.tsx).
+// When a list or search request fails in the browser, the error message shows (the events list: test/events/event-list.test.tsx).
 // The real Apollo client stays in use; only `fetch` is replaced. A failed HTTP request or an unreachable API is retried
 // 3 times with real timers (about 1 to 3 seconds), a GraphQL errors answer is not retried.
 vi.mock("~/services/CultureMap", () => ({
@@ -99,14 +99,14 @@ describe("location list: a failing list request shows the error message", () => 
     expect(screen.queryByText(/\d+ (Orte? gefunden|places? found|locations? found)/)).toBeNull();
   }, SLOW);
 
-  it("[BUG] FE-1312 a GraphQL errors answer to the location list shows the error message, not the loading dots and an empty result", async () => {
+  it("a GraphQL errors answer to the location list shows the error message, not the loading dots and an empty result", async () => {
     stubApi({ locations: "graphql" });
     await renderList("de");
     await waitFor(() => expect(document.body.textContent).toContain(MESSAGE.de));
   });
 });
 
-describe("event list: a failing list request shows the error message (a GraphQL errors answer: FE-1004)", () => {
+describe("event list: a failing list request shows the error message (a GraphQL errors answer too)", () => {
   it.each([
     ["de", "an HTTP 500", "http500"],
     ["en", "an unreachable API", "unreachable"],
@@ -159,7 +159,7 @@ describe("quick search: a failing search request shows the error message", () =>
     await shows(locale);
   }, SLOW);
 
-  it("[BUG] FE-1314 a GraphQL errors answer to the search shows the error message, not an empty result", async () => {
+  it("a GraphQL errors answer to the search shows the error message, not an empty result", async () => {
     const asked = stubApi({ quickSearch: "graphql" });
     await search("de");
     await waitFor(() => expect(asked).toContain("quickSearch"), RETRY_WAIT);

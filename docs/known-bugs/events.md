@@ -102,16 +102,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1003 the request the page sends after the first one keeps the title order`
 - **Also:** FE-110
 
-### FE-1004 A failing event request shows no error message
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** events
-- **Pattern:** `graphql-errors-ignored`
-- **What the code does:** when the API answers the list request with an error, the page shows the loading dots and the count line "0 Event gefunden", and never the error message.
-- **What it should do:** show the error message and neither a count nor a card.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1004 a failing request shows the error message, and neither a count nor a card`
-
 ## Event detail
 
 ### FE-712 The canonical address of an event is a tour address

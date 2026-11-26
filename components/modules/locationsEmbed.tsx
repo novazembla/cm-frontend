@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useLazyQuery } from "@apollo/client";
+import { useLazyQuery } from "@apollo/client/react";
+import { ignoreAbort } from "~/services/ignoreAbort";
 
 import { useMapContext } from "~/provider";
 
@@ -19,12 +20,7 @@ export const ModuleComponentLocationsEmbed = ({
   const [isInit, setIsInit] = useState(false);
 
   const [layzLocationIdsQuery, layzLocationIdsQueryResult] = useLazyQuery(
-    locationsIdsQuery,
-    {
-      variables: {
-        where: locationsInitialQueryState.where,
-      },
-    }
+    locationsIdsQuery
   );
 
   useEffect(() => {
@@ -218,11 +214,13 @@ export const ModuleComponentLocationsEmbed = ({
     cultureMap?.clearOnloadJobs();
 
     if (where.length > 0) {
-      layzLocationIdsQuery({
-        variables: {
-          where: (newQueryState as any).where,
-        },
-      });
+      ignoreAbort(
+        layzLocationIdsQuery({
+          variables: {
+            where: (newQueryState as any).where,
+          },
+        })
+      );
       setIsFiltered(true);
     } else {
       cultureMap?.setCurrentViewData(undefined, true);

@@ -4,8 +4,8 @@ import { renderApp } from "../support/renderApp";
 import { world } from "../fixtures/world";
 import { PINNED, installBrowserStubs, mutationSpy, type as typeInto } from "./helpers";
 
-vi.mock("@apollo/client", async (orig) => ({
-  ...(await orig<typeof import("@apollo/client")>()),
+vi.mock("@apollo/client/react", async (orig) => ({
+  ...(await orig<typeof import("@apollo/client/react")>()),
   useMutation: () => [mutationSpy],
 }));
 

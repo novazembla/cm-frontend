@@ -11,7 +11,9 @@ import {
   getMetaDescriptionContent,
 } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-import { useMutation, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
+
+import { useMutation } from "@apollo/client/react";
 
 import { Box, chakra, Grid, Text } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
@@ -234,7 +236,7 @@ export const ModuleComponentSuggestLocation = () => {
         },
       });
 
-      if (!result?.errors && result?.data?.suggestion?.id) {
+      if (!result?.error && result?.data?.suggestion?.id) {
         setSuccessfullySubmitted(true);
         window.scrollTo({
           top: 0,

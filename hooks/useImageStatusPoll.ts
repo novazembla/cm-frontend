@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { ImageStatusEnum, ApiImageMetaInformation } from "~/components/ui/ApiImage";
 
-import { useLazyQuery, gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
-export const imageStatusGQL = gql`
+import { useLazyQuery } from "@apollo/client/react";
+import { ignoreAbort } from "~/services/ignoreAbort";
+
+export const imageStatusGQL: TypedDocumentNode<any, any> = gql`
   query imageStatus($id: Int!) {
     imageStatus(id: $id) {
       id
@@ -32,11 +35,7 @@ export const useImageStatusPoll = (
 ): [undefined | ImageStatusEnum, undefined | ApiImageMetaInformation] => {
   const [statusInformation, setStatusInformation] = useState(defaultState);
 
-  const [triggerPoll, { data, loading, error }] = useLazyQuery(imageStatusGQL, {
-    variables: {
-      id,
-    },
-  });
+  const [triggerPoll, { data, loading, error }] = useLazyQuery(imageStatusGQL);
 
   let runPoll = true;
 
@@ -88,7 +87,7 @@ export const useImageStatusPoll = (
 
     if (runPoll)
       intervalTimeout = setInterval(() => {
-        triggerPoll();
+        ignoreAbort(triggerPoll({ variables: { id } }));
       }, pollingIntervalMs);
 
     return () => {
@@ -97,7 +96,7 @@ export const useImageStatusPoll = (
       }
         
     };
-  }, [runPoll, triggerPoll]);
+  }, [runPoll, triggerPoll, id]);
 
   return [statusInformation.status, statusInformation.meta];
 };

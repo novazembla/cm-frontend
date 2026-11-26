@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderApp } from "../support/renderApp";
 import { installBrowserStubs } from "./helpers";
 
-vi.mock("@apollo/client", async (orig) => ({
-  ...(await orig<typeof import("@apollo/client")>()),
+vi.mock("@apollo/client/react", async (orig) => ({
+  ...(await orig<typeof import("@apollo/client/react")>()),
   useMutation: () => [vi.fn()],
 }));
 

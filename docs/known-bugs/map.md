@@ -202,37 +202,17 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `pages/karte/index.tsx › getStaticProps`, `pages/karte/[filter].tsx › getStaticProps`, `pages/map/index.tsx › getStaticProps`, `pages/map/[filter].tsx › getStaticProps`
 - **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1308 a GraphQL error while a map page renders answers 500, not a page without settings`
 
-### FE-1312 A GraphQL error on the location list shows no error message
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `graphql-errors-ignored`
-- **What the code does:** when the API answers the list request with a GraphQL `errors` answer, the page shows the loading dots and an empty result, and never the error message (the client's default error policy for `useQuery` is `ignore`). An HTTP error or an unreachable API do show the message.
-- **What it should do:** show the error message and no result line.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/list-errors.test.tsx › location list: a failing list request shows the error message [BUG] FE-1312 a GraphQL errors answer to the location list shows the error message, not the loading dots and an empty result`
-
 ### FE-1313 A failing request for the filter's location ids shows no error message
 - **Severity:** medium
 - **Class:** DATA, MAP
 - **Module:** map
-- **What the code does:** with a filter, the page asks for the ids of the matching locations to filter the map. The page reads the error of that request but never shows it: no message appears, and the map keeps showing every location, so map and list are out of step. This holds for an HTTP error, an unreachable API and a GraphQL `errors` answer (the last one is dropped by the client's default error policy).
+- **What the code does:** with a filter, the page asks for the ids of the matching locations to filter the map. The page reads the error of that request but never shows it: no message appears, and the map keeps showing every location, so map and list are out of step. This holds for an HTTP error, an unreachable API and a GraphQL `errors` answer.
 - **What it should do:** show the error message when the request fails, in every one of the three ways.
 - **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
 - **Proven by:**
   - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 a GraphQL errors answer to the filter's location ids shows the error message`
   - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 de: an HTTP 500 while the filter's location ids load shows the error message`
   - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 en: an unreachable API while the filter's location ids load shows the error message`
-
-### FE-1314 A GraphQL error on the quick search shows no error message
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `graphql-errors-ignored`
-- **What the code does:** when the API answers the search with a GraphQL `errors` answer, the form shows an empty result and no message (the client's default error policy for the lazy query is `ignore`). An HTTP error or an unreachable API show the message.
-- **What it should do:** show the error message.
-- **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
-- **Proven by:** `test/map/list-errors.test.tsx › quick search: a failing search request shows the error message [BUG] FE-1314 a GraphQL errors answer to the search shows the error message, not an empty result`
 
 ## Map without WebGL
 

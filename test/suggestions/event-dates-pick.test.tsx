@@ -3,8 +3,8 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import { PINNED, installBrowserStubs, lastData, mutationSpy, type as typeInto } from "./helpers";
 
-vi.mock("@apollo/client", async (orig) => ({
-  ...(await orig<typeof import("@apollo/client")>()),
+vi.mock("@apollo/client/react", async (orig) => ({
+  ...(await orig<typeof import("@apollo/client/react")>()),
   useMutation: () => [mutationSpy],
 }));
 

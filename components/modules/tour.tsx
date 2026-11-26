@@ -885,7 +885,7 @@ export const ModuleTourGetStaticProps: GetStaticProps = async (context) => {
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const { data }: { data?: any } = await client.query({
     query: tourQuery,
     variables: {
       slug: context?.params?.slug,

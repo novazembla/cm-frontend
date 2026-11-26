@@ -656,7 +656,7 @@ export const ModuleLocationGetStaticProps: GetStaticProps = async (context) => {
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const { data }: { data?: any } = await client.query({
     query: locationQuery,
     variables: {
       slug: context?.params?.slug,

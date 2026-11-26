@@ -1,4 +1,5 @@
-import { gql, useMutation } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import NextHeadSeo from "next-head-seo";
 import { useEffect, useState } from "react";
@@ -241,7 +242,7 @@ export const ModuleComponentSuggestEvent = () => {
         },
       });
 
-      if (!result?.errors && result?.data?.eventSuggestion?.id) {
+      if (!result?.error && result?.data?.eventSuggestion?.id) {
         setSuccessfullySubmitted(true);
         setTimeout(() => {
           window?.scrollTo({
