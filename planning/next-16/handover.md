@@ -1,6 +1,6 @@
 # Handover: round `next-16`
 
-Range: `51da875` to the visual-fix commit after `dca03dd` (see §6), branch `chore/upgrade`.
+Range: `51da875` to the round's handover commit (after `af8482b`), branch `chore/upgrade`.
 Kind: upgrade. Plan and decisions: `planning/next-16/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes, read it from the tag `round/next-16`.
 
@@ -46,7 +46,7 @@ None. The blocks FE-2601…2659 (`block(26)`–`block(28)`) stay unused.
 | WP1 | `5f3f457` | Next 16.4.6 on Turbopack, React 19.3.1, Biome lint; next-images, bundle analyzer, webpack hook, postcss/autoprefixer pins removed; `next-env.d.ts` untracked. Checked by the short gate only (D-Q11) |
 | WP2 | `dca03dd` | Tests and rig green on 16: clock preload, registry version-check stub, dev-lock guard helper, Turbopack warm-up, HMR path, React 19 message texts; `agentRules: false`; `start-next-on-passenger.js` deleted; docs |
 
-| WP2 follow-up | (this commit) | The dev-tools badge of `next dev` is hidden in screenshots (D-W2f); handover |
+| WP2 follow-up | `af8482b` | The dev-tools badge of `next dev` is hidden in screenshots (D-W2f); handover |
 
 A commit of the deps round (`31321a7`, planning only) sits between WP1 and WP2 on the same branch.
 
@@ -85,12 +85,13 @@ To confirm by the owner: the registry stub (D-W2a) and the form-control `waitFor
 - `experimental.agentUpgrade: false`: Next 16 would otherwise ask the npm registry for security advisories during every build (D-W1f). Turn it on for deploy builds if you want those notices.
 - `start-next-on-passenger.js` is gone (D-W1h, owner decision D1 of the backlog plan). Under 16 it crashed on load.
 - No environment variable changed.
+- Next 16 needs Node 20.9 or newer (`engines`); the host runs Node 24.
 
 ## 11. Flakes and noise
 - **FE-1315:** on Next 16 its `[BUG]` tests passed now and then, because they read the server's 500 page before the client crashed. They now read the page after hydration has settled, and 150 of 150 load runs failed by assertion (D-W2c). The bug is unchanged.
 - **Under heavy artificial load** (the shell folder 10× on 4 workers), 7 of 1000 normal runs of `menu`, `drawer` and `header` specs failed once each. The gates never showed them. They may be load-sensitive; watch for them.
 - **Lint warnings:** 32 Biome warnings, against 0 under ESLint. 31 are `useExhaustiveDependencies` findings that ESLint's rule did not report (D-W1a; no dependency array was changed), and 1 is `noImgElement` on `chakra.img` in the footer (D-W1e). They are for the tooling round.
-- **jsdom noise:** 3 "cannot be a descendant of `<a>`" hydration lines (home cards, home highlights, mission collapse). This is FE-1107's nested link; React 18 printed the same lines as `validateDOMNesting`.
+- **jsdom noise:** 3 "cannot be a descendant of `<a>`" hydration lines (in the tests of the home cards, the home highlights and the mission collapse). All three come from the mission statement's arrow link: this is FE-1107. React 18 printed the same lines as `validateDOMNesting`.
 - **FE-806:** the key-spread messages are known and unchanged.
 
 ## 12. Open points for the owner
@@ -107,6 +108,16 @@ Orchestrator decisions taken while you were away (full text in `decisions.md`):
 - Tooling round: the Biome monorepo rule set, the 32 warnings, the lost rules, the reformat, fallow; `ANALYZE` in the rig env is dead (`playwright.config.ts`, `test/e2e/playwright.config.ts`, `scripts/test/run-build.mjs`); `scripts/test/record-clock-preload.cjs` lacks the `Date.parse`/`Date.UTC` fix if it is ever loaded into Next.
 - deps round: with ESLint gone, the reason `planning/deps/plan.md` gave for holding TypeScript 7 and ESLint 10 no longer applies (the deps session knows).
 - `next-holders.mjs` does not see a `next start` (it takes no lock); the old `trace` guard had the same gap.
+
+- **Lessons for the close (runbook §15 step 2, into `.claude/agents/orchestrator.md` §6):**
+  - `next dev` draws its dev-tools badge into every page, and screenshots hide it.
+  - `next dev` writes an `AGENTS.md` unless `agentRules: false` is set.
+  - The dev server asks the npm registry for the latest Next version; the rig answers locally.
+  - Next 16 copies only the pinned `Date`'s own properties.
+  - Error-page `[BUG]` tests read the page after hydration.
+  - `test/browser/smoke/` runs only in the dev pass, so a "build check" with one spec file needs a main-pass file.
+  - Other sessions commit to the shared branch during gates: no test may compare against HEAD.
+  - `next-env.d.ts` is generated per dist folder and untracked.
 
 ## 14. Not verified for this handover
 - `test:e2e` and `test:build` ran against the monorepo's staging at `577f1c37`, which already has graphql 17. There is no e2e run against graphql 16 and no e2e baseline on Next 14.
