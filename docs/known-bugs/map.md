@@ -174,17 +174,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
 - **Proven by:** `test/map/reset-button.test.tsx › location filter: reset button [BUG] FE-905 'reset all filters' disables itself once the filter is cleared`
 
-## Location cards
-
-### FE-807 A location without a slug in the page's language gets an untitled card that links to `/ort//`
-- **Severity:** medium
-- **Class:** ROUTING, DATA
-- **Module:** map
-- **What the code does:** the API answers the list in every language and sends an empty title and slug for the language a location lacks; the list draws a card for it anyway. `CardLocation` builds the link as `<base>/<ort|location>/<slug of the page language>/`, so the card has an empty heading and links to `/ort//`. `next/router` logs "Invalid href '/ort//'" for it, and the link leads to no page. With the list sorted by German title, the seed's English-only location is the first card of the German list.
-- **What it should do:** not build an address from an empty slug: leave the location out of the list of this language, or link to its page in the language that has one.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`, `components/ui/CardLocation.tsx › CardLocation`
-- **Proven by:** `test/browser/render/shell.spec.ts › render check: console errors of the map page [BUG] FE-807 /karte: no card links to a location address without a slug`
-
 ## Backend errors
 
 ### FE-1308 A GraphQL error on a map page gives a page without settings

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Accordion } from "@chakra-ui/react";
 
 // The accordion of the filter panels. It is the library's accordion (names, ids, keys, look), but the open sections are
@@ -29,6 +29,12 @@ export const FilterAccordionRoot = ({
   const [closing, setClosing] = useState<string[]>([]);
   const [touched, setTouched] = useState<string[]>([]);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  // no closing timer outlives the accordion
+  useEffect(() => {
+    const pending = timers.current;
+    return () => Object.values(pending).forEach(clearTimeout);
+  }, []);
 
   const finish = useCallback((value: string) => {
     clearTimeout(timers.current[value]);

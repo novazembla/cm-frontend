@@ -59,12 +59,13 @@ export const FieldRadioGroup = ({
             control={control}
             name={name}
             defaultValue={defaultValue}
-            render={({ field: { value, onChange } }) => (
+            render={({ field: { value, onChange, onBlur } }) => (
               <RadioGroup.Root
                 name={name}
                 // the library positions the group for its own indicator, which is not used
                 style={{ position: "static" }}
                 value={value ?? null}
+                onBlur={onBlur}
               >
                 {options.map((option) => {
                   return (

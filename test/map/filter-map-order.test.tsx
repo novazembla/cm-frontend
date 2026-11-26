@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import { locationRow, resetApolloCache, settingsWithTaxonomies } from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
@@ -59,6 +59,8 @@ describe("location filter: the map and the list", () => {
     await waitFor(() => expect(asked.list).toContain("filtered:loc-1,loc-2"));
     release();
     await waitFor(() => expect(screen.getByText("2 Orte gefunden")).toBeTruthy());
+    // the address effect runs once more when the list answer has set `isInitialLoad`; it runs after the list shows
+    await act(async () => {});
     const data = asked.list.filter((job) => job === "all" || job.startsWith("filtered"));
     expect(data.at(-1)).toBe("filtered:loc-1,loc-2");
   });

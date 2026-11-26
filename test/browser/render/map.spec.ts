@@ -10,7 +10,6 @@ const map: Landmark = { name: "map", locator: (p) => p.locator(".maplibregl-canv
 
 // Console errors that the map page logs today; each has a [BUG] test elsewhere and is left out of the load check.
 const KNOWN = [
-  /Invalid href '\/ort\/\/' passed to next\/router/, // FE-807
   /A props object containing a "key" prop is being spread into JSX/, // FE-806
 ];
 

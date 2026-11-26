@@ -51,10 +51,10 @@ function styles(width: number, heading: (p: Page) => Locator, rule: string): Sty
 const forBand = (band: BandName, ...list: Landmark[]) => (BANDS[band].width < 720 ? [header, toolbar, ...list] : [header, ...list]);
 
 // Console errors that the map page logs today; each has a [BUG] test and is left out of the load check.
-// FE-806 (proven in jsdom, test/suggestions/field-input-key.test.tsx) shows only on `next dev`, the dev pass; FE-807 has its own test below.
+// FE-806 (proven in jsdom, test/suggestions/field-input-key.test.tsx) shows only on `next dev`, the dev pass.
 const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 const INVALID_HREF = /Invalid href '\/ort\/\/' passed to next\/router/;
-const KNOWN_ON_KARTE = [KEY_SPREAD, INVALID_HREF]; // FE-806, FE-807
+const KNOWN_ON_KARTE = [KEY_SPREAD]; // FE-806
 
 const SHELL_BANDS = ["@mobile", "@tablet", "@tablet-landscape", "@desktop", "@desktop-l"];
 
@@ -95,14 +95,12 @@ test.describe("render check: map page in English", { tag: ["@desktop"] }, () => 
   });
 });
 
-// The load check ignores the messages of KNOWN_ON_KARTE; here FE-807 is the subject (FE-806 is proven in jsdom).
+// No card links to an address without a slug: a location without one in the page's language links to the language that has one.
 test.describe("render check: console errors of the map page", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  for (const [id, title, pattern] of [
-    ["FE-807", "no card links to a location address without a slug", INVALID_HREF],
-  ] as const) {
-    test(`[BUG] ${id} /karte: ${title}`, async ({ page, map: mapHelper }) => {
+  for (const [title, pattern] of [["no card links to a location address without a slug", INVALID_HREF]] as const) {
+    test(`/karte: ${title}`, async ({ page, map: mapHelper }) => {
       const errors: string[] = [];
       page.on("console", (m) => {
         if (m.type() === "error" && pattern.test(m.text())) errors.push(m.text().slice(0, 200));

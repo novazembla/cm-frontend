@@ -1,8 +1,6 @@
-import { useConfigContext } from "~/provider";
 import { Box } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { isEmptyHtml } from "~/utils";
 import { useRouter } from "next/router";
 
 export const MultiLangHtml = ({
@@ -14,30 +12,12 @@ export const MultiLangHtml = ({
   addMissingTranslationInfo?: boolean;
   replace?: Record<string, string>[]
 }) => {
-  const { t, i18n } = useAppTranslations();
-  const config = useConfigContext();
+  const { i18n, getMultilangHtml } = useAppTranslations();
   const router = useRouter();
 
   if (!json) return null;
 
-  let value;
-  if (typeof json === "string") {
-    value = json;
-  } else {
-    value = json[i18n.language];
-    const defVal = json[config.defaultLanguage ?? ""];
-
-    if (isEmptyHtml(json[i18n.language]) && !isEmptyHtml(defVal)) {
-      if (addMissingTranslationInfo) {
-        value = `<p class="translationMissing">${t(
-          "translation.comingSoon",
-          "Please bear with us. We are working on the English translation."
-        )}</p>${defVal}`;
-      } else {
-        value = defVal;
-      }
-    }
-  }
+  let value = getMultilangHtml(json, addMissingTranslationInfo);
 
   if (!value) return null;
 

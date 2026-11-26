@@ -13,6 +13,9 @@ Pages are built statically and revalidated in the background (`revalidate`); det
 **Two languages, German first**
 The site supports German and English only. German is the default and has no URL prefix; English pages are under `/en`. Every text key exists in both `public/locales/de/common.json` and `public/locales/en/common.json` (`npm run i18n:status`).
 
+**A missing text falls back to a language that has it**
+A text that is empty in the page language shows the default language's text; when that is empty too, the first other language that has one. Only when no language has a text does the site show nothing (or its "translation not found" note). Where a missing-translation note is requested, it comes before the fallback text.
+
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 

@@ -57,7 +57,9 @@ export const FieldSwitch = ({
             >
               {/* the form hears the change in the same event: the library's own change callback comes a tick later */}
               <Switch.HiddenInput
-                onChange={(event) => onChange(event.target.checked)}
+                onChange={(event) => {
+                  if (!isReadOnly) onChange(event.target.checked);
+                }}
                 onBlur={onBlur}
               />
               <Switch.Control />

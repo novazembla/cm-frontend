@@ -42,7 +42,7 @@ export async function resultCount(page: Page): Promise<number> {
 /**
  * Finds the card of a seed location by its seed title, loading further pages of the list until it shows (the list
  * is sorted by title and shows 20 at a time), and returns its link and the path the link has. The seed also holds
- * a location without a German title (FE-807), so "the first card" is not a card to rely on.
+ * a location with only an English title (shown on German pages too), so "the first card" is not a card to rely on.
  */
 export async function seedCard(page: Page, lang: Lang, title: string): Promise<{ link: Locator; path: string }> {
   const link = page.getByRole("article").getByRole("link", { name: title, exact: true }).first();
