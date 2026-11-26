@@ -10,4 +10,11 @@ The list of test-rig flakes: failures that are not explained by the code under t
 
 ## Flakes
 
-None known.
+### FLAKE-1 A `[BUG] FE-802` document-title test passed once under load
+- **Test:** `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 …` (one of the document-title tests; the run did not keep which)
+- **Error:** none: the `[BUG]` test passed, so the run reported it as turned green
+- **First seen:** round `chakra-3`, 2026-11-26, during a step check while other runs loaded the machine
+- **Times seen:** 1 (failed by assertion in 3 of 3 re-runs, and in every gate since)
+- **Cause:** unknown; probably the title is read before the error page's generic title is set
+- **Guard:** none
+- **Status:** open

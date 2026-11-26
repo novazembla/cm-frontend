@@ -59,6 +59,9 @@ The rules are in runbook §10. In addition:
 - **Prefer an explicit choice per call site over a heuristic.** When the owner's examples contradict a heuristic, ask once with both options.
 
 ## 6. Known traps
+- **Proven-by titles:** Vitest and Playwright join describe and test titles with a space, so **Proven by** reads `<file> › <describe> <test>`, with `›` only after the file. A `›` between describe and test makes `check-bugs` fail; the short step check does not run `check-bugs`, so check the format by eye when a step adds an entry.
+- **Copying approved baselines** while a visual run is going makes that run compare some shots against the old file; copy between runs, or re-run the shot.
+- **The owner's dev server** on port 3000 shares `.next/` with the page tests: check `lsof -i :3000 -sTCP:LISTEN` before a Playwright run after the owner tested by hand.
 - **Route twins:** most pages exist twice (`ort/` and `location/`, `karte/` and `map/`, …). A step that owns one owns the other; reviewers check both.
 - **Lockfile drift from dev tools:** installing a dev tool can raise a production dependency through a peer range (vite 7 would have raised `sass`). Diff the lockfile's package versions after every install; a production package that moved without a plan sends the step back.
 - **`overrides` in `package.json`** pin `@types/node` and `postcss`. A bump of anything that needs newer versions of them hits these first.

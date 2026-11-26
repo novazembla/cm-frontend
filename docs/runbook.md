@@ -243,6 +243,7 @@ After §13:
 5. **Bug report** for the step's scope, then §9 step 10.
 6. **Review** by one fresh `reviewer` (§3), before the gate. A re-check after fixes is a new reviewer with the finding and the fix diff.
 7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`, alone: `typecheck`, `lint`, `test:all` (jsdom and page tests, `[BUG]` included, then `check-bugs`). It must end `RESULT: OK`. Add `npm run test:build` where the plan names it (§12).
+   - **Short step check (owner's choice per round):** when the owner asks for it, the steps after the core step run, instead of `verify:step`: `typecheck`, `lint`, `TZ=Europe/Berlin npm test`; one main-pass page-test run (`npm run test:browser -- --pass main <files>`) of the step's own spec files plus a core set the plan names (home, location, tours, tour stops, event list and detail, map filters, form validation, quick search, menu, language, consent, error pages, embed creators); `CM_VISUAL=1 npx playwright test <visual files of the pages the step changes>`; and `check-bugs` with `--report` on that run's reports when the step touched a bug entry. The full `verify:step` and `test:visual` then run once in final verification; a breakage they find is bisected across the short-checked commits.
 8. **Bug-list edits** the step reported, then `check-bugs --final` and `security-view --check`.
 9. **Commit**, only when 1–8 passed and no agent is running:
    - `git status --short` shows only the step's changes. Anything else stops the commit until you know whose it is.
