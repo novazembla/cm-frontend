@@ -46,6 +46,22 @@ test.describe("consent banner: cookie and focus", { tag: ["@desktop"] }, () => {
   });
 });
 
+test.describe("consent banner: keyboard", { tag: ["@desktop"] }, () => {
+  // With the focus inside the banner (after a Tab) Escape closes it and stores no choice. The banner has no button that
+  // opened it, so there is no focus to give back.
+  test("S5-8 Escape closes the banner while the focus is in it, and no choice is stored", async ({ page, context }) => {
+    await page.goto(text.de.path);
+    const dialog = page.getByRole("alertdialog", { name: text.de.title });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(dialog.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    expect((await context.cookies()).find((c) => c.name === CONSENT_COOKIE)).toBeUndefined();
+  });
+});
+
 const layout = (page: import("@playwright/test").Page) => async () => {
   await page.goto(text.de.path);
   const dialog = page.getByRole("alertdialog", { name: text.de.title });

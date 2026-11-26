@@ -62,6 +62,34 @@ test.describe("filter and URL", { tag: ["@desktop"] }, () => {
 });
 
 // the drawer and the controls cover different parts of the map per band (drawer from 992 px, phone layout below 720 px)
+// The filter's sections: a closed section's controls cannot be seen or reached with the keyboard, an open one's can. jsdom cannot see this
+// (the closed panel is hidden by a running animation), so it is checked here.
+test.describe("filter sections", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("M2-7 the controls of a closed section are not visible and Tab skips them; after opening they are reached", async ({ page, map }) => {
+    await openMap(page, map);
+    const header = section(page, "Einrichtungsart");
+    const box = page.getByRole("checkbox", { name: "Erinnerungsorte" });
+    if ((await header.getAttribute("aria-expanded")) === "true") await header.click();
+    await expect(header).toHaveAttribute("aria-expanded", "false");
+    await expect(box).toBeHidden();
+    await header.focus();
+    await page.keyboard.press("Tab");
+    // the next stop is the button of the next section, not a control inside the closed one
+    await expect(page.locator(":focus")).toHaveAttribute("aria-expanded", /.+/);
+    await expect(page.locator(":focus")).not.toHaveAccessibleName("Einrichtungsart");
+
+    await header.click();
+    await expect(header).toHaveAttribute("aria-expanded", "true");
+    await expect(box).toBeVisible();
+    await header.focus();
+    await page.keyboard.press("Tab");
+    // the first stop inside the section: a checkbox (the list is sorted, so not necessarily the one looked at above)
+    await expect(page.locator(":focus")).toHaveAttribute("type", "checkbox");
+  });
+});
+
 test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 

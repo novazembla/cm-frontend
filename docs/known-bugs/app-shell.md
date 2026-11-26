@@ -211,3 +211,24 @@ Rules: `docs/known-bugs/README.md`.
   - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-3 tour (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`
   - `test/browser/shell/backend-errors.spec.ts › backend errors [BUG] FE-1315 S11-4 tour stop (en): an unreachable API while the page renders answers 500 and shows the English 500 page`
 
+## Overlays
+
+### FE-1610 After the phone menu closes the focus is not back on its button
+- **Severity:** low
+- **Class:** A11Y
+- **Module:** app-shell
+- **What the code does:** `MobileNav` wraps the open menu in `FocusLock` without returning the focus. When the menu closes (Escape or its close button) the panel is removed and the focus rests on nothing, so a keyboard visitor starts again at the top of the page.
+- **What it should do:** give the focus back to the button that opened the menu when it closes.
+- **Where:** `components/app/MobileNav.tsx › MobileNav`
+- **Pattern:** `focus-not-returned`
+- **Proven by:** `test/browser/shell/menu.spec.ts › mobile menu: keyboard, focus and scroll lock [BUG] FE-1610 after Escape the focus is back on the button that opened the menu`
+
+### FE-1611 After the quick search closes the focus is not back on its button
+- **Severity:** low
+- **Class:** A11Y
+- **Module:** app-shell
+- **What the code does:** `QuickSearchForm` wraps the open search in `FocusLock` without returning the focus. When the search closes the panel is removed and the focus rests on nothing, so a keyboard visitor starts again at the top of the page.
+- **What it should do:** give the focus back to the button that opened the search when it closes.
+- **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
+- **Pattern:** `focus-not-returned`
+- **Proven by:** `test/browser/shell/quick-search.spec.ts › quick search: keyboard, focus and scroll lock [BUG] FE-1611 after Escape the focus is back on the button that opened the search`

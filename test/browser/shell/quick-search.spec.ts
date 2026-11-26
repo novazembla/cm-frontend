@@ -43,6 +43,67 @@ test.describe("quick search", { tag: BANDS_MOB_TABW_DESK }, () => {
   });
 });
 
+// Browser-only reasons: focus, keyboard and the wheel over the real layout. The search is an overlay over the page.
+test.describe("quick search: keyboard, focus and scroll lock", { tag: BANDS_MOB_TABW_DESK }, () => {
+  test.beforeEach(async ({ context, request }) => {
+    await declineTracking(context);
+    await warm(request, PATHS.toursEn);
+  });
+
+  test("S6-3 focus stays inside the open search when tabbing", async ({ page, map }) => {
+    await page.goto(PATHS.toursEn);
+    await openSearch(page, map);
+    // the panel is the part of the page that holds the search field; more presses than it has stops must wrap around
+    const inside = page.locator("#search");
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab");
+      await expect(inside.locator(":focus")).toHaveCount(1);
+    }
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Shift+Tab");
+      await expect(inside.locator(":focus")).toHaveCount(1);
+    }
+  });
+
+  // Focus goes back to the button that opened the search; a keyboard visitor is not left at the top of the page.
+  test("[BUG] FE-1611 after Escape the focus is back on the button that opened the search", async ({ page, map }) => {
+    await page.goto(PATHS.toursEn);
+    await shellReady(page);
+    await map.waitForCanvas();
+    await map.waitForIdle();
+    await openSearchButton(page).click();
+    await expect(searchBox(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(searchBox(page)).toHaveCount(0);
+    await expect(openSearchButton(page)).toBeFocused();
+  });
+});
+
+// Only the phone page scrolls as a whole; from 720 px the content is a panel beside the map.
+test.describe("quick search: scroll lock on the phone", { tag: ["@mobile"] }, () => {
+  test.beforeEach(async ({ context, request }) => {
+    await declineTracking(context);
+    await warm(request, PATHS.toursEn);
+  });
+
+  test("S6-4 a mouse wheel over the open search does not move the page behind it, and moves it after closing", async ({ page, map }) => {
+    await page.goto(PATHS.toursEn);
+    await shellReady(page);
+    const scrollable = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    expect(scrollable, "the page is taller than the viewport").toBeGreaterThan(100);
+    await openSearch(page, map);
+    const view = page.viewportSize()!;
+    await page.mouse.move(view.width / 2, view.height / 2);
+    await page.mouse.wheel(0, 400);
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(searchBox(page)).toHaveCount(0);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+});
+
 test.describe("quick search result", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 

@@ -62,6 +62,15 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
 - **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box [BUG] FE-1501 the result list lines up with the search input: same left edge, not narrower, right under it`
 
+### FE-1601 The search field of the select creator has no accessible name
+- **Severity:** medium
+- **Class:** A11Y
+- **Module:** embed
+- **What the code does:** `FieldAutocomplete` draws a visually hidden label for the field, but the label's `for` points at the form control's id while the combobox gives the input its own id, and the input's `aria-labelledby` points at a label element the combobox never renders. The input and the list have no accessible name, so a screen reader announces an unnamed text field.
+- **What it should do:** give the search input the accessible name of its label ("Ortsname" / "location name").
+- **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
+- **Proven by:** `test/embed/place-search-keys.test.tsx › embed creator: select, the place search with the keyboard [BUG] FE-1601 the search field has an accessible name`
+
 ## Backend errors
 
 ### FE-1310 A GraphQL error on an embed page gives a page without settings

@@ -227,16 +227,17 @@ Each step is one commit and leaves the tree green. Production steps run one afte
 - **Changes:**
   - **Phone menu:** `MobileNav.tsx` → `Drawer`.
   - **Quick search:** `QuickSearchForm.tsx` and `QuickSearch.tsx` → `Dialog` or `Drawer`.
-  - **Consent banner:** `UserTracking.tsx` → a `Dialog` with `role="alertdialog"`.
+  - **Consent banner (D8):** `UserTracking.tsx` stays a non-modal banner in plain Chakra layout. No `Dialog`, no `aria-modal`, no focus trap and no scroll lock; same look, texts, buttons and cookie. A named region, early in the page order.
   - **Header buttons:** the `aria-expanded`/`aria-controls` buttons in `Header.tsx` keep their roles, names and ids.
   - **Removed:** `react-focus-lock` and `react-remove-scroll`.
   - **Animations:** the `framer-motion` animations of these three are replaced by Chakra's motion presets.
 - **Note:** this step leaves `framer-motion` only in `MainContent.tsx`; WP8 removes the rest.
 - **Owns:** `components/app/{MobileNav,QuickSearch,QuickSearchForm,UserTracking,Header}.tsx`, `test/app-shell/*`, `test/browser/shell/*`, the visual specs of both.
 - **Test changes expected:** the library-detail assertions are rewritten at behaviour level, as listed in WP1. The header's ids and roles stay.
-- **Closes:** none
+- **Closes:** FE-1610, FE-1611 (Chakra's Drawer/Dialog return the focus to the opener).
+- **Test changes (D8):** S5-6 turned around (Tab leaves the banner); new: the page scrolls while the banner shows. The rule sentence goes into `docs/rules/site.md` in this commit.
 - **Contract impact:** none
-- **Gate:** `verify:step`; `test:visual` with no difference (D1), including the new phone-menu shot.
+- **Gate:** `verify:step`; `test:visual` with no difference (D1), including the new phone-menu and consent-banner shots.
 - **Undo:** `git revert`; the lockfile goes back with it.
 
 ### WP8 The drawer without framer-motion

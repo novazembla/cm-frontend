@@ -25,3 +25,30 @@ test.describe("calendar of the own date (a browser: the drawn width, a click on 
     await expect(page).toHaveURL(/\/veranstaltungen\/date=ownDate&customDate=2030-03-30$/);
   });
 });
+
+// The filter's sections: a closed section's controls cannot be seen or reached with the keyboard, an open one's can. jsdom cannot see this
+// (the closed panel is hidden by a running animation), so it is checked here.
+test.describe("filter sections of the event list (a browser: what is hidden and what Tab reaches)", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("E2-2 the controls of a closed section are not visible and Tab skips them; after opening they are reached", async ({ page, mock }) => {
+    await openList(page, mock);
+    const header = page.getByRole("button", { name: TEXT.dateRange, exact: true });
+    const radio = page.getByRole("radio", { name: "Alle", exact: true });
+    if ((await header.getAttribute("aria-expanded")) === "true") await header.click();
+    await expect(header).toHaveAttribute("aria-expanded", "false");
+    await expect(radio).toBeHidden();
+    await header.focus();
+    await page.keyboard.press("Tab");
+    // the next stop is the button of the next section, not a control inside the closed one
+    await expect(page.locator(":focus")).toHaveAttribute("aria-expanded", /.+/);
+    await expect(page.locator(":focus")).not.toHaveAccessibleName(TEXT.dateRange);
+
+    await header.click();
+    await expect(header).toHaveAttribute("aria-expanded", "true");
+    await expect(radio).toBeVisible();
+    await header.focus();
+    await page.keyboard.press("Tab");
+    await expect(radio).toBeFocused();
+  });
+});

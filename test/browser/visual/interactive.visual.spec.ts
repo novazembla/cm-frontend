@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { TEXT as EVENTS, PATHS as EVENT_PATHS, declineTracking, form, isUnfilteredRefetch, openPanel } from "../events/helpers";
+import { TEXT as EVENTS, PATHS as EVENT_PATHS, dayButton, declineTracking, form, hasDateWindow, isUnfilteredRefetch, openPanel, pickRange, settled } from "../events/helpers";
 import { cardsGroup, recordedTour, scrollCarouselTo } from "../content/helpers";
 import { codeBox } from "../embed/helpers";
 import { openSearchButton, shellReady, warm } from "../shell/helpers";
@@ -235,6 +235,131 @@ test.describe("visual: select creator with a place chosen", { tag: ["@desktop"] 
         await p.getByRole("option", { name: "Location: complete (DE)", exact: true }).click();
         await expect(codeBox(p)).toHaveValue(/\/embed\/search\/ids=81"/);
         await previewSteady(p);
+      },
+    });
+  });
+});
+
+// ---- additions taken on Chakra 2 before the component swap (round chakra-3) --------------------------------------------
+
+/** Opens every closed section of the form, from the last to the first (opening one moves the ones below it), and waits until the form stops growing. */
+async function openAllSections(p: Page) {
+  const closed = p.locator('form button[aria-expanded="false"]');
+  for (let i = (await closed.count()) - 1; i >= 0; i--) await closed.nth(i).click();
+  await expect(closed).toHaveCount(0);
+  const heights: number[] = [];
+  await expect
+    .poll(async () => {
+      heights.push((await p.locator("form").first().boundingBox())!.height);
+      return heights.length >= 3 && heights.slice(-3).every((h) => h === heights.at(-1));
+    })
+    .toBe(true);
+}
+
+// The calendar with a day picked: the day is marked. The 30th is the first Saturday ahead (the clock stands at Thursday 28 March 2030).
+test.describe("visual: event filter calendar with a day picked", { tag: ["@mobile", "@desktop"] }, () => {
+  test.use({ clock: "fixed" });
+
+  test("/veranstaltungen: own date, day 30 picked", async ({ page, mock, map }) => {
+    await shoot(page, {
+      path: EVENT_PATHS.listDe,
+      name: "event-filter-calendar-picked",
+      map,
+      target: (p) => form(p),
+      ready: async (p) => {
+        await mock.waitForRequest("events", isUnfilteredRefetch);
+        await openPanel(p, EVENTS.dateRange);
+        await form(p).getByText(EVENTS.own, { exact: true }).click();
+        await expect(p.getByText(EVENTS.month.march, { exact: true })).toBeVisible();
+        await dayButton(p, 30).click();
+        await settled(p, mock, hasDateWindow);
+      },
+    });
+  });
+});
+
+// The place search with an option under the cursor keys, and with nothing found. The search box asks after a pause (lodash debounce), so the flowing clock.
+test.describe("visual: select creator, place search states", { tag: ["@desktop"] }, () => {
+  test("/embed/create/select: second option highlighted", async ({ page, map }) => {
+    await shoot(page, {
+      path: "/embed/create/select",
+      name: "select-creator-option-highlighted",
+      map,
+      layer: null,
+      hideFrames: true,
+      ready: async (p) => {
+        await p.locator("form input").first().fill("Location");
+        await expect(p.getByRole("option").nth(1)).toBeVisible();
+        await p.keyboard.press("ArrowDown");
+        await p.keyboard.press("ArrowDown");
+        await expect(p.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+      },
+    });
+  });
+
+  test("/embed/create/select: nothing found", async ({ page, map, mock }) => {
+    await mock.override("locations:embedSearch", { data: { locations: { totalCount: 0, locations: [], __typename: "LocationQueryResult" } } });
+    await shoot(page, {
+      path: "/embed/create/select",
+      name: "select-creator-not-found",
+      map,
+      layer: null,
+      hideFrames: true,
+      ready: async (p) => {
+        await p.locator("form input").first().fill("Zzzzz");
+        await expect(p.getByText("Keine Einträge gefunden", { exact: true })).toBeVisible();
+      },
+    });
+  });
+});
+
+// Every section open, on the event filter and (phone) on the map filter; the map filter at desktop is the case above.
+test.describe("visual: event filter with every section open", { tag: ["@mobile", "@desktop"] }, () => {
+  test.use({ clock: "fixed" });
+
+  test("/veranstaltungen: the filter form", async ({ page, map, mock }) => {
+    await shoot(page, {
+      path: EVENT_PATHS.listDe,
+      name: "event-filter-open",
+      map,
+      target: (p) => form(p),
+      ready: async (p) => {
+        await mock.waitForRequest("events", isUnfilteredRefetch);
+        await openAllSections(p);
+      },
+    });
+  });
+});
+
+test.describe("visual: map filter with every section open, phone", { tag: ["@mobile"] }, () => {
+  test.use({ clock: "fixed" });
+
+  test("/karte: the filter form", async ({ page, map }) => {
+    await shoot(page, {
+      path: "/karte",
+      name: "map-filter-open",
+      map,
+      target: (p) => p.locator("form").first(),
+      ready: openAllSections,
+    });
+  });
+});
+
+// A radio of the event filter checked (the suggestion forms have a checkbox and switches; the tour creator has a radio too). Only a date range is
+// picked: a category on top would ask the API for a combination nobody recorded.
+test.describe("visual: event filter with a radio checked", { tag: ["@desktop"] }, () => {
+  test.use({ clock: "fixed" });
+
+  test("/veranstaltungen: 'Heute'", async ({ page, map, mock }) => {
+    await shoot(page, {
+      path: EVENT_PATHS.listDe,
+      name: "event-filter-radio-checked",
+      map,
+      target: (p) => form(p),
+      ready: async (p) => {
+        await mock.waitForRequest("events", isUnfilteredRefetch);
+        await pickRange(p, "Heute");
+        await settled(p, mock, hasDateWindow);
       },
     });
   });

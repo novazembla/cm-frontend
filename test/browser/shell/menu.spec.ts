@@ -107,4 +107,45 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     await expect(panel(page)).toHaveCount(0);
     await expect.poll(overflow).not.toBe("hidden");
   });
+
+  // The page behind the menu, seen by a visitor: a mouse wheel over the open menu moves the page not at all, and moves
+  // it again after the menu is closed. A page that scrolls on the phone is needed.
+  test("S3-8 a mouse wheel over the open menu does not move the page behind it", async ({ page }, testInfo) => {
+    await page.goto(PATHS.toursEn);
+    await shellReady(page);
+    const scrollable = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+    expect(scrollable, "the page is taller than the viewport").toBeGreaterThan(100);
+    const open = openMenuButton(page, testInfo.project.name as BandName);
+    await open.click();
+    await expect(panel(page)).toBeVisible();
+    await menuSettled(page);
+    const view = page.viewportSize()!;
+    await page.mouse.move(view.width / 2, view.height / 2);
+    await page.mouse.wheel(0, 400);
+    // the wheel is a task of its own: one frame later the page would have moved
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await panel(page).getByRole("button", { name: "Close menu" }).click();
+    await expect(panel(page)).toHaveCount(0);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  });
+
+  test("S3-9 the first Tab after opening lands on an entry of the menu", async ({ page }, testInfo) => {
+    await openMenuButton(page, testInfo.project.name as BandName).click();
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(panel(page).locator(":focus")).toHaveCount(1);
+  });
+
+  // Focus goes back to the button that opened the menu; a keyboard visitor is not left at the top of the page.
+  test("[BUG] FE-1610 after Escape the focus is back on the button that opened the menu", async ({ page }, testInfo) => {
+    const open = openMenuButton(page, testInfo.project.name as BandName);
+    await open.click();
+    await expect(panel(page)).toBeVisible();
+    await menuSettled(page);
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
 });

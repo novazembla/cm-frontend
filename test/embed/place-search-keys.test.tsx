@@ -1,0 +1,134 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { createTestRouter, renderApp } from "../support/renderApp";
+import CreateSelect from "~/pages/embed/create/select";
+import { world } from "../fixtures/world";
+import { callsOf, locationRow, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import { mapCalls } from "../pages/mapRecorder";
+
+vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
+
+// The keyboard and list behaviour of the place search on the select creator: what has to survive a rewrite of the search box.
+const Select = (props: any) => <CreateSelect {...props} />;
+
+let calls: GqlCall[];
+let found: any[];
+
+beforeEach(async () => {
+  mapCalls.length = 0;
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+  await resetApolloCache();
+  found = [locationRow(7), locationRow(8)];
+  calls = stubGraphql({
+    locations: () => ({
+      locations: { __typename: "LocationList", totalCount: found.length, locations: found },
+    }),
+  });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+// The clock is faked only after the page is rendered: the translations need real timers to load.
+const render = async (locale: "de" | "en" = "de") => {
+  await renderApp({
+    Component: Select,
+    locale,
+    pageProps: { frontendSettings: world.settings },
+    router: createTestRouter(locale, { asPath: locale === "en" ? "/en/embed/create/select" : "/embed/create/select" }),
+  });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+};
+
+// The only input of the form: it has no accessible name today (FE-1601), so it cannot be found by name yet; the `combobox` role is not pinned either.
+const field = (_name?: string) => document.querySelector("form input") as HTMLInputElement;
+
+const type = async (box: HTMLElement, value: string) => {
+  fireEvent.change(box, { target: { value } });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+};
+
+describe("embed creator: select, the place search with the keyboard", () => {
+  it("[BUG] FE-1601 the search field has an accessible name", async () => {
+    await render();
+    expect(screen.queryByRole("textbox", { name: "Ortsname" })).not.toBeNull();
+  });
+
+  it("ArrowDown reaches an option and Enter picks it", async () => {
+    await render();
+    const box = field("Ortsname");
+    await type(box, "Ort");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
+    expect(code.value).toContain('/embed/search/ids=7"');
+    expect(screen.getByText("Ort 7")).toBeTruthy();
+    expect(screen.queryByText("Ort 8")).toBeNull();
+  });
+
+  it("Escape closes the list", async () => {
+    await render();
+    const box = field("Ortsname");
+    await type(box, "Ort");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.keyDown(box, { key: "Escape" });
+    expect(screen.queryByRole("option")).toBeNull();
+  });
+
+  it("the input is empty after a pick", async () => {
+    await render();
+    const box = field("Ortsname");
+    await type(box, "Ort");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
+    expect(field("Ortsname").value).toBe("");
+  });
+
+  it("two picks give two places in the list and in the code", async () => {
+    await render();
+    await type(field("Ortsname"), "Ort");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
+    await type(field("Ortsname"), "Orte");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("option", { name: "Ort 8" }));
+    const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
+    expect(code.value).toContain('/embed/search/ids=7,8"');
+    expect(screen.getAllByRole("button", { name: "Ort von der Liste entfernen" })).toHaveLength(2);
+  });
+
+  it("no request below three characters", async () => {
+    await render();
+    const box = field("Ortsname");
+    await type(box, "Or");
+    expect(callsOf(calls, "locations")).toHaveLength(0);
+    expect(screen.queryByRole("option")).toBeNull();
+    await type(box, "Ort");
+    expect(callsOf(calls, "locations")).toHaveLength(1);
+  });
+
+  it("says so when nothing is found", async () => {
+    found = [];
+    await render();
+    await type(field("Ortsname"), "Zzz");
+    await vi.waitFor(() => expect(screen.getByText("Keine Einträge gefunden")).toBeTruthy());
+    expect(screen.queryByRole("option", { name: /Ort/ })).toBeNull();
+  });
+
+  it("works the same in English (field name, pick, not-found text)", async () => {
+    await render("en");
+    await type(field("location name"), "Pla");
+    await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
+    fireEvent.click(screen.getByRole("option", { name: "Place 7" }));
+    expect(field("location name").value).toBe("");
+    expect(screen.getByRole("button", { name: "Remove location from list" })).toBeTruthy();
+    found = [];
+    await type(field("location name"), "Zzz");
+    await vi.waitFor(() => expect(screen.getByText("Nothing found")).toBeTruthy());
+  });
+});

@@ -52,6 +52,7 @@
 - **Kind:** round
 - **What:** the full list of Q4 is added in WP1 on Chakra 2, minus nothing. The owner approves the baselines before WP3.
 - **Who:** owner (Q4)
+- **Approved:** the owner approved all 26 new baselines of WP1 on the review page, 2026-11-26.
 - **Undo:** none needed.
 
 ### D6 Branch and ID blocks
@@ -70,3 +71,18 @@
 - **Who:** owner (2026-11-26), on the orchestrator's recommendation
 - **Undo:** revert the runbook §12 text and the script.
 - **Where:** `docs/runbook.md` §4, §11, §12, §14; `.claude/agents/orchestrator.md` §3; `docs/testing/README.md`; `CLAUDE.md`; `docs/templates/`. These are committed together with the script in WP0.
+
+### D8 The consent banner blocks nothing
+- **Kind:** rule
+- **What:**
+  - The consent banner is optional and non-blocking. It does not lock the page's scroll and does not keep the focus. It is not modal: no `aria-modal`, no focus trap, and the page behind it stays usable by mouse, touch and keyboard.
+  - The banner keeps its look (D1), its texts, its two buttons and the cookie `cm-allow-tracking`. Tracking still loads only after "yes".
+  - Escape may still close it without storing a choice (S5-8).
+  - It moves to plain Chakra layout, not to `Dialog`.
+  - Screen-reader users still find it first: it is a named region (e.g. "Cookie-Einstellungen" / "Cookie settings") and stands early in the page order. Both buttons are reachable by Tab, with no trap. `aria-modal` is not set for screen readers only either: the owner chose the non-modal banner over a lock for screen readers alone (2026-11-26), because `aria-modal` may only be set where the page behind is really blocked.
+- **Alternatives:** a modal `Dialog` with scroll lock, matching today's `aria-modal`; today's state (focus trap, page scrolls).
+- **Why:** the owner's answer to Q6 (2026-11-26): "Can't it be optional. but not block any functionality, scrolling or focus-lock".
+- **Who:** owner (Q6)
+- **Undo:** a new owner decision; revert the WP7 part and the rule sentence.
+- **Rule file:** `docs/rules/site.md`, "Tracking needs consent": the banner asks but blocks nothing. Written in WP7's commit.
+- **Test changes:** in WP7, S5-6 ("the banner keeps the focus: tabbing does not leave it") is turned around: Tab leaves the banner and reaches the page. A new test checks that the page scrolls while the banner is shown. Both are owner-approved assertion changes under this decision.
