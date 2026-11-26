@@ -86,3 +86,10 @@
 - **Undo:** a new owner decision; revert the WP7 part and the rule sentence.
 - **Rule file:** `docs/rules/site.md`, "Tracking needs consent": the banner asks but blocks nothing. Written in WP7's commit.
 - **Test changes:** in WP7, S5-6 ("the banner keeps the focus: tabbing does not leave it") is turned around: Tab leaves the banner and reaches the page. A new test checks that the page scrolls while the banner is shown. Both are owner-approved assertion changes under this decision.
+
+### D9 Small bugs are fixed directly by the agent that finds them, red to green
+- **Kind:** round (standing practice, also written into `.claude/agents/worker.md`)
+- **What:** an agent that finds a small bug with a narrow, obvious fix (for example a missing accessible name) fixes it in the same step: the `[BUG]` test first, red by assertion, then the fix, green; the `[BUG]` prefix and ID leave the title and the entry leaves `docs/known-bugs/`. A fix that needs a design or behaviour decision, a contract change, or touches a component a later step replaces (FE-1610, FE-1611 → WP7) is recorded and reported instead.
+- **Catch-up:** FE-1601 (the place search field has no accessible name) was recorded in WP1 under the old practice; it is fixed after WP2 in `FieldAutocomplete` by wiring the label through the combobox's label props; the fix carries over to the Combobox in WP5.
+- **Who:** owner (2026-11-26: "please red-and-green smaller bug fixes like a missing accessibility name directly", "by the reporting agent")
+- **Undo:** `git revert` of the fix commit.
