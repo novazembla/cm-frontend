@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { ModuleComponentToursEmbedCode } from "~/components/modules/toursEmbedCode";
 import { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";

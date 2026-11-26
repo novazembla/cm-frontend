@@ -49,7 +49,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 1. Put the data loading and the component into a module in `components/modules/` (copy the closest existing one).
 2. Add the route file, and its twin for the other language if the page has one, with the right layout.
-3. Load `frontendSettings` and the translations in `getStaticProps`, like the other pages.
+3. Load `frontendSettings` and the translations in `getStaticProps`, like the other pages. The pages router imports come from `next-i18next/pages` and `next-i18next/pages/serverSideTranslations` (the package root is the app router's).
 4. New texts: keys in both `public/locales/*/common.json` (`npm run i18n:extract`).
 5. Navigation: `config/index.ts`.
 6. A new or changed GraphQL document is a contract change for the API (`docs/rules/contract.md`).

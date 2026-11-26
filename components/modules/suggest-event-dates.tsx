@@ -11,7 +11,7 @@ import { IconButton } from "~/components/ui/IconButton";
 
 import { useState } from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { HiOutlineTrash } from "react-icons/hi";
 import { MdPlusOne } from "react-icons/md";
 

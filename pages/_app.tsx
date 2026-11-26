@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { appWithTranslation } from "next-i18next";
+import { appWithTranslation } from "next-i18next/pages";
 import { ChakraProvider } from "@chakra-ui/react";
 import type { NextPage } from "next";
 import "../styles/fonts.css";

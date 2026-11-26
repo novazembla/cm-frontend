@@ -88,7 +88,7 @@ beforeEach(() => {
 
 async function helperFor(lng: "de") {
   const i18n = createInstance();
-  await i18n.init({ lng, resources: { [lng]: { translation: de } }, initImmediate: false });
+  await i18n.init({ lng, resources: { [lng]: { translation: de } }, initAsync: false });
   return { t: i18n.t.bind(i18n), i18n, getMultilangValue: (v: any) => v?.[lng] ?? "" };
 }
 

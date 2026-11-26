@@ -1,4 +1,4 @@
-import { i18n } from "next-i18next";
+import { i18n } from "next-i18next/pages";
 
 export const isValidDate = (d: any) => {
   if (Object.prototype.toString.call(d) === "[object Date]") {

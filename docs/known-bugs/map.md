@@ -131,15 +131,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `services/CultureMap.ts › CultureMap.init`
 - **Proven by:** `test/browser/map/controls.spec.ts › map without points [BUG] FE-907 M1-3 when /geojson fails, the map is still usable: the control column appears`
 
-### FE-908 After a language switch the map still speaks the first language
-- **Severity:** medium
-- **Class:** I18N, MAP
-- **Module:** map
-- **What the code does:** the provider builds the map once, in a module variable, with the translation helper of the first page. A client-side switch from `/karte` to `/en/map` keeps that instance: popups show the German title, and the links they build point to German addresses.
-- **What it should do:** use the language of the current page for popup titles, texts and links.
-- **Where:** `provider/MapContextProvider.tsx › MapContextProvider`
-- **Proven by:** `test/browser/map/markers.spec.ts › pins with a mouse [BUG] FE-908 M9-1 after the language switch the popup shows the English title and leads to the English page`
-
 ### FE-909 Opening a filtered address leaves the map drawing every location
 - **Severity:** medium
 - **Class:** MAP, DATA

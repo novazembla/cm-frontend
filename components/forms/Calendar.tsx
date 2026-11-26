@@ -1,5 +1,5 @@
 import { DatePicker as Picker } from "@chakra-ui/react";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { toCalendarDay, toLocalMidnight } from "./calendarDay";
 import { CalendarMonth, useCalendarRootProps } from "./CalendarMonth";
 

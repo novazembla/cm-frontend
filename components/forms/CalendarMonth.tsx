@@ -1,5 +1,5 @@
 import { chakra, DatePicker as Picker, type DatePickerRootProps } from "@chakra-ui/react";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { IconButton } from "~/components/ui/IconButton";
 import { ChevronLeftIcon, ChevronRightIcon } from "~/components/ui/SVG";
 import { unstyledButtonProps } from "~/components/ui/unstyledButton";

@@ -12,7 +12,7 @@ import { useFormContext } from "react-hook-form";
 import { Field, Box, Input, VisuallyHidden } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
 
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { HiOutlineEyeOff, HiOutlineEye } from "react-icons/hi";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";

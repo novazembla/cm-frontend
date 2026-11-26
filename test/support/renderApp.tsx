@@ -2,8 +2,9 @@ import type { ComponentType } from "react";
 import type { NextRouter } from "next/router";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import { render } from "@testing-library/react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import MyApp from "~/pages/_app";
+import nextI18nextConfig from "../../next-i18next.config.js";
 import { frontendSettings } from "../fixtures/frontendSettings";
 
 export type Locale = "de" | "en";
@@ -58,7 +59,12 @@ export async function renderApp({
   pageProps?: Record<string, unknown>;
   router?: NextRouter;
 }) {
-  const translations = await serverSideTranslations(locale);
+  // jsdom has a `window`, so next-i18next would start i18next asynchronously (a timer); tests that fake timers
+  // would never see the translations. The server start (synchronous) is what getStaticProps uses.
+  const translations = await serverSideTranslations(locale, undefined, {
+    ...nextI18nextConfig,
+    initAsync: false,
+  });
   const testRouter = router ?? createTestRouter(locale);
   const App = MyApp as unknown as ComponentType<any>;
 

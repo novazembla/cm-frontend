@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
 
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleTourStopGetStaticProps,

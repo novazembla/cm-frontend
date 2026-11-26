@@ -3,7 +3,7 @@ import { ReactElement } from "react";
 import { GetStaticPaths, GetStaticProps } from "next";
 
 import LayoutFull from "~/components/app/LayoutFull";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import {
   ModuleEventGetStaticProps,
   ModuleEventGetStaticPaths,

@@ -85,8 +85,8 @@ test.describe("pins with a mouse", { tag: ["@desktop"] }, () => {
     await expect(page).toHaveURL(/\/en\/location\/location-complete-en$/);
   });
 
-  // FE-908: the map keeps the translation helper of the first page
-  test("[BUG] FE-908 M9-1 after the language switch the popup shows the English title and leads to the English page", async ({ page, map }) => {
+  // the map is built once, with the translation helper of the first page; it must follow a later language switch
+  test("M9-1 after the language switch the popup shows the English title and leads to the English page", async ({ page, map }) => {
     await openMap(page, map);
     await page.getByRole("banner").getByRole("link", { name: /^en$/i }).click();
     await expect(page).toHaveURL(/\/en\/map$/);

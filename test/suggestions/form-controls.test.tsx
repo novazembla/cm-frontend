@@ -77,7 +77,7 @@ describe.each(["de", "en"] as const)("event form controls (%s)", (l) => {
     await waitFor(() => expect(invalid(titleInput())).toBe("true"));
     for (const field of [titleInput(), screen.getByLabelText(t.eventDescription), screen.getByLabelText(t.eventName), screen.getByLabelText(t.eventEmail)]) {
       expect(invalid(field)).toBe("true");
-      expect(errorOf(field)).toBe(t.required);
+      await waitFor(() => expect(errorOf(field)).toBe(t.required));
     }
     const organiser = screen.getByLabelText(t.organiser);
     expect(invalid(organiser)).not.toBe("true");
@@ -163,9 +163,9 @@ describe.each(["de", "en"] as const)("location form controls (%s)", (l) => {
     await waitFor(() => expect(invalid(street)).toBe("true"));
     // the field links its message in a render after it turns invalid
     await waitFor(() => expect(errorOf(street)).toBe(t.required));
-    expect(errorOf(screen.getByLabelText(t.locationDescription))).toBe(t.required);
+    await waitFor(() => expect(errorOf(screen.getByLabelText(t.locationDescription))).toBe(t.required));
     expect(invalid(titleInput())).toBe("true");
-    expect(errorOf(titleInput())).toBe(t.required);
+    await waitFor(() => expect(errorOf(titleInput())).toBe(t.required));
     expect(invalid(website)).not.toBe("true");
   });
 

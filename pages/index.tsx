@@ -10,7 +10,7 @@ import {
 import { GetStaticProps } from "next";
 import NextLink from "next/link";
 import { getApolloClient } from "~/services";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import {
   Box,
   Flex,
