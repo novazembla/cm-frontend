@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Flex, IconButton, Box, Grid, chakra } from "@chakra-ui/react";
+import { Flex, Box, Grid, chakra } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { RemoveScroll } from "react-remove-scroll";
 import FocusLock from "react-focus-lock";
@@ -80,8 +81,8 @@ export const MobileNav = () => {
                 <RemoveScroll>
                   <FocusLock>
                     <Box
-                      h="calc(var(--vh) * 100)"
                       layerStyle="pageBg"
+                      h="calc(var(--vh) * 100)"
                       w="100%"
                       overflowY="auto"
                       pt="60px"
@@ -97,7 +98,9 @@ export const MobileNav = () => {
                       >
                         <Flex w="100%" minH="100%" h="100%">
                           <Flex
-                            sx={{
+                            textStyle="headline"
+                            layerStyle="page"
+                            css={{
                               "& a": {
                                 display: "inline-block",
                                 marginBottom: "0.3em",
@@ -113,9 +116,7 @@ export const MobileNav = () => {
                             direction={{
                               base: "column",
                             }}
-                            textStyle="headline"
                             fontWeight="bold"
-                            layerStyle="page"
                             position="relative"
                             w="100%"
                             role="navigation"
@@ -195,9 +196,9 @@ export const MobileNav = () => {
       </Box>
       {isMobile && (
         <Flex
+          layerStyle="blurredLightGray"
           w="100%"
           h="80px"
-          layerStyle="blurredLightGray"
           position="fixed"
           left="0"
           bottom="0"
@@ -205,7 +206,7 @@ export const MobileNav = () => {
           justifyContent="space-evenly"
           alignItems="center"
           px="10%"
-          sx={{
+          css={{
             touchAction: "none",
           }}
           role="navigation"
@@ -225,7 +226,7 @@ export const MobileNav = () => {
                 h="52px"
                 zIndex={isMenuOpen ? 2 : 1}
                 bg="#fff"
-                borderRadius="70"
+                borderRadius="70px"
               >
                 <IconButton
                   variant="outline"
@@ -234,7 +235,7 @@ export const MobileNav = () => {
                     <chakra.div position="relative" width="100%" height="100%">
                       <SVG type="cross" fill />
                     </chakra.div>}
-                  borderRadius="100"
+                  borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
                   paddingInlineEnd="0"
@@ -273,7 +274,7 @@ export const MobileNav = () => {
                     <chakra.div position="relative" width="100%" height="100%">
                       <SVG type="menu-mobile" fill />
                     </chakra.div>}
-                  borderRadius="100"
+                  borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
                   paddingInlineEnd="0"
@@ -315,7 +316,7 @@ export const MobileNav = () => {
                   h="48px"
                   zIndex={isMenuOpen ? 2 : 1}
                   bg="#fff"
-                  borderRadius="70"
+                  borderRadius="70px"
                 >
                   <IconButton
                     variant="outline"
@@ -325,7 +326,7 @@ export const MobileNav = () => {
                         <SVG type="cross" fill />
                       </chakra.div>
                     }
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -397,7 +398,7 @@ export const MobileNav = () => {
                 "menu.button.suggestLocation",
                 "Suggest a new location"
               )}
-              borderRadius="100"
+              borderRadius="100px"
               icon={
                 <chakra.div position="relative" width="100%" height="100%">
                   <SVG type="suggestion" fill />

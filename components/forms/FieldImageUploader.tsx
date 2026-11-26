@@ -4,12 +4,12 @@ import { useDropzone } from "react-dropzone";
 import {
   Box,
   Flex,
-  FormControl,
-  FormLabel,
   chakra,
-  IconButton,
   Text,
+  Field,
 } from "@chakra-ui/react";
+import { FieldLabel } from "./FieldLabel";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { useAxiosCancelToken } from "~/hooks/useAxiosCancelToken";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -50,7 +50,9 @@ const baseStyle = {
   borderRadius: "md",
   bg: "#fff",
   color: "#333",
-  outline: "none",
+  // Chakra UI 2 turned `outline: none` into an invisible outline that is still there
+  outline: "2px solid transparent",
+  outlineOffset: "2px",
   transition: "all .24s ease-in-out",
   cursor: "pointer",
   _hover: {
@@ -335,14 +337,15 @@ export const FieldImageUploader = ({
 
   return (
     <>
-      <FormControl
+      <Field.Root
         id={id}
-        isInvalid={!!(flattenedErrors[name]?.message || isDragReject)}
-        {...{ isRequired, isDisabled }}
+        invalid={!!(flattenedErrors[name]?.message || isDragReject)}
+        required={isRequired}
+        disabled={isDisabled}
       >
-        <FormLabel htmlFor={`${id}_dropzone`} mb="0.5">
+        <FieldLabel htmlFor={`${id}_dropzone`} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
 
         {showImage && (
           <Box position="relative">
@@ -380,7 +383,7 @@ export const FieldImageUploader = ({
                 textAlign="center"
                 alignItems="center"
                 flexDirection="column"
-                sx={style}
+                css={style}
               >
                 {(!isUploading || progressInfo.total < 0.01) && (
                   <>
@@ -473,7 +476,7 @@ export const FieldImageUploader = ({
         />
 
         <FieldErrorMessage error={flattenedErrors[name]?.message} />
-      </FormControl>
+      </Field.Root>
     </>
   );
 };

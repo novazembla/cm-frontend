@@ -1,0 +1,28 @@
+import { accordionSlotRecipe } from "./accordion";
+import { buttonRecipe } from "./button";
+import { checkboxSlotRecipe } from "./checkbox";
+import { collapsibleSlotRecipe } from "./collapsible";
+import { fieldSlotRecipe } from "./field";
+import { inputRecipe } from "./input";
+import { linkRecipe } from "./link";
+import { radioGroupSlotRecipe } from "./radio-group";
+import { switchSlotRecipe } from "./switch";
+import { tableSlotRecipe } from "./table";
+import { textareaRecipe } from "./textarea";
+
+export const recipes = {
+  button: buttonRecipe,
+  input: inputRecipe,
+  link: linkRecipe,
+  textarea: textareaRecipe,
+};
+
+export const slotRecipes = {
+  accordion: accordionSlotRecipe,
+  checkbox: checkboxSlotRecipe,
+  collapsible: collapsibleSlotRecipe,
+  field: fieldSlotRecipe,
+  radioGroup: radioGroupSlotRecipe,
+  switch: switchSlotRecipe,
+  table: tableSlotRecipe,
+};

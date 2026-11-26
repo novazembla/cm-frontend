@@ -98,6 +98,7 @@ export const ModuleComponentTours = ({
         )}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -105,7 +106,6 @@ export const ModuleComponentTours = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle

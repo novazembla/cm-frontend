@@ -70,7 +70,7 @@ export const CardTour = ({
                   <Box
                     w="100%"
                     h="100%"
-                    sx={{
+                    css={{
                       mixBlendMode: "screen",
 
                       "& img, & picture": {
@@ -97,11 +97,11 @@ export const CardTour = ({
             </AspectRatio>
             {meta && (
               <Box
+                textStyle="categories"
                 position="absolute"
                 bottom="0"
                 left="0"
                 bg="cm.accentDark"
-                textStyle="categories"
                 fontWeight="bold"
                 color="#fff"
                 py="3px"
@@ -137,7 +137,7 @@ export const CardTour = ({
           </Flex>
           <chakra.h2
             mb="0.3em !important"
-            sx={{
+            css={{
               "& a": {
                 _hover: {
                   color: "#333 !important",
@@ -146,18 +146,21 @@ export const CardTour = ({
             }}
           > 
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(tour.slug)}/`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
               className={`linkOverlay ${
                 isMobile ? "clampTwoLines" : "clampThreeLines"
               }`}
             >
+              <NextLink
+                href={`${
+                i18n.language === "en" ? "/en" : ""
+              }/${type}/${getMultilangValue(tour.slug)}/`}
+              >
               <MultiLangValue json={tour.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
@@ -174,9 +177,9 @@ export const CardTour = ({
               }}>
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -190,7 +193,7 @@ export const CardTour = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

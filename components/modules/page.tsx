@@ -13,8 +13,8 @@ import {
   Grid,
   Flex,
   VStack,
-  Button,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   useConfigContext,

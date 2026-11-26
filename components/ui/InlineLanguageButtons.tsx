@@ -1,6 +1,7 @@
 import React from "react";
 import NextLink from "next/link";
-import { Button, HStack, Link } from "@chakra-ui/react";
+import { HStack, Link } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useConfigContext } from "~/provider";
 import { useRouter } from "next/router";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -21,12 +22,11 @@ export const InlineLanguageButtons = () => {
 
             acc.push(
               <Link
+                textStyle="navigation"
                 key={lang}
-                href={router.asPath} locale={lang} 
-                as={NextLink}
+                asChild
                 textTransform="uppercase"
                 color="cm.accentLight"
-                textStyle="navigation"
                 textDecoration="none !important"
                 _hover={{ color: "cm.accentDark" }}
                 title={
@@ -41,7 +41,12 @@ export const InlineLanguageButtons = () => {
                       )
                 }
               >
+                <NextLink
+                  href={router.asPath}
+                  locale={lang}
+                >
                 {lang}
+                </NextLink>
               </Link>
             );
             return acc;

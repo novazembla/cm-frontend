@@ -141,7 +141,7 @@ export const SVG = ({
       fill={fill}
     ></Image>
   
-  return wrapped ? <Box sx={
+  return wrapped ? <Box css={
                       {
                         "position": "relative",
                         "width": `${width}px`,
@@ -157,7 +157,7 @@ export const SVG = ({
 // Inline chevrons, drawn like the chevrons of the Chakra icon set: one 24 px path, as large as the font and in the text colour
 type ChevronProps = React.ComponentProps<typeof chakra.svg>;
 
-const Chevron = ({ d, ...props }: { d: string } & ChevronProps) => (
+const Chevron = ({ path, ...props }: { path: string } & ChevronProps) => (
   <chakra.svg
     viewBox="0 0 24 24"
     focusable="false"
@@ -170,18 +170,18 @@ const Chevron = ({ d, ...props }: { d: string } & ChevronProps) => (
     verticalAlign="middle"
     {...props}
   >
-    <path fill="currentColor" d={d} />
+    <path fill="currentColor" d={path} />
   </chakra.svg>
 );
 
 export const ChevronLeftIcon = (props: ChevronProps) => (
-  <Chevron d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" {...props} />
+  <Chevron path="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" {...props} />
 );
 
 export const ChevronRightIcon = (props: ChevronProps) => (
-  <Chevron d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" {...props} />
+  <Chevron path="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" {...props} />
 );
 
 export const ChevronDownIcon = (props: ChevronProps) => (
-  <Chevron d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" {...props} />
+  <Chevron path="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" {...props} />
 );

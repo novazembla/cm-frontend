@@ -9,7 +9,7 @@ const QuickSearchForm = dynamic(() => import("./QuickSearchForm"));
 export const QuickSearch = () => {
   const { isQuickSearchOpen } = useQuickSearchContext();
 
-  const contentLeft = useBreakpointValue({
+  const contentLeft = useBreakpointValue<number | string>({
     base: 0,
     xl: "50px",
     "2xl": "calc(8vw - 55px)",

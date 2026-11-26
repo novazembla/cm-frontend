@@ -296,6 +296,7 @@ export const ModuleComponentLocation = ({
       />
 
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -303,7 +304,6 @@ export const ModuleComponentLocation = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -385,9 +385,9 @@ export const ModuleComponentLocation = ({
                 </Flex>
               )}
               <chakra.h1
-                mb="0.3em !important"
                 textStyle="headline"
-                sx={{
+                mb="0.3em !important"
+                css={{
                   "& a": {
                     _hover: {
                       color: "#333 !important",
@@ -449,10 +449,10 @@ export const ModuleComponentLocation = ({
                 pb="1em"
               >
                 <Box
+                  textStyle="categories"
                   mb="0.5em"
                   color="cm.accentDark"
                   textTransform="uppercase"
-                  textStyle="categories"
                 >
                   {t("location.title.offers", "Offering the following")}:
                 </Box>
@@ -469,8 +469,8 @@ export const ModuleComponentLocation = ({
 
             <SimpleGrid
               columns={isTablet || isTabletWide || isDesktopAndUp ? 2 : 1}
-              spacingX="0.5em"
-              spacingY="1em"
+              columnGap="0.5em"
+              rowGap="1em"
               px={{
                 base: "20px",
                 md: "30px",
@@ -485,10 +485,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["typeOfInstitution"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t(
                       "taxonomy.label.typeOfInstitution",
@@ -509,10 +509,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["targetAudience"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("taxonomy.label.targetAudience", "Target Audience")}
                   </Box>
@@ -530,10 +530,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["typeOfOrganisation"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t(
                       "taxonomy.label.typeOfOrganisation",
@@ -555,10 +555,10 @@ export const ModuleComponentLocation = ({
               {!isEmptyHtml(location.agency) && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("location.label.agency", "Agency")}
                   </Box>

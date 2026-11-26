@@ -3,12 +3,12 @@ import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import {
   Box,
-  useClipboard,
-  Button,
   Flex,
   Textarea,
   Grid,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { FieldRadioGroup } from "~/components/forms/FieldRadioGroup";
 import { PageTitle } from "~/components/ui/PageTitle";
@@ -50,7 +50,7 @@ export const ModuleComponentToursEmbedCode = ({
 
   const src = `${config.baseUrl}/embed/tour/${slug}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
-  const { onCopy } = useClipboard(embedcode);
+  const onCopy = () => copyToClipboard(embedcode);
 
   return (
     <MainContent>
@@ -63,6 +63,7 @@ export const ModuleComponentToursEmbedCode = ({
         title={`${t("tour.listings.title", "Tours")} - ${getSeoAppTitle(t)}`}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -70,7 +71,6 @@ export const ModuleComponentToursEmbedCode = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle

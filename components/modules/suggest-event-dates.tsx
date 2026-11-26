@@ -2,15 +2,12 @@ import {
   Box,
   Flex,
   HStack,
-  IconButton,
   Input,
   Table,
-  Td,
-  Th,
-  Thead,
   VisuallyHidden,
   chakra,
 } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { FloatingFocusManager } from "@floating-ui/react";
 import { useState } from "react";
@@ -39,14 +36,14 @@ export const SuggestEventDates = () => {
 
   return (
     <Box>
-      <Table
+      <Table.Root
         position="relative"
         w="100%"
         display={{ base: "block", md: "table" }}
       >
-        <Thead>
+        <Table.Header>
           <chakra.tr display={{ base: "none", md: "table-row" }}>
-            <Th
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
@@ -56,24 +53,24 @@ export const SuggestEventDates = () => {
                 "module.events.forms.eventdates.table.column.date.label",
                 "Date"
               )}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
               color="gray.800"
             >
               {t("module.events.forms.event.table.column.begin.label", "Begin")}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
               color="gray.800"
             >
               {t("module.events.forms.event.table.column.end.label", "End")}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               textAlign="center"
               px="0"
               borderColor="cm.accentDark"
@@ -83,7 +80,7 @@ export const SuggestEventDates = () => {
                 position: "sticky",
                 right: 0,
                 p: 0,
-                "> div": {
+                "& > div": {
                   p: 4,
                   h: "100%",
                   bg: "rgba(255,255,255,0.9)",
@@ -91,9 +88,9 @@ export const SuggestEventDates = () => {
               }}
             >
               {t("table.label.actions", "Actions")}
-            </Th>
+            </Table.ColumnHeader>
           </chakra.tr>
-        </Thead>
+        </Table.Header>
         <tbody>
           {fields.map((f, index) => {
             const field = f as any;
@@ -114,12 +111,12 @@ export const SuggestEventDates = () => {
                 _last={{
                   border:"none",
 
-                  "> td": {
+                  "& > td": {
                     border:"none"
                   }
                 }}
               >
-                <Td
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -173,8 +170,8 @@ export const SuggestEventDates = () => {
                       );
                     }}
                   />
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -255,8 +252,8 @@ export const SuggestEventDates = () => {
                       }}
                     />
                   </label>
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -331,8 +328,8 @@ export const SuggestEventDates = () => {
                       }}
                     />
                   </label>
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   px="0"
                   borderColor={
                     fields.length === index + 1
@@ -371,11 +368,10 @@ export const SuggestEventDates = () => {
                         )}
                         borderRadius="100%"
                         fontSize="xl"
-                        colorScheme="red"
                         variant="outline"
                         icon={<HiOutlineTrash />}
                         onClick={() => remove(index)}
-                        isDisabled={fields.length === 1}
+                        disabled={fields.length === 1}
                       />
 
                       <IconButton
@@ -410,12 +406,12 @@ export const SuggestEventDates = () => {
                       />
                     </HStack>
                   </Flex>
-                </Td>
+                </Table.Cell>
               </chakra.tr>
             );
           })}
         </tbody>
-      </Table>
+      </Table.Root>
     </Box>
   );
 };

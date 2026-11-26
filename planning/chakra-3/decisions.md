@@ -118,3 +118,29 @@
 - **Why:** the design note `work/chakra-3/design-wp4.md` (round scratch) found that `defaultConfig`, cascade layers and v3 preflight change rendered values; D1 requires the look to stay 1:1.
 - **Who:** orchestrator, under the owner's instruction of 2026-11-26 to work without blocking questions
 - **Undo:** revert the WP4 commit.
+
+### D12 A text missing in the page language falls back to a language that has it
+- **Kind:** rule (`docs/rules/site.md` is edited in the fix commit)
+- **What:** `getMultilangValue` (`hooks/useAppTranslations.ts`) returns the value in the page language; if that is empty, the default language; if that is empty too, the first non-empty value of any other language. Only when no language has a value does it return what it returns today. The same rule holds for its copies `getMultilangHtml` (same file; the "translation coming soon" note, which exists in both languages, is shown with any fallback where it is asked for), `components/ui/MultiLangValue.tsx` and `components/ui/MultiLangHtml.tsx`. Found through the owner's WP3 review: in the select creator's place search a place with only an English title showed as an empty first option on German pages.
+- **When:** a small fix commit right after WP4 (red test first, D9), before WP5.
+- **Who:** owner (2026-11-26, "just make the existing language the fallback")
+- **Undo:** `git revert` of the fix commit.
+
+### D13 WP4 build and animation details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover)
+- **What:**
+  - `tsconfig.json` `moduleResolution` goes from `node` to `bundler`: Chakra 3's types resolve only through package `exports`;
+  - panels animate only once the page has set `data-animations` on `<html>` (set where `document.getAnimations` exists, i.e. every current browser); where no animation can end (jsdom) they switch at once instead of waiting forever for `animationend`;
+  - a project `Button` wrapper keeps the Chakra 2 behaviour that a call site's `_hover`/`_focus`/`_active` replaces the theme's state style instead of layering onto it.
+- **Why:** WP4 worker's judgement calls; each keeps the look and behaviour of Chakra 2 (D1) without changing a test.
+- **When:** WP4.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP4 lines concerned; the `tsconfig` one only together with Chakra 3.
+
+### D14 Small layout shifts of a library change may be approved
+- **Kind:** rule (`docs/rules/site.md` › Design is edited in the WP4 commit); amends D1
+- **What:** screenshots are still compared exactly. The owner may approve a difference that moves or resizes an element by up to about 3 px when colours, fonts, texts and icons stay the same and nothing wraps, overlaps or is cut off. A different colour, font, size step or text, a changed line break, hidden or overlapping content, or any change in roles, names or focus stays a defect. Approved differences become the new baseline and are listed in the handover.
+- **Why:** an exact 1:1 match of Chakra 2 and 3 costs hours per step for differences no visitor notices.
+- **When:** from WP4 on.
+- **Who:** owner (2026-11-26, "I could clear a 3px jump"); the bounds are the orchestrator's proposal, the owner may adjust them.
+- **Undo:** revert the `site.md` paragraph; D1 applies again.

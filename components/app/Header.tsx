@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
-import { Flex, Box, IconButton } from "@chakra-ui/react";
+import { Flex, Box } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -67,7 +68,7 @@ export const Header = (/* props */) => {
       borderColor="#660D36"
       transform="translate3d(0,0,0)"
       ref={headerRef}
-      sx={{
+      css={{
         touchAction: "none",
       }}
       role="banner"
@@ -98,8 +99,8 @@ export const Header = (/* props */) => {
         {isDesktopAndUp && (
           <Flex flexGrow={10} justifyContent="flex-end">
             <Flex
-              justifyContent="flex-end"
               textStyle="navigation"
+              justifyContent="flex-end"
               textAlign="right"
               role="navigation"
               aria-label={t('navigation.primary', "main navigation")}
@@ -108,7 +109,7 @@ export const Header = (/* props */) => {
                 xl: "0%",
                 "2xl": "0",
               }}
-              sx={{
+              css={{
                 "& a": {
                   textTransform: "uppercase",
                   marginTop: "0.4em",

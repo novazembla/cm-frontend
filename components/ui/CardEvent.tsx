@@ -95,7 +95,7 @@ export const CardEvent = ({
                   <Box
                     w="100%"
                     h="100%"
-                    sx={{
+                    css={{
                       mixBlendMode: "screen",
 
                       "& img, & picture": {
@@ -122,11 +122,11 @@ export const CardEvent = ({
             </AspectRatio>
             {meta && (
               <Box
+                textStyle="categories"
                 position="absolute"
                 bottom="0"
                 left="0"
                 bg="cm.accentDark"
-                textStyle="categories"
                 fontWeight="bold"
                 color="#fff"
                 py="3px"
@@ -162,7 +162,7 @@ export const CardEvent = ({
           </Flex>
           <chakra.h2
             mb="0.3em !important"
-            sx={{
+            css={{
               "& a": {
                 _hover: {
                   color: "#333 !important",
@@ -171,18 +171,21 @@ export const CardEvent = ({
             }}
           >
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(event.slug)}/`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
               className={`linkOverlay ${
                 isMobile ? "clampTwoLines" : "clampThreeLines"
               }`}
             >
+              <NextLink
+              href={`${
+                i18n.language === "en" ? "/en" : ""
+              }/${type}/${getMultilangValue(event.slug)}/`}
+              >
               <MultiLangValue json={event.title} />
+              </NextLink>
             </LinkOverlay>            
           </chakra.h2>
         </Box>
@@ -202,9 +205,9 @@ export const CardEvent = ({
       >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -218,7 +221,7 @@ export const CardEvent = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

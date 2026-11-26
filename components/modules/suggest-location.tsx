@@ -13,7 +13,8 @@ import {
 import NextHeadSeo from "next-head-seo";
 import { useMutation, gql } from "@apollo/client";
 
-import { Box, chakra, Grid, Text, Button } from "@chakra-ui/react";
+import { Box, chakra, Grid, Text } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { chakra, HStack, useClipboard, Flex } from "@chakra-ui/react";
+import { chakra, HStack, Flex } from "@chakra-ui/react";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
 import { SVGShareIcons } from "./SVGShareIcons";
@@ -12,7 +13,7 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
   txt.innerHTML = title;
   const parsedTitle = encodeURIComponent(txt.value);
 
-  const { onCopy } = useClipboard(url);
+  const onCopy = () => copyToClipboard(url);
 
   const [copied, setIsCopied] = useState(false);
   return (

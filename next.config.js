@@ -37,6 +37,7 @@ module.exports = withBundleAnalyzer(
     productionBrowserSourceMaps: true,
     experimental: {
       scrollRestoration: true,
+      optimizePackageImports: ["@chakra-ui/react"],
       ...(coverageBuild ? { serverSourceMaps: true, serverMinification: false } : {}),
     },
 

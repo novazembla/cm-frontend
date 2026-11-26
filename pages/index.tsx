@@ -14,12 +14,12 @@ import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 import {
   Box,
   Flex,
-  IconButton,
   chakra,
-  Collapse,
   Grid,
   Portal,
+  Collapsible,
 } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { gql } from "@apollo/client";
 
 import LayoutFull from "~/components/app/LayoutFull";
@@ -287,7 +287,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
   if (!homepage) return <></>;
 
   const missionStatement = homepage?.missionStatement && (
-    <Collapse in={isMSOpen}>
+    <Collapsible.Root display="contents" open={isMSOpen}>
+      <Collapsible.Content>
       <Box
         layerStyle="white"
         borderBottom="1px solid"
@@ -371,7 +372,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
           </Flex>
         </Box>
       </Box>
-    </Collapse>
+      </Collapsible.Content>
+    </Collapsible.Root>
   );
 
   const activeHighlights = (homepage?.highlights ?? []).filter(h => h.type !== "event" || new Date() <= new Date(h.lastEventDate ?? new Date()));
@@ -395,7 +397,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
           <Box
             layerStyle="lightGray"
             overflow="hidden"
-            sx={{
+            css={{
               "& article": {
                 mb: !isMobile ? "20px" : "0",
                 mr: !isMobile ? "0" : "20px",
@@ -436,7 +438,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
                       base: "row",
                       md: "column",
                     }}
-                    sx={{
+                    css={{
                       scrollSnapType: "x mandatory",
 
                       scrollBehavior: "smooth",

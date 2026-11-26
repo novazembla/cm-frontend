@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { Box, useClipboard, Button, Flex, Textarea } from "@chakra-ui/react";
+import { Box, Flex, Textarea } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
 import { PageTitle } from "../ui/PageTitle";
@@ -10,7 +12,7 @@ export const LocationEmbedCodeSearch = ({ query }: { query: string }) => {
 
   const src = `${config.baseUrl}/embed/search/${query}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
-  const { onCopy } = useClipboard(embedcode);
+  const onCopy = () => copyToClipboard(embedcode);
 
   return (
     <>

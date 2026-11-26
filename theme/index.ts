@@ -1,2 +1,2 @@
-export * from "./chakra";
+export { system } from "./system";
 export * as tokens from "./tokens";

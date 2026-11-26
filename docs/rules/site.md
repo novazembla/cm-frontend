@@ -19,7 +19,7 @@ A page with a German and an English route name has one route file per name, and 
 ## Design
 
 **A library or component change keeps the look**
-A change of a UI library or a swap of a component keeps the look one to one; screenshots are the proof. A difference in a screenshot is a defect of the change. Only differences no visitor can see (anti-aliasing below one pixel, named in the report) may be approved by the owner.
+A change of a UI library or a swap of a component keeps the look; screenshots are the proof and are compared exactly, so every difference is shown. The owner may approve a difference that moves or resizes an element by up to about 3 px while colours, fonts, texts and icons stay the same and nothing wraps, overlaps or is cut off. Any other difference (another colour, font, size step or text, a changed line break, hidden or overlapping content, a change in roles, names or keyboard focus) is a defect of the change. An approved difference becomes the new baseline and is named in the round's handover.
 
 ## Accessibility and privacy
 

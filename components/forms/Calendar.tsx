@@ -1,16 +1,11 @@
 import {
   Box,
-  Button,
   chakra,
   Flex,
-  IconButton,
   Table,
-  Tbody,
-  Td,
-  Th,
-  Thead,
-  Tr
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { IconButton } from "~/components/ui/IconButton";
 import { useCalendar } from '@h6s/calendar/dist/index.js';
 import { useTranslation } from "next-i18next";
 import { ChevronLeftIcon, ChevronRightIcon } from "~/components/ui/SVG";
@@ -83,47 +78,49 @@ export const Calendar = ({
         />
       </Flex>
 
-      <Table w="100%" maxW="300px" mx="auto">
-        <Thead>
-          <Tr>
+      <Table.Root w="100%" maxW="300px" mx="auto">
+        <Table.Header>
+          <Table.Row>
             {headers.weekdays.map(({ key, value }) => {
               return (
-                <Th key={key} px="1" textAlign="center" color="inherit" borderBottom="0">
+                <Table.ColumnHeader key={key} px="1" textAlign="center" color="inherit" borderBottom="0" borderBottomColor="currentColor">
                   <chakra.span textStyle="calendar" fontWeight="bold">
                     {value.toLocaleDateString(i18n?.language ?? "de", {
                       weekday: "short",
                     })}
                   </chakra.span>
-                </Th>
+                </Table.ColumnHeader>
               );
             })}
-          </Tr>
-        </Thead>
-        <Tbody>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
           {body.value.map(({ key, value: days }) => {
             return (
-              <Tr key={key}>
+              <Table.Row key={key}>
                 {days.map(({ key, value, isCurrentDate }) => {
                   if (value < today)
                     return (
-                      <Td
+                      <Table.Cell
+                        fontSize={{ base: "13px", md: "17px" }}
+                        lineHeight="5"
                         pt="0"
                         px="1"
                         pb="2"
                         key={key}
                         color="#999"
-                        textStyle="calendar"
                         textAlign="center"
                         borderBottom="0"
+                        borderBottomColor="currentColor"
                       >
                         <Box
+                          textStyle="calendar"
                           w="30px"
                           h="30px"
                           border="1px solid"
-                          lineHeight="30px"
+                          lineHeight={{ base: "30px", md: "30px" }}
                           borderColor="transparent"
-                          borderRadius="20"
-                          textStyle="calendar"
+                          borderRadius="20px"
                           textAlign="center"
                           mx="auto"
                         >
@@ -131,17 +128,19 @@ export const Calendar = ({
                             day: "numeric",
                           })}
                         </Box>
-                      </Td>
+                      </Table.Cell>
                     );
                   return (
-                    <Td
+                    <Table.Cell
+                      fontSize={{ base: "13px", md: "17px" }}
+                      lineHeight="5"
                       key={key}
-                      textStyle="calendar"
                       textAlign="center"
                       pt="0"
                       px="1"
                       pb="2"
                       borderBottom="0"
+                      borderBottomColor="currentColor"
                     >
                       <Button
                         {...unstyledButtonProps}
@@ -162,7 +161,7 @@ export const Calendar = ({
                             ? "cm.accentDark"
                             : "transparent"
                         }
-                        borderRadius="20"
+                        borderRadius="20px"
                         fontWeight="normal"
                         transition="all 0.3s"
                         className="tabbedFocus"
@@ -199,14 +198,14 @@ export const Calendar = ({
                           day: "numeric",
                         })}
                       </Button>
-                    </Td>
+                    </Table.Cell>
                   );
                 })}
-              </Tr>
+              </Table.Row>
             );
           })}
-        </Tbody>
-      </Table>
+        </Table.Body>
+      </Table.Root>
     </>
   );
 };

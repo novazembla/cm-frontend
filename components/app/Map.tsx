@@ -12,7 +12,8 @@ import {
   useConfigContext,
 } from "~/provider";
 
-import { chakra, Box, IconButton, Flex } from "@chakra-ui/react";
+import { chakra, Box, Flex } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { SVG } from "~/components/ui/SVG";
 import type { CultureMap } from "~/services/CultureMap";
 
@@ -184,7 +185,7 @@ export const Map = ({ layout }: { layout: string }) => {
       >
         <Flex
           direction="column"
-          sx={{
+          css={{
             "& div": {
               _last: {
                 mb: 0,
@@ -194,12 +195,12 @@ export const Map = ({ layout }: { layout: string }) => {
         >
           {(isTabletWide || isDesktopAndUp) && layout !== "light" && (
             <Box
+              layerStyle="blurredWhite"
               position="relative"
               mb={buttonSpacing}
               w={buttonDiameter}
               h={buttonDiameter}
               borderRadius={buttonDiameter}
-              layerStyle="blurredWhite"
             >
               <Box
                 opacity={isQuickSearchOpen ? 1 : 0 }
@@ -212,7 +213,7 @@ export const Map = ({ layout }: { layout: string }) => {
                   w={buttonDiameter}
                   h={buttonDiameter}
                   zIndex={isQuickSearchOpen ? 2 : 1}
-                  sx={{
+                  css={{
                     touchAction: "none",
                   }}
                 >
@@ -226,7 +227,7 @@ export const Map = ({ layout }: { layout: string }) => {
                       />
                     }
                     position="relative"
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -256,7 +257,7 @@ export const Map = ({ layout }: { layout: string }) => {
                   w={buttonDiameter}
                   h={buttonDiameter}
                   zIndex={isQuickSearchOpen ? 1 : 2}
-                  sx={{
+                  css={{
                     touchAction: "none",
                   }}
                 >
@@ -270,7 +271,7 @@ export const Map = ({ layout }: { layout: string }) => {
                       />
                     }
                     position="relative"
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -297,12 +298,12 @@ export const Map = ({ layout }: { layout: string }) => {
           )}
 
           <Box
+            layerStyle="blurredWhite"
             mb={buttonSpacing}
             w={buttonDiameter}
             h={buttonDiameter}
             borderRadius={buttonDiameter}
-            layerStyle="blurredWhite"
-            sx={{
+            css={{
               touchAction: "none",
             }}
           >
@@ -316,7 +317,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 />
               }
               position="relative"
-              borderRadius="100"
+              borderRadius="100px"
               p="0"
               paddingInlineStart="0"
               paddingInlineEnd="0"
@@ -330,12 +331,12 @@ export const Map = ({ layout }: { layout: string }) => {
             />
           </Box>
           <Box
+            layerStyle="blurredWhite"
             mb={buttonSpacing}
             w={buttonDiameter}
             h={buttonDiameter}
             borderRadius={buttonDiameter}
-            layerStyle="blurredWhite"
-            sx={{
+            css={{
               touchAction: "none",
             }}
           >
@@ -349,7 +350,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 />
               }
               position="relative"
-              borderRadius="100"
+              borderRadius="100px"
               p="0"
               paddingInlineStart="0"
               paddingInlineEnd="0"
@@ -364,12 +365,12 @@ export const Map = ({ layout }: { layout: string }) => {
           </Box>
           {isMobile && primaryInput === "touch" && (
             <Box
+              layerStyle="blurredWhite"
               mb={buttonSpacing}
               w={buttonDiameter}
               h={buttonDiameter}
               borderRadius={buttonDiameter}
-              layerStyle="blurredWhite"
-              sx={{
+              css={{
                 touchAction: "none",
               }}
             >
@@ -384,7 +385,7 @@ export const Map = ({ layout }: { layout: string }) => {
                   />
                 }
                 position="relative"
-                borderRadius="100"
+                borderRadius="100px"
                 p="0"
                 paddingInlineStart="0"
                 paddingInlineEnd="0"

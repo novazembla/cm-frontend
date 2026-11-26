@@ -13,7 +13,8 @@ import {
   isEmptyHtml,
 } from "~/utils";
 
-import { Box, Button, chakra, Flex, Grid, Text } from "@chakra-ui/react";
+import { Box, chakra, Flex, Grid, Text } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { Footer } from "~/components/app/Footer";
 import { MainContent } from "~/components/app/MainContent";
 import { useAppTranslations } from "~/hooks/useAppTranslations";

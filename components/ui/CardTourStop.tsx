@@ -3,7 +3,6 @@ import {
   Box,
   chakra,
   Flex,
-  Img,
   AspectRatio,
   LinkBox,
   LinkOverlay,
@@ -85,7 +84,7 @@ export const CardTourStop = ({
                 <Box
                   w="100%"
                   h="100%"
-                  sx={{
+                  css={{
                     mixBlendMode: "screen",
 
                     "& img, & picture": {
@@ -111,11 +110,11 @@ export const CardTourStop = ({
             </Box>
           </AspectRatio>
           <Box
+            textStyle="categories"
             position="absolute"
             bottom="0"
             left="0"
             bg={color}
-            textStyle="categories"
             fontWeight="bold"
             color="#fff"
             p="0"
@@ -130,7 +129,7 @@ export const CardTourStop = ({
                 : "translateY(-8px) translateX(-16px)"
             }
             textAlign="center"
-            lineHeight="29px"
+            lineHeight={{ base: "29px", md: "29px", xl: "29px" }}
           >
             {tourStop?.number}
           </Box>
@@ -161,7 +160,7 @@ export const CardTourStop = ({
           )}
           <chakra.h2
             mb="0.3em !important"
-            sx={{
+            css={{
               "& a": {
                 _hover: {
                   color: "#333 !important",
@@ -170,18 +169,21 @@ export const CardTourStop = ({
             }}
           >
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
               className={`linkOverlay ${
                 isMobile ? "clampTwoLines" : "clampThreeLines"
               }`}
             >
+              <NextLink
+                href={`${
+                i18n.language === "en" ? "/en" : ""
+              }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
+              >
               <MultiLangValue json={tourStop.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
@@ -201,9 +203,9 @@ export const CardTourStop = ({
       >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -217,7 +219,7 @@ export const CardTourStop = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

@@ -12,19 +12,19 @@ export const TwoColFieldRow = ({
 
   let props = {
     columns: {base:1,md:2}, 
-    spacing: 2,
+    gap: 2,
     mt: 4,
   }
 
   if (type && type === "multilang") {
     props = {
       columns: {base:1, md:2}, 
-      spacing: spacing ?? 2,
+      gap: spacing ?? 2,
       mt: 8,
     }
   }
 
-  return <SimpleGrid {...props} _first={{mt:0}} sx={{
+  return <SimpleGrid {...props} _first={{mt:0}} css={{
     "& > div:nth-of-type(2n)": {
       mt:"0"
     }

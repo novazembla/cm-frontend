@@ -98,7 +98,7 @@ function ContentTablet({
       }}
     >
       <Flex mb="1em">
-        <Box w="33.33%" textStyle="card">
+        <Box textStyle="card" w="33.33%">
           {dateInfo}
           <br />
           {timeInfo}
@@ -106,22 +106,27 @@ function ContentTablet({
         <Box w="66.66%">
           <chakra.h2 className="headline" color="cm.text">
             <LinkOverlay
-              as={NextLink}
+              textStyle="headline"
+              asChild
               className="linkOverlay"
-              href={`${i18n.language === "en" ? "/en" : ""}/${
+              textDecoration="none"
+            >
+              <NextLink
+                href={`${i18n.language === "en" ? "/en" : ""}/${
                 i18n.language === "de" ? "veranstaltung" : "event"
               }/${getMultilangValue(event?.slug)}`}
-              textDecoration="none" textStyle="headline">
+              >
               <MultiLangValue json={event?.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
       </Flex>
       <Flex
+        textStyle="categories"
         mb="0.5em"
         color="cm.accentDark"
         textTransform="uppercase"
-        textStyle="categories"
       >
         <Box w="33.33%">
           {t("event.label.category", "Category")}
@@ -188,21 +193,26 @@ function ContentMobile({
       <Box mb="1em">
         <chakra.h2 className="headline" color="cm.text">
           <LinkOverlay
-            as={NextLink}
+            textStyle="headline"
+            asChild
             className="linkOverlay"
-            href={`${i18n.language === "en" ? "/en" : ""}/${
+            textDecoration="none"
+          >
+            <NextLink
+              href={`${i18n.language === "en" ? "/en" : ""}/${
               i18n.language === "de" ? "veranstaltung" : "event"
             }/${getMultilangValue(event?.slug)}`}
-            textDecoration="none" textStyle="headline">
+            >
             <MultiLangValue json={event?.title} />
+            </NextLink>
           </LinkOverlay>
         </chakra.h2>
       </Box>
       <Box
+        textStyle="categories"
         mb="0.5em"
         color="cm.accentDark"
         textTransform="uppercase"
-        textStyle="categories"
       >
         {t("event.label.category", "Category")}
       </Box>
@@ -220,10 +230,10 @@ function ContentMobile({
           )}
       </Box>
       <Flex
+        textStyle="categories"
         mb="0.5em"
         color="cm.accentDark"
         textTransform="uppercase"
-        textStyle="categories"
       >
         <Box w="66.66%">
           {t("event.label.eventLocation", "Event Location")}

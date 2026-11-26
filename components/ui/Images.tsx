@@ -13,7 +13,7 @@ export const Images = ({ images }: { images: any }) => {
   return (
     <SimpleGrid
       columns={1}
-      spacingY="1em"
+      rowGap="1em"
       px={{
         base: "20px",
         md: "30px",

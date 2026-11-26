@@ -14,13 +14,13 @@ import {
 } from "@floating-ui/react";
 
 import {
-  FormLabel,
-  FormControl,
   Box,
   Input,
   chakra,
   VisuallyHidden,
+  Field,
 } from "@chakra-ui/react";
+import { FieldLabel } from "~/components/forms/FieldLabel";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
@@ -186,21 +186,22 @@ export const FieldAutocomplete = ({
   }, []);
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={!!flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel {...getLabelProps()} mb="0.5">
+          <FieldLabel {...getLabelProps()} mb="0.5">
             {label}
-          </FormLabel>
+          </FieldLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel {...getLabelProps()} mb="0.5">
+        <FieldLabel {...getLabelProps()} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
       )}
 
       <Box>
@@ -208,6 +209,7 @@ export const FieldAutocomplete = ({
           <Box ref={refs.setReference}>
             <Input
               {...getInputProps()}
+              aria-required={isRequired ? "true" : undefined}
               placeholder={settings?.placeholder ?? ""}
             />
           </Box>
@@ -316,6 +318,6 @@ export const FieldAutocomplete = ({
           </Box>
         </Box>
       </Box>
-    </FormControl>
+    </Field.Root>
   );
 };

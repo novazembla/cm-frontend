@@ -10,13 +10,17 @@ import {
   Box,
   Flex,
   Grid,
-  Accordion,
-  AccordionItem,
-  AccordionButton,
-  AccordionPanel,
-  AccordionIcon,
-  Button,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { ChevronDownIcon } from "~/components/ui/SVG";
+import {
+  FilterAccordionBody,
+  FilterAccordionContent,
+  FilterAccordionIndicator,
+  FilterAccordionItem,
+  FilterAccordionRoot,
+  FilterAccordionTrigger,
+} from "~/components/ui/FilterAccordion";
 import { FieldCheckboxGroup } from "~/components/forms/FieldCheckboxGroup";
 import { FieldInput } from "~/components/forms/FieldInput";
 import { FieldSwitch } from "~/components/forms/FieldSwitch";
@@ -613,6 +617,10 @@ export const ModuleComponentLocations = ({
       ? t("locations.embed.title.filter", "Filter")
       : t("locations.title", "Map");
 
+  // The value of an accordion item is its position among the items that are drawn.
+  let accordionItems = 0;
+  const nextAccordionValue = () => String(accordionItems++);
+
   return (
     <MainContent>
       <NextHeadSeo
@@ -625,6 +633,7 @@ export const ModuleComponentLocations = ({
       />
 
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -632,7 +641,6 @@ export const ModuleComponentLocations = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle title={title} type="short" />
@@ -649,24 +657,21 @@ export const ModuleComponentLocations = ({
             <FormProvider {...formMethods}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
                 {accordionDefaultIndex && (
-                  <Accordion
-                    allowToggle
-                    allowMultiple
-                    defaultIndex={accordionDefaultIndex}
-                  >
-                    <AccordionItem
-                      sx={{
+                  <FilterAccordionRoot defaultValue={accordionDefaultIndex.map(String)}>
+                    <FilterAccordionItem
+                      value={nextAccordionValue()}
+                      css={{
                         "& > div": {
                         "overflow": isKeywordOpened ? "visible !important" : undefined
                       }
                      }}
                     >
                       <h2>
-                        <AccordionButton pt="0" className="tabbedFocus" onClick={() => {setKeywordIsOpen(!isKeywordOpened)}}>
+                        <FilterAccordionTrigger pt="0" className="tabbedFocus" onClick={() => {setKeywordIsOpen(!isKeywordOpened)}}>
                           <Box
+                            textStyle="larger"
                             flex="1"
                             textAlign="left"
-                            textStyle="larger"
                             fontWeight="bold"
                           >
                             {t(
@@ -674,14 +679,14 @@ export const ModuleComponentLocations = ({
                               "Search by keyword"
                             )}
                           </Box>
-                          <AccordionIcon
-                            color="cm.accentLight"
-                            fontSize="2xl"
-                          />
-                        </AccordionButton>
+                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <ChevronDownIcon aria-hidden />
+                          </FilterAccordionIndicator>
+                        </FilterAccordionTrigger>
                       </h2>
 
-                      <AccordionPanel pt={2} pb="1em">
+                      <FilterAccordionContent>
+                        <FilterAccordionBody pt={2} pb="1em">
                         <FieldInput
                           type="text"
                           name="s"
@@ -695,16 +700,17 @@ export const ModuleComponentLocations = ({
                             ),
                           }}
                         />
-                      </AccordionPanel>
-                    </AccordionItem>
+                        </FilterAccordionBody>
+                      </FilterAccordionContent>
+                    </FilterAccordionItem>
                     {activeTermsToI?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value={nextAccordionValue()}>
                         <h2>
-                          <AccordionButton pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -712,13 +718,13 @@ export const ModuleComponentLocations = ({
                                 "Type of institution"
                               )}
                             </Box>
-                            <AccordionIcon
-                              color="cm.accentLight"
-                              fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pb={4}>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pb={4}>
                           <FieldCheckboxGroup
                             id="typeOfInstitution"
                             name="typeOfInstitution"
@@ -737,17 +743,18 @@ export const ModuleComponentLocations = ({
                               getMultilangValue
                             )}
                           />
-                        </AccordionPanel>
-                      </AccordionItem>
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
                     {activeTermsTA?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value={nextAccordionValue()}>
                         <h2>
-                          <AccordionButton pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -755,13 +762,13 @@ export const ModuleComponentLocations = ({
                                 "Target audience"
                               )}
                             </Box>
-                            <AccordionIcon
-                              color="cm.accentLight"
-                              fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pb={4}>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pb={4}>
                           <FieldCheckboxGroup
                             id="targetAudience"
                             name="targetAudience"
@@ -780,17 +787,18 @@ export const ModuleComponentLocations = ({
                               getMultilangValue
                             )}
                           />
-                        </AccordionPanel>
-                      </AccordionItem>
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
                     {activeTermsToO?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value={nextAccordionValue()}>
                         <h2>
-                          <AccordionButton pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -798,13 +806,13 @@ export const ModuleComponentLocations = ({
                                 "Type of organisation"
                               )}
                             </Box>
-                            <AccordionIcon
-                              color="cm.accentLight"
-                              fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pb={4}>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pb={4}>
                           <FieldCheckboxGroup
                             id="typeOfOrganisation"
                             name="typeOfOrganisation"
@@ -823,18 +831,19 @@ export const ModuleComponentLocations = ({
                               getMultilangValue
                             )}
                           />
-                        </AccordionPanel>
-                      </AccordionItem>
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
 
                     {activeTermsAccessibility?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value={nextAccordionValue()}>
                         <h2>
-                          <AccordionButton pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -842,13 +851,13 @@ export const ModuleComponentLocations = ({
                                 "Accessibility Information"
                               )}
                             </Box>
-                            <AccordionIcon
-                              color="cm.accentLight"
-                              fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pb={4}>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pb={4}>
                           <FieldCheckboxGroup
                             id="accessibility"
                             name="accessibility"
@@ -867,17 +876,18 @@ export const ModuleComponentLocations = ({
                               getMultilangValue
                             )}
                           />
-                        </AccordionPanel>
-                      </AccordionItem>
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
 
-                    <AccordionItem>
+                    <FilterAccordionItem value={nextAccordionValue()}>
                       <h2>
-                        <AccordionButton pt="0" className="tabbedFocus">
+                        <FilterAccordionTrigger pt="0" className="tabbedFocus">
                           <Box
+                            textStyle="larger"
                             flex="1"
                             textAlign="left"
-                            textStyle="larger"
                             fontWeight="bold"
                           >
                             {t(
@@ -885,13 +895,13 @@ export const ModuleComponentLocations = ({
                               "Other settings"
                             )}
                           </Box>
-                          <AccordionIcon
-                            color="cm.accentLight"
-                            fontSize="2xl"
-                          />
-                        </AccordionButton>
+                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <ChevronDownIcon aria-hidden />
+                          </FilterAccordionIndicator>
+                        </FilterAccordionTrigger>
                       </h2>
-                      <AccordionPanel pb={4}>
+                      <FilterAccordionContent>
+                        <FilterAccordionBody pb={4}>
                         <Flex flexWrap="wrap">
                           <Flex
                             w={{ base: "100%", md: "50%" }}
@@ -931,9 +941,10 @@ export const ModuleComponentLocations = ({
                             />
                           </Flex>
                         </Flex>
-                      </AccordionPanel>
-                    </AccordionItem>
-                  </Accordion>
+                        </FilterAccordionBody>
+                      </FilterAccordionContent>
+                    </FilterAccordionItem>
+                  </FilterAccordionRoot>
                 )}
                 <Flex pt={2} justifyContent="flex-end" w="100%">
                   <Button

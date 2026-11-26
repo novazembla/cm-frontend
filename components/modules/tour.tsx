@@ -380,7 +380,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
         <Box
           layerStyle="lightGray"
           overflow="hidden"
-          sx={{
+          css={{
             "& article": {
               mb: !isMobile ? "20px" : "0",
               mr: !isMobile ? "0" : "20px",
@@ -427,7 +427,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                   overflowY={isMobile ? "auto" : "hidden"}
                   flexDirection={isMobile ? "row" : "column"}
                   className="cardsContainer"
-                  sx={{
+                  css={{
                     scrollSnapType: "x mandatory",
                     scrollBehavior: "auto",
                   }}
@@ -477,7 +477,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                                   <Box
                                     w="100%"
                                     h="100%"
-                                    sx={
+                                    css={
                                       isMobile
                                         ? {
                                             mixBlendMode: "screen",
@@ -551,7 +551,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                             </Flex>
                             <chakra.h1
                               mb="0.3em !important"
-                              sx={{
+                              css={{
                                 "& a": {
                                   _hover: {
                                     color: "#333 !important",
@@ -560,36 +560,41 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                               }}
                             >
                             <LinkOverlay
-                                as={NextLink}
-                                href={`${
-                                  i18n.language === "en" ? "/en" : ""
-                                }/tour/${getMultilangValue(tour.slug)}/0`}
-                                textStyle="headline"
-                                textDecoration="none"
-                                minH={isMobile ? "50px" : undefined}
-                                className={`linkOverlay ${
+                              textStyle="headline"
+                              asChild
+                              textDecoration="none"
+                              minH={isMobile ? "50px" : undefined}
+                              className={`linkOverlay ${
                                   isMobile
                                     ? "clampTwoLines"
                                     : "clampFourLines"
                                 }`}
+                            >
+                              <NextLink
+                                href={`${
+                                  i18n.language === "en" ? "/en" : ""
+                                }/tour/${getMultilangValue(tour.slug)}/0`}
                               >
                                 <MultiLangValue json={tour.title} />
-                              </LinkOverlay>
+                              </NextLink>
+                            </LinkOverlay>
                             </chakra.h1>
                           </>
                         )}
                         {isMobile && (
                           <LinkOverlay
-                            as={NextLink}
-                            href={`${
-                              i18n.language === "en" ? "/en" : ""
-                            }/tour/${getMultilangValue(tour.slug)}/0`}
                             textStyle="headline"
+                            asChild
                             textDecoration="none"
                             className={`linkOverlay ${
                               isMobile ? "clampTwoLines" : "clampFourLines"
                             }`}
                           >
+                            <NextLink
+                              href={`${
+                              i18n.language === "en" ? "/en" : ""
+                            }/tour/${getMultilangValue(tour.slug)}/0`}
+                            >
                             <Flex
                               textStyle="categoriesHighlight"
                               color={color}
@@ -598,6 +603,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                             >
                               {t("tour.title.aboutTheTour", "About the tour")}
                             </Flex>
+                            </NextLink>
                           </LinkOverlay>
                         )}
                       </Box>
@@ -641,7 +647,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                           </Box>
                           <Box
                             alignSelf="flex-end"
-                            sx={{
+                            css={{
                               ...(isMobile
                                 ? {
                                     position: "absolute",
@@ -710,7 +716,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                           ></Flex>
                           <chakra.h2
                             mb="0.3em !important"
-                            sx={{
+                            css={{
                               "& a": {
                                 _hover: {
                                   color: "#333 !important",
@@ -738,9 +744,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                         {tour?.tourStops?.length > 0 && (
                           <Flex alignItems="center" mb="0.25em">
                             <Box
+                              textStyle="categories"
                               color="cm.accentDark"
                               textTransform="uppercase"
-                              textStyle="categories"
                               w="100px"
                               flexShrink={0}
                             >
@@ -754,9 +760,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                         {!isMobile && tour?.tourStops?.length > 0 && (
                           <Flex alignItems="center" mb="0.25em">
                             <Box
+                              textStyle="categories"
                               color="cm.accentDark"
                               textTransform="uppercase"
-                              textStyle="categories"
                               w="100px"
                               flexShrink={0}
                             >
@@ -770,9 +776,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                         {!isMobile && tour?.tourStops?.length > 1 && (
                           <Flex alignItems="center" mb="0.25em">
                             <Box
+                              textStyle="categories"
                               color="cm.accentDark"
                               textTransform="uppercase"
-                              textStyle="categories"
                               w="100px"
                               flexShrink={0}
                             >
@@ -791,9 +797,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                         {tour?.distance && (
                           <Flex alignItems="center" mb="0.25em">
                             <Box
+                              textStyle="categories"
                               color="cm.accentDark"
                               textTransform="uppercase"
-                              textStyle="categories"
                               w="100px"
                               flexShrink={0}
                             >
@@ -807,9 +813,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                         {tour?.duration && (
                           <Flex alignItems="center" mb="0.25em">
                             <Box
+                              textStyle="categories"
                               color="cm.accentDark"
                               textTransform="uppercase"
-                              textStyle="categories"
                               w="100px"
                               flexShrink={0}
                             >

@@ -6,14 +6,14 @@ import {
   Flex,
   Box,
   VisuallyHidden,
-  FormControl,
-  FormLabel,
   Input,
-  IconButton,
-  Button,
   HStack,
   VStack,
+  Field,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { FieldLabel } from "~/components/forms/FieldLabel";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { useQuickSearchContext, useSettingsContext } from "~/provider";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -212,18 +212,20 @@ export const QuickSearchForm = () => {
     <RemoveScroll>
       <FocusLock>
         <Flex
+          layerStyle="pageBg"
           w="100%"
           h="100%"
           minH="100%"
-          layerStyle="pageBg"
           overflowY="auto"
         >
           <Flex
+            layerStyle="page"
             pt={{
               base: "77px",
+              md: "77px",
               xl: "97px",
             }}
-            sx={{
+            css={{
               "& a": {
                 display: "inline-block",
                 marginBottom: "0.3em",
@@ -236,7 +238,6 @@ export const QuickSearchForm = () => {
                 borderColor: "cm.accentLight",
               },
             }}
-            layerStyle="page"
             w="100%"
             h="100vh"
             overflowY="auto"
@@ -259,9 +260,9 @@ export const QuickSearchForm = () => {
 
                 <form noValidate onSubmit={handleSubmit(onSubmit)}>
                   <HStack>
-                    <FormControl isInvalid={isFieldInValid} isRequired>
+                    <Field.Root invalid={isFieldInValid} required>
                       <VisuallyHidden>
-                        <FormLabel>Search</FormLabel>
+                        <FieldLabel>Search</FieldLabel>
                       </VisuallyHidden>
                       <Controller
                         control={control}
@@ -283,6 +284,7 @@ export const QuickSearchForm = () => {
                                   setSearchTerm(event.target.value);
                                 }, 500)(); // <<< debounce returns a function
                               }}
+                              aria-required="true"
                               placeholder={t(
                                 "quicksearch.placeholder",
                                 "Keyword"
@@ -291,7 +293,7 @@ export const QuickSearchForm = () => {
                                 ref(e);
                                 inputFieldRef.current = e; // you can still assign to ref
                               }}
-                              sx={{
+                              css={{
                                 "& [aria-invalid=true]": {
                                   borderTop: "10px",
                                   boxShadow: "0 0 0 1px #F56565 !important",
@@ -301,7 +303,7 @@ export const QuickSearchForm = () => {
                           );
                         }}
                       />
-                    </FormControl>
+                    </Field.Root>
                     <IconButton
                       {...unstyledButtonProps}
                       icon={
@@ -344,8 +346,8 @@ export const QuickSearchForm = () => {
                     {data?.quickSearch?.length > 0 && (
                       <>
                         <Box
-                          my="1em"
                           textStyle="categoriesHighlight"
+                          my="1em"
                           textTransform="uppercase"
                           color="cm.text"
                           fontWeight="bold"
@@ -407,8 +409,8 @@ export const QuickSearchForm = () => {
                   isActiveSearch &&
                   searchTerm.length > 2 && (
                     <Box
-                      my="1em"
                       textStyle="categoriesHighlight"
+                      my="1em"
                       textTransform="uppercase"
                       color="cm.text"
                       fontWeight="bold"

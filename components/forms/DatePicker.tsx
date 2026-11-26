@@ -57,7 +57,7 @@ export const DatePicker = ({ name, value , onChange }: {
           refs.setReference(r);
         }}
         defaultValue={value?.toLocaleDateString("de")}
-        sx={{
+        css={{
           _focus: {
             borderColor: "cm.accentLight"
           }

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { appWithTranslation } from "next-i18next";
 import { ChakraProvider } from "@chakra-ui/react";
@@ -13,7 +13,7 @@ import {
   SettingsContextProvider,
 } from "~/provider";
 
-import { chakraTheme } from "~/theme";
+import { system } from "~/theme";
 
 type NextPageWithLayout = NextPage & {
   getLayout?: (page: ReactElement) => ReactNode;
@@ -25,6 +25,14 @@ type AppPropsWithLayout = AppProps & {
 
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   const getLayout = Component.getLayout || ((page) => page);
+
+  // Panels open and close with a CSS animation and stay in place until it has ended (theme/recipes/motion.ts). Where the
+  // browser cannot run animations at all, as in the unit tests' jsdom, the mark stays off and they switch at once.
+  useEffect(() => {
+    if (typeof document.getAnimations === "function") {
+      document.documentElement.setAttribute("data-animations", "");
+    }
+  }, []);
 
   /* eslint-disable react/jsx-props-no-spreading */
   return (
@@ -53,7 +61,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
         <meta name="theme-color" content="#ffffff" />
       </Head>
       <AppApolloProvider>
-        <ChakraProvider theme={chakraTheme}>
+        <ChakraProvider value={system}>
           <SettingsContextProvider
             frontendSettings={(pageProps as any).frontendSettings}
           >

@@ -19,10 +19,10 @@ export const AccessibilityInformation = ({
   return (
     <Box className="item">
       <Box
+        textStyle="categories"
         mb="0.5em"
         color="cm.accentDark"
         textTransform="uppercase"
-        textStyle="categories"
       >
         {t(
           "location.title.accessibilityInformation",

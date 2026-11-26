@@ -43,11 +43,11 @@ export const PageTitle = ({
 
   return (
     <Flex 
+      layerStyle={type !== "short" ? backlink ? "headingPullOut" : "headingPullOutShort" : undefined}
       mb={type === "high" || type === "highNoTuck" ? (isMobile ? "2em" : "3em") : "0.6em"}
       gap="0.3em"
       alignItems="center"
       justifyContent="center"
-      layerStyle={type !== "short" ? backlink ? "headingPullOut" : "headingPullOutShort" : undefined}
     >
       {
         backlink ? <Link href={url ?? "#"} onClick={back} transform="rotate(180deg)"

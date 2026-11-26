@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Box, IconButton, useBreakpointValue } from "@chakra-ui/react";
+import { Box, useBreakpointValue } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
@@ -75,7 +76,7 @@ export const MainContent = ({
   });
 
   // also update quicksearch
-  const contentLeft = useBreakpointValue({
+  const contentLeft = useBreakpointValue<number | string>({
     base: 0,
     xl: "50px",
     "2xl": "calc(8vw - 55px)",
@@ -275,7 +276,7 @@ export const MainContent = ({
           display={
             isTabletWide || isDesktopAndUp || !isDrawerOpen ? "none" : undefined
           }
-          sx={{
+          css={{
             touchAction: "none",
           }}
         ></Box>
@@ -361,9 +362,9 @@ export const MainContent = ({
       )}
     
       <MotionBox
+        layerStyle={layerStyle}
         key={`drawer-${router.asPath}`}
         className="motionDragContainer"
-        layerStyle={layerStyle}
         style={{
           position: "absolute",
           top: isVerticalContent

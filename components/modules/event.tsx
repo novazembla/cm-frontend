@@ -22,8 +22,8 @@ import {
   Text,
   chakra,
   Grid,
-  Collapse,
   Link,
+  Collapsible,
 } from "@chakra-ui/react";
 import { GetStaticPaths, GetStaticProps } from "next";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -364,7 +364,7 @@ export const ModuleComponentEvent = ({
               )}
 
               <Box mb="2em">
-                <chakra.h1 mb="3" textStyle="headline">
+                <chakra.h1 textStyle="headline" mb="3">
                   <MultiLangValue json={event.title} />
                 </chakra.h1>
                 <Box
@@ -394,10 +394,10 @@ export const ModuleComponentEvent = ({
               {links.length > 0 && (
                 <Box className="item" mb="1em">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {links.length > 1 ? t("event.label.websites", "Websites") : t("event.label.website", "Website")}
                   </Box>
@@ -425,15 +425,15 @@ export const ModuleComponentEvent = ({
 
               <SimpleGrid
                 columns={1}
-                spacingX="0.5em"
-                spacingY="1em"
+                columnGap="0.5em"
+                rowGap="1em"
               >
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("event.label.eventAddmissionFee", "Addmission Fee")}
                   </Box>
@@ -444,10 +444,10 @@ export const ModuleComponentEvent = ({
                 {!isEmptyHtml(event?.address ?? "") && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.eventLocation", "Event Location")}
                     </Box>
@@ -461,10 +461,10 @@ export const ModuleComponentEvent = ({
                 {!isEmptyHtml(event?.organiser ?? "") && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.eventOrganiser", "Event Organiser")}
                     </Box>
@@ -479,10 +479,10 @@ export const ModuleComponentEvent = ({
                 {taxonomies?.["eventType"]?.length > 0 && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.category", "Category")}
                     </Box>
@@ -509,28 +509,30 @@ export const ModuleComponentEvent = ({
               {multipleUpcommingDates?.length > 0 && (
                 <Box className="item" mt="1em">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("event.label.eventDatesMultiple", "Upcoming dates")}
                   </Box>
 
                   {multipleUpcommingDates?.length > 10 ? (
                     <Box textStyle="card">
-                      <Collapse
-                        startingHeight={isMobile ? 100 : 130}
-                        in={showDates}
+                      <Collapsible.Root
+                        display="contents"
+                        collapsedHeight={isMobile ? 100 : 130}
+                        open={showDates}
                       >
-                        <Box
-                          dangerouslySetInnerHTML={{
-                            __html: multipleUpcommingDates.join(""),
-                          }}
-                        />
-                      </Collapse>
+                        <Collapsible.Content>
+                          <Box
+                            dangerouslySetInnerHTML={{
+                              __html: multipleUpcommingDates.join(""),
+                            }}
+                          />
+                        </Collapsible.Content>
+                      </Collapsible.Root>
                       <Link
-                        size="sm"
                         onClick={() => setShowDates(!showDates)}
                         pt="1rem"
                         display="inline-block"

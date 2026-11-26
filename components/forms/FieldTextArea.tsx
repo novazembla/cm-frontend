@@ -6,14 +6,10 @@ import React, {
 } from "react";
 import { useFormContext } from "react-hook-form";
 
-import {
-  FormControl,
-  FormLabel,
-  Textarea,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Field, Textarea, VisuallyHidden } from "@chakra-ui/react";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
+import { FieldLabel } from "./FieldLabel";
 import { flattenErrors } from "./helpers";
 
 export interface FieldTextAreaSettings {
@@ -105,6 +101,7 @@ export const FieldTextArea = ({
       h="200px"
       maxLength={maxLength}
       variant="outline"
+      aria-required={isRequired ? "true" : undefined}
       name={name}
       onBlur={(event) => {
         onBlur(event);
@@ -146,25 +143,26 @@ export const FieldTextArea = ({
   }, [name, setValue]);
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={!!flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel htmlFor={id} mb="0.5">
+          <FieldLabel htmlFor={id} mb="0.5">
             {label}
-          </FormLabel>
+          </FieldLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel htmlFor={id} mb="0.5">
+        <FieldLabel htmlFor={id} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
       )}
       {input}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-    </FormControl>
+    </Field.Root>
   );
 };
 

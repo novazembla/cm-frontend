@@ -21,11 +21,10 @@ import {
   Flex,
   AspectRatio,
   Text,
-  IconButton,
   chakra,
   Grid,
-  Button,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { GetStaticProps } from "next";
@@ -172,6 +171,7 @@ export const ModuleComponentTourStop = ({
         }}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -179,7 +179,6 @@ export const ModuleComponentTourStop = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box>
           <Box px="20px" pt="0.5em">
@@ -266,9 +265,9 @@ export const ModuleComponentTourStop = ({
                 )}
                 <Flex justifyContent="space-between">
                   <chakra.h1
-                    mb="0.3em !important"
                     textStyle="headline"
-                    sx={{
+                    mb="0.3em !important"
+                    css={{
                       "& a": {
                         _hover: {
                           color: "#333 !important",

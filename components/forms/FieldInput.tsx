@@ -9,19 +9,14 @@ import React, {
 } from "react";
 import { useFormContext } from "react-hook-form";
 
-import {
-  FormControl,
-  FormLabel,
-  Box,
-  Input,
-  IconButton,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Field, Box, Input, VisuallyHidden } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { useTranslation } from "next-i18next";
 import { HiOutlineEyeOff, HiOutlineEye } from "react-icons/hi";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
+import { FieldLabel } from "./FieldLabel";
 import { flattenErrors } from "./helpers";
 
 export interface FieldInputSettings {
@@ -133,6 +128,7 @@ export const FieldInput = ({
       {...fieldProps}
       // room for the button of the password field
       pe={type === "password" ? "2.5rem" : undefined}
+      aria-required={isRequired ? "true" : undefined}
       ref={(e: HTMLInputElement) => {
         ref(e);
         fieldRef.current = e; // you can still assign to ref
@@ -182,7 +178,7 @@ export const FieldInput = ({
           <IconButton
             border="1px"
             borderColor="gray.300"
-            colorScheme="gray"
+            _active={{ bg: "gray.300" }}
             color="gray.800"
             aria-label={
               revealFlag
@@ -204,25 +200,26 @@ export const FieldInput = ({
   }
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={!!flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel htmlFor={id} mb="0.5">
+          <FieldLabel htmlFor={id} mb="0.5">
             {label}
-          </FormLabel>
+          </FieldLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel htmlFor={id} mb="0.5">
+        <FieldLabel htmlFor={id} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
       )}
       {input}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-    </FormControl>
+    </Field.Root>
   );
 };
 

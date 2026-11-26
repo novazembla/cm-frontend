@@ -96,7 +96,7 @@ export const CardLocation = ({
                 <Box
                   w="100%"
                   h="100%"
-                  sx={{
+                  css={{
                     mixBlendMode: "screen",
 
                     "& img, & picture": {
@@ -148,7 +148,7 @@ export const CardLocation = ({
           )}
           <chakra.h2
             mb="0.3em !important"
-            sx={{
+            css={{
               "& a": {
                 _hover: {
                   color: "#333 !important",
@@ -157,18 +157,21 @@ export const CardLocation = ({
             }}
           >
             <LinkOverlay
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(location.slug)}/`}
-              as={NextLink}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
               className={`linkOverlay ${
                 isMobile ? "clampTwoLines" : "clampThreeLines"
               }`}
             >
+              <NextLink
+                href={`${
+                i18n.language === "en" ? "/en" : ""
+              }/${type}/${getMultilangValue(location.slug)}/`}
+              >
               <MultiLangValue json={location.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
@@ -188,9 +191,9 @@ export const CardLocation = ({
       >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -204,7 +207,7 @@ export const CardLocation = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

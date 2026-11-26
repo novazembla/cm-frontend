@@ -2,24 +2,31 @@ import { useRouter } from "next/router";
 import NextLink from "next/link";
 import React from "react";
 
-export const ActiveLink = ({
-  children,
-  activeClassName = "active",
-  href,
-  target,
-  style = {
-    textDecoration:"none"
-  },
-  ...props
-}: {
+type ActiveLinkProps = {
   children: React.ReactNode;
   activeClassName?: string;
   target?: string;
   href: string;
-  onClick?: (event: MouseEvent) => void,
+  onClick?: (event: MouseEvent) => void;
   props?: any;
   style?: any;
-}) => {
+};
+
+// A link that is given the class `active` on its own page. It takes a ref, because a library component that renders it
+// as its child (`asChild`) hands it one.
+export const ActiveLink = React.forwardRef<HTMLAnchorElement, ActiveLinkProps>(function ActiveLink(
+  {
+    children,
+    activeClassName = "active",
+    href,
+    target,
+    style = {
+      textDecoration: "none",
+    },
+    ...props
+  },
+  ref
+) {
   const { asPath } = useRouter();
 
   // pages/index.js will be matched via props.href
@@ -32,10 +39,10 @@ export const ActiveLink = ({
       : undefined;
 
   return (
-    <NextLink href={href} {...{ className, target }} onClick={(props as any)?.onClick} style={style}>
+    <NextLink ref={ref} href={href} {...{ className, target }} onClick={(props as any)?.onClick} style={style}>
       {children}
     </NextLink>
   );
-};
+});
 
 export default ActiveLink;

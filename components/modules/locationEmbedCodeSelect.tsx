@@ -3,14 +3,14 @@ import { gql } from "@apollo/client";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import {
-  IconButton,
   Box,
-  useClipboard,
-  Button,
   Flex,
   Textarea,
   Grid,
 } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
+import { IconButton } from "~/components/ui/IconButton";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { useRouter } from "next/router"; 
@@ -70,7 +70,7 @@ export const ModuleComponentLocationEmbedCode = ({
     ","
   )}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
-  const { onCopy } = useClipboard(embedcode);
+  const onCopy = () => copyToClipboard(embedcode);
 
   return (
     <MainContent>
@@ -90,6 +90,7 @@ export const ModuleComponentLocationEmbedCode = ({
         )}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -97,7 +98,6 @@ export const ModuleComponentLocationEmbedCode = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle

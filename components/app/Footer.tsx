@@ -1,4 +1,5 @@
-import { Box, chakra, Flex, IconButton, VStack } from "@chakra-ui/react";
+import { Box, chakra, Flex, VStack } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import Image from "next/image";
 import ActiveLink from "~/components/ui/ActiveLink";
 
@@ -97,7 +98,7 @@ export const Footer = ({
           />
         </Box>
         <Flex
-          sx={{
+          css={{
             "& a": {
               mb: "0.6em",
               _last: {
@@ -124,7 +125,7 @@ export const Footer = ({
             <Flex
               direction="column"
               mb="1.6em"
-              sx={{
+              css={{
                 "& a": {
                   mb: "0.6em",
                 },
@@ -251,7 +252,7 @@ export const Footer = ({
                 width="100%"
                 height="auto"
                 alt="Logo Visit Berlin"
-                sx={{
+                css={{
                   _hover: {
                     opacity: 0.5
                   }

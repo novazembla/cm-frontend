@@ -3,7 +3,8 @@ import Cookies from "js-cookie";
 
 import { useRouter } from "next/router";
 import { useConfigContext } from "~/provider";
-import { Button, Box, chakra, Flex } from "@chakra-ui/react";
+import { Box, chakra, Flex } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 
@@ -173,7 +174,7 @@ export const UserTracking = () => {
                   "2xl": "45px"
                 }}
               >
-                <chakra.h2 id="cpopup_label" textStyle="larger">
+                <chakra.h2 textStyle="larger" id="cpopup_label">
                   {t("trackingPopup.title", "Usage statistics")}
                 </chakra.h2>
                 <Box id="cpopup_desc">
