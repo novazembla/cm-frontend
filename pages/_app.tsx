@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { appWithTranslation } from "next-i18next";
 import { ChakraProvider } from "@chakra-ui/react";
 import type { NextPage } from "next";
-import "../styles/globals.scss";
+import "../styles/fonts.css";
 import type { AppProps } from "next/app";
 import Head from "next/head";
 import {

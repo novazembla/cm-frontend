@@ -15,7 +15,7 @@ The public website of CultureMap, a culture map of Berlin: a map of locations, e
 | Data | `services/apolloClient.ts`, `graphql/` | Apollo Client against `<NEXT_PUBLIC_API_URL>/graphql`; the shared settings query |
 | Config | `config/index.ts`, `config/translations.ts` | Navigation, map defaults, the yup messages; reads the `NEXT_PUBLIC_*` environment |
 | Texts | `public/locales/{de,en}/common.json`, `next-i18next.config.js`, `i18next.config.ts` | next-i18next; `npm run i18n:extract` collects keys |
-| Theme | `theme/`, `styles/globals.scss` | Chakra UI theme plus one global Sass file |
+| Theme | `theme/`, `styles/fonts.css` | Chakra UI system plus the font faces |
 | Server routes | `pages/api/preview.ts`, `pages/api/sitemap/[file].ts`, `next.config.js` | Preview mode entry; sitemap files proxied from the API (rewrites in `next.config.js`) |
 | Tests | `test/`, `vitest.config.mts`, `scripts/test/` | Vitest in jsdom; how to run and extend them: `docs/testing/README.md` |
 

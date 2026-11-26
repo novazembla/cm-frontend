@@ -1,13 +1,204 @@
 import { globalSizes } from "./tokens";
 
-// The page's global styles, in the order Chakra UI 2 emitted them:
-// 1. its CSS reset (and the viewport height variable),
+// The page's global styles, in the order they used to load:
+// 0. the site's own global classes (once a Sass file, loaded before everything else),
+// 1. the Chakra UI 2 CSS reset (and the viewport height variable),
 // 2. its default global styles,
 // 3. our own rules.
 // There is no cascade layer and no library reset any more (theme/system.ts), so later rules win by position and specificity,
 // exactly as before.
 
+const RED_FILTER = "invert(18%) sepia(82%) saturate(4434%) hue-rotate(355deg) brightness(96%) contrast(85%)";
+const DARK_FILTER = "invert(13%) sepia(17%) saturate(7488%) hue-rotate(306deg) brightness(99%) contrast(106%)";
+
+const clampLines = (lines: string) => ({
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  MozBoxOrient: "vertical",
+  display: "-webkit-box",
+  WebkitLineClamp: lines,
+  WebkitBoxOrient: "vertical",
+});
+
 export const globalCss = {
+  // 0. the site's own global classes, first: they used to be a separate stylesheet that loaded before every style below
+  ":root": { "--vh": "1vh" },
+  ".with-ellipsis": {
+    display: "inline-block",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    maxWidth: "100%",
+  },
+  // the link of a link box stretches over the whole box; the stretched area has to lie above the box's content
+  ".linkOverlay::before": { zIndex: "1 !important" },
+  ".clampTwoLines": clampLines("2"),
+  ".clampThreeLines": clampLines("3"),
+  ".clampFourLines": clampLines("4"),
+  ".maplibregl-popup .maplibregl-popup-tip": { display: "none" },
+  ".maplibregl-popup .maplibregl-popup-content": {
+    background: "transparent",
+    overflow: "hidden",
+    padding: "0",
+    margin: "0",
+  },
+  ".popup": {
+    height: "112px",
+    width: "200px",
+    border: "1.5px solid",
+    borderRadius: "10px",
+    padding: "6px 8px",
+    backdropFilter: "blur(20px)",
+    backgroundBlendMode: "lighten",
+    bg: "blur.white",
+    fontFamily: "Berlin Type, Helvetica, Arial, sans-serif",
+    fontSize: "13px",
+    lineHeight: "17px",
+    letterSpacing: "1.8px",
+    textTransform: "uppercase",
+    cursor: "pointer",
+    opacity: "0",
+    transition: "opacity 0.25s",
+  },
+  ".popup.fadeIn": { opacity: "1" },
+  ".popup.fadeIn.fadeOut": { opacity: "0 !important" },
+  ".popup .title": { height: "54px" },
+  ".popup .row, .popup .row-space-between": {
+    display: "flex",
+    justifyContent: "flex-end",
+    height: "37px",
+    paddingRight: "5px",
+    alignItems: "flex-end",
+    flexDirection: "row",
+    width: "100%",
+  },
+  ".popup .row.row-space-between, .popup .row-space-between.row-space-between": {
+    justifyContent: "space-between",
+  },
+  ".popup .row.row-space-between .arrow, .popup .row-space-between.row-space-between .arrow": {
+    marginBottom: "5px",
+  },
+  ".popup.mouse": { height: "70px" },
+  ".popup.mouse .row, .popup.mouse .row-space-between": { display: "none" },
+  ".popup .arrow": {
+    display: "inline-block",
+    overflow: "hidden",
+    textIndent: "100px",
+    fontSize: "0",
+    whiteSpace: "nowrap",
+    width: "30px",
+    height: "17px",
+    flexShrink: "0",
+    backgroundPosition: "center center",
+    backgroundRepeat: "no-repeat",
+    backgroundSize: "contain",
+    filter: RED_FILTER,
+    backgroundImage: 'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDI3IDE0Ij4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjc1IDEuMDU2KSI+Cgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMC4xLDUuOWgyNS40Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMjAuNSIgeTE9Ii0wLjEiIHgyPSIyNS41IiB5Mj0iNS45Ii8+Cgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjAuNSwxMS45bDUtNiIvPgo8L2c+Cjwvc3ZnPgo=")',
+  },
+  ".popup .arrow:hover": { filter: DARK_FILTER },
+  ".popup .close": {
+    marginLeft: "1px",
+    marginTop: "1px",
+    overflow: "hidden",
+    textIndent: "100px",
+    fontSize: "0",
+    whiteSpace: "nowrap",
+    display: "inline-block",
+    width: "30px",
+    height: "30px",
+    flexShrink: "0",
+    backgroundPosition: "center center",
+    backgroundRepeat: "no-repeat",
+    backgroundSize: "175%",
+    backgroundImage: 'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDU1IDU1IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyBpZD0iWCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNjEgMS4wNjEpIj4KCTxsaW5lIGNsYXNzPSJzdDEiIHgxPSIzNS4yIiB5MT0iMTcuOSIgeDI9IjE3LjUiIHkyPSIzNS42Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMzUuMiIgeTE9IjM1LjYiIHgyPSIxNy41IiB5Mj0iMTcuOSIvPgo8L2c+Cjwvc3ZnPgo=")',
+    filter: RED_FILTER,
+  },
+  ".aspect": { position: "relative", width: "100%", height: "0", paddingBottom: "66%" },
+  ".aspect .ratio": { position: "absolute", height: "100%", width: "100%", top: "0", left: "0" },
+  ".aspect .ratio div, .aspect .ratio img, .aspect .ratio picture": {
+    display: "block",
+    width: "100%",
+    height: "100%",
+  },
+  ".svg": { filter: RED_FILTER, transition: "filter 0.3s" },
+  ".svg.black": { filter: "none" },
+  ".svg-dark": { filter: DARK_FILTER },
+  ".imgHover img": { transition: "opacity 0.3s" },
+  ".imgHover img:hover": { opacity: "0.5" },
+  ".svgHover:hover .svg": { filter: DARK_FILTER },
+  ".svgHover:hover .svg.black": { filter: "invert(33%)" },
+  ".svgHoverRI": { filter: RED_FILTER, transition: "filter 0.3s" },
+  ".svgHoverRI.active": { filter: "none !important" },
+  ".svgHoverRI:hover": { filter: DARK_FILTER },
+  ".spider-leg-container": {
+    width: "1px",
+    height: "1px",
+    willChange: "transform",
+    opacity: "0",
+    transition: "opacity 0.125s",
+  },
+  ".spider-leg-container.fadeIn": { opacity: "1" },
+  ".spider-leg-container.fadeIn.fadeOut": { opacity: "0 !important" },
+  ".spider-leg-container:hover": { cursor: "pointer" },
+  ".spider-leg-container .spider-leg-pin.default-spider-pin": {
+    position: "relative",
+    width: "32px",
+    height: "32px",
+    borderRadius: "32px",
+    transform: "translateY(-16px) translateX(-16px)",
+  },
+  ".userlocation .dot": {
+    border: "2px solid #333",
+    backgroundColor: "#fff",
+    height: "44px",
+    width: "44px",
+    borderRadius: "44px",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  ".userlocation .dotdot": {
+    backgroundColor: "#333",
+    height: "32px",
+    width: "32px",
+    borderRadius: "34px",
+  },
+  ".skipToContent": {
+    position: "fixed",
+    left: "7px",
+    top: "7px",
+    zIndex: "10003",
+    backgroundColor: "#fff",
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    textDecoration: "none",
+    transition: "none",
+    opacity: "0",
+    pointerEvents: "none",
+    padding: "15px",
+    "@media screen and (min-width: 72em)": { left: "17px", top: "12px" },
+  },
+  ".tabbed .skipToContent:focus": { opacity: "1", outlineOffset: "0px" },
+  ".tabbed .tabbedFocus:focus": {
+    outlineColor: "#e42b20",
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "5px",
+  },
+  ".tabbedVisible": { border: "orchid 1px solid", opacity: "0" },
+  ".tabbed .tabbedVisible:focus": {
+    outlineColor: "#e42b20",
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+    outlineOffset: "5px",
+    opacity: "1",
+  },
+  ".cardContainer": {
+    scrollSnapAlign: "start",
+    paddingLeft: "20px",
+    "@media screen and (min-width: 45em)": { paddingLeft: "0px", paddingRight: "20px" },
+  },
+
   // 1. the library's CSS reset
   html: {
     // Chakra UI 2 marked the page as light on its <html> element when it started
@@ -216,10 +407,6 @@ export const globalCss = {
   },
   "p + p > button": {
     mt: 2,
-  },
-  // the map popup's background; the rest of its style is in styles/globals.scss
-  ".popup": {
-    bg: "blur.white",
   },
   ".translationMissing": {
     color: "#999",
