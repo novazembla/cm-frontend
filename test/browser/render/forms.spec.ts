@@ -1,6 +1,6 @@
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
-import { chakraTheme } from "../../../theme";
+import * as theme from "../../../theme/tokens";
 import { declineTracking } from "../shell/helpers";
 import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendered";
 
@@ -12,9 +12,6 @@ import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendere
 // (test/suggestions/field-input-key.test.tsx) and left out of the load check here.
 const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 const KNOWN_ON_FORMS = [KEY_SPREAD]; // FE-806
-
-type Theme = { breakpoints: Record<string, string>; fonts: { body: string }; colors: { blur: { blurredWhite: string } } };
-const theme = chakraTheme as unknown as Theme;
 
 // The header's height is set in components/app/Header.tsx (60 px, 80 px from the `xl` breakpoint of the theme).
 const headerHeight = (width: number) => (width >= parseFloat(theme.breakpoints.xl) * 16 ? "80px" : "60px");

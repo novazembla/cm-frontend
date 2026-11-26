@@ -3,7 +3,7 @@ import { declineTracking } from "../shell/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
 
 // Visual baselines of the header at both sides of every width where it changes. The sources are `components/app/Header.tsx`,
-// `hooks/useIsBreakPoint.ts` and the theme's breakpoints (`theme/chakra.ts`: sm 21em, md 45em, lg 62em, xl 75em, 2xl 120em):
+// `hooks/useIsBreakPoint.ts` and the theme's breakpoints (`theme/tokens.ts`: sm 21em, md 45em, lg 62em, xl 75em, 2xl 120em):
 //   336 px   sm: the theme's first step (the header's own values are the same on both sides; shot to prove it),
 //   720 px   md: the menu button and the language buttons' wider box appear, the side padding grows,
 //   992 px   lg: from here the search button is no longer in the header (the map page shows its own),

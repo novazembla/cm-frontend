@@ -1,31 +1,25 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
-import { chakraTheme } from "../../../theme";
+import * as tokens from "../../../theme/tokens";
 import { declineTracking } from "../shell/helpers";
 import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendered";
 
 // Render check of the app shell (D45): the map page, the 404 page and the 500 page, at the bands where their look
 // differs. The header has five looks (phone, tablet, wide tablet, desktop, desktop from 1360 px).
 
-type Theme = {
-  breakpoints: Record<string, string>;
-  fonts: { body: string };
-  colors: { blur: { blurredWhite: string } };
-  styles: { global: Record<string, Record<string, unknown>> };
-};
-const theme = chakraTheme as unknown as Theme;
+const theme = { ...tokens, styles: { global: tokens.globalSizes as Record<string, Record<string, unknown>> } }; // the checks below read the global sizes by selector
 
 const BREAKPOINT_ORDER = ["base", "sm", "md", "lg", "xl", "2xl"] as const;
 const px = (em: string) => parseFloat(em) * 16;
 
-/** The value of a responsive array of the theme (`chakraToBreakpointArray`) at a viewport width. */
+/** The value of a responsive object of the tokens at a viewport width. */
 function responsive(values: unknown, width: number): string {
-  const list = values as (string | undefined)[];
+  const byName = values as tokens.Responsive;
   let found: string | undefined;
-  BREAKPOINT_ORDER.forEach((name, i) => {
+  BREAKPOINT_ORDER.forEach((name) => {
     const from = name === "base" ? 0 : px(theme.breakpoints[name]);
-    if (width >= from && list[i] !== undefined) found = list[i];
+    if (width >= from && byName[name] !== undefined) found = byName[name];
   });
   return found!;
 }
