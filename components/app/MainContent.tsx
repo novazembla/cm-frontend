@@ -46,6 +46,10 @@ export const MainContent = ({
   const panPositionXRef = useRef<number>(0);
   const panActive = useRef<boolean>(false);
   const currentWindowWidth = useRef<number>(0);
+  // The resize listener is added once and keeps the first render's closure, where the media queries are not known yet
+  // (a page that asks for vertical content on small screens still asks for it then): it reads the current value here.
+  const isVerticalContentRef = useRef(isVerticalContent);
+  isVerticalContentRef.current = isVerticalContent;
 
   const { isMenuOpen } = useMenuButtonContext();
   const { isQuickSearchOpen } = useQuickSearchContext();
@@ -137,7 +141,7 @@ export const MainContent = ({
     isAnimationRunningRef.current = false;
 
     if (motionBoxRef.current) {
-      if (isVerticalContent) {
+      if (isVerticalContentRef.current) {
         if (currentWindowWidth.current !== window.innerWidth) {
           motionBoxRef.current.style.top = `${
             window.innerHeight - Math.max(250, window.innerHeight * 0.25)
@@ -148,7 +152,7 @@ export const MainContent = ({
         motionBoxRef.current.style.top = "0px";
       }
     }
-  }, [place, setMainContentStatus, isVerticalContent, isMounted]);
+  }, [place, setMainContentStatus, isMounted]);
 
   const onResizeDebounced = debounce(onResize, 350);
 
@@ -174,7 +178,7 @@ export const MainContent = ({
 
   useEffect(() => {
     onResize();
-  }, [router.asPath, onResize]);
+  }, [router.asPath, onResize, isVerticalContent]);
 
   const close = useCallback(() => {
     if (!isMounted) return;
@@ -396,7 +400,12 @@ export const MainContent = ({
                   bg: "transparent",
                 }}
                 _focus={{
+                  bg: "transparent",
+                  shadow: "none",
+                }}
+                _focusVisible={{
                   bg: "#999",
+                  shadow: "none",
                 }}
                 position="relative"
                 aria-label={toggleLabel}

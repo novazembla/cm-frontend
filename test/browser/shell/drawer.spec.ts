@@ -39,6 +39,50 @@ test.describe("drawer chevron", { tag: ["@tablet-landscape", "@desktop"] }, () =
   });
 }); // the chevron is the same on both bands: the next cases run at one band
 
+test.describe("drawer chevron after a mouse click", { tag: ["@tablet-landscape", "@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  // read once the colour transition of the button has ended
+  const background = (page: Page, name: string) =>
+    page.getByRole("button", { name }).evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((a) => a.finished));
+      return getComputedStyle(el).backgroundColor;
+    });
+
+  test("the chevron looks like at rest after a mouse click", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const resting = await background(page, "Hide content");
+    await chevron(page, "Hide content").click();
+    await page.clock.runFor(500); // the drawer ignores clicks while it moves (350 ms)
+    await expect(chevron(page, "Show content")).toBeVisible();
+    expect(await background(page, "Show content")).toBe(resting);
+  });
+
+  test("the chevron keeps a visible focus mark for the keyboard", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const resting = await background(page, "Hide content");
+    await chevron(page, "Hide content").focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(chevron(page, "Hide content")).toBeFocused();
+    expect(await background(page, "Hide content")).not.toBe(resting);
+  });
+});
+
+test.describe("drawer on the home page and resize", { tag: ["@tablet", "@tablet-landscape", "@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("a width change leaves the content where it was", async ({ page, map }) => {
+    await ready(page, PATHS.homeEn, map);
+    const top = async () => (await drawer(page).boundingBox())!.y;
+    const before = await top();
+    const view = page.viewportSize()!;
+    await resizeTo(page, { width: view.width + 40, height: view.height });
+    await expect(drawer(page)).toBeVisible();
+    expect(await top()).toBeCloseTo(before, 0);
+  });
+});
+
 test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
