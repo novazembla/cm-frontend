@@ -40,6 +40,7 @@ export const LayoutLight = ({ children }: AppProps) => {
     };
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -65,7 +66,6 @@ export const LayoutLight = ({ children }: AppProps) => {
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResize);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   let mapJsonBaseUrl;

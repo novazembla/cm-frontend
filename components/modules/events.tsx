@@ -229,6 +229,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     }
   }, [settings?.taxonomies, reset]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     let customDate: Date | null = null;
     try {
@@ -243,7 +244,6 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         setCustomDate(customDate);
       }
     } catch (err) {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

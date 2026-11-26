@@ -66,6 +66,7 @@ export const LoadingBar = ({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     router.beforePopState(() => {
       scrollState.setIsBack(true);
@@ -89,7 +90,6 @@ export const LoadingBar = ({
       }
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

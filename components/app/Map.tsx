@@ -32,7 +32,7 @@ export const Map = ({ layout }: { layout: string }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const geolocationButton = useRef<HTMLButtonElement>(null);
   const buttonContainer = useRef<HTMLDivElement>(null);
-  const cultureMapRef = useRef<CultureMap>();
+  const cultureMapRef = useRef<CultureMap>(undefined);
 
   const { onMenuToggle, isMenuOpen } = useMenuButtonContext();
   const { isQuickSearchOpen, onQuickSearchToggle } = useQuickSearchContext();

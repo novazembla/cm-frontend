@@ -16,7 +16,7 @@ async function helpers(locale: Locale): Promise<AppTranslationHelper> {
   return helper!;
 }
 
-async function wrapper(node: JSX.Element, locale: Locale) {
+async function wrapper(node: React.JSX.Element, locale: Locale) {
   const view = await renderApp({
     Component: () => <div data-wrapper>{node}</div>,
     locale,

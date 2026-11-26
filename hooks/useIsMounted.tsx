@@ -8,7 +8,6 @@ export default function useIsMounted(): boolean {
     return () => {
       isMountedRef.current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const mounted = useCallback(() => {

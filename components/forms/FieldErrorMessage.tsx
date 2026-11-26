@@ -12,7 +12,7 @@ export const FieldErrorMessage = ({
   error
 }: {
   error: TypeErrorMessage | string;  
-}): JSX.Element | null => {
+}): React.JSX.Element | null => {
   const { t } = useAppTranslations();
 
   let message;

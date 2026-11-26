@@ -193,7 +193,6 @@ export const SuggestEventDates = () => {
                     md: "1px solid",
                   }}
                 >
-                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor={`dates${index}begin`}>
                     <VisuallyHidden display={{ base: "none", md: "block" }}>
                       {t(
@@ -275,7 +274,6 @@ export const SuggestEventDates = () => {
                     md: "1px solid",
                   }}
                 >
-                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor={`dates${index}end`}>
                     <VisuallyHidden display={{ base: "none", md: "block" }}>
                       {t("module.events.forms.event.field.end.label", "End")}

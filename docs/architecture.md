@@ -19,7 +19,7 @@ The public website of CultureMap, a culture map of Berlin: a map of locations, e
 | Server routes | `pages/api/preview.ts`, `pages/api/sitemap/[file].ts`, `next.config.js` | Preview mode entry; sitemap files proxied from the API (rewrites in `next.config.js`) |
 | Tests | `test/`, `vitest.config.mts`, `scripts/test/` | Vitest in jsdom; how to run and extend them: `docs/testing/README.md` |
 
-Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, next-i18next, react-hook-form with yup, axios for uploads. The versions are in `package.json`.
+Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, next-i18next, react-hook-form with yup, axios for uploads. Dev server and builds run on Turbopack. The versions are in `package.json`.
 
 ## Routes and languages
 
@@ -58,7 +58,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 ## Code rules
 
 - **No planning IDs in production code.** Production code (everything outside `test/`, `scripts/` and `docs/`) names no bug, plan, step or decision IDs. Comments explain the reason in plain words. In tests, bug IDs appear only in `[BUG]` titles.
-- **Lint.** ESLint runs through `next lint` with `next/core-web-vitals`. It covers the Next.js folders (`pages/`, `components/` and the other default folders), not `test/` or `scripts/`.
+- **Lint.** Biome lints `pages/` and `components/` (`npm run lint`), with a rule set that mirrors the former Next.js and React checks; `test/` and `scripts/` are not covered. Next.js does not lint during `next build`.
 
 ## Where to look
 

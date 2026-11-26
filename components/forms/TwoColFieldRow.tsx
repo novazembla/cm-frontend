@@ -7,7 +7,7 @@ export const TwoColFieldRow = ({
 }: {
   children: React.ReactNode;  
   type?: "multilang" | undefined
-}): JSX.Element | null => {
+}): React.JSX.Element | null => {
   const spacing = useBreakpointValue({base:2, md:6})
 
   let props = {

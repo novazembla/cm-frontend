@@ -106,7 +106,7 @@ const nextBin = "node node_modules/next/dist/bin/next";
 // The server-side guard log starts empty, so the global setup can tell what the build did (the file may be left from an earlier run of the same id).
 const emptyGuardLogCommand = `node -e "const fs=require('fs'),p=require('path'),f=process.env.CM_NET_GUARD_LOG;fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,'');fs.rmSync(f+'.claimed',{force:true})"`;
 
-const coverageProdCommand = `${emptyGuardLogCommand} && ${emptyDirsCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : `CM_COVERAGE_BUILD=1 NODE_V8_COVERAGE=${shellQuote(v8Build)} ${nextBin} build --no-lint && `}CM_COVERAGE_PID_DIR=${shellQuote(v8Pids)} NODE_V8_COVERAGE=${shellQuote(v8Start)} ${nextBin} start -H 127.0.0.1 -p 4501`;
+const coverageProdCommand = `${emptyGuardLogCommand} && ${emptyDirsCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : `CM_COVERAGE_BUILD=1 NODE_V8_COVERAGE=${shellQuote(v8Build)} ${nextBin} build && `}CM_COVERAGE_PID_DIR=${shellQuote(v8Pids)} NODE_V8_COVERAGE=${shellQuote(v8Start)} ${nextBin} start -H 127.0.0.1 -p 4501`;
 
 const preloads = ["clock-preload.cjs", "net-guard-preload.cjs", ...(coverage ? ["coverage-preload.cjs"] : [])]
   .map((f) => `--require ${resolve(root, "test/browser", f)}`)
@@ -160,7 +160,7 @@ export default defineConfig({
     prod
       ? {
           name: "next-prod",
-          command: coverage ? coverageProdCommand : `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build --no-lint && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
+          command: coverage ? coverageProdCommand : `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
           url: `${NEXT_ORIGIN}/favicon.ico`,
           reuseExistingServer: false,
           timeout: 900_000,

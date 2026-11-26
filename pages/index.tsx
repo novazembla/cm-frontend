@@ -178,6 +178,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     setIsMSOpen(true);
 
@@ -201,7 +202,6 @@ export const Home = ({ homepage }: { homepage: any }) => {
       window.removeEventListener("scroll", onScroll);
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

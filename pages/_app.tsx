@@ -34,7 +34,6 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
     }
   }, []);
 
-  /* eslint-disable react/jsx-props-no-spreading */
   return (
     <ConfigContextProvider>
       <Head>

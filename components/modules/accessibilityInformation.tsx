@@ -37,7 +37,7 @@ export const AccessibilityInformation = ({
         )}
         <Box flexWrap="wrap" display="flex" gap="2">
           {filteredList.map((term: any) => (
-            // eslint-disable-next-line @next/next/no-img-element
+            // biome-ignore lint/performance/noImgElement: kept from the ESLint rule
             <img
               key={`accessibility-${getMultilangValue(term?.name)}`}
               alt={getMultilangValue(term?.name)}

@@ -35,6 +35,7 @@ export const LoadingBarLight = ({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     router.beforePopState(() => {
       return true;
@@ -49,7 +50,6 @@ export const LoadingBarLight = ({
       router.events.off("routeChangeError", hideBar);
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

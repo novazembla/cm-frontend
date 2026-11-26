@@ -214,6 +214,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     observeVScrollPositionRef.current = false;
 
@@ -247,7 +248,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
       document.removeEventListener("DOMContentLoaded", triggerOnResize);
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

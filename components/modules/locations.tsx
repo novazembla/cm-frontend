@@ -258,6 +258,7 @@ export const ModuleComponentLocations = ({
     reset
   ]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -286,7 +287,6 @@ export const ModuleComponentLocations = ({
       cultureMap?.setCurrentViewData(undefined, true);
       cultureMap?.showCurrentView();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

@@ -172,7 +172,7 @@ async function main() {
   console.log(`building into ${DIST_DIR} (log: ${buildLog}) ...`);
   const log = createWriteStream(buildLog);
   const t0 = Date.now();
-  build = spawn(process.execPath, ["node_modules/next/dist/bin/next", "build", "--no-lint"], {
+  build = spawn(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
     cwd: REPO_ROOT,
     env: { ...baseEnv(), ...APP_ENV },
     stdio: ["ignore", "pipe", "pipe"],

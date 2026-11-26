@@ -1,12 +1,5 @@
 const { i18n } = require("./next-i18next.config");
-const withImages = require("next-images");
 const execSync = require("child_process").execSync;
-
-const domain = new URL(process.env.NEXT_PUBLIC_API_URL);
-
-const domains = ["localhost"];
-if (domain.host.split(":")[0] !== "localhost")
-  domains.push(domain.host.split(":")[0]);
 
 const lastCommitCommand = "git rev-parse HEAD";
 
@@ -20,25 +13,22 @@ console.log(
     .trim()}`
 );
 
-const withBundleAnalyzer = require("@next/bundle-analyzer")({
-  enabled: process.env.ANALYZE === "true",
-});
-
-module.exports = withBundleAnalyzer(
-  withImages({
+module.exports = {
     async generateBuildId() {
       return execSync(lastCommitCommand).toString().trim();
     },
     distDir: process.env.NEXT_DIST_DIR || ".next",
     i18n,
-    images: {
-      domains,
-    },
     productionBrowserSourceMaps: true,
     experimental: {
       scrollRestoration: true,
       optimizePackageImports: ["@chakra-ui/react"],
-      ...(coverageBuild ? { serverSourceMaps: true, serverMinification: false } : {}),
+      // Off: Next asks the npm registry for security advisories during every build. Test builds must not reach the
+      // network, and deploy builds made no such request before.
+      agentUpgrade: false,
+      ...(coverageBuild
+        ? { serverSourceMaps: true, serverMinification: false, turbopackMinify: false }
+        : {}),
     },
 
     async rewrites() {
@@ -67,23 +57,4 @@ module.exports = withBundleAnalyzer(
         },
       ];
     },
-
-    webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-      // config.infrastructureLogging = {
-      //   appendOnly: true,
-      //   level: "verbose",
-      // };
-      // config.module.rules.push(
-      //   {
-      //     test: /\.svg$/,
-      //     issuer: {
-      //       and: [/\.(js|ts)x?$/]
-      //     },
-      //     use: ['@svgr/webpack'],
-      //   }
-      // );
-      if (coverageBuild && !dev) config.optimization.minimize = false;
-      return config;
-    },
-  })
-);
+};

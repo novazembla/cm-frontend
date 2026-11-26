@@ -48,6 +48,7 @@ export const TrimmedTextWithBottomEdge = ({
     setOut(newOut);
   }, 350);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     if (typeof window === "undefined" || eventListenerAdded) return;
     if (!text.trim() || text.trim().length <= 60) return;
@@ -62,7 +63,6 @@ export const TrimmedTextWithBottomEdge = ({
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResize);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

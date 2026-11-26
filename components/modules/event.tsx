@@ -499,7 +499,6 @@ export const ModuleComponentEvent = ({
                 )}
 
                 {taxonomies?.["accessibility"]?.length > 0 && (
-                  // eslint-disable-next-line react/jsx-no-undef
                   <AccessibilityInformation
                     terms={taxonomies?.["accessibility"]}
                   />

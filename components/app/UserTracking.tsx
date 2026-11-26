@@ -40,6 +40,7 @@ export const UserTracking = () => {
     }, 750);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     const tEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -59,7 +60,6 @@ export const UserTracking = () => {
       }
     };
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

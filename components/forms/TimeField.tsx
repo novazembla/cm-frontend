@@ -63,7 +63,7 @@ interface Props {
   value?: string;
   onChange?: onChangeType;
   showSeconds?: boolean;
-  input: ReactElement | null;
+  input: ReactElement<any> | null;
   inputRef?: React.Ref<HTMLInputElement>;
   colon?: string;
   style?: CSSProperties | {};
