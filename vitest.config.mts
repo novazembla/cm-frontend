@@ -10,7 +10,7 @@ const monocart = process.env.CM_COVERAGE_MCR === "1";
 
 export default defineConfig({
   // the app's tsconfig uses `jsx: "react-jsx"` (required by Next.js); tests compile JSX themselves with the same runtime
-  esbuild: { jsx: "automatic" },
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: [{ find: /^~\//, replacement: `${root}` }],
   },
