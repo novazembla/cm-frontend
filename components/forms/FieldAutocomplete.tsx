@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery } from "@apollo/client/react";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { ignoreAbort } from "~/services/ignoreAbort";
 import debounce from "lodash/debounce";
 import { useFormContext } from "react-hook-form";
@@ -153,8 +154,10 @@ export const FieldAutocomplete = ({
   );
 
   // The list shows only while a search is under way or has answered, never as an empty box.
+  // An answer that carries GraphQL errors does not open it; a network or server error does.
+  const failed = Boolean(error) && !CombinedGraphQLErrors.is(error);
   const showList =
-    wantsOpen && inputValue.length > 2 && Boolean(loading || data || error);
+    wantsOpen && inputValue.length > 2 && Boolean(loading || data || failed);
 
   const flattenedErrors = flattenErrors(errors);
 

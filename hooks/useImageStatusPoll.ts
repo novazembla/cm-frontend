@@ -4,6 +4,7 @@ import { ImageStatusEnum, ApiImageMetaInformation } from "~/components/ui/ApiIma
 import { gql, type TypedDocumentNode } from "@apollo/client";
 
 import { useLazyQuery } from "@apollo/client/react";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
 export const imageStatusGQL: TypedDocumentNode<any, any> = gql`
@@ -51,7 +52,8 @@ export const useImageStatusPoll = (
   )
     runPoll = false;
 
-  if (error) {
+  // Only a network or server error ends the poll; an answer carrying GraphQL errors counts as no answer.
+  if (error && !CombinedGraphQLErrors.is(error)) {
     if (statusInformation.status !== ImageStatusEnum.ERROR) {
       setStatusInformation({
         status: ImageStatusEnum.ERROR,

@@ -146,4 +146,34 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await type(field("location name"), "Zzz");
     await vi.waitFor(() => expect(screen.getByText("Nothing found")).toBeTruthy());
   });
+  it("stays closed when the API answers with a GraphQL error, and opens its error state on HTTP 500", async () => {
+    await render();
+    const answer = (httpStatus: number) =>
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () =>
+          httpStatus === 200
+            ? new Response(JSON.stringify({ errors: [{ message: "bad where" }] }), {
+                status: 200,
+                headers: { "content-type": "application/json" },
+              })
+            : new Response(JSON.stringify({ error: "boom" }), {
+                status: httpStatus,
+                headers: { "content-type": "application/json" },
+              })
+        )
+      );
+    answer(200);
+    await type(field("Ortsname"), "Ort");
+    // the list that showed the search leaves the DOM on the next animation frame (real time)
+    await vi.waitFor(() => expect(screen.queryByText("Keine Einträge gefunden")).toBeNull());
+
+    answer(500);
+    await type(field("Ortsname"), "Orte");
+    // the client's retry link waits between its attempts
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000);
+    });
+    await vi.waitFor(() => expect(screen.getByText("Keine Einträge gefunden")).toBeTruthy());
+  });
 });

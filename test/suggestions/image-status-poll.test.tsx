@@ -17,13 +17,14 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 /** Answers `imageStatus` with the given HTTP status; 200 means "still processing". */
-function stubStatus(httpStatus: number) {
+function stubStatus(httpStatus: number, graphqlErrors = false) {
   calls = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: unknown, init: { body: string }) => {
       const body = JSON.parse(init.body);
       calls.push({ operationName: body.operationName, variables: body.variables });
+      if (graphqlErrors) return json({ errors: [{ message: "no such image" }] });
       if (httpStatus !== 200) return json({ error: "boom" }, httpStatus);
       return json({ data: { imageStatus: { __typename: "ImageStatus", id: body.variables.id, status: 1, meta: {} } } });
     })
@@ -74,6 +75,17 @@ describe("the status poll of an image that is still processing", () => {
     });
     await advance(30000);
     expect(polls()).toHaveLength(0);
+  });
+
+  it("keeps asking after a GraphQL error answer (HTTP 200 with errors)", async () => {
+    stubStatus(200, true);
+    await renderApp({ Component: () => <Image id={42} status={ImageStatusEnum.PROCESSING} /> });
+
+    await advance(5000);
+    expect(polls()).toHaveLength(1);
+    await advance(5000);
+    expect(polls()).toHaveLength(2);
+    expect(screen.getByText("Bild wird auf dem Server verarbeitet")).toBeTruthy();
   });
 
   it("stops asking after an HTTP 400 answer", async () => {

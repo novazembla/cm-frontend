@@ -1,3 +1,5 @@
+// Loads the yup email rule of the app before any schema below calls `.email()`.
+import "~/config";
 import { gql } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
