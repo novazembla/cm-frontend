@@ -35,6 +35,11 @@ Status: taken 2026-11-26. D1–D3 were answered for the backlog maplibre plan an
 
 ### D6 `graphql` 17 only if printed documents stay the same (round; default by analogy, accepted 2026-11-26)
 - **What:** `graphql` becomes a direct dependency at 17.x. If the mock-API key test or `record-frontend-documents.mjs --check` shows a difference, it is 16.15.x instead and 17 is held.
+- **Formatting (2026-11-26, cm-monorepo graphql-17 finding):** graphql 17 prints inline object literals with different spacing and line breaks. The AST is the same and the documents still validate.
+  - The mock API's keys come from the operation name or the root fields, so they don't depend on formatting.
+  - `record-frontend-documents.mjs` prints with the monorepo's own graphql, so this repo's version doesn't affect it.
+  - So a pure formatting difference in the query text sent does **not** trigger the fallback. Only a key change or a different AST does.
+- **Packaging:** on Node 24, graphql 17 resolves both `import` and `require` to `index.mjs`. Any alias or mock that points at `index.js` makes a second copy, so WP2 checks `npm ls graphql` and the Apollo jsdom tests for "a second copy".
 - **Undo:** pin 16.15.x.
 
 ### D7 TypeScript 7 (round)
