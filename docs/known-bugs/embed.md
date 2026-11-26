@@ -50,7 +50,7 @@ Rules: `docs/known-bugs/README.md`.
 - **What the code does:** the combobox of the place search announces the number of results in a polite live region with the texts of its library ("2 results", "No results", "Loading results"). The texts are not translated, so a screen reader on a German page speaks English.
 - **What it should do:** announce the result count in the language of the page, with texts from the locale files.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
-- **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box › [BUG] FE-2001 the result count announced to screen readers is in the language of the page`
+- **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box [BUG] FE-2001 the result count announced to screen readers is in the language of the page`
 
 ## Backend errors
 
