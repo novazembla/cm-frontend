@@ -21,7 +21,7 @@ A network guard in the browser and in the test server process aborts every other
 - Browser: `npx playwright install chromium` (shared with `cm-monorepo`).
 - Docker running, and the `cm-map` container up on `127.0.0.1:4590` (`docker compose up -d` in `cm-map`). Page tests need it even with the flat map style: the map glyphs come from it.
 - The ports below. The preflight of the page tests checks that 4501 (Next.js) and 4580 (mock API) are free, that `cm-map` answers on 4590, and that no other Next.js dev server of this repo holds `.next/`; it stops the run with a plain message otherwise. It does not check 4502, which only the e2e tests use.
-- **No `npm run dev` (and no `npm run build`) in this repo while page tests run.** Page tests start their own `next dev` on 4501 and share `.next/` with it.
+- **No `npm run dev` (and no `npm run build` or `test:build`) in this repo while page tests run.** Page tests start their own `next dev` on 4501 and share `.next/` with it.
 
 | Port | Service |
 |---|---|
@@ -44,6 +44,7 @@ Ports that `cm-monorepo` uses are never used here.
 | `npm run test:coverage` | the jsdom tests with `[BUG]` tests under the v8 coverage provider; run alone. `CM_TEST_RUN_ID=<id>` sets the report folder `test-results/<id>/coverage/` (default `local`). Not part of the gate. See "Coverage" |
 | `npm run test:coverage:browser`, `:e2e`, `:total` | coverage of the page tests, of the e2e tests (client side) and the merged total; run alone, outside the gate. See "Coverage" |
 | `npm run test:visual` | screenshot tests (`CM_VISUAL=1`); outside the gate |
+| `npm run test:build` | a production build against a throwaway API: starts the monorepo's `e2e:serve-api` (as `test:e2e`, same `--monorepo` setting and staging check, port 4599), builds with every setting the app reads passed explicitly (`.env*` values never take effect) into its own build folder, stops the API. Run alone, outside the gate (`docs/runbook.md` §12) |
 | `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests of the happy paths, German and English (`test/e2e/`, one desktop project, one worker, `next dev` on 4502 with its own build folder `.next-e2e`). `test:e2e` (source) starts the monorepo's `e2e:serve-api` (a throwaway Postgres in Docker, the dev seed, the API on 4599) from the checkout named by `--monorepo`, `CM_MONOREPO_DIR` or `../cm-monorepo`, whose HEAD must be the commit of `staging`; the specs that write data or need a freshly seeded API (`*.source.spec.ts`: the suggestion form, the events of "today", the preview login, which writes a session) run only here, so `test:e2e:url` needs no fresh seed. `test:e2e:url` uses an API that already runs: `E2E_API_URL` must be `http://127.0.0.1:<port>` (no default, no `localhost`). Both need Docker or the API, and the `cm-map` container; both stop with a plain message when port 4502 is busy or another dev server holds `.next-e2e`. Extra Playwright arguments go after `--`; reports go to `test-results/<run id>/` (`--run-id`, default `e2e`) and `check-bugs` reads them |
 | `npm run typecheck` | `tsc --noEmit` over the app and the test files |
 | `npm run verify` | `typecheck`, `lint`, `test:gate`: the quick gate (no `[BUG]` tests) |
@@ -56,7 +57,7 @@ Ports that `cm-monorepo` uses are never used here.
 
 A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a `[BUG]` test without one never runs. `test:browser` excludes `[BUG]` tests with `--grep-invert`; the project's own tag selection still applies, and `--bugs` runs add `--grep` for the `[BUG]` tests (both combine as an intersection).
 
-`npm run build` is not part of the gate: it renders pages against the API named in the environment (`docs/runbook.md` §12).
+The gate's build check is the production build of the main page-test pass. `npm run test:build` adds a build against a throwaway seeded API; `npm run build` (the API in `.env.local`) is not used by tests or rounds (`docs/runbook.md` §12).
 
 ## Layout
 

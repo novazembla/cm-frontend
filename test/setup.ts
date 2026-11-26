@@ -14,6 +14,27 @@ if (typeof window !== "undefined") {
   });
 
   beforeEach(resetViewport);
+
+  // jsdom lacks the browser APIs Ark UI components use (observers, scrolling). Each stub is added
+  // only where the API is missing, so it never shadows a real implementation, and it is a plain
+  // writable property: a test file that assigns its own mock (`window.scrollTo = vi.fn()`) wins.
+  // They are not set through vi.stubGlobal, so the cleanup below leaves them alone.
+  const noop = () => undefined;
+  const define = (target: object, name: string, value: unknown) => {
+    if (typeof (target as Record<string, unknown>)[name] === "function") return;
+    Object.defineProperty(target, name, { value, writable: true, configurable: true });
+  };
+  class ObserverStub {
+    observe = noop;
+    unobserve = noop;
+    disconnect = noop;
+    takeRecords = () => [];
+  }
+  define(window, "ResizeObserver", ObserverStub);
+  define(window, "IntersectionObserver", ObserverStub);
+  define(window, "scrollTo", noop);
+  define(Element.prototype, "scrollIntoView", noop);
+  define(Element.prototype, "scrollTo", noop);
 }
 
 // No network in tests: a request the app makes fails the test loudly instead of

@@ -16,6 +16,11 @@ The site supports German and English only. German is the default and has no URL 
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 
+## Design
+
+**A library or component change keeps the look**
+A change of a UI library or a swap of a component keeps the look one to one; screenshots are the proof. A difference in a screenshot is a defect of the change. Only differences no visitor can see (anti-aliasing below one pixel, named in the report) may be approved by the owner.
+
 ## Accessibility and privacy
 
 **The map is not the only way in**

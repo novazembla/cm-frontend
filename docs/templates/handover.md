@@ -12,7 +12,7 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 | Regressions | – | |
 | `check-bugs --final` | – | |
 | `typecheck`, `lint` | | |
-| `npm run build` | | |
+| `npm run test:build` | | |
 
 Count check:
 - `[BUG]`: baseline − `[BUG]` tests turned normal + new `[BUG]` tests = now;

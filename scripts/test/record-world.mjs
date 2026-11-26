@@ -25,7 +25,7 @@ import {
 } from "../../test/fixtures/world/normalize.mjs";
 import { EXPECTED_KEYS, GEOJSON_PATH, LANGS, MANUAL_KEYS, PAGE_SIZE_DISCOVERY, buildIntents, readPin, recordSetHash } from "../../test/fixtures/world/record-set.mjs";
 
-const API_PORT = 4599;
+export const API_PORT = 4599;
 const READY_LINE = `READY ${API_ORIGIN}`;
 const SEED_ASSETS = "packages/api/src/db/seed/dev/assets/images";
 const sha256Bytes = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -137,7 +137,7 @@ async function graphql(query, variables, operationName) {
   return { status: res.status, json };
 }
 
-const portBusy = () =>
+export const portBusy = () =>
   new Promise((resolvePort) => {
     const socket = net.connect({ host: "127.0.0.1", port: API_PORT });
     socket.once("connect", () => (socket.destroy(), resolvePort(true)));
@@ -167,8 +167,8 @@ function checkMonorepo(dir, allowCommit) {
   return head;
 }
 
-const PASS_ENV = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL", "XDG_RUNTIME_DIR", "SSL_CERT_FILE"];
-const PASS_ENV_PREFIX = ["DOCKER_", "TESTCONTAINERS_"];
+export const PASS_ENV = ["PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "LANG", "LC_ALL", "XDG_RUNTIME_DIR", "SSL_CERT_FILE"];
+export const PASS_ENV_PREFIX = ["DOCKER_", "TESTCONTAINERS_"];
 
 function apiEnv(args, pin, realStart) {
   const env = {};
@@ -183,7 +183,7 @@ function apiEnv(args, pin, realStart) {
   return env;
 }
 
-function startApi(dir, env, logFile) {
+export function startApi(dir, env, logFile) {
   mkdirSync(dirname(logFile), { recursive: true });
   const chunks = [];
   const child = spawn("npm", ["run", "e2e:serve-api"], { cwd: dir, env, stdio: ["ignore", "pipe", "pipe"], detached: true });
@@ -216,7 +216,7 @@ function signalGroup(child, signal) {
   }
 }
 
-async function stopApi(api) {
+export async function stopApi(api) {
   if (!api?.child || api.child.exitCode !== null || api.child.signalCode !== null) return;
   const exited = new Promise((r) => api.child.once("exit", r));
   signalGroup(api.child, "SIGTERM");

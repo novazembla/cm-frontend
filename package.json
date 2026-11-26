@@ -25,6 +25,7 @@
     "test:visual": "CM_VISUAL=1 TZ=Europe/Berlin playwright test",
     "test:e2e": "node scripts/test/run-e2e.mjs --mode source",
     "test:e2e:url": "node scripts/test/run-e2e.mjs --mode url",
+    "test:build": "node scripts/test/run-build.mjs",
     "verify": "npm run typecheck && npm run lint && npm run test:gate",
     "verify:step": "npm run typecheck && npm run lint && npm run test:all",
     "i18n:status": "npx i18next-cli status",

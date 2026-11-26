@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "test-rig";
+export const CURRENT_ROUND = "chakra-3";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -59,6 +59,17 @@ export const SCOPES = {
   "test-rig-wp12": { ranges: block(12) },
   "test-rig-wp13": { ranges: block(13) },
   "test-rig-wp14": { ranges: block(14) },
+  /* ---- round chakra-3: WP0 has no block; WPn uses block(15+n), WP1 = block(16) … WP10 = block(25) ---- */
+  "chakra-3-wp1": { ranges: block(16) },
+  "chakra-3-wp2": { ranges: block(17) },
+  "chakra-3-wp3": { ranges: block(18) },
+  "chakra-3-wp4": { ranges: block(19) },
+  "chakra-3-wp5": { ranges: block(20) },
+  "chakra-3-wp6": { ranges: block(21) },
+  "chakra-3-wp7": { ranges: block(22) },
+  "chakra-3-wp8": { ranges: block(23) },
+  "chakra-3-wp9": { ranges: block(24) },
+  "chakra-3-wp10": { ranges: block(25) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

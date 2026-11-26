@@ -29,7 +29,7 @@ Upgrade rounds: one step is one commit and leaves the tree green. Test rounds: e
 - **Owns:** <test paths, support, fixtures>
 - **Scopes and ID blocks:** `CURRENT_ROUND = "<round>"`, `block(<n>)` … in `scripts/test/bug-scopes.mjs`
 - **Tests written first:** <behaviour the later steps put at risk, green on today's code>
-- **Baseline:** `npm run verify:step` counts and bug report (upgrade: also `npm run build`, `npm ls`) → `work/<round>-baseline/`; the handover states the numbers
+- **Baseline:** `npm run verify:step` counts and bug report (upgrade: also `npm run test:build`, `npm ls`) → `work/<round>-baseline/`; the handover states the numbers
 
 ### WPn <title>
 - **Kind:** groundwork (design note first) | implementing
@@ -40,7 +40,7 @@ Upgrade rounds: one step is one commit and leaves the tree green. Test rounds: e
 - **Keeps:** <tests that must stay green unchanged>
 - **Test changes expected:** <support, setup, selectors; owner-decided behaviour changes with their decision>
 - **Contract impact:** none | <decision>
-- **Gate:** `npm run verify:step`; plus `npm run build` if dependencies, the build or `next.config.js` change
+- **Gate:** `npm run verify:step` (includes the production build of the page tests); plus `npm run test:build` for the core-stack step (runbook §12)
 - **Undo:** `git revert <commit>`
 
 Test rounds add an appendix per step: numbered cases, expected `[BUG]` cases with pre-assigned IDs, existing entries the step may edit.
@@ -66,7 +66,7 @@ Defaults by analogy (applied unless the owner objects): <list>
 ## 8. Definition of done
 - [ ] every step done (upgrade: committed, each with its closed IDs in the message)
 - [ ] `npm run verify:step` RESULT OK, 0 regressions; bug report = baseline − closures + new bugs
-- [ ] `check-bugs --final`, `security-view --check`; upgrade also `npm run build`
+- [ ] `check-bugs --final`, `security-view --check`; upgrade also `npm run test:build`
 - [ ] every test change classified and on the handover review list
 - [ ] every **rule** decision is in `docs/rules/`, every **process** decision in the runbook or an agent definition
 - [ ] handover written from `docs/templates/handover.md`

@@ -9,7 +9,7 @@
  * Without --yes the script only lists them with their sizes (dry run); with --yes it deletes them.
  * It never touches files directly in test-results/ or the folders of other run ids.
  *
- * --builds additionally takes the build folders of the test layers: .next-pagetest (page tests),
+ * --builds additionally takes the build folders of the test layers: .next-pagetest (page tests), .next-testbuild (test:build),
  * .next-pagecov (coverage) and .next-e2e (end-to-end tests). They belong to no round and the next
  * run builds them again, so use it only while no test run and no other session's run is going.
  * It works without a round name too. The site's own build folder (.next) is never touched.
@@ -25,7 +25,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The build folders of the test layers (NEXT_DIST_DIR in playwright.config.ts and run-e2e.mjs). */
-export const TEST_BUILDS = [".next-pagetest", ".next-pagecov", ".next-e2e"];
+export const TEST_BUILDS = [".next-pagetest", ".next-pagecov", ".next-e2e", ".next-testbuild"];
 
 const belongsTo = (name, prefix) => name === prefix || name.startsWith(`${prefix}-`);
 

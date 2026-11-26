@@ -41,7 +41,7 @@ Most of a round's cost is Opus context: yours, and the reviewers'. Keep both sma
 ## 3. Gates and commands
 - **Step gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`: `typecheck`, `lint`, `test:all` (jsdom + page tests). It must end `RESULT: OK` with 0 regressions. It takes minutes, needs Docker and `cm-map`, and runs **alone**, with no dev server. `npm run verify` (no `[BUG]` tests) is the quick check.
 - **Bug report after every gate:** `test-results/<id>/bug-report.md`; compare it with the previous step's.
-- **After dependency, build or `next.config.js` changes:** `npm run build`, alone. It renders pages against the API in `.env.local`; confirm with the owner which API that is before the first build of a round (never production without a yes).
+- **Builds (runbook §12):** every gate already runs a production build (the main page-test pass, against the mock API). `npm run test:build` (a build against a throwaway API from a monorepo staging worktree) runs at the baseline, after the core-stack step and at final verification, alone and under the test-rig lock. `npm run build` against `.env.local` is not used in rounds.
 - **Final verification, on top of `verify:step`:** `node scripts/test/check-bugs.mjs --final --run-id <id>`, `node scripts/test/security-view.mjs --check`, `npm ls` of the changed packages, the hygiene grep and the test-change classification (runbook §4 step 7).
 - **Contract check** when GraphQL documents changed (from the monorepo, read-only on this repo): `node scripts/test/record-frontend-documents.mjs --check`. A difference is a contract change: owner decision.
 - **Dates and time zones:** `npm test` and `test:all` set `TZ=Europe/Berlin`; set it for direct `npx vitest` runs of date tests. Page tests pin the clock (test README).
@@ -62,7 +62,7 @@ The rules are in runbook §10. In addition:
 - **Route twins:** most pages exist twice (`ort/` and `location/`, `karte/` and `map/`, …). A step that owns one owns the other; reviewers check both.
 - **Lockfile drift from dev tools:** installing a dev tool can raise a production dependency through a peer range (vite 7 would have raised `sass`). Diff the lockfile's package versions after every install; a production package that moved without a plan sends the step back.
 - **`overrides` in `package.json`** pin `@types/node` and `postcss`. A bump of anything that needs newer versions of them hits these first.
-- **`next build` needs the API:** pages render at build time. A build failure can be the API, not the code; read the error before blaming the step.
+- **`next build` needs the API:** pages render at build time. A `test:build` failure can be the throwaway API (Docker, port 4599, a stale staging worktree), not the code; read the error before blaming the step.
 - **The map needs WebGL:** jsdom cannot draw it. Render pages without `LayoutFull`, or stub the map; real map behaviour is tested in Playwright page tests (flat style by default, `mapStyle: "real"` for tiles).
 - **`tsconfig` typechecks `work/**/*.ts`:** spikes leave no `.ts` files.
 - **The app shell needs `frontendSettings`:** a render without it crashes in `MapContextProvider`. `renderApp` supplies the fixture.
@@ -73,7 +73,7 @@ The rules are in runbook §10. In addition:
 - **Positions in page tests:** `boundingBox()` is relative to the viewport, and a click scrolls first. Measure against an element that scrolls with the target, or read both boxes together after the page stands still.
 - **Tour map load order:** the tour page and the embedded tour clear the map's queued jobs when their tour is set, so whether the layer of all places is drawn depends on which answer comes first. A test that clicks or measures on a tour map forces "map data after the page" (`holdMapData` / `releaseMapData` in the map test helpers).
 - **Embedding on loopback:** Chrome refuses to frame a loopback address from `about:blank` or another loopback origin (local-network-access check). Tests of the embed code use a same-origin host page; the page's own headers prove it may be framed elsewhere.
-- **The gate worktree** links `node_modules` to this repo's: an install changes both. Its test reports hold the worktree's absolute paths, so run `check-bugs` on them inside the gate worktree. Before `git worktree remove`, delete the `node_modules` link on its own.
+- **The gate worktree** links `node_modules` to this repo's: an install changes both. Its test reports hold the worktree's absolute paths, so run `check-bugs` on them inside the gate worktree. Before `git worktree remove`, delete the `node_modules` link on its own. It has no `.env.local`, and `next.config.js` parses `NEXT_PUBLIC_API_URL` at load, so `next lint` fails there: run the gate and `test:visual` in it with `NEXT_PUBLIC_API_URL=http://127.0.0.1:4599` on the command line (the page tests set their own).
 - **Monorepo checkout for e2e:** `../cm-monorepo` may be on another branch; pass `--monorepo` a checkout of `staging` to `test:e2e` and `test:coverage:e2e`, never `--allow-commit` without the owner.
 - **zsh** does not split `$VAR` into words: name paths explicitly in `git add` and `rm`.
 

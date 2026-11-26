@@ -77,7 +77,7 @@ Rules:
    - **Ask the owner every behaviour and contract question up front** (§5). Group "defaults by analogy" in one block; ask the rest one by one.
 3. **Owner approval.** The round starts from a clean tree. If `git status` shows changes the round did not make, ask the owner whether to commit them first or leave them out of every commit. The approved plan and decisions file are committed.
 4. **WP0, alone.**
-   - **Baseline on the untouched tree, first**, saved in `work/<round>-baseline/`: `npm run verify:step` (counts and the bug report), for an upgrade also `npm run build` and `npm ls` of the packages the round changes. Never reuse numbers from an earlier round.
+   - **Baseline on the untouched tree, first**, saved in `work/<round>-baseline/`: `npm run verify:step` (counts and the bug report), for an upgrade also `npm run test:build` (§12) and `npm ls` of the packages the round changes. Never reuse numbers from an earlier round.
    - **Scopes and ID blocks:** set `CURRENT_ROUND` and add the round's scopes in `scripts/test/bug-scopes.mjs` (§6), so `npm run test:bugs -- --wp WPn` shows each step's targets.
    - The harness changes and seams the plan lists, each with its smoke test.
    - Then the full run again: same bug report, passed = baseline + smokes.
@@ -87,7 +87,7 @@ Rules:
    - Each step: runs its targets red (`npm run test:bugs -- --wp WPn`), does the work, runs its targeted checks (§7), handles bugs (§8, §9), gets lint and `tsc` clean, reports. The orchestrator then accepts it (§14).
    - A step that needs an owner decision waits; its question goes into `work/<round>-questions.md`. Independent steps go on.
 6. **Bug-list step:** cross-step proofs, pattern rows, `security-view`, `check-bugs --final`.
-7. **Verification** (one agent, alone, checks only): `npm run verify:step` once; test rounds: `test:browser` and `test:visual` where the plan asks, each twice; `test:coverage` once, with its summary and lowest files in the handover (the browser layers and the merged total, `test:coverage:browser`, `:e2e`, `:total`, only where the plan asks); `check-bugs --final`; `security-view --check`; for an upgrade also `npm run build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
+7. **Verification** (one agent, alone, checks only): `npm run verify:step` once; test rounds: `test:browser` and `test:visual` where the plan asks, each twice; `test:coverage` once, with its summary and lowest files in the handover (the browser layers and the merged total, `test:coverage:browser`, `:e2e`, `:total`, only where the plan asks); `check-bugs --final`; `security-view --check`; for an upgrade also `npm run test:build` and `npm ls` of the changed packages; the hygiene grep (§14); test rounds: every case ID has a test and the diff holds no production change beyond approved seams; upgrade rounds: every test change classified (§10), one commit per step with its closed IDs, nothing outside the owned paths.
 8. **Open points → owner → follow-up steps** inside this round, before the handover. Any change after verification needs a new verification.
 9. **Handover** (`planning/<round>/handover.md`, from `docs/templates/handover.md`). Security first.
 10. **Close** (§15), once the owner has accepted the handover.
@@ -205,7 +205,7 @@ Everything in this table is logged in the step's report and the handover's revie
 - **Versions:** exact pinned versions for what a round adds. Read the upgrade guide of every major the step crosses; list each breaking change in the plan step with how it is handled.
 - **Rendering libraries:** a step that upgrades a UI, styling or rendering library (component library, CSS-in-JS, animation, Next.js, React, the map library, fonts) also runs `test:visual`. The owner looks at every changed screenshot before the step is accepted.
 - **Majors per step: the blast radius decides.** Small (few call sites, behaviour pinned by tests): straight to the target major. Large (Next.js, React, Chakra, Apollo, the map library, routing or i18n): write the missing tests first, then stop at an intermediate major or split by area. A multi-major step that fails its gate is split, not retried blindly.
-- **Installs** (`npm install`) run alone; the lockfile changes only in that step. Check the lockfile diff for production packages the step did not plan to move (a dev tool's peer range can pull a production dependency up). After a dependency, build or toolchain change, `npm run build`, alone.
+- **Installs** (`npm install`) run alone; the lockfile changes only in that step. Check the lockfile diff for production packages the step did not plan to move (a dev tool's peer range can pull a production dependency up). After a dependency, build or toolchain change, the gate's production build (the main pass of the page tests) is the build check; `npm run test:build` runs where §12 says.
 - **Removing dependencies:** with the last use, in the same step.
 
 ## 12. Running things in parallel, flakiness
@@ -213,7 +213,12 @@ Everything in this table is logged in the step's report and the handover's revie
 - **Parallel page tests:** two passes, both required (`docs/testing/README.md`, "Two passes"): the main pass runs a production build with several workers, the dev pass runs `next dev` with one worker for `smoke/` and the render check at `@desktop`. The mock keeps no state shared between tests (per-test ids). The worker count of the main pass is set in `playwright.config.ts` and changed as its own step. A change of the worker count is accepted after one clean run (only `[BUG]` tests failing, by assertion); a flake seen later goes into `docs/testing/flaky-tests.md` and can lower the count.
 - **One long run at a time:** `verify`, `verify:step`, `test:all`, `test:browser`, `test:visual`, `test:e2e`, `test:coverage`, `test:coverage:browser`, `test:coverage:e2e`, `test:coverage:total` and `build` run alone; nobody runs `npm run dev` during page tests. At most three working agents at a time.
 - **Shell calls are capped at 10 minutes:** long commands run in the background with a log under `work/`; wait for each to finish before starting the next.
-- **`npm run build` contacts the API** named in the environment (pages are rendered at build time). It is not part of `verify`; it runs only where the plan says so, against a development API, never production unless the owner says so.
+- **Builds never use the API in `.env*`.** Pages are rendered at build time, so a build talks to an API. Two builds count:
+  - **The gate's build:** the main pass of the page tests runs `next build` and `next start` against the mock API and the recorded world (`docs/testing/README.md`, "Two passes"). Every `verify:step` therefore proves that the code compiles and renders the tested pages. This is the build check of every step.
+  - **`npm run test:build`:** a production build against a throwaway API on this machine. It starts the monorepo's `e2e:serve-api` from a staging worktree (a throwaway Postgres in Docker, the dev seed, `127.0.0.1:4599`), passes every setting the app reads on the command line so `.env*` values never take effect, builds into its own folder, and stops the API. It renders every page the seed knows, not only the ones the mock answers.
+    - **When:** an upgrade round runs it at the baseline, after the step that changes the core stack (the plan names it), and at final verification.
+    - **How:** it runs alone and holds the test-rig lock.
+  - `npm run build` (the API in `.env.local`) is not used in rounds. A build against a development or the live API needs the owner's yes.
 - **Flakiness:** a flake is never retried into green. Every non-assertion failure that does not reproduce goes into `docs/testing/flaky-tests.md` (`FLAKE-n`), written by the orchestrator.
 
 ## 13. Checking an agent's result
@@ -237,7 +242,7 @@ After §13:
 4. **Classify every changed test file** under §10. An assertion change without an owner decision sends the step back.
 5. **Bug report** for the step's scope, then §9 step 10.
 6. **Review** by one fresh `reviewer` (§3), before the gate. A re-check after fixes is a new reviewer with the finding and the fix diff.
-7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`, alone: `typecheck`, `lint`, `test:all` (jsdom and page tests, `[BUG]` included, then `check-bugs`). It must end `RESULT: OK`. Add `npm run build` if dependencies, the build or `next.config.js` changed.
+7. **Gate:** `CM_TEST_RUN_ID=<round>-wpN npm run verify:step`, alone: `typecheck`, `lint`, `test:all` (jsdom and page tests, `[BUG]` included, then `check-bugs`). It must end `RESULT: OK`. Add `npm run test:build` where the plan names it (§12).
 8. **Bug-list edits** the step reported, then `check-bugs --final` and `security-view --check`.
 9. **Commit**, only when 1–8 passed and no agent is running:
    - `git status --short` shows only the step's changes. Anything else stops the commit until you know whose it is.
