@@ -200,3 +200,14 @@
 - **When:** WP7.
 - **Who:** orchestrator (2026-11-26), provisional.
 - **Undo:** revert the WP7 commit.
+
+### D21 WP8 details (provisional, taken by the orchestrator while the owner asked for no blocking questions)
+- **Kind:** round (provisional: the owner reviews it with the handover and tests the drawer by hand after WP8)
+- **What:**
+  - the drawer's gestures come from `hooks/usePanGesture.ts` with framer-motion 6's thresholds; a second finger does not start a gesture, and a new first touch ends a session whose end event got lost;
+  - the slide and the fade keep 0.3 s and framer's ease-in-out as a CSS `linear()` curve; Safari below 17.2 falls back to `ease`; the fade starts at first paint instead of after hydration;
+  - FE-2301 (a perfectly horizontal right swipe leaves an open drawer open) is recorded, not fixed: fixing it changes gesture behaviour (owner decision); Class A11Y as FE-412 and FE-803.
+- **Why:** design note WP8, its answers and its review.
+- **When:** WP8.
+- **Who:** orchestrator (2026-11-26), provisional.
+- **Undo:** revert the WP8 commit.

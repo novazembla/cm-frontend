@@ -53,6 +53,18 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
   });
 
+  test("a click on what is left of a closed drawer opens it", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await chevron(page, "Hide content").click();
+    await expect.poll(() => left(page)).toBeLessThan(open - 200);
+    await page.clock.runFor(500); // the drawer ignores input while it moves (350 ms)
+    const box = (await drawer(page).boundingBox())!;
+    await page.mouse.click(box.x + box.width - 10, 400);
+    await expect(chevron(page, "Hide content")).toBeVisible();
+    await expect.poll(() => left(page)).toBeCloseTo(open, 0);
+  });
+
   // candidate (leads of the plan): only the height changes (an address bar, a keyboard), the visitor's choice stays
   test("[BUG] FE-803 a change of the height alone does not bring a hidden drawer back", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
@@ -119,6 +131,17 @@ test.describe("drawer by touch", { tag: ["@mobile", "@tablet"] }, () => {
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
   });
 
+
+  // candidate (leads of the plan): a swipe to the right whose y stays exactly the same reads as "no pull to the left" and closes
+  test("[BUG] FE-2301 a swipe to the right that stays on one line leaves an open drawer open", async ({ page, map }) => {
+    await ready(page, PATHS.notFoundEn, map);
+    const open = await left(page);
+    await swipe(page, { x: 40, y: 300 }, { x: 260, y: 300 });
+    await page.clock.runFor(500); // runs the gesture's own timers out
+    // a slide that has begun must have ended before the position is read
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+    expect(await left(page)).toBeCloseTo(open, 0);
+  });
 });
 
 test.describe("drawer by touch, vertical", { tag: ["@mobile"] }, () => {

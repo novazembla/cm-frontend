@@ -1,29 +1,11 @@
 import { useEffect } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { MainContent } from "~/components/app/MainContent";
 import { useMainContentContext } from "~/provider";
 import { renderApp } from "../support/renderApp";
 import { setViewport, type BandName } from "../support/viewport";
 import { ShellProviders } from "./helpers";
-
-// The calls of `controls.start` of the drawer are recorded; the real controls still run.
-const started = vi.hoisted(() => ({ calls: [] as Record<string, unknown>[] }));
-vi.mock("framer-motion", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("framer-motion")>();
-  return {
-    ...actual,
-    useAnimation: () => {
-      const controls = actual.useAnimation();
-      const start = controls.start.bind(controls);
-      controls.start = ((definition: Record<string, unknown>) => {
-        started.calls.push(definition);
-        return start(definition as never);
-      }) as typeof controls.start;
-      return controls;
-    },
-  };
-});
 
 function Closer() {
   const { setIsMainContentActive, mainContentClose } = useMainContentContext();
@@ -42,19 +24,21 @@ const Page = () => (
   </ShellProviders>
 );
 
-// How far the drawer slides to the left when it closes
+// How far the drawer slides to the left when it closes: where the drawer is put, read from the element
+const drawerX = () => {
+  const m = document
+    .querySelector<HTMLElement>(".motionDragContainer")
+    ?.style.transform.match(/translateX\((-?[\d.e+-]+)px\)/);
+  return m ? Number(m[1]) : undefined;
+};
+
 async function closeDistance(size: BandName | { width: number; height: number }) {
   setViewport(size);
   await renderApp({ Component: Page, locale: "en" });
-  started.calls.length = 0;
   fireEvent.click(screen.getByRole("button", { name: "close drawer" }));
-  const close = started.calls.find((c) => typeof c.translateX === "number" && c.translateX !== 0);
-  return close ? -(close.translateX as number) : undefined;
+  const x = drawerX();
+  return x ? -x : undefined;
 }
-
-beforeEach(() => {
-  started.calls.length = 0;
-});
 
 describe("MainContent drawer distance on close", () => {
   it.each([

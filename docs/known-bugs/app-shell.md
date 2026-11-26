@@ -144,6 +144,15 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/app/MainContent.tsx › MainContent`
 - **Proven by:** `test/browser/shell/drawer.spec.ts › drawer after client-side navigation [BUG] FE-804 after a client-side navigation a width change still brings a hidden drawer back`
 
+### FE-2301 A swipe to the right along one line closes an open drawer
+- **Severity:** low
+- **Class:** A11Y
+- **Module:** app-shell
+- **What the code does:** on an open drawer `onPan` keeps the pull as `min(offset.x, 0)`, which is 0 for a swipe to the right. `onPanEnd` leaves the drawer only when the vertical distance exceeds that pull, and a swipe whose y does not change at all has a vertical distance of 0, so the branch for "not pulled far enough" runs and closes the drawer. A real finger rarely stays on one line, so the drawer usually stays open; a scripted or very steady swipe closes it.
+- **What it should do:** leave an open drawer open after a swipe to the right, whatever the vertical distance.
+- **Where:** `components/app/MainContent.tsx › MainContent`
+- **Proven by:** `test/browser/shell/drawer.spec.ts › drawer by touch [BUG] FE-2301 a swipe to the right that stays on one line leaves an open drawer open`
+
 ## Language switch
 
 ### FE-805 The language switch keeps the route name of the current language

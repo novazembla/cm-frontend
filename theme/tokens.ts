@@ -69,6 +69,10 @@ export const durations = {
 
 export const easings = {
   fade: "cubic-bezier(0.455, 0.03, 0.515, 0.955)",
+  // The ease-in-out of the animation library the drawer used (2p² up to the middle, then mirrored), as 21 points: a
+  // cubic bezier misses it by up to 2 %, which is 13 px on the widest drawer.
+  "quad-in-out":
+    "linear(0, 0.005, 0.02, 0.045, 0.08, 0.125, 0.18, 0.245, 0.32, 0.405, 0.5, 0.595, 0.68, 0.755, 0.82, 0.875, 0.92, 0.955, 0.98, 0.995, 1)",
 };
 
 export const radii = {
