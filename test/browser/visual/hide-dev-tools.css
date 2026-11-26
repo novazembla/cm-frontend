@@ -1,0 +1,2 @@
+/* The dev tools of `next dev` (the round "N" badge) are drawn into every page of the dev server, never into a production page. */
+nextjs-portal { display: none !important; }

@@ -56,6 +56,7 @@ export const SHOT_TIMEOUT = 120_000;
 const HIDE_CANVAS = join(__dirname, "hide-canvas.css");
 const HIDE_FRAMES = join(__dirname, "hide-frames.css");
 const HIDE_MARKED = join(__dirname, "hide-marked.css");
+const HIDE_DEV_TOOLS = join(__dirname, "hide-dev-tools.css");
 
 /** The room a clip leaves around its element by default (px). */
 export const CLIP_MARGIN = 20;
@@ -92,7 +93,7 @@ export async function shoot(page: Page, shot: Shot) {
   }
   // A picture of more than the viewport draws a fixed bar (the phone's bottom bar) where the viewport was, across the content.
   if (fullPage || shot.target) await markFixedBottomBars(page);
-  const style = [shot.hideCanvas ? HIDE_CANVAS : null, shot.hideFrames ? HIDE_FRAMES : null, HIDE_MARKED].filter((f): f is string => f !== null);
+  const style = [shot.hideCanvas ? HIDE_CANVAS : null, shot.hideFrames ? HIDE_FRAMES : null, HIDE_MARKED, HIDE_DEV_TOOLS].filter((f): f is string => f !== null);
   const options = { animations: "disabled", caret: "hide", stylePath: style } as const;
   if (shot.target) {
     // a clip of the full page, not an element shot: the element shot scrolls the element into view and the fixed header then covers its top
