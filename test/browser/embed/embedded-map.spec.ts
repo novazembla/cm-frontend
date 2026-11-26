@@ -1,5 +1,8 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { POINT_LAYER, WHERE_TOI_3, bringIntoView, geoPin, isTouch, recordedIds } from "../map/helpers";
+import type { MapHelper } from "../fixtures/map";
+import type { MockApi } from "../fixtures/mock-api";
+import { POINT_LAYER, WHERE_TOI_3, bringIntoView, geoPin, holdMapData, isTouch, recordedIds, releaseMapData } from "../map/helpers";
 import { featureId, tourStops } from "../content/helpers";
 import { NEXT_ORIGIN, clickPin, countPlaceNavigations, declineTracking, openPinInNewTab } from "./helpers";
 
@@ -12,6 +15,18 @@ const FILTER = "toi=3"; // nine recorded places
 const COMPLETE = "loc-81"; // "Location: complete", whose page is recorded
 const TOUR = "tour-complete-de";
 const LOGO = { de: /KULTURKARTE/, en: /CULTURE MAP/ };
+
+/**
+ * Opens the embedded tour with the map's own data held until the page has set its tour, then released (the order of a cold
+ * load, as in X4-1 and X3-3). In the other order the layer of all places lies under the stops and a click on a stop can hit
+ * a place; the camera can also follow the places. Returns once the canvas is there and the data has been let through.
+ */
+async function openTourMapLate(page: Page, map: MapHelper, mock: MockApi, path: string) {
+  const held = await holdMapData(mock);
+  await page.goto(path);
+  await map.waitForCanvas();
+  await releaseMapData(mock, held);
+}
 
 test.describe("embedded map page", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
@@ -53,9 +68,8 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
     expect(outside, "places outside the screen").toEqual([]);
   });
 
-  test("[BUG] FE-906 the embedded tour shows every stop", async ({ page, map }) => {
-    await page.goto(`/embed/tour/${TOUR}`);
-    await map.waitForCanvas();
+  test("[BUG] FE-906 the embedded tour shows every stop", async ({ page, map, mock }) => {
+    await openTourMapLate(page, map, mock, `/embed/tour/${TOUR}`);
     await map.waitForMapReady("tourStops");
     const view = page.viewportSize()!;
     const outside: number[] = [];
@@ -97,11 +111,10 @@ test.describe("embedded map: a click opens a new tab", { tag: ["@mobile", "@desk
 
   // The first and the last stop: the tab opens at the number of that very stop.
   for (const which of ["first", "last"] as const) {
-    test(`X2-5 the embedded tour draws its stops and a click on the ${which} stop opens that stop in a new tab`, async ({ page, map }, info) => {
+    test(`X2-5 the embedded tour draws its stops and a click on the ${which} stop opens that stop in a new tab`, async ({ page, map, mock }, info) => {
       const stops = tourStops(TOUR);
       const stop = which === "first" ? stops[0] : stops[stops.length - 1];
-      await page.goto(`/embed/tour/${TOUR}`);
-      await map.waitForCanvas();
+      await openTourMapLate(page, map, mock, `/embed/tour/${TOUR}`);
       await map.waitForMapReady("tourStops");
       await expect(page.getByRole("banner")).toHaveCount(0);
       // the stops shown belong to this tour

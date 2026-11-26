@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import { expect } from "../fixtures";
 import { POINT_LAYER, type MapHelper, type RenderedFeature } from "../fixtures/map";
+import type { MockApi } from "../fixtures/mock-api";
 import { BANDS, type BandName } from "../../support/viewport";
 import { swipe } from "../shell/helpers";
 
@@ -31,6 +32,24 @@ type Geo = {
 };
 
 export const geojsonFeatures = (): Geo[] => JSON.parse(readFileSync(join(RECORDED, "geojson.json"), "utf8")).features;
+
+const GEOJSON = "GET /geojson";
+
+/** Holds the answer of the map's own data for the next `times` requests; returns how many requests came before. */
+export async function holdMapData(mock: MockApi, times = 1): Promise<number> {
+  const seen = (await mock.requests({ key: GEOJSON })).length;
+  await mock.override(GEOJSON, { body: { type: "FeatureCollection", features: geojsonFeatures() }, hold: true, times });
+  return seen;
+}
+
+/** Waits until `times` requests for the map's own data came in after `seen`, then lets them through. */
+export async function releaseMapData(mock: MockApi, seen: number, times = 1) {
+  await expect
+    .poll(async () => (await mock.requests({ key: GEOJSON })).length, { message: "waiting for the maps to ask for their data" })
+    .toBeGreaterThanOrEqual(seen + times);
+  await mock.release(GEOJSON);
+}
+
 export const geoPin = (id: string): Geo => {
   const found = geojsonFeatures().find((f) => f.properties.id === id);
   if (!found) throw new Error(`the recorded geojson has no point ${id}`);

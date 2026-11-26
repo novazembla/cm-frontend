@@ -114,11 +114,20 @@ test.describe("footer clearance", { tag: ["@mobile"] }, () => {
   test("S8-4 at the end of the page the last footer link is not covered by the toolbar", async ({ page }) => {
     await page.goto(PATHS.toursEn);
     await shellReady(page);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const last = page.getByRole("contentinfo").getByRole("link", { name: /Visit Berlin/ });
     await expect(last).toBeVisible();
-    const lastBox = (await last.boundingBox())!;
-    const toolbarBox = (await page.getByRole("navigation", { name: "toolbar" }).boundingBox())!;
-    expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(toolbarBox.y);
+    // The page can still grow after it first shows (images, fonts) and the scroll position stays where it was: scroll to the end
+    // again until the page stands at its end, and take both boxes together: screen positions move with a scroll.
+    const toolbar = page.getByRole("navigation", { name: "toolbar" });
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        return page.evaluate(() => Math.abs(window.scrollY + window.innerHeight - document.documentElement.scrollHeight) < 1);
+      }, { message: "the page stands at its end" })
+      .toBe(true);
+    const [lastBox, toolbarBox] = await Promise.all([last.boundingBox(), toolbar.boundingBox()]);
+    expect(lastBox, "the last footer link has a box").not.toBeNull();
+    expect(toolbarBox, "the toolbar has a box").not.toBeNull();
+    expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(toolbarBox!.y);
   });
 });

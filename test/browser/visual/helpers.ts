@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { MapHelper } from "../fixtures/map";
 import type { MockApi } from "../fixtures/mock-api";
-import { geojsonFeatures } from "../map/helpers";
+import { holdMapData, releaseMapData } from "../map/helpers";
 
 // Shared by the visual specs: the page is loaded, the map has settled, the fonts and images are in, then one screenshot
 // is compared with its baseline. Every spec sets `clock: "fixed"` and declines tracking, so no banner covers the page.
@@ -62,23 +62,6 @@ export const CLIP_MARGIN = 20;
 
 /** The tallest viewport a shot asks for; a page with more content is cut off here (the shot names it in its annotations). */
 export const MAX_CONTENT_HEIGHT = 6000;
-
-const GEOJSON = "GET /geojson";
-
-/** Holds the answer of the map's own data for the next `times` requests; returns how many requests came before. */
-export async function holdMapData(mock: MockApi, times = 1): Promise<number> {
-  const seen = (await mock.requests({ key: GEOJSON })).length;
-  await mock.override(GEOJSON, { body: { type: "FeatureCollection", features: geojsonFeatures() }, hold: true, times });
-  return seen;
-}
-
-/** Waits until `times` requests for the map's own data came in after `seen`, then lets them through. */
-export async function releaseMapData(mock: MockApi, seen: number, times = 1) {
-  await expect
-    .poll(async () => (await mock.requests({ key: GEOJSON })).length, { message: "waiting for the maps to ask for their data" })
-    .toBeGreaterThanOrEqual(seen + times);
-  await mock.release(GEOJSON);
-}
 
 export async function shoot(page: Page, shot: Shot) {
   if (shot.viewport) await page.setViewportSize(shot.viewport);

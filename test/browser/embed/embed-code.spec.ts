@@ -1,9 +1,8 @@
 import type { Frame, Page, Response } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { MapHelper } from "../fixtures/map";
-import { POINT_LAYER, WHERE_TOI_3, bringIntoView, focusPin, geoPin, hoverOn, popupOf, recordedIds } from "../map/helpers";
+import { POINT_LAYER, WHERE_TOI_3, bringIntoView, focusPin, geoPin, holdMapData, hoverOn, popupOf, recordedIds, releaseMapData } from "../map/helpers";
 import { recordedTour, tourStops } from "../content/helpers";
-import { holdMapData, releaseMapData } from "../visual/helpers";
 import { NEXT_ORIGIN, codeBox, declineTracking, iframeCode } from "./helpers";
 
 // X3 the code a creator generates, used the way a visitor uses it: the text of the code box (what the copy button copies,
@@ -230,11 +229,16 @@ test.describe("embed code in another page: the whole choice is in the frame", { 
     return outside;
   }
 
-  test("[BUG] FE-906 the embedded tour in the 300 px frame shows every stop", async ({ page }) => {
+  test("[BUG] FE-906 the embedded tour in the 300 px frame shows every stop", async ({ page, mock }) => {
     const slug = `${TOUR}-de`;
     const src = `${NEXT_ORIGIN}/embed/tour/${slug}`;
+    // The map's own data comes after the page (the order of a cold load, as in X4-1): in the other order the camera of the
+    // layer of all places can follow that of the tour, and where the stops lie in the frame depends on the order.
+    const held = await holdMapData(mock);
     const frame = await embedInHost(page, iframeCode(src), src);
     const map = new MapHelper(frame as unknown as Page);
+    await map.waitForCanvas();
+    await releaseMapData(mock, held);
     await mapReady(map, "tourStops");
     const points = Object.fromEntries(tourStops(slug).map((s) => [`stop ${s.number}`, [s.spot.lng, s.spot.lat] as [number, number]]));
     expect(await outsideFrame(page, map, points), "stops outside the frame").toEqual([]);
