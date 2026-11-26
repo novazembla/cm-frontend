@@ -13,6 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "TZ=Europe/Berlin vitest run -t \"^(?!.*\\\\[BUG\\\\])\"",
     "test:coverage": "TZ=Europe/Berlin vitest run --coverage",
+    "test:coverage:browser": "node scripts/test/run-coverage.mjs --layer browser",
+    "test:coverage:e2e": "node scripts/test/run-coverage.mjs --layer e2e",
+    "test:coverage:total": "node scripts/test/run-coverage.mjs --layer total",
     "test:browser": "node scripts/test/run-browser.mjs",
     "test:browser:main": "node scripts/test/run-browser.mjs --pass main",
     "test:browser:dev": "node scripts/test/run-browser.mjs --pass dev",
@@ -78,12 +81,14 @@
     "eslint-config-next": "^14.2.33",
     "i18next-cli": "^1.11.0",
     "jsdom": "31.0.1",
+    "monocart-coverage-reports": "3.2.1",
     "patch-package": "^8.0.1",
     "postcss": "8.4.31",
     "prettier": "^2.3.2",
     "typescript": "^5.9.3",
     "vite": "6.4.6",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "vitest-monocart-coverage": "5.0.0"
   },
   "overrides": {
     "@types/node": "20.8.4",

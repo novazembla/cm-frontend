@@ -7,6 +7,7 @@ import { MOCK_ORIGIN, NEXT_ORIGIN } from "./test/browser/fixtures/ports";
 // The test process and its workers, the mock API and Next.js all run in one time zone.
 process.env.TZ = "Europe/Berlin";
 
+// The same rule as `runIdOf` in scripts/test/run-coverage.mjs (keep both in step).
 const sanitize = (id: string) => {
   const clean = id.replace(/[^A-Za-z0-9._-]/g, "-");
   if (clean === "" || clean === "." || clean === "..") throw new Error(`CM_TEST_RUN_ID is not usable: "${id}"`);
@@ -33,6 +34,9 @@ if (process.env.CM_PAGE_PASS !== undefined && !["main", "dev"].includes(process.
   throw new Error(`CM_PAGE_PASS must be "main" or "dev", not "${process.env.CM_PAGE_PASS}"`);
 }
 const pass = process.env.CM_PAGE_PASS === "dev" || visual ? "dev" : "main";
+// CM_COVERAGE=1 (npm run test:coverage:browser): the main pass on a coverage build (.next-pagecov); see docs/testing/README.md.
+const coverage = process.env.CM_COVERAGE === "1";
+if (coverage && pass !== "main") throw new Error("CM_COVERAGE=1 measures the main pass only");
 process.env.CM_PAGE_PASS = pass; // the workers and the global setup read it
 const prod = pass === "main";
 process.env.CM_PAGE_SERVER = prod ? "prod" : "dev";
@@ -82,11 +86,29 @@ const appEnv = {
 
 // The production build renders its pages through the mock API, so the mock starts first (the web servers start one after
 // the other, in the order listed). CM_PAGE_SERVER_SKIP_BUILD=1 reuses the last build.
-const distDir = ".next-pagetest";
+const distDir = coverage ? ".next-pagecov" : ".next-pagetest";
+// Coverage run: where the reports and the V8 dumps of the Next.js processes go (the workers read the first two).
+const coverageOut = resolve(root, "test-results", runId, "coverage-browser");
+const v8Build = resolve(root, "test-results", runId, "v8-server-build");
+const v8Start = resolve(root, "test-results", runId, "v8-server-start");
+const v8Pids = resolve(root, "test-results", runId, "v8-server-pids");
+if (coverage) {
+  process.env.CM_COVERAGE_LAYER = "browser";
+  process.env.CM_COVERAGE_DIR = coverageOut;
+  process.env.CM_COVERAGE_DIST_DIR = distDir;
+  process.env.CM_COVERAGE_V8_DIRS = [v8Build, v8Start].join(",");
+  process.env.CM_COVERAGE_V8_PIDS = v8Pids;
+}
+// absolute paths go into shell commands: single-quoted, so a space or a quote in the checkout's path cannot split them
+const shellQuote = (value: string) => `'${value.replace(/'/g, `'\\''`)}'`;
+const emptyDirsCommand = `node -e "const fs=require('fs');for(const d of process.argv.slice(1)){fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true})}" ${shellQuote(v8Build)} ${shellQuote(v8Start)} ${shellQuote(v8Pids)}`;
+const nextBin = "node node_modules/next/dist/bin/next";
 // The server-side guard log starts empty, so the global setup can tell what the build did (the file may be left from an earlier run of the same id).
 const emptyGuardLogCommand = `node -e "const fs=require('fs'),p=require('path'),f=process.env.CM_NET_GUARD_LOG;fs.mkdirSync(p.dirname(f),{recursive:true});fs.writeFileSync(f,'');fs.rmSync(f+'.claimed',{force:true})"`;
 
-const preloads = ["clock-preload.cjs", "net-guard-preload.cjs"]
+const coverageProdCommand = `${emptyGuardLogCommand} && ${emptyDirsCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : `CM_COVERAGE_BUILD=1 NODE_V8_COVERAGE=${shellQuote(v8Build)} ${nextBin} build --no-lint && `}CM_COVERAGE_PID_DIR=${shellQuote(v8Pids)} NODE_V8_COVERAGE=${shellQuote(v8Start)} ${nextBin} start -H 127.0.0.1 -p 4501`;
+
+const preloads = ["clock-preload.cjs", "net-guard-preload.cjs", ...(coverage ? ["coverage-preload.cjs"] : [])]
   .map((f) => `--require ${resolve(root, "test/browser", f)}`)
   .join(" ");
 
@@ -103,8 +125,12 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   reporter: [["list"], ["json", { outputFile: `test-results/${runId}/playwright.json` }]],
-  globalSetup: "./test/browser/fixtures/global-setup.ts",
-  globalTeardown: "./test/browser/fixtures/global-teardown.ts",
+  globalSetup: coverage
+    ? ["./test/browser/fixtures/coverage-setup.ts", "./test/browser/fixtures/global-setup.ts"]
+    : "./test/browser/fixtures/global-setup.ts",
+  globalTeardown: coverage
+    ? ["./test/browser/fixtures/coverage-teardown.ts", "./test/browser/fixtures/global-teardown.ts"]
+    : "./test/browser/fixtures/global-teardown.ts",
   use: {
     baseURL: NEXT_ORIGIN,
     locale: "de-DE",
@@ -134,7 +160,7 @@ export default defineConfig({
     prod
       ? {
           name: "next-prod",
-          command: `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build --no-lint && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
+          command: coverage ? coverageProdCommand : `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build --no-lint && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
           url: `${NEXT_ORIGIN}/favicon.ico`,
           reuseExistingServer: false,
           timeout: 900_000,

@@ -10,6 +10,10 @@ if (domain.host.split(":")[0] !== "localhost")
 
 const lastCommitCommand = "git rev-parse HEAD";
 
+// Coverage build of the test rig only: server source maps on, and no minification, so that coverage maps back to
+// the repo's files. Without the variable the configuration below is the same as ever.
+const coverageBuild = process.env.CM_COVERAGE_BUILD === "1";
+
 console.log(
   `Initializing next.js with build id ${execSync(lastCommitCommand)
     .toString()
@@ -33,6 +37,7 @@ module.exports = withBundleAnalyzer(
     productionBrowserSourceMaps: true,
     experimental: {
       scrollRestoration: true,
+      ...(coverageBuild ? { serverSourceMaps: true, serverMinification: false } : {}),
     },
 
     async rewrites() {
@@ -76,6 +81,7 @@ module.exports = withBundleAnalyzer(
       //     use: ['@svgr/webpack'],
       //   }
       // );
+      if (coverageBuild && !dev) config.optimization.minimize = false;
       return config;
     },
   })

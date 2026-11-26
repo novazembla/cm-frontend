@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { withPageCoverage } from "../browser/fixtures/coverage";
 import { MapHelper } from "../browser/fixtures/map";
 import { closePages, serverGuardLog } from "../browser/fixtures/network-guard";
 import { NEXT_ORIGIN } from "./env";
@@ -29,6 +30,10 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
+  // Plain page in a normal run; in a coverage run the page's scripts are measured (browser/fixtures/coverage.ts).
+  page: async ({ page }, use) => {
+    await withPageCoverage(page, () => use(page));
+  },
   map: async ({ page }, use) => {
     await use(new MapHelper(page));
   },

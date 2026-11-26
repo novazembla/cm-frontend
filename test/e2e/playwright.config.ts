@@ -31,6 +31,14 @@ process.env.CM_NET_GUARD_LOG = resolve(root, "test-results", runId, "net-guard-s
 
 const verbose = !!process.env.CM_TEST_VERBOSE;
 
+// CM_COVERAGE=1 (npm run test:coverage:e2e): the client code the dev server serves is measured (docs/testing/README.md, "Coverage").
+const coverage = process.env.CM_COVERAGE === "1";
+if (coverage) {
+  process.env.CM_COVERAGE_LAYER = "e2e";
+  // the runner gives the e2e run its own run id (it empties that folder), and the report goes to the coverage run's folder
+  process.env.CM_COVERAGE_DIR = resolve(root, "test-results", sanitize(process.env.CM_COVERAGE_RUN_ID ?? runId), "coverage-e2e");
+}
+
 // Every setting the app reads is set here, so no value from a .env file can take effect.
 const appEnv = {
   NEXT_PUBLIC_API_URL: api,
@@ -65,8 +73,8 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 20_000 },
   reporter: [["list"]],
-  globalSetup: "./global-setup.ts",
-  globalTeardown: "./global-teardown.ts",
+  globalSetup: coverage ? ["../browser/fixtures/coverage-setup.ts", "./global-setup.ts"] : "./global-setup.ts",
+  globalTeardown: coverage ? ["../browser/fixtures/coverage-teardown.ts", "./global-teardown.ts"] : "./global-teardown.ts",
   use: {
     baseURL: NEXT_ORIGIN,
     locale: "de-DE",

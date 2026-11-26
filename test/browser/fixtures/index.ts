@@ -4,6 +4,7 @@ import { closePages, installGuard, serverGuardLog, type Guard } from "./network-
 import { MockApi, TEST_ID_HEADER } from "./mock-api";
 import { MOCK_ORIGIN } from "./ports";
 import { MapHelper } from "./map";
+import { withPageCoverage } from "./coverage";
 
 export { expect };
 export type { MockRow, OverrideSpec } from "./mock-api";
@@ -138,6 +139,11 @@ export const test = base.extend<Options & Fixtures>({
     },
     { auto: true },
   ],
+
+  // Plain page in a normal run; in a coverage run the page's scripts are measured (fixtures/coverage.ts).
+  page: async ({ page }, use) => {
+    await withPageCoverage(page, () => use(page));
+  },
 
   map: async ({ page }, use) => {
     await use(new MapHelper(page));

@@ -37,6 +37,7 @@ Ports that `cm-monorepo` uses are never used here.
 | `npm run test:all` | both runners with `[BUG]` tests, then `check-bugs`: one summary line per runner and the totals. Ends `RESULT: OK` when no normal test fails and every `[BUG]` test fails by assertion as its entry says. `-- --skip-browser` leaves the page tests out. Reports go to `test-results/<run id>/` (`CM_TEST_RUN_ID`, default `all`) |
 | `npm run test:bugs` | only `[BUG]` tests of both runners, then `check-bugs`; `-- --wp WPn` or `-- --scope <name>` narrow the run and the check; `-- --module <name>` and `-- --only FE-1` narrow only the check; `-- --skip-browser` as above |
 | `npm run test:coverage` | the jsdom tests with `[BUG]` tests under the v8 coverage provider; run alone. `CM_TEST_RUN_ID=<id>` sets the report folder `test-results/<id>/coverage/` (default `local`). Not part of the gate. See "Coverage" |
+| `npm run test:coverage:browser`, `:e2e`, `:total` | coverage of the page tests, of the e2e tests (client side) and the merged total; run alone, outside the gate. See "Coverage" |
 | `npm run test:visual` | screenshot tests (`CM_VISUAL=1`); outside the gate |
 | `npm run test:e2e`, `npm run test:e2e:url` | end-to-end tests of the happy paths, German and English (`test/e2e/`, one desktop project, one worker, `next dev` on 4502 with its own build folder `.next-e2e`). `test:e2e` (source) starts the monorepo's `e2e:serve-api` (a throwaway Postgres in Docker, the dev seed, the API on 4599) from the checkout named by `--monorepo`, `CM_MONOREPO_DIR` or `../cm-monorepo`, whose HEAD must be the commit of `staging`; the specs that write data or need a freshly seeded API (`*.source.spec.ts`: the suggestion form, the events of "today", the preview login, which writes a session) run only here, so `test:e2e:url` needs no fresh seed. `test:e2e:url` uses an API that already runs: `E2E_API_URL` must be `http://127.0.0.1:<port>` (no default, no `localhost`). Both need Docker or the API, and the `cm-map` container; both stop with a plain message when port 4502 is busy or another dev server holds `.next-e2e`. Extra Playwright arguments go after `--`; reports go to `test-results/<run id>/` (`--run-id`, default `e2e`) and `check-bugs` reads them |
 | `npm run typecheck` | `tsc --noEmit` over the app and the test files |
@@ -71,7 +72,7 @@ A `[BUG]` page test carries a band tag (`@desktop`, ...) like every page test; a
 | `test/browser/world/` | the gate of the recorded world: a sample of seed pages renders with its heading and a ready map |
 | `test/browser/clock-preload.cjs`, `net-guard-preload.cjs` | preloads of the Next.js process (`next dev`, and `next build` and `next start` of the main pass): the pinned clock and the server-side network guard |
 | `test/browser/__screenshots__/` | baselines of the visual tests |
-| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
+| `scripts/test/` | `run-suite.mjs` (`test:all`, `test:bugs`), `coverage-report.mjs`, `run-coverage.mjs`, `run-e2e.mjs`, `check-bugs.mjs`, `security-view.mjs`, `known-bugs-files.mjs`, `bug-scopes.mjs` (modules, round scopes, ID blocks) |
 
 New tests go into a folder per module name (`test/<module>/`, module names in bug policy §3.5), named `*.test.ts` or `*.test.tsx`.
 
@@ -130,9 +131,28 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 
 ## Coverage
 
-`CM_TEST_RUN_ID=<id> npm run test:coverage` measures the jsdom tests only (page tests and e2e are not measured). The include set and the excluded paths, each with its reason, are in `docs/testing/coverage-exclusions.md`. The run writes `coverage-summary.json`, `coverage-final.json`, `lcov.info` and an HTML report to `test-results/<id>/coverage/`, and prints a short summary. Without `--coverage` the config does nothing, so `npm test` and the gate are unchanged.
+Coverage is collected per layer and merged into a total. None of it is part of the gate; each command runs alone (ports and `.next-pagecov` are shared with the page tests). The include set and the excluded paths, each with its reason, are in `docs/testing/coverage-exclusions.md`; one module, `test/support/coverage-include.mjs`, holds them for all layers, so every report counts the same files.
 
-`node scripts/test/coverage-report.mjs <id> [--area <globs>] [--lowest <n>]` prints a markdown table per file (lines, branches, functions) and the total of the include set; `--lowest 15` lists the 15 files with the lowest line coverage. Its self-check is `test/scripts/coverage-report.test.ts`.
+| Layer | Command | Measures | Report folder in `test-results/<id>/` |
+|---|---|---|---|
+| jsdom | `CM_TEST_RUN_ID=<id> npm run test:coverage` | the jsdom tests, Vitest's v8 provider (the figure the target is measured on) | `coverage/` |
+| browser | `CM_TEST_RUN_ID=<id> npm run test:coverage:browser` | the page tests of the main pass, all of them including `[BUG]` tests, on a coverage build: client code through Playwright's JS coverage, server code (`getStaticProps`, API routes, server rendering) through V8 dumps of `next build` and `next start` | `coverage-browser/` |
+| e2e | `CM_TEST_RUN_ID=<id> npm run test:coverage:e2e [-- --monorepo <dir>]` | the end-to-end tests (source mode; `--monorepo` is forwarded to `test:e2e`, same rules), client code only | `coverage-e2e/` |
+| total | `CM_TEST_RUN_ID=<id> npm run test:coverage:total` | the jsdom tests once more under the Monocart provider, merged with the raw data of the browser and e2e runs of the same id; stops when one of those raw folders is missing (`--without e2e` leaves one out) | `coverage-total/` |
+
+Every folder holds `coverage-summary.json`, `coverage-final.json`, `lcov.info` and `index.html`; the browser and e2e folders also a `raw/` folder for the merge. `coverage-jsdom-raw/` (the jsdom run under the Monocart provider) holds only `raw/` and a `coverage-summary.json`; Vitest's own temporary files of that run are in `coverage-jsdom-vitest/`. `[BUG]` tests count. Without `CM_COVERAGE` set, nothing in the config, the fixtures or the build changes.
+
+`node scripts/test/coverage-report.mjs <id> [--layer jsdom|browser|e2e|total] [--area <globs>] [--lowest <n>]` prints a markdown table per file (lines, branches, functions) and the total of the include set. Its self-check is `test/scripts/coverage-report.test.ts`.
+
+How it works (read before changing it):
+- **Tool:** `monocart-coverage-reports` (V8 data of the browser and of Node, sourcemaps, one shared cache across processes, Istanbul-style reports) and `vitest-monocart-coverage` (the same tool as a Vitest provider). Their options are built in `test/support/coverage-mcr.mjs`; the root `mcr.config.mjs` hands them to the provider.
+- **Coverage build:** `CM_COVERAGE=1` selects the main pass on a build of its own, `.next-pagecov`, made with `CM_COVERAGE_BUILD=1`. That variable makes `next.config.js` write server source maps and leave server and client code unminified; it has no other effect.
+- **Client side:** the `page` fixture (`test/browser/fixtures/coverage.ts`) starts Playwright's JS coverage before the test and hands the scripts to Monocart after it; the sourcemaps are read from the build folder.
+- **Server side:** `test/browser/coverage-preload.cjs` is loaded into the Next.js processes of a coverage run. It lets them write their V8 coverage when `next build` stops its workers or when Playwright stops the server; the global teardown also asks the server for it (SIGUSR2) before the report is made.
+- **e2e:** the dev server evaluates modules one by one; their inline sourcemaps name the repo's files, so the client side maps back. The dev server's own code cannot be mapped (Next.js keeps its dev source map setting), so server code is not measured there.
+- **Merge:** Vitest's v8 provider and Monocart count statements and branches differently (different maps), so they are not merged; the total uses Monocart's raw data for all layers. It joins the source maps of different builds (jsdom, the production build, the dev server), and where two builds map one function to different places the total counts it twice. So all four metrics of the total are not comparable with any single layer, and the total's lines are its headline figure. `run-coverage.mjs` warns for each file that has more lines in the total than in its largest layer. The target of the programme is measured on `test:coverage`.
+
+Limits: the total merges whatever raw data of that run id is present and does not check that it comes from the same code (rerun all layers after a code change); tabs other than the test's own page (`context.newPage()`) are not measured; the dev pass of the page tests is not measured; server code under `next dev` (dev pass, e2e) is not measured; the build step of a coverage run is not reused between runs unless `CM_PAGE_SERVER_SKIP_BUILD=1` is set (the V8 dumps of the build are then missing).
 
 ## Limits
 

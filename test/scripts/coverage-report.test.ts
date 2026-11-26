@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import {
   globToRegExp,
+  layerFolder,
   parseAreaGlobs,
   renderCoverage,
 } from "../../scripts/test/coverage-report.mjs";
@@ -115,6 +116,47 @@ describe("coverage-report", () => {
     expect(missing.stderr).toContain("test:coverage");
     expect(
       spawnSync(process.execPath, [script, ".."], { encoding: "utf8" }).status
+    ).toBe(2);
+  });
+
+  it("takes file keys relative to the repo (the Monocart layers) as well as absolute ones", () => {
+    const { rows } = renderCoverage(
+      {
+        total: entry([20, 10], [0, 0], [2, 1]),
+        "utils/seo.ts": entry([10, 5], [0, 0], [1, 1]),
+        [abs("utils/sub/slugify.ts")]: entry([10, 5], [0, 0], [1, 0]),
+      },
+      { root: REPO_ROOT }
+    );
+    expect(rows.map((r: { file: string }) => r.file)).toEqual([
+      "utils/seo.ts",
+      "utils/sub/slugify.ts",
+    ]);
+  });
+
+  it("each layer has its own report folder: coverage for jsdom, coverage-<layer> for the others", () => {
+    expect(layerFolder("jsdom")).toBe("coverage");
+    expect(["browser", "e2e", "total"].map(layerFolder)).toEqual([
+      "coverage-browser",
+      "coverage-e2e",
+      "coverage-total",
+    ]);
+  });
+
+  it("--layer reads that layer's summary: a missing one exits 1 and names the command that makes it, an unknown layer exits 2", () => {
+    const script = repoPath("scripts/test/coverage-report.mjs");
+    const missing = spawnSync(
+      process.execPath,
+      [script, "no-such-run-id", "--layer", "total"],
+      { encoding: "utf8" }
+    );
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain("coverage-total");
+    expect(missing.stderr).toContain("test:coverage:total");
+    expect(
+      spawnSync(process.execPath, [script, "x", "--layer", "nope"], {
+        encoding: "utf8",
+      }).status
     ).toBe(2);
   });
 });
