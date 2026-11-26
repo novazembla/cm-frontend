@@ -19,7 +19,7 @@ Count check:
 - `[BUG]`: baseline (1) − `[BUG]` tests turned normal + new `[BUG]` tests = 152: 1 − 0 + 151 = 152. FE-1 is still open. `[BUG]` tests the round wrote and later turned normal or removed (bugs withdrawn or decided as intended, e.g. FE-1202, FE-1205) never reached a committed baseline and are not counted.
 - passed: baseline passed (4) + turned normal + new tests − deleted = 1106: 4 + 0 + 1102 − 0 = 1106 (test runs: the render checks run in both page-test passes). No test was deleted by an owner decision; the baseline's four tests are unchanged.
 
-Commits after the last full run, and what was re-run for them: none: the final verification (`verify:step`, `check-bugs --final`, `security-view --check`, `test:visual`, `test:coverage`) ran on `5f4c404`; the commit that adds this handover changes `planning/` only. The last full gate before the final verification ran on `a345322`; `5f4c404` changed docs and jsdom tests only.
+Commits after the last full run, and what was re-run for them: the final verification (`verify:step`, `check-bugs --final`, `security-view --check`, `test:visual`, `test:coverage`) ran on `5f4c404`; `c8880b7` and the commit that corrects this handover change `planning/` only; the browser, e2e and total coverage ran on `c8880b7`. The last full gate before the final verification ran on `a345322`; `5f4c404` changed docs and jsdom tests only.
 
 ## 2. Security
 ### Closed
@@ -272,7 +272,7 @@ No test that existed before the round was changed or deleted: the baseline's fou
   - D67 ID reuse: `test/browser/shell/backend-errors.spec.ts` uses `S11-n` for backend errors, although row S11 of the plan is the loading bar.
   - No `[BUG]` proof lives only in e2e (D18): FE-807 (found in e2e as FE-1401) has its page test.
 
-To confirm by the owner: the `[BUG]` counts above; that the case-ID exceptions of D67 are acceptable.
+To confirm by the owner: the `[BUG]` counts above; that the case-ID exceptions of D67 are acceptable; D66, which meets the plan's "`test:browser` and `test:visual` each run twice" with three consecutive green gates and one visual compare run (decided by the orchestrator while the owner was away). The final verification was run by the orchestrator itself in the gate worktree, not by a separate agent (runbook §4 step 7).
 
 ## 10. Deploy notes for the owner
 - Nothing to deploy for visitors: no API deploy, no deploy together with the API, no monorepo deploy script change.
@@ -340,7 +340,7 @@ Further points, not in the question file:
 - The staging commit check of the e2e runner uses the local branch and ignores a dirty tree.
 - `run-e2e.mjs` has no signal handler: what a killed runner leaves behind (the API process, its database container) was not checked.
 - The server network guard accepts `localhost` and `::1` as well as `127.0.0.1`.
-- Coverage of the browser layers, e2e and the total last ran on `a345322` (run `test-rig-wpcov2`): browser lines 83.9 %, e2e lines 57.3 %, total lines 93.1 %. Later commits changed tests and docs only. The final verification's coverage run: `test:coverage` (jsdom) on `5f4c404`: lines 71.0 %, branches 66.3 %, functions 65.5 %, statements 69.3 %; lowest files are the map services (`services/MapSpiderfier.ts` 0 %, `MapHighlights.ts`, `MapTour.ts`, `MapViewUnclustered.ts` below 7 % lines), which the browser layer covers.
+- Coverage, all layers, on `c8880b7` (run `test-rig-cov-final`, after the review fixes of the coverage commands): browser lines 84.0 % (branches 66.7 %, functions 81.2 %, statements 81.1 %; 261 passed, 58 `[BUG]` failing); e2e lines 57.3 % (branches 47.4 %, functions 53.3 %, statements 56.8 %; 23 passed); total lines 93.1 % (branches 74.4 %, functions 90.0 %, statements 89.8 %). The final verification's jsdom run: `test:coverage` (jsdom) on `5f4c404`: lines 71.0 %, branches 66.3 %, functions 65.5 %, statements 69.3 %; lowest files are the map services (`services/MapSpiderfier.ts` 0 %, `MapHighlights.ts`, `MapTour.ts`, `MapViewUnclustered.ts` below 7 % lines), which the browser layer covers.
 - The total's branch, function and statement figures join source maps of different builds; its lines are the headline figure. A rerun reported 71 files that warn about double counting.
 - The server-side pinned clock inside `next dev` is proven only by the preload test; the preview-cookie test `test/browser/embed/preview-clock.spec.ts` (T-1, the cookie is signed at the pinned time) passes in the main pass (`next start`); under `next dev` no server-rendered value proves it.
 - The statements about the monorepo (entry point, seed on `staging`, `DESIGN.md` row, admin map URL) come from the round log; the `DESIGN.md` row and the admin map URL were not looked at again.
