@@ -248,7 +248,7 @@ describe("location detail: terms of the location and the settings", () => {
 });
 
 describe("location detail: HTML built from the address, contact and links", () => {
-  it("[BUG] FE-709 markup in the address is shown as text and never becomes an element", async () => {
+  it("markup in the address is shown as text and never becomes an element", async () => {
     const location = clone(complete);
     location.address.street1 = '<img src="x" alt="injected-image" onerror="window.__pwned = 1">';
     location.contactInfo.phone1 = '<b id="injected-bold">0800</b>';
@@ -258,10 +258,42 @@ describe("location detail: HTML built from the address, contact and links", () =
     expect(screen.queryByText(/injected-image/)).not.toBeNull();
   });
 
-  it("[BUG] FE-710 external links give no referrer (rel carries a valid noreferrer)", async () => {
+  it("external links give no referrer (rel carries a valid noreferrer)", async () => {
     await render(complete);
     const web = screen.getByRole("link", { name: "https://complete.example.org" });
     expect(web.getAttribute("rel")?.split(/\s+/)).toContain("noreferrer");
+  });
+});
+
+describe("location detail: link schemes", () => {
+  it.each(["javascript:alert(1)", "data:text/html,<b>x</b>", "not a url"])(
+    "a website value of %j is shown as text, not as a link",
+    async (value) => {
+      const location = clone(complete);
+      location.socialMedia.website = value;
+      await render(location);
+      expect(screen.queryByRole("link", { name: value })).toBeNull();
+      expect(document.querySelector('a[href^="javascript:"], a[href^="data:"]')).toBeNull();
+      expect(screen.getByText(value, { exact: false })).toBeTruthy();
+    }
+  );
+
+  it("a quote in a link value cannot break out of the attribute", async () => {
+    const location = clone(complete);
+    location.socialMedia.website = 'https://x.example/"onmouseover="window.__pwned=1';
+    await render(location);
+    expect(document.querySelector("[onmouseover]")).toBeNull();
+  });
+
+  it("mailto and tel values are links", async () => {
+    const location = clone(complete);
+    location.socialMedia.website = "mailto:info@complete.example.org";
+    location.socialMedia.facebook = "tel:+4930123456";
+    await render(location);
+    expect(screen.getByRole("link", { name: "mailto:info@complete.example.org" }).getAttribute("href")).toBe(
+      "mailto:info@complete.example.org"
+    );
+    expect(screen.getByRole("link", { name: "tel:+4930123456" }).getAttribute("href")).toBe("tel:+4930123456");
   });
 });
 

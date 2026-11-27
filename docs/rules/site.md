@@ -14,6 +14,9 @@ Every visual that shows a credit (a photo, an illustration, a graphic, a scan or
 **Plain text from HTML keeps its word breaks**
 Where the site shows rich text as plain text (cards, teasers), each paragraph end, line break, list item, heading and table cell becomes one space, runs of whitespace become one space, and entities are decoded. The server and the browser produce the same text, so the hydrated page shows what the server rendered. A long text is cut at the limit, after the word the limit falls in, whatever line breaks it holds. Meta descriptions keep their line breaks: a paragraph end is a blank line, a line break a new line.
 
+**A venue's links are links only for safe schemes**
+On the venue page, the website and social-media addresses get a link only for http, https, mailto and tel; any other value is shown as text. The address and the contact details are always shown as text, never inserted as HTML.
+
 **A venue links Bluesky, not Twitter**
 The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTube links. A Twitter link stored for older venues is not shown, and the venue suggestion form asks for a Bluesky link (any URL) instead of a Twitter one.
 

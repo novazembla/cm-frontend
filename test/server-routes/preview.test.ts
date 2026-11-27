@@ -65,7 +65,7 @@ describe("preview route (pages/api/preview)", () => {
     expect(result.redirect).toBe("/ort/some-place");
   });
 
-  it("[BUG] FE-1 with the right secret, a slug that names another site still redirects to a path on this site", () => {
+  it("with the right secret, a slug that names another site still redirects to a path on this site", () => {
     vi.stubEnv("PREVIEW_SECRET", SECRET);
 
     const result = callPreview({
@@ -75,5 +75,29 @@ describe("preview route (pages/api/preview)", () => {
     });
 
     expect(result.redirect).toMatch(/^\/(?![/\\])/);
+  });
+
+  it.each(["//evil.example", "/\\evil.example", "https://evil.example", "", "/\t/evil.example", "evil.example"])(
+    "a slug of %j never leaves the site: redirects to /, or is refused when empty",
+    (slug) => {
+      vi.stubEnv("PREVIEW_SECRET", SECRET);
+
+      const result = callPreview({ secret: SECRET, slug, token: "token" });
+
+      if (slug === "") {
+        expect(result.status).toBe(401);
+        expect(result.redirect).toBeUndefined();
+      } else {
+        expect(result.redirect).toBe("/");
+      }
+    }
+  );
+
+  it("keeps a path with a query string and a hash", () => {
+    vi.stubEnv("PREVIEW_SECRET", SECRET);
+
+    const result = callPreview({ secret: SECRET, slug: "/ort/x?a=1#b", token: "token" });
+
+    expect(result.redirect).toBe("/ort/x?a=1#b");
   });
 });

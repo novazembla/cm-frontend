@@ -46,27 +46,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/locations/location-detail.test.tsx › location detail: terms of the location and the settings [BUG] FE-708 a term that the settings do not know does not take the whole page down`
 - **Also:** FE-713
 
-### FE-709 Address, contact and links of a location are inserted as HTML
-- **Severity:** high
-- **Class:** DATA, PRIVACY
-- **Module:** locations
-- **What the code does:** the address (`co`, `street1`, `houseNumber`, `street2`, `postCode`, `city`), the contact (`phone1`, `phone2`, `email1`, `email2`) and the social-media links are put into one string of HTML each, without escaping, and rendered with `dangerouslySetInnerHTML`. A value such as `<img src=x onerror=…>` becomes an element and runs in the visitor's browser. The same string builds `href` attributes from the links, so a `"` in a link breaks out of the attribute.
-- **What it should do:** show every value as text (escape it, or build the elements), and put links only into `href` as a value.
-- **Where:** `components/modules/location.tsx › ModuleComponentLocation`
-- **Proven by:** `test/locations/location-detail.test.tsx › location detail: HTML built from the address, contact and links [BUG] FE-709 markup in the address is shown as text and never becomes an element`
-- **Security:** SEC-701 – high – whoever can put a value into these fields (an editor in the admin app, or a visitor whose suggestion is approved unchanged) runs script on every visit of that location page: stored cross-site scripting, with the visitor's session and data in reach. Precondition: write access to a location, or a suggestion that an editor accepts. Whether the API strips markup is a question for the monorepo. **Fix:** escape the values (or render elements), and allow only `http` and `https` addresses for the links.
-
-### FE-710 External links of a location carry `rel="no-referral"`
-- **Severity:** low
-- **Class:** PRIVACY
-- **Module:** locations
-- **Pattern:** `rel-no-referral`
-- **What the code does:** the website and social-media links open in a new tab with `rel="no-referral"`, which is not a link type. The browser sends the referrer to the other site.
-- **What it should do:** `rel="noopener noreferrer"` (the same as the footer and the share icons).
-- **Where:** `components/modules/location.tsx › ModuleComponentLocation`
-- **Proven by:** `test/locations/location-detail.test.tsx › location detail: HTML built from the address, contact and links [BUG] FE-710 external links give no referrer (rel carries a valid noreferrer)`
-- **Also:** FE-714
-
 ### FE-711 A hero image without credits still gets a "Photo:" line
 - **Severity:** low
 - **Class:** DATA

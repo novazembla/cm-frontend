@@ -47,3 +47,9 @@ Each decision: What, Alternatives, Why, Who, Undo, Kind (rule | process | round)
 
 ### D12 Bug list at the start signal
 - **What:** re-read at the signal (2026-11-27, after `event-place` b2cc9ae, 6f65096, 64f66c2): 95 open entries, the same set as in the plan; FE-110 and FE-1003 are closed. No step list changes. **Who:** orchestrator. **Kind:** round.
+
+### D13 Baseline in a gate worktree
+- **What:** the rig was held by `event-place` after the start signal. WP1's worker (jsdom only) works in the main tree. The WP0 baseline runs later in a detached gate worktree at the WP0 commit, alone (the lock is free and no worker is running), and its results are copied to `work/bugs-1-baseline/`. The order baseline → WP1 gate → WP1 commit stays. **Who:** orchestrator (advisor consulted). **Kind:** process.
+
+### D14 Monorepo checkout for test:e2e and test:build
+- **What:** a throwaway monorepo worktree at `staging` HEAD (`/tmp/bugs1-mono`, removed after use), not an existing checkout. `staging` already carries `event-place` WP1, which replaces `address` with `fullAddress` in `EventSuggestionInput` (API and website ship together, its D6). The website's event suggestion therefore fails against it until `event-place` finishes its website part. These failures are recorded as `event-place`'s, not this round's. `--allow-commit` (an older commit) needs the owner and is not used. **Who:** orchestrator. **Kind:** process.

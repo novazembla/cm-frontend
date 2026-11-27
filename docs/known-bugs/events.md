@@ -125,7 +125,6 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** `rel="noopener noreferrer nofollow"`.
 - **Where:** `components/modules/event.tsx › ModuleComponentEvent`
 - **Proven by:** `test/locations/event-detail.test.tsx › event detail page [BUG] FE-714 external links give no referrer (rel carries a valid noreferrer)`
-- **Also:** FE-710
 
 ### FE-715 A hero image without credits still gets a "Photo:" line on the event page
 - **Severity:** low

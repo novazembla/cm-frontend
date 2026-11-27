@@ -17,22 +17,13 @@ None.
 
 ## High
 
-### SEC-701 Address, contact and links of a location are inserted as HTML
-- **Bug entry:** FE-709
-- **Attacker can:** whoever can put a value into these fields (an editor in the admin app, or a visitor whose suggestion is approved unchanged) runs script on every visit of that location page: stored cross-site scripting, with the visitor's session and data in reach. Precondition: write access to a location, or a suggestion that an editor accepts. Whether the API strips markup is a question for the monorepo. **Fix:** escape the values (or render elements), and allow only `http` and `https` addresses for the links.
-- **Test:** 1 failing `[BUG] FE-709` test in `test/locations/location-detail.test.tsx` (1)
-- **Fix:** intended behaviour: show every value as text (escape it, or build the elements), and put links only into `href` as a value.
+None.
 
 ---
 
 ## Medium
 
-### SEC-1 The preview route redirects to any URL given as `slug`
-- **Bug entry:** FE-1
-- **Attacker can:** anyone who knows the preview secret can build a link on the website's domain that redirects to a site of their choice (phishing)
-- **Verified:** the redirect is tested. That the secret is effectively public is inferred, not checked: the admin app is built with the same secret as a `VITE_` variable, which ends up in its browser bundle.
-- **Test:** 1 failing `[BUG] FE-1` test in `test/server-routes/preview.test.ts` (1)
-- **Fix:** accept only slugs that start with one `/` and are not followed by `/` or `\`; otherwise redirect to `/`.
+None.
 
 ---
 

@@ -6,3 +6,4 @@ export * from "./locationColors";
 export * from "./seo";
 export * from "./dateHelpers"
 
+export * from "./safeHref";

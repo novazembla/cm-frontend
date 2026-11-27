@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { ApiImage } from "~/components/ui/ApiImage";
 import { CardEvent } from "~/components/ui/CardEvent";
@@ -33,6 +33,7 @@ import {
   getLocationColors,
   getMetaDescriptionContent,
   getSeoAppTitle,
+  getSafeHref,
   getSeoImage,
   isEmptyHtml,
 } from "~/utils";
@@ -214,69 +215,36 @@ export const ModuleComponentLocation = ({
       }
     }, {}) ?? {};
 
-  const address = `
-    ${location?.address?.co ? `${location?.address?.co}<br/>` : ""}
-    ${
-      location?.address?.street1
-        ? `${location?.address?.street1} ${
-            location?.address?.houseNumber ?? ""
-          } <br/>`
-        : ""
-    }
-    ${location?.address?.street2 ? `${location?.address?.street2}<br/>` : ""}
-    ${location?.address?.postCode ?? ""} ${location?.address?.city ?? ""}<br/>
-  `.trim();
+  const addressData = location?.address;
+  const addressLines: string[] = [
+    addressData?.co,
+    addressData?.street1
+      ? `${addressData.street1} ${addressData.houseNumber ?? ""} `
+      : "",
+    addressData?.street2,
+    `${addressData?.postCode ?? ""} ${addressData?.city ?? ""}`,
+  ].filter((line) => !!line);
+  const hasAddress = addressLines.some((line) => line.trim().length > 0);
 
-  const contact = `
-    ${
-      location?.contactInfo?.phone1
-        ? `${location?.contactInfo?.phone1}<br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.phone2
-        ? `${location?.contactInfo?.phone2}<br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.email1
-        ? `<a href="mailto:${location?.contactInfo?.email1}">${location?.contactInfo?.email1}</a><br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.email2
-        ? `<a href="mailto:${location?.contactInfo?.email2}">${location?.contactInfo?.email2}</a><br/>`
-        : ""
-    }
-  `.trim();
+  const contactData = location?.contactInfo;
+  const contactTexts: string[] = [contactData?.phone1, contactData?.phone2].filter(
+    (value) => !!value
+  );
+  const contactMails: string[] = [contactData?.email1, contactData?.email2].filter(
+    (value) => !!value
+  );
+  const hasContact = contactTexts.length > 0 || contactMails.length > 0;
 
-  const links = `
-    ${
-      location?.socialMedia?.website
-        ? `<a href="${location?.socialMedia?.website}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.website}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.facebook
-        ? `<a href="${location?.socialMedia?.facebook}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.facebook}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.instagram
-        ? `<a href="${location?.socialMedia?.instagram}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.instagram}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.bluesky
-        ? `<a href="${location?.socialMedia?.bluesky}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.bluesky}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.youtube
-        ? `<a href="${location?.socialMedia?.youtube}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.youtube}</a><br/>`
-        : ""
-    }   
-  `;
+  const linkValues: string[] = [
+    location?.socialMedia?.website,
+    location?.socialMedia?.facebook,
+    location?.socialMedia?.instagram,
+    location?.socialMedia?.bluesky,
+    location?.socialMedia?.youtube,
+  ].filter((value) => !!value);
+  const hasLinks = linkValues.some(
+    (value) => typeof value === "string" && value.trim().length > 0
+  );
 
   return (
     <MainContent>
@@ -399,9 +367,7 @@ export const ModuleComponentLocation = ({
               </chakra.h1>
             </Box>
 
-            {(!isEmptyHtml(address) ||
-              !isEmptyHtml(contact) ||
-              !isEmptyHtml(links)) && (
+            {(hasAddress || hasContact || hasLinks) && (
               <Box
                 px={{
                   base: "20px",
@@ -410,14 +376,56 @@ export const ModuleComponentLocation = ({
                 }}
                 pb="1em"
               >
-                {!isEmptyHtml(address) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: address }} />
+                {hasAddress && (
+                  <Box pb="1em">
+                    {addressLines.map((line, i) => (
+                      <Fragment key={`address-${i}`}>
+                        {line}
+                        <br />
+                      </Fragment>
+                    ))}
+                  </Box>
                 )}
-                {!isEmptyHtml(contact) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: contact }} />
+                {hasContact && (
+                  <Box pb="1em">
+                    {contactTexts.map((value, i) => (
+                      <Fragment key={`phone-${i}`}>
+                        {value}
+                        <br />
+                      </Fragment>
+                    ))}
+                    {contactMails.map((value, i) => (
+                      <Fragment key={`mail-${i}`}>
+                        <a href={`mailto:${value}`}>{value}</a>
+                        <br />
+                      </Fragment>
+                    ))}
+                  </Box>
                 )}
-                {!isEmptyHtml(links) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: links }} />
+                {hasLinks && (
+                  <Box pb="1em">
+                    {linkValues.map((value, i) => {
+                      const href = getSafeHref(value);
+
+                      return (
+                        <Fragment key={`link-${i}`}>
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="with-ellipsis"
+                            >
+                              {value}
+                            </a>
+                          ) : (
+                            value
+                          )}
+                          <br />
+                        </Fragment>
+                      );
+                    })}
+                  </Box>
                 )}
               </Box>
             )}
