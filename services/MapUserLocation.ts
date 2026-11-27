@@ -1,4 +1,4 @@
-import maplibregl from "maplibre-gl";
+import { Marker } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
 
 export class MapUserLocation {
@@ -10,7 +10,7 @@ export class MapUserLocation {
 
   hash: string;
 
-  marker: maplibregl.Marker | null = null;
+  marker: Marker | null = null;
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
@@ -45,7 +45,7 @@ export class MapUserLocation {
 
       el.appendChild(dot);
 
-      self.marker = new maplibregl.Marker(el)
+      self.marker = new Marker({ element: el })
         .setLngLat([self.lng, self.lat])
         .addTo(self.cultureMap?.map);
     }

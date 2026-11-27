@@ -250,6 +250,9 @@
     "slideToLeft": "Hauptinhalt ausblenden",
     "slideToRight": "Hauptinhalt einblenden"
   },
+  "map": {
+    "unavailable": "Die Karte kann in diesem Browser nicht angezeigt werden."
+  },
   "menu": {
     "button": {
       "backToTop": "Nach oben",

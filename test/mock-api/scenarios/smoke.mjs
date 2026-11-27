@@ -63,8 +63,8 @@ const point = (id, lng, lat, title) => ({
   geometry: { type: "Point", coordinates: [lng, lat] },
   properties: {
     id: `loc-${id}`,
-    title: JSON.stringify({ de: title, en: title }),
-    slug: JSON.stringify({ de: `smoke-${id}`, en: `smoke-${id}` }),
+    title: { de: title, en: title },
+    slug: { de: `smoke-${id}`, en: `smoke-${id}` },
     color: "#2a6f97",
     primaryTermId: 0,
   },

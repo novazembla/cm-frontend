@@ -5,7 +5,7 @@ import { createTestRouter } from "../support/renderApp";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    default: { Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain },
+    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => {},
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));

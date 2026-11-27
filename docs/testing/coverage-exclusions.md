@@ -14,7 +14,6 @@ Commands: `CM_TEST_RUN_ID=<id> npm run test:coverage` (jsdom) and `test:coverage
 - `**/*.d.ts` – declarations only, no statements.
 
 ### Dead code (no importer in the app or the tests)
-- `components/app/MapCustomSpiderify.ts` – a copy of the spiderfier class; the app uses the `maplibregl-spiderfier` package through `services/MapSpiderfier.ts`.
 - `components/forms/FieldHiddenShow.tsx` – no importer.
 - `hooks/useLocalStorage.tsx` – no importer.
 

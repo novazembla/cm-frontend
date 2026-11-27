@@ -22,6 +22,14 @@ A date shown as text follows the page language: German pages use the German form
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 
+## Browsers
+
+**The browser floor is WebGL2 and ES2022**
+The site supports browsers with WebGL2 and ES2022, roughly browsers from 2022 and 2023 on. The map needs WebGL2.
+
+**Without WebGL2 the page works without the map**
+In a browser without WebGL2 the map is not drawn and a short notice (German and English) stands in the map area. The page does not break: header, lists, detail pages and the embed keep working.
+
 ## Design
 
 **A library or component change keeps the look**

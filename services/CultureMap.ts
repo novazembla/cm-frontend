@@ -1,4 +1,4 @@
-import maplibregl from "maplibre-gl";
+import { AttributionControl, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { NextRouter } from "next/router";
 import type { AppConfig } from "~/types";
@@ -11,6 +11,11 @@ import { MapClusterDetail } from "./MapClusterDetail";
 import { MapUserLocation } from "./MapUserLocation";
 import { MapHighlights, MapHighlightType } from "./MapHighlights";
 import { MapTour, MapTourType } from "./MapTour";
+
+// The worker is a file of the package; the bundler turns this URL into a served asset.
+setWorkerUrl(
+  new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString()
+);
 
 export class CultureMap {
   POPUP_OFFSET_MOUSE = [0, -25] as [number, number];
@@ -26,7 +31,7 @@ export class CultureMap {
   userLocation: MapUserLocation;
 
   router: NextRouter;
-  map: maplibregl.Map | null;
+  map: MapLibreMap | null;
   mapContainerRef: HTMLDivElement | null;
   tHelper: AppTranslationHelper;
   config: AppConfig;
@@ -90,7 +95,7 @@ export class CultureMap {
 
     const testHooks = testHooksEnabled();
 
-    self.map = new maplibregl.Map({
+    self.map = new MapLibreMap({
       container: ref,
       style: self.config.mapStyleJsonUrl,
       center: [self.config.lng, self.config.lat],
@@ -103,7 +108,7 @@ export class CultureMap {
     });
     if (testHooks) installMapProbe(self.map);
     self.map.addControl(
-      new maplibregl.AttributionControl({
+      new AttributionControl({
         customAttribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="nofollow noreferrer">OpenStreetMap contributors</a>',
       }),
@@ -819,7 +824,7 @@ export class CultureMap {
     }
   }
 
-  toggleLayersVisibility = (layers: string[], visibility: string) => {
+  toggleLayersVisibility = (layers: string[], visibility: "visible" | "none") => {
     const self = this;
     if (!self.map) return;
 
@@ -851,7 +856,7 @@ function testHooksEnabled() {
  * Test-only hook, enabled by NEXT_PUBLIC_TEST_HOOKS: a frozen `window.cmMapProbe` that reports the
  * map's state and sets its camera. Every call replaces the property, so it always follows the map that was created last.
  */
-function installMapProbe(map: maplibregl.Map) {
+function installMapProbe(map: MapLibreMap) {
   if (typeof window === "undefined") return;
 
   let idle = false;

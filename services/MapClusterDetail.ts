@@ -1,4 +1,3 @@
-import maplibregl from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
 import { MapSpiderfier } from "./MapSpiderfier";

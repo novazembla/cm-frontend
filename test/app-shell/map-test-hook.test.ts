@@ -32,7 +32,7 @@ vi.mock("maplibre-gl", () => {
     }
   }
   class Plain {}
-  return { default: { Map: FakeMap, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain } };
+  return { Map: FakeMap, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => {} };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("~/services/MapSpiderfier", () => ({ MapSpiderfier: class {} }));

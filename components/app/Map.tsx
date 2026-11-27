@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { primaryInput } from "detect-it";
+import { GPUInitializationError } from "maplibre-gl";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -44,18 +45,29 @@ export const Map = ({ layout }: { layout: string }) => {
   const buttonDiameter = isMobile ? 38 : 55;
   const buttonSpacing = isMobile ? "10px" : "14px";
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     if (cultureMapRef.current || !mapContainer.current || !cultureMap) return;
 
-    cultureMap.init(
-      mapContainer.current,
-      (state: boolean) => {
-        if (mounted) setMapLoaded(state);
-      },
-      layout === "light"
-    );
+    // A browser without WebGL2 makes the map constructor throw. The page
+    // works without the map, so that failure stops here and a notice stands in
+    // the map area. Any other error is a real fault and goes on.
+    try {
+      cultureMap.init(
+        mapContainer.current,
+        (state: boolean) => {
+          if (mounted) setMapLoaded(state);
+        },
+        layout === "light"
+      );
+    } catch (error) {
+      if (!(error instanceof GPUInitializationError)) throw error;
+      console.error(error);
+      setMapUnavailable(true);
+      return;
+    }
 
     cultureMapRef.current = cultureMap;
     return () => {
@@ -423,6 +435,24 @@ export const Map = ({ layout }: { layout: string }) => {
           tabIndex={-1}
         />
       </Box>
+      {mapUnavailable && (
+        <Box
+          role="status"
+          position="fixed"
+          zIndex="1"
+          left="50%"
+          bottom="20px"
+          transform="translateX(-50%)"
+          maxW="calc(100vw - 20px)"
+          px="4"
+          py="2"
+          textAlign="center"
+          layerStyle="blurredWhite"
+          pointerEvents="none"
+        >
+          {t("map.unavailable", "The map can't be shown in this browser.")}
+        </Box>
+      )}
     </>
   );
 };

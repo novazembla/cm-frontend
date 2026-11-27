@@ -250,6 +250,9 @@
     "slideToLeft": "Hide content",
     "slideToRight": "Show content"
   },
+  "map": {
+    "unavailable": "The map can't be shown in this browser."
+  },
   "menu": {
     "button": {
       "backToTop": "Back to top",

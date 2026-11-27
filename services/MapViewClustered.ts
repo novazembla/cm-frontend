@@ -1,10 +1,10 @@
-import maplibregl from "maplibre-gl";
+import { type GeoJSONSource, LngLatBounds } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
 
 export class MapViewClustered {
   cultureMap: CultureMap;
-  bounds: maplibregl.LngLatBounds;
+  bounds: LngLatBounds;
   events: Record<string, any> = {};
   isVisible: boolean = false;
   isDataSet: boolean = false;
@@ -13,7 +13,7 @@ export class MapViewClustered {
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
-    this.bounds = new maplibregl.LngLatBounds(
+    this.bounds = new LngLatBounds(
       [this.cultureMap.config.lng, this.cultureMap.config.lat],
       [this.cultureMap.config.lng, this.cultureMap.config.lat]
     );
@@ -41,7 +41,7 @@ export class MapViewClustered {
         )?.setData(data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {});
       }
 
-      let bounds: maplibregl.LngLatBounds | undefined;
+      let bounds: LngLatBounds | undefined;
 
       if ((data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})?.features?.length) {
         for (
@@ -57,7 +57,7 @@ export class MapViewClustered {
 
           if (self.cultureMap.inBounds(coordinates)) {
             if (!bounds) {
-              bounds = new maplibregl.LngLatBounds(coordinates, coordinates);
+              bounds = new LngLatBounds(coordinates, coordinates);
             } else {
               bounds.extend(coordinates);
             }
@@ -78,7 +78,7 @@ export class MapViewClustered {
       if (bounds) {
         self.bounds = bounds;
       } else {
-        self.bounds = new maplibregl.LngLatBounds(
+        self.bounds = new LngLatBounds(
           [self.cultureMap.config.lng, self.cultureMap.config.lat],
           [self.cultureMap.config.lng, self.cultureMap.config.lat]
         );
@@ -142,7 +142,7 @@ export class MapViewClustered {
         source: "clustered-locations",
         filter: ["has", "point_count"],
         layout: {
-          "text-field": "{point_count_abbreviated}",
+          "text-field": ["get", "point_count_abbreviated"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           visibility: "none",
@@ -198,75 +198,73 @@ export class MapViewClustered {
         if (!features?.length) return;
         var clusterId = features[0].properties.cluster_id;
         if (!clusterId) return;
-        const clusterSource = (self.cultureMap.map as any).getSource(
+        const clusterSource = self.cultureMap.map.getSource<GeoJSONSource>(
           "clustered-locations"
         );
 
         if (!clusterSource) return;
 
-        clusterSource.getClusterChildren(
-          clusterId,
-          (err: any, children: any) => {
-            if (err) return;
-            clusterSource.getClusterExpansionZoom(
-              clusterId,
-              (err: any, zoom: any) => {
-                if (err || !self.cultureMap?.map) return;
+        (async () => {
+          let children;
+          let zoom: number;
+          try {
+            children = await clusterSource.getClusterChildren(clusterId);
+            zoom = await clusterSource.getClusterExpansionZoom(clusterId);
+          } catch {
+            return;
+          }
+          if (!self.cultureMap?.map) return;
 
-                if (
-                  (children?.length > 1 && children[0].properties?.cluster) ||
-                  Math.floor(zoom) < self.cultureMap.config.maxZoom - 2
-                ) {
-                  self.cultureMap.map.easeTo(
-                    {
-                      center: (features[0].geometry as any).coordinates,
-                      offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                      zoom: Math.min(zoom, self.cultureMap.config.maxZoom - 2),
-                    },
-                    {
-                      cmAnimation: true,
-                    }
-                  );
-                  self.cultureMap.clusterDetail.hide();
-                } else {
-                  self.cultureMap.map.easeTo(
-                    {
-                      center: (features[0].geometry as any).coordinates,
-                      offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                      zoom: Math.max(
-                        17.5,
-                        Math.min(
-                          self.cultureMap.map.getZoom(),
-                          self.cultureMap.config.maxZoom - 1.1
-                        )
-                      ),
-                    },
-                    {
-                      cmAnimation: true,
-                    }
-                  );
-                  self.cultureMap.overlayZoomLevel =
-                    self.cultureMap.map.getZoom();
-                  clusterSource.getClusterLeaves(
-                    clusterId,
-                    100,
-                    0,
-                    (err: any, leafFeatures: any) => {
-                      if (err || !leafFeatures?.length) return;
-                      const coordinates = (
-                        features[0].geometry as any
-                      ).coordinates.slice();
-                      self.cultureMap.clusterDetail.show(
-                        coordinates,
-                        leafFeatures
-                      );
-                    }
-                  );
-                }
+          if (
+            (children?.length > 1 && children[0].properties?.cluster) ||
+            Math.floor(zoom) < self.cultureMap.config.maxZoom - 2
+          ) {
+            self.cultureMap.map.easeTo(
+              {
+                center: (features[0].geometry as any).coordinates,
+                offset: self.cultureMap.getCenterOffset() ?? [0, 0],
+                zoom: Math.min(zoom, self.cultureMap.config.maxZoom - 2),
+              },
+              {
+                cmAnimation: true,
               }
             );
+            self.cultureMap.clusterDetail.hide();
+          } else {
+            self.cultureMap.map.easeTo(
+              {
+                center: (features[0].geometry as any).coordinates,
+                offset: self.cultureMap.getCenterOffset() ?? [0, 0],
+                zoom: Math.max(
+                  17.5,
+                  Math.min(
+                    self.cultureMap.map.getZoom(),
+                    self.cultureMap.config.maxZoom - 1.1
+                  )
+                ),
+              },
+              {
+                cmAnimation: true,
+              }
+            );
+            self.cultureMap.overlayZoomLevel = self.cultureMap.map.getZoom();
+            let leafFeatures;
+            try {
+              leafFeatures = await clusterSource.getClusterLeaves(
+                clusterId,
+                100,
+                0
+              );
+            } catch {
+              return;
+            }
+            if (!leafFeatures?.length) return;
+            const coordinates = (
+              features[0].geometry as any
+            ).coordinates.slice();
+            self.cultureMap.clusterDetail.show(coordinates, leafFeatures);
           }
-        );
+        })();
       };
       self.cultureMap.map.on(
         "click",
@@ -305,12 +303,12 @@ export class MapViewClustered {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const titles = feature?.properties?.title;
 
           const slug = `/${
             self.cultureMap.tHelper.i18n?.language === "en" ? "location" : "ort"
           }/${self.cultureMap.tHelper.getMultilangValue(
-            JSON.parse(feature?.properties?.slug)
+            feature?.properties?.slug
           )}`;
 
           self.cultureMap.popup.show(
@@ -381,7 +379,7 @@ export class MapViewClustered {
                   ? "location"
                   : "ort"
               }/${self.cultureMap.tHelper.getMultilangValue(
-                JSON.parse(e?.features?.[0]?.properties?.slug)
+                e?.features?.[0]?.properties?.slug
               )}`;
 
               self.cultureMap.onMapPointNavigate(slug);

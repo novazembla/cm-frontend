@@ -71,14 +71,14 @@ export class MapHighlights {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const titles = feature?.properties?.title;
 
           const slug = `/${
             self.cultureMap.tHelper.i18n?.language === "en"
               ? "location"
               : "ort"
           }/${self.cultureMap.tHelper.getMultilangValue(
-            JSON.parse(feature?.properties?.slug)
+            feature?.properties?.slug
           )}`;
 
           self.cultureMap.popup.show(
@@ -150,7 +150,7 @@ export class MapHighlights {
                   ? "location"
                   : "ort"
               }/${self.cultureMap.tHelper.getMultilangValue(
-                JSON.parse(e?.features?.[0]?.properties?.slug)
+                e?.features?.[0]?.properties?.slug
               )}`;
 
               self.cultureMap.onMapPointNavigate(slug);

@@ -68,7 +68,7 @@ vi.mock("maplibre-gl", () => {
       return this;
     }
   }
-  return { default: { Popup, Marker, LngLatBounds } };
+  return { Popup, Marker, LngLatBounds, setWorkerUrl: () => {} };
 });
 
 vi.mock("~/services/MapSpiderfier", () => ({

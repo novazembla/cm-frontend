@@ -21,6 +21,10 @@ The public website of CultureMap, a culture map of Berlin: a map of locations, e
 
 Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, next-i18next, react-hook-form with yup, axios for uploads. Dev server and builds run on Turbopack. The versions are in `package.json`.
 
+## The map
+
+`services/CultureMap.ts` imports the maplibre-gl library by name (the package is ESM only and has no default export) and, at module load, points the library to its worker file with `setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url))`; the bundler serves the worker, no copy lives in `public/`. The module loads on the server too (the singleton builds its popup during render), which works because the library only touches the browser when the map is created. The map is created in `components/app/Map.tsx` when the page mounts; if the constructor throws (no WebGL2), the notice stands in the map area and the page goes on. Feature properties `title` and `slug` reach the handlers as objects, and the cluster methods of the `GeoJSONSource` return Promises.
+
 ## Routes and languages
 
 - German is the default locale and has no prefix; English pages live under `/en/…` (Next.js i18n routing, `next-i18next.config.js`).

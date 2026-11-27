@@ -1,5 +1,5 @@
 import { primaryInput } from "detect-it";
-import maplibregl from "maplibre-gl";
+import { LngLatBounds } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
 
 export type MapTourType = {
@@ -15,7 +15,7 @@ export type MapTourType = {
 export class MapTour {
   cultureMap: CultureMap;
 
-  bounds: maplibregl.LngLatBounds;
+  bounds: LngLatBounds;
   events: Record<string, any> = {};
   isVisible: boolean = false;
   isDataSet: boolean = false;
@@ -32,7 +32,7 @@ export class MapTour {
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
-    this.bounds = new maplibregl.LngLatBounds(
+    this.bounds = new LngLatBounds(
       [this.cultureMap.config.lng, this.cultureMap.config.lat],
       [this.cultureMap.config.lng, this.cultureMap.config.lat]
     );
@@ -71,7 +71,7 @@ export class MapTour {
         (self.cultureMap?.map?.getSource("tourStops") as any)?.setData(stops);
       }
 
-      self.bounds = new maplibregl.LngLatBounds(
+      self.bounds = new LngLatBounds(
         [self.cultureMap.config.lng, self.cultureMap.config.lat],
         [self.cultureMap.config.lng, self.cultureMap.config.lat]
       );
@@ -154,7 +154,7 @@ export class MapTour {
         source: "tourStops",
         filter: ["has", "number"],
         layout: {
-          "text-field": "{number}",
+          "text-field": ["get", "number"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           "text-ignore-placement": true,
@@ -199,7 +199,7 @@ export class MapTour {
           ["==", ["get", "highlightNumber"], true],
         ],
         layout: {
-          "text-field": "{number}",
+          "text-field": ["get", "number"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           "text-ignore-placement": true,
@@ -227,7 +227,7 @@ export class MapTour {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const titles = feature?.properties?.title;
 
           self.cultureMap.popup.show(
             coordinates,

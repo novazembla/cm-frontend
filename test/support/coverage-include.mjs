@@ -20,7 +20,6 @@ export const exclude = [
   // type declarations only
   "**/*.d.ts",
   // dead code: no importer anywhere
-  "components/app/MapCustomSpiderify.ts",
   "components/forms/FieldHiddenShow.tsx",
   "hooks/useLocalStorage.tsx",
 ];

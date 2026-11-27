@@ -1,10 +1,10 @@
-import maplibregl from "maplibre-gl";
+import { LngLatBounds } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
 
 export class MapViewUnclustered {
   cultureMap: CultureMap;
-  bounds: maplibregl.LngLatBounds;
+  bounds: LngLatBounds;
   events: Record<string, any> = {};
   isVisible: boolean = false;
   isDataSet: boolean = false;
@@ -13,7 +13,7 @@ export class MapViewUnclustered {
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
-    this.bounds = new maplibregl.LngLatBounds(
+    this.bounds = new LngLatBounds(
       [this.cultureMap.config.lng, this.cultureMap.config.lat],
       [this.cultureMap.config.lng, this.cultureMap.config.lat]
     );
@@ -39,7 +39,7 @@ export class MapViewUnclustered {
         )?.setData(data ?? self.cultureMap.geoJsonAllData ?? {});
       }
 
-      let bounds: maplibregl.LngLatBounds | undefined;
+      let bounds: LngLatBounds | undefined;
 
       if ((data ?? self.cultureMap.geoJsonAllData ?? {})?.features?.length) {
         for (
@@ -56,7 +56,7 @@ export class MapViewUnclustered {
 
           if (self.cultureMap.inBounds(coordinates)) {
             if (!bounds) {
-              bounds = new maplibregl.LngLatBounds(coordinates, coordinates);
+              bounds = new LngLatBounds(coordinates, coordinates);
             } else {
               bounds.extend(coordinates);
             }
@@ -78,7 +78,7 @@ export class MapViewUnclustered {
       if (bounds) {
         self.bounds = bounds;
       } else {
-        self.bounds = new maplibregl.LngLatBounds(
+        self.bounds = new LngLatBounds(
           [self.cultureMap.config.lng, self.cultureMap.config.lat],
           [self.cultureMap.config.lng, self.cultureMap.config.lat]
         );
@@ -122,12 +122,12 @@ export class MapViewUnclustered {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const titles = feature?.properties?.title;
 
           const slug = `/${
             self.cultureMap.tHelper.i18n?.language === "en" ? "location" : "ort"
           }/${self.cultureMap.tHelper.getMultilangValue(
-            JSON.parse(feature?.properties?.slug)
+            feature?.properties?.slug
           )}`;
 
           self.cultureMap.popup.show(
@@ -211,7 +211,7 @@ export class MapViewUnclustered {
                   ? "location"
                   : "ort"
               }/${self.cultureMap.tHelper.getMultilangValue(
-                JSON.parse(e?.features?.[0]?.properties?.slug)
+                e?.features?.[0]?.properties?.slug
               )}`;
 
               self.cultureMap.onMapPointNavigate(slug);

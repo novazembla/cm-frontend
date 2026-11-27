@@ -2,10 +2,10 @@
 // https://github.com/bewithjonam/mapboxgl-spiderifier
 // and https://github.com/ohrie/maplibre-spiderfier
 
-import maplibregl from "maplibre-gl";
+import { Map as MapLibreMap, Marker } from "maplibre-gl";
 
 export class MapSpiderfier {
-  map: maplibregl.Map;
+  map: MapLibreMap;
   util: any;
   options: any;
   twoPi: number;
@@ -16,7 +16,7 @@ export class MapSpiderfier {
 
   // storePoint: (geolocation: GeoLocation) => void;
 
-  constructor(map: maplibregl.Map, userOptions: any) {
+  constructor(map: MapLibreMap, userOptions: any) {
     this.map = map;
     this.options = {
       color: "transparent",
@@ -53,7 +53,7 @@ export class MapSpiderfier {
       var maplibreMarker;
       var spiderLeg: any;
 
-      maplibreMarker = new maplibregl.Marker(elements.container).setLngLat(
+      maplibreMarker = new Marker({ element: elements.container }).setLngLat(
         latLng
       );
 

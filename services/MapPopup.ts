@@ -1,4 +1,4 @@
-import maplibregl from "maplibre-gl";
+import { Popup } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
 
@@ -8,7 +8,7 @@ export class MapPopup {
   closeTimeout1: any = null;
   closeTimeout2: any = null;
 
-  popup = new maplibregl.Popup({
+  popup = new Popup({
     closeButton: false,
     closeOnClick: false,
   });
