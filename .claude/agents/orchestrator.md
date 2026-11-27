@@ -91,6 +91,8 @@ The rules are in runbook §10. In addition:
 - **The pinned `Date` in a preload:** Next copies only the own properties of the global `Date`, so every static (`now`, `parse`, `UTC`) must be an own property, not inherited through the prototype chain.
 - **`test/browser/smoke/` runs only in the dev pass:** a check that needs one production build plus one spec names a main-pass file.
 - **Error-page `[BUG]` tests read the page after hydration:** a server-rendered error page is replaced by the client a moment later; read it before that and a `[BUG]` test turns green under load.
+- **A map move ends the running one first:** maplibre's `easeTo`/`flyTo`/`jumpTo` interrupt a running move and fire its `moveend` at once, with that move's event data. A listener registered for "the end of my move" must check a token it put into its own event data, not take the next `moveend`.
+- **Carrying screenshot verdicts over:** an earlier approval applies only to a shot that is byte-identical to the approved one (`md5` of the `-actual.png` files); verdicts kept only in the review page's browser storage cannot be carried, so those shots go back on the page. On macOS `cp -R dir/` copies the folder's contents, not the folder: shot folders copied that way overwrite each other's same-named files.
 
 ## 7. Briefs
 Contents: runbook §6. In practice:
