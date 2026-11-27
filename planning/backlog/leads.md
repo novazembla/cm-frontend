@@ -66,9 +66,23 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 - **Pages to look at on a production build**, all on maplibre 6: `/karte` and `/en/map` (pins, clusters, a cluster click, the same-address spiderfy and its leg popups on desktop and phone, popups after a language switch); a tour (stop numbers, route); an embed map inside another site; both suggestion forms (messages, an email with a leading dot refused, the thank-you text); a list with load-more and the quick search; a browser with WebGL switched off (the notice).
 - **Deploy:** `npm ci` (the lockfile changed a lot: TypeScript 7 native binaries, vite 8). npm warns that the install scripts of `esbuild` and `maplibre-gl` are not allowed; neither needs its script.
 
-## From `ics` (event dates as `.ics`)
+## From `joint-1` (venue address, Bluesky, card text, accessibility inheritance, form limits)
 
-### API: the venue address of an event's venues
-- **Context:** the owner wants the venue's full address in the `LOCATION` of an exported calendar entry. The API's schema allows `event { locations { address } }`, but the monorepo's `packages/api/src/dao/event.ts` loads an event's venues with a `select` that leaves `address` out, so the field always answers `null`. Until then the export shows the venue name and links the venue page.
-- **What to do:** the monorepo loads the column (an additive change) and records it as a planned contract change; then this repo adds `address` to `locations` in `components/modules/event.tsx › eventQuery`, re-records the world and puts the address into `LOCATION`. Contract change: owner decision, planned with the monorepo (`docs/rules/contract.md`).
+### API: no length limit on suggestion text
+- **Context:** the suggestion forms limit the descriptions to 2000 characters and the event's organiser and address to 500 (`docs/rules/site.md`, suggestion forms), but the API stores any length; a direct request can send more.
+- **What to do:** a monorepo question; if the API gets limits, they must match the site's (the site's yup schema and `FieldTextArea` counter stay the visitor-facing check).
 
+### Venue page: social links built as an HTML string
+- **Context:** `components/modules/location.tsx` builds the social links (now with Bluesky instead of Twitter) as an HTML string, as FE-709 and FE-710 record. The Bluesky link uses the same template.
+- **What to do:** fixed with FE-709/FE-710.
+
+### `FieldTextArea` watches by `name`, registers by `id`
+- **Context:** `components/forms/FieldTextArea.tsx` counts the characters of the value it watches by `name` but registers the field by `id`. Every caller passes the same value today; a caller with different values would show a counter of the wrong field.
+- **What to do:** use one of the two, in a forms step.
+
+### Test world: two answers changed with the seed and are not pinned
+- **Context:** the re-record from the monorepo seed at `joint-1` dropped the venue without coordinates from the map data, and the embed's answer for an empty id list is now an error. No test broke on either.
+- **What to do:** a test round pins both, or asks the monorepo whether the seed should keep a venue without coordinates.
+
+### Order of events and dates
+- See `planning/backlog/event-order.md` (FE-110).

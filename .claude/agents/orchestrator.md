@@ -93,6 +93,9 @@ The rules are in runbook §10. In addition:
 - **Error-page `[BUG]` tests read the page after hydration:** a server-rendered error page is replaced by the client a moment later; read it before that and a `[BUG]` test turns green under load.
 - **A map move ends the running one first:** maplibre's `easeTo`/`flyTo`/`jumpTo` interrupt a running move and fire its `moveend` at once, with that move's event data. A listener registered for "the end of my move" must check a token it put into its own event data, not take the next `moveend`.
 - **Carrying screenshot verdicts over:** an earlier approval applies only to a shot that is byte-identical to the approved one (`md5` of the `-actual.png` files); verdicts kept only in the review page's browser storage cannot be carried, so those shots go back on the page. On macOS `cp -R dir/` copies the folder's contents, not the folder: shot folders copied that way overwrite each other's same-named files.
+- **Something drawn over a form field** (a counter, a badge) needs a z-index above 1: the textarea and input recipes lift a focused field to z-index 1, and the overlay vanishes on focus.
+- **A recorded entry's label is not the request the page sends:** to explain a changed screenshot, match the page's actual variables against the recorded entries (`test/fixtures/world/recorded/*.json`), not the entry whose label sounds right. The event list's default view sends a different order than its "first load" entry suggests.
+- **A new visual shot** reports "failed" on its first run while it writes the baseline. A shot with a `target` must not set `keepScroll`: the clip is measured in viewport coordinates and misses its element on a scrolled page.
 
 ## 7. Briefs
 Contents: runbook §6. In practice:

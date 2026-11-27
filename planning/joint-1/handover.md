@@ -102,7 +102,7 @@ None changed.
   - `test/browser/forms/limits.spec.ts`;
   - cases in the files above.
 
-To confirm by the owner: D10 (§12, Q9).
+Confirmed by the owner: D10 (§12, Q9).
 
 ## 10. Deploy notes for the owner
 - No `npm ci` needed: the lockfile is unchanged.
@@ -127,6 +127,7 @@ To confirm by the owner: D10 (§12, Q9).
   - (a) keep the address lines (done);
   - (b) leave the venue out entirely.
 - **Recommendation:** (a).
+- **Answer (owner, 2026-11-27):** (a), with the approval of this handover.
 
 ## 13. Leads for the next round
 - The API has no length limit on suggestion text fields. The website now limits the descriptions (2000) and the event organiser and address (500), but a direct request can send longer text. That is a monorepo question.
