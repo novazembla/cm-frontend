@@ -1,6 +1,6 @@
 # Plan: round `deps`
 
-Status: **approved by the owner on 2026-11-26; the round is not open yet.** It starts after `chakra-3` and `next-16` close; at go every version and every fact marked *(re-check)* is checked against their handovers.
+Status: **approved by the owner on 2026-11-26; ran overnight 2026-11-26/27 under D9; handover in `planning/deps/handover.md`.** It starts after `chakra-3` and `next-16` close; at go every version and every fact marked *(re-check)* is checked against their handovers.
 Kind: upgrade
 Branch: `chore/upgrade`, continuing after `chakra-3` and `next-16` (D8)
 Decisions: `planning/deps/decisions.md` (D1…, each with its kind)

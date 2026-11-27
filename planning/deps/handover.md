@@ -175,7 +175,8 @@ To confirm by the owner: the 12 spiderfy baselines (provisional, D9); the `form-
   - a list with load-more (`/veranstaltungen`) and the quick search;
   - the language switch on the map (popups follow the language: FE-908);
   - a browser with WebGL switched off: the notice.
-- Not run after the last commit: `test:e2e` (against the monorepo's staging) and the full `test:visual` (only the two map specs ran on `deps-wp3b`; the full run `deps-wp3` was before the review fixes, which change no visible map state when WebGL works).
+- `test:e2e` against the monorepo's staging (graphql 17) passed 23/23 on `a29c90e` (run `deps-e2e`), the same as next-16's result.
+- Not run after the last commit: the full `test:visual` (only the two map specs ran on `deps-wp3b`; the full run `deps-wp3` was before the review fixes, which change no visible map state when WebGL works).
 
 ## 15. Lessons for the close (into `.claude/agents/orchestrator.md` §6)
 - **Gate worktree under Next 16 (Turbopack):** a `node_modules` symlink fails with "Could not find the Next.js package". Clone it instead (`cp -Rc`, APFS copy-on-write, seconds), and re-clone after every install.
