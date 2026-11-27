@@ -57,7 +57,6 @@ export const FieldTextArea = ({
   } = useFormContext();
 
   let fieldProps: FieldTextAreaSettings = {
-    key: `key-${id}`,
     name: name,
   };
 

@@ -8,11 +8,6 @@ import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendere
 // two-column rows on both sides of 768 px are checked in forms/layout.spec.ts). English once for the route pair of the
 // location form (/ort-vorschlagen and /en/suggest-a-location); the event form has no English route name.
 
-// Both forms have text fields, so they log FE-806 on `next dev` (the dev pass); FE-806 is proven in jsdom
-// (test/suggestions/field-input-key.test.tsx) and left out of the load check here.
-const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
-const KNOWN_ON_FORMS = [KEY_SPREAD]; // FE-806
-
 // The header's height is set in components/app/Header.tsx (60 px, 80 px from the `xl` breakpoint of the theme).
 const headerHeight = (width: number) => (width >= parseFloat(theme.breakpoints.xl) * 16 ? "80px" : "60px");
 
@@ -40,7 +35,7 @@ for (const [name, path] of [
 
     test(`${path} draws header, form and footer`, async ({ page }, testInfo) => {
       const band = testInfo.project.name as BandName;
-      await expectRendered(page, { path, known: KNOWN_ON_FORMS, landmarks: forBand(band, main, submit("Vorschlag abschicken"), footer), styles: styles(BANDS[band].width) });
+      await expectRendered(page, { path, landmarks: forBand(band, main, submit("Vorschlag abschicken"), footer), styles: styles(BANDS[band].width) });
     });
   });
 }
@@ -50,7 +45,7 @@ test.describe("render check: location form in English", { tag: ["@desktop"] }, (
 
   test("/en/suggest-a-location draws header, form and footer", async ({ page }, testInfo) => {
     const band = testInfo.project.name as BandName;
-    await expectRendered(page, { path: "/en/suggest-a-location", known: KNOWN_ON_FORMS, landmarks: forBand(band, main, submit("Submit suggestion"), footer), styles: styles(BANDS[band].width) });
+    await expectRendered(page, { path: "/en/suggest-a-location", landmarks: forBand(band, main, submit("Submit suggestion"), footer), styles: styles(BANDS[band].width) });
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });

@@ -8,10 +8,6 @@ import { expectRendered, type Landmark } from "./expect-rendered";
 const main: Landmark = { name: "main content", locator: (p) => p.getByRole("main") };
 const map: Landmark = { name: "map", locator: (p) => p.locator(".maplibregl-canvas"), fit: "viewport" };
 
-// Console errors that the map page logs today; each has a [BUG] test elsewhere and is left out of the load check.
-const KNOWN = [
-  /A props object containing a "key" prop is being spread into JSX/, // FE-806
-];
 
 for (const [lang, path, tags] of [
   ["German", "/karte/toi=3", ["@mobile", "@desktop"]],
@@ -27,7 +23,6 @@ for (const [lang, path, tags] of [
           await mapHelper.waitForCanvas();
           await mapHelper.waitForIdle();
         },
-        known: KNOWN,
         landmarks: [main, map],
       });
     });

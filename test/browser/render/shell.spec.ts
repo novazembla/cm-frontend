@@ -50,11 +50,7 @@ function styles(width: number, heading: (p: Page) => Locator, rule: string): Sty
 /** The landmarks of a band: the toolbar only exists below 720 px. */
 const forBand = (band: BandName, ...list: Landmark[]) => (BANDS[band].width < 720 ? [header, toolbar, ...list] : [header, ...list]);
 
-// Console errors that the map page logs today; each has a [BUG] test and is left out of the load check.
-// FE-806 (proven in jsdom, test/suggestions/field-input-key.test.tsx) shows only on `next dev`, the dev pass.
-const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 const INVALID_HREF = /Invalid href '\/ort\/\/' passed to next\/router/;
-const KNOWN_ON_KARTE = [KEY_SPREAD]; // FE-806
 
 const SHELL_BANDS = ["@mobile", "@tablet", "@tablet-landscape", "@desktop", "@desktop-l"];
 
@@ -71,7 +67,6 @@ test.describe("render check: map page", { tag: SHELL_BANDS }, () => {
         await mapHelper.waitForIdle();
         await p.getByRole("main").waitFor({ state: "visible" });
       },
-      known: KNOWN_ON_KARTE,
       landmarks: forBand(band, main, map),
       styles: styles(width, (p) => p.getByRole("heading", { level: 2 }), "h2, h3, h4, h5, h6"),
     });
@@ -89,7 +84,6 @@ test.describe("render check: map page in English", { tag: ["@desktop"] }, () => 
         await mapHelper.waitForCanvas();
         await mapHelper.waitForIdle();
       },
-      known: KNOWN_ON_KARTE,
       landmarks: forBand(band, main, map),
     });
   });

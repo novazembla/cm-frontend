@@ -16,14 +16,6 @@ const map: Landmark = { name: "map", locator: (p) => p.locator(".maplibregl-canv
 /** The landmarks of a band: the toolbar only exists below 720 px. */
 const forBand = (band: BandName, ...list: Landmark[]) => (BANDS[band].width < 720 ? [header, toolbar, ...list] : [header, ...list]);
 
-// FE-1107: the arrow of the mission statement is an anchor inside an anchor; React logs it as a DOM nesting warning on
-// `next dev`. The warning is left out of the load check of the home page; the bug has its own [BUG] test below.
-// React logs it twice, with the tags as arguments: "In HTML, %s cannot be a descendant of <%s>." ("<a>", "a") and
-// "<%s> cannot contain a nested %s." ("a", "<a>").
-const NESTED_ANCHOR = /cannot be a descendant of <%s>\.[\s\S]* <a> a\b/;
-const NESTED_ANCHOR_PARENT = /<%s> cannot contain a nested %s\.[\s\S]* a <a>/;
-const KNOWN_ON_HOME = [NESTED_ANCHOR, NESTED_ANCHOR_PARENT]; // FE-1107
-
 const TOUR = "tour-complete-de";
 const PAGES = [
   { name: "tours list", de: "/touren", en: "/en/tours" },
@@ -45,7 +37,6 @@ test.describe("render check: home page", { tag: ["@mobile", "@tablet", "@tablet-
         await mapHelper.waitForCanvas();
         await mapHelper.waitForIdle();
       },
-      known: KNOWN_ON_HOME,
       landmarks: forBand(band, main, map),
     });
   });
@@ -62,7 +53,6 @@ test.describe("render check: home page in English", { tag: ["@desktop"] }, () =>
         await mapHelper.waitForCanvas();
         await mapHelper.waitForIdle();
       },
-      known: KNOWN_ON_HOME,
       landmarks: forBand(band, main, map),
     });
   });
@@ -71,7 +61,7 @@ test.describe("render check: home page in English", { tag: ["@desktop"] }, () =>
 test.describe("render check: anchors of the home page", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("[BUG] FE-1107 the mission statement's arrow is one link, not a link inside a link", async ({ page, map: mapHelper }) => {
+  test("the mission statement's arrow is one link, not a link inside a link", async ({ page, map: mapHelper }) => {
     await page.goto("/");
     await mapHelper.waitForCanvas();
     await mapHelper.waitForIdle();

@@ -31,7 +31,8 @@ export class MapViewClustered {
           type: "geojson",
           data: data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {},
           cluster: true,
-          maxzoom: self.cultureMap.config.maxZoom,
+          // maplibre wants the source's maxzoom above clusterMaxZoom; pins stay clustered up to the map's largest zoom
+          maxzoom: self.cultureMap.config.maxZoom + 1,
           clusterMaxZoom: self.cultureMap.config.maxZoom, // Max zoom to cluster points on
           clusterRadius: self.cultureMap.config.clusterRadius, // Radius of each cluster when clustering points (defaults to 50)
         });

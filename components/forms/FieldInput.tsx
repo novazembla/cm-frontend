@@ -66,7 +66,6 @@ export const FieldInput = ({
   } = useFormContext();
 
   let fieldProps: FieldInputSettings = {
-    key: `key-${id}`,
     name: name,
     type: type,
   };

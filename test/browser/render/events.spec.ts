@@ -8,10 +8,6 @@ import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendere
 // Render check of the event pages (D45): the list and the detail page, German at a phone and a desktop width (the
 // event card switches at 720 px), English once per route pair. Both pages sit in the full layout with the map.
 
-// The event filter has a text field, so the list logs FE-806 on `next dev` (the dev pass); FE-806 is proven in jsdom
-// (test/suggestions/field-input-key.test.tsx) and left out of the load check here.
-const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
-const KNOWN_ON_LIST = [KEY_SPREAD]; // FE-806
 
 const px = (em: string) => parseFloat(em) * 16;
 
@@ -38,7 +34,6 @@ test.describe("render check: event list", { tag: MOB_DESK }, () => {
     const band = testInfo.project.name as BandName;
     await expectRendered(page, {
       path: PATHS.listDe,
-      known: KNOWN_ON_LIST,
       ready: async (p: Page) => {
         await mapHelper.waitForCanvas();
         await mapHelper.waitForIdle();
@@ -72,7 +67,6 @@ test.describe("render check: event pages in English", { tag: ["@desktop"] }, () 
     const band = testInfo.project.name as BandName;
     await expectRendered(page, {
       path: "/en/events",
-      known: KNOWN_ON_LIST,
       ready: async () => {
         await mapHelper.waitForCanvas();
         await mapHelper.waitForIdle();

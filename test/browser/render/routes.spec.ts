@@ -14,9 +14,6 @@ const code: Landmark = { name: "embed code", locator: (p) => p.locator('textarea
 const preview: Landmark = { name: "preview frame", locator: (p) => p.locator("iframe") };
 const logo: Landmark = { name: "logo", locator: (p) => p.getByRole("link", { name: /CULTURE MAP/ }) };
 
-// The event filter and the search creator have a text field, so they log FE-806 on `next dev` (the dev pass); FE-806 is
-// proven in jsdom (test/suggestions/field-input-key.test.tsx) and left out of the load check here, as in events.spec.ts.
-const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 test.describe("render check: more routes", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
@@ -37,7 +34,6 @@ test.describe("render check: more routes", { tag: ["@desktop"] }, () => {
     test(`${path} draws the filtered event list`, async ({ page, map: mapHelper }) => {
       await expectRendered(page, {
         path,
-        known: [KEY_SPREAD], // FE-806
         ready: async () => {
           await mapHelper.waitForCanvas();
           await mapHelper.waitForIdle();
@@ -52,7 +48,6 @@ test.describe("render check: more routes", { tag: ["@desktop"] }, () => {
     test(`${path} draws header, options, code and preview`, async ({ page }) => {
       await expectRendered(page, {
         path,
-        known: path.endsWith("/search") ? [KEY_SPREAD] : [], // FE-806: the search creator has a text field
         ready: async () => {
           await expect(code.locator(page)).toBeVisible();
         },

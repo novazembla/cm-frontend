@@ -24,6 +24,8 @@ type SVGBaseProps = {
   type: string;
   className?: string;
   alt?: string;
+  // "eager" for an icon that is in view as soon as the page draws
+  loading?: "lazy" | "eager";
 };
 
 type SVGFixedSizeProps = SVGBaseProps & {
@@ -60,7 +62,8 @@ export const SVG = ({
   objectFit,
   className = "svg",
   wrapped,
-  alt
+  alt,
+  loading,
 }: SVGProps) => {
   let Component = ArrowSVG;
 
@@ -137,8 +140,11 @@ export const SVG = ({
       height={!fill ? height : undefined}
       style={{
         objectFit: objectFit ?? "contain",
+        // the global `img { height: auto }` would otherwise derive the height from the drawing's own proportions
+        ...(!fill ? { width: `${width}px`, height: `${height}px` } : {}),
       }}
       fill={fill}
+      loading={loading}
     ></Image>
   
   return wrapped ? <Box css={

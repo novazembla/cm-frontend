@@ -245,7 +245,7 @@ export const MobileNav = () => {
                   aria-label={t("menu.button.openMenu", "Open menu")}
                   icon={
                     <chakra.div position="relative" width="100%" height="100%">
-                      <SVG type="menu-mobile" fill />
+                      <SVG type="menu-mobile" fill loading="eager" />
                     </chakra.div>}
                   borderRadius="100px"
                   p="0"

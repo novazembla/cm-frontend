@@ -327,7 +327,7 @@ export const Header = (/* props */) => {
                   >
                     <IconButton
                       aria-label={t("menu.button.openMenu", "Open menu")}
-                      icon={<SVG wrapped width={30} height={30} type="menu-tablet" fill />                      }
+                      icon={<SVG wrapped width={30} height={30} type="menu-tablet" fill loading="eager" />                      }
                       position="relative"
                       borderRadius="0"
                       p="0"

@@ -14,7 +14,7 @@ beforeEach(() => installBrowserStubs());
 // React reports it in development builds only (which is why page tests on a production build do not see it), and once
 // per component in a process: this is the only test of its file, so no earlier render has used the warning up.
 describe("text input field", () => {
-  it("[BUG] FE-806 spreads no props object that carries a key into JSX", async () => {
+  it("spreads no props object that carries a key into JSX", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     try {
       await renderApp({ Component: () => <ModuleComponentSuggestLocation />, locale: "en" });

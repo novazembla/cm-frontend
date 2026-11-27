@@ -6,9 +6,6 @@ import { expectRendered, type Landmark } from "./expect-rendered";
 // Render check of the embed creators (full layout) and the embedded map pages (LayoutLight: no header, a logo link and
 // the map). Embeds are German only, so there is no English run.
 
-// The search creator has a text field, so it logs FE-806 on `next dev` (the dev pass); FE-806 is proven in jsdom
-// (test/suggestions/field-input-key.test.tsx) and left out of the load check here.
-const KEY_SPREAD = /A props object containing a "key" prop is being spread into JSX/;
 
 const header: Landmark = { name: "header", locator: (p) => p.getByRole("banner"), fit: "viewport" };
 const main: Landmark = { name: "main content", locator: (p) => p.getByRole("main") };
@@ -33,7 +30,6 @@ for (const [name, path] of [
       const band = testInfo.project.name as BandName;
       await expectRendered(page, {
         path,
-        known: [KEY_SPREAD], // FE-806
         ready: async () => {
           await expect(code.locator(page)).toBeVisible();
         },

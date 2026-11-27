@@ -315,21 +315,22 @@ export const Home = ({ homepage }: { homepage: any }) => {
             mt="1em"
           >
             {homepage?.missionStatementPage?.slug && (
-              <NextLink
-                href={`/page/${getMultilangValue(
-                  homepage?.missionStatementPage?.slug
-                )}/`}
+              <chakra.a
+                asChild
+                w={isMobile ? "30px" : "40px"}
+                h={isMobile ? "17px" : "22px"}
+                p="0"
+                paddingInlineStart="0"
+                paddingInlineEnd="0"
+                className="svgHover"
+                minW="0"
+                display="inline-block"
+                title={t("mission.statement.read", "read mission statement")}
               >
-                <chakra.a
-                  w={isMobile ? "30px" : "40px"}
-                  h={isMobile ? "17px" : "22px"}
-                  p="0"
-                  paddingInlineStart="0"
-                  paddingInlineEnd="0"
-                  className="svgHover"
-                  minW="0"
-                  display="inline-block"
-                  title={t("mission.statement.read", "read mission statement")}
+                <NextLink
+                  href={`/page/${getMultilangValue(
+                    homepage?.missionStatementPage?.slug
+                  )}/`}
                 >
                   <SVG
                     type="arrow-right"
@@ -337,8 +338,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
                     alt={t("mission.statement.link", "arrow right")}
                     fill
                   />
-                </chakra.a>
-              </NextLink>
+                </NextLink>
+              </chakra.a>
             )}
             {isMobile && (
               <IconButton

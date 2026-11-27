@@ -191,4 +191,26 @@ describe("clustered view", () => {
     const clicks = live.filter((l) => l.type === "click" && l.layer === "clustered-locations");
     expect(clicks).toHaveLength(1);
   });
+
+  // maplibre warns when a source's maxzoom is not above its clusterMaxZoom. Pins stay clustered up to the map's
+  // largest zoom, so only the source's maxzoom moves up.
+  it("clusters pins up to the map's largest zoom on a source whose maxzoom lies above it", () => {
+    const sources: Record<string, any> = {};
+    const map: any = {
+      getSource: (id: string) => sources[id],
+      addSource: (id: string, options: any) => {
+        sources[id] = options;
+      },
+    };
+    const cultureMap: any = {
+      map,
+      config: { lng: 13.5, lat: 52.5, maxZoom: 20, clusterRadius: 50 },
+      geoJsonAllDataWithoutReducedVisibility: { type: "FeatureCollection", features: [] },
+      toggleLayersVisibility: () => {},
+    };
+    new MapViewClustered(cultureMap).setData();
+    const options = sources["clustered-locations"];
+    expect(options.clusterMaxZoom).toBe(20);
+    expect(options.maxzoom).toBeGreaterThan(options.clusterMaxZoom);
+  });
 });

@@ -226,3 +226,14 @@ describe("MobileNav when the window changes", () => {
     expect(screen.queryByRole("navigation", { name: "toolbar" })).toBeNull();
   });
 });
+
+describe("menu button icon", () => {
+  // The burger icon is in view as soon as the page draws, and on a phone it can be the largest thing painted first:
+  // a lazy image there delays that paint, and next/image warns about it on `next dev`.
+  it.each(["mobile", "tablet"] as const)("loads at once, not lazily (%s)", async (band) => {
+    await show("en", band, PageWithHeader);
+    const icons = screen.getAllByRole("button", { name: "Open menu", hidden: true }).flatMap((b) => [...b.querySelectorAll("img")]);
+    expect(icons.length).toBeGreaterThan(0);
+    expect(icons.map((img) => img.getAttribute("loading"))).toEqual(icons.map(() => "eager"));
+  });
+});
