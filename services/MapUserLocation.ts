@@ -29,9 +29,8 @@ export class MapUserLocation {
       const currentHash = `${self.lng.toFixed(5)}-${self.lat.toFixed(5)}`;
 
       if (currentHash === this.hash) return;
-      this.hash = currentHash;
-
       self.clear();
+      this.hash = currentHash;
 
       const el = document.createElement("div");
       el.className = "userlocation";
@@ -56,5 +55,7 @@ export class MapUserLocation {
     if (self.cultureMap?.map && self.marker) {
       self.marker.remove();
     }
+    self.marker = null;
+    self.hash = "";
   }
 }

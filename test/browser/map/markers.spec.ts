@@ -30,14 +30,14 @@ import {
 // M4 pin -> popup -> page, M5 clusters and spiderfy, M9 popups after a language switch.
 // Pins that lead to pages are the seed locations the recorded world knows (location-complete, same address A/B).
 // Browser-only: hover, tap and click on the real map. Mouse and touch are different code (primary input): desktop and phone.
-// Pinned in jsdom instead (test/map/map-services.test.ts): untranslated popup texts (FE-901), the leg popup's link (FE-903),
-// the clustered view's listeners (FE-904); their browser twins M4-3, M4-7, M5-4 and M5-5 are dropped.
+// Pinned in jsdom instead (test/map/map-services.test.ts): the popup texts per language, the leg popup's link, the
+// clustered view's listeners; their browser twins M4-3, M4-7, M5-4 and M5-5 are dropped.
 
 const COMPLETE = "loc-81"; // "Location: complete"
 const SAME_NEXT = "loc-103"; // five metres from A and B: one cluster with them up to zoom 18, apart from zoom 19
 
 const titleDe = (id: string) => geoPin(id).properties.title.de;
-const arrow = (page: Page) => popupOf(page).locator("a.arrow"); // the popup has no roles; its link text is not translated yet
+const arrow = (page: Page) => popupOf(page).locator("a.arrow"); // the popup has no roles
 const closeLink = (page: Page) => popupOf(page).locator("a.close");
 
 

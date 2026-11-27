@@ -30,12 +30,17 @@ export class MapPopup {
     const self = this;
     if (!self?.cultureMap?.map) return;
 
-    const hash = `${coordinates[0].toFixed(6)}-${coordinates[1].toFixed(6)}`;
+    const hash = `${coordinates[0].toFixed(6)}-${coordinates[1].toFixed(6)}-${slug}`;
 
-    if (self.popupAttached && self.locationHash === hash) return;
-
+    // Pointing at the shown pin again keeps the popup open.
     clearTimeout(self.closeTimeout1);
     clearTimeout(self.closeTimeout2);
+
+    if (self.popupAttached && self.locationHash === hash) {
+      // a hide that had already started fading the popup out is undone as well
+      self.popup?.getElement()?.querySelector(".popup")?.classList.remove("fadeOut");
+      return;
+    }
 
     try {
       self.popupAnimating = true;

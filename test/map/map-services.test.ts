@@ -93,7 +93,7 @@ async function helperFor(lng: "de") {
 }
 
 describe("map popup texts", () => {
-  it("[BUG] FE-901 the popup's link and close link are German on the German page", async () => {
+  it("the popup's link and close link are German on the German page", async () => {
     const cultureMap: any = { map: {}, tHelper: await helperFor("de"), POPUP_OFFSET_MOUSE: [0, 0], POPUP_OFFSET_TOUCH: [0, 0] };
     cultureMap.map.getZoom = () => 10;
     rec.input = "touch";
@@ -105,7 +105,7 @@ describe("map popup texts", () => {
 });
 
 describe("map popup position", () => {
-  it("[BUG] FE-913 the popup shows the pin that is tapped last, also when two pins have the same position", async () => {
+  it("the popup shows the pin that is tapped last, also when two pins have the same position", async () => {
     const cultureMap: any = { map: {}, tHelper: await helperFor("de"), POPUP_OFFSET_MOUSE: [0, 0], POPUP_OFFSET_TOUCH: [0, 0] };
     cultureMap.map.getZoom = () => 10;
     rec.input = "touch";
@@ -119,7 +119,7 @@ describe("map popup position", () => {
 });
 
 describe("user location dot", () => {
-  it("[BUG] FE-902 switching the location off and on again at the same position draws the dot again", () => {
+  it("switching the location off and on again at the same position draws the dot again", () => {
     const location = new MapUserLocation({ map: {} } as any);
     location.setData(13.4979, 52.5117);
     location.render();
@@ -132,7 +132,7 @@ describe("user location dot", () => {
 });
 
 describe("cluster detail legs", () => {
-  it("[BUG] FE-903 the popup of a spiderfied leg links to the full location path, as every other pin does", () => {
+  it("the popup of a spiderfied leg links to the full location path, as every other pin does", () => {
     const show = vi.fn();
     const cultureMap: any = {
       map: { getZoom: () => 15 },
@@ -160,7 +160,7 @@ describe("cluster detail legs", () => {
 });
 
 describe("clustered view", () => {
-  it("[BUG] FE-904 drawing the clustered view again leaves one click listener per pin layer, not two", () => {
+  it("drawing the clustered view again leaves one click listener per pin layer, not two", () => {
     const live: { type: string; layer: string; fn: unknown }[] = [];
     const map: any = {
       getSource: () => ({}),

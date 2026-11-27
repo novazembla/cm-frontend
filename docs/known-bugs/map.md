@@ -14,43 +14,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
 
 
-### FE-901 The map popup's texts stay English on the German page
-- **Severity:** low
-- **Class:** I18N, MAP
-- **Module:** map
-- **What the code does:** the popup asks for `map.popupviewLocation` and `map.popupclose`, but neither German nor English `common.json` has these keys, so the default texts "View location" and "Close popup" are shown in both languages.
-- **What it should do:** show German texts on the German page (keys in both locale files).
-- **Where:** `services/MapPopup.ts › MapPopup.show`
-- **Proven by:** `test/map/map-services.test.ts › map popup texts [BUG] FE-901 the popup's link and close link are German on the German page`
-
-### FE-902 The location dot is not drawn again at the same position
-- **Severity:** low
-- **Class:** MAP
-- **Module:** map
-- **What the code does:** `render` skips drawing when the position hash equals the last one, but `clear` (switching the location off) does not reset the hash. Switching the location button off and on at the same position removes the dot and then draws nothing.
-- **What it should do:** draw the dot again whenever it is not on the map.
-- **Where:** `services/MapUserLocation.ts › MapUserLocation.clear`
-- **Proven by:** `test/map/map-services.test.ts › user location dot [BUG] FE-902 switching the location off and on again at the same position draws the dot again`
-
-### FE-903 The popup of a spiderfied leg links to a bare slug
-- **Severity:** medium
-- **Class:** ROUTING, MAP
-- **Module:** map
-- **What the code does:** the leg's popup is given only the slug (`ort-a-de`), while the leg's own click and every other pin build `/ort/<slug>` (`/location/<slug>` in English). The popup link then pushes the relative path `ort-a-de`.
-- **What it should do:** pass the full path, as the other pins do.
-- **Where:** `services/MapClusterDetail.ts › MapClusterDetail.init`
-- **Proven by:** `test/map/map-services.test.ts › cluster detail legs [BUG] FE-903 the popup of a spiderfied leg links to the full location path, as every other pin does`
-
-### FE-904 Redrawing a map view leaves its click and mouse listeners on the map
-- **Severity:** medium
-- **Class:** MAP
-- **Module:** map
-- **Pattern:** `event-key-split-on-dash`
-- **What the code does:** `clear` rebuilds the arguments of `map.off` by splitting the stored key on `-`. For `click-clustered-locations` (and the mouse keys of that layer, and the same keys of the unclustered view) this yields the layer `clustered`, so `off` removes nothing. Every redraw (cluster switch off and on, a filter) adds another click handler, and one click on a pin navigates once for each.
-- **What it should do:** remove exactly the handlers it added, however the layer is named.
-- **Where:** `services/MapViewClustered.ts › MapViewClustered.clear`, `services/MapViewUnclustered.ts › MapViewUnclustered.clear`
-- **Proven by:** `test/map/map-services.test.ts › clustered view [BUG] FE-904 drawing the clustered view again leaves one click listener per pin layer, not two`
-
 ### FE-907 When `/geojson` fails the map never becomes ready
 - **Severity:** medium
 - **Class:** MAP
@@ -77,15 +40,6 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** open the cluster's legs when the click cannot zoom in any further.
 - **Where:** `services/MapViewClustered.ts › MapViewClustered.render`
 - **Proven by:** `test/browser/map/markers.spec.ts › cluster of pins that cannot split [BUG] FE-912 clicking a cluster of three pins within metres opens its legs`
-
-### FE-913 A spiderfied leg's popup is not replaced when another leg is pointed at
-- **Severity:** low
-- **Class:** MAP
-- **Module:** map
-- **What the code does:** every leg of a spiderfied cluster gives the popup the cluster's position. `MapPopup.show` returns early when the popup is attached and the position hash is the same, before it clears the hide timers. With a touch, the popup of the first leg tapped stays for every other leg. With a mouse, the hide timers that pointing away from leg A started keep running, so leg B shows no popup at all.
-- **What it should do:** show the popup of the leg that is pointed at or tapped last.
-- **Where:** `services/MapPopup.ts › MapPopup.show`
-- **Proven by:** `test/map/map-services.test.ts › map popup position [BUG] FE-913 the popup shows the pin that is tapped last, also when two pins have the same position` (touch; the mouse case depends on the 60 and 185 ms timers and is not tested)
 
 ### FE-2911 On a phone the popup of a pin or a spiderfy leg runs past the map's right edge
 - **Severity:** low

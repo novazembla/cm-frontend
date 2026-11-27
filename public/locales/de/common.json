@@ -270,6 +270,8 @@
     "slideToRight": "Hauptinhalt einblenden"
   },
   "map": {
+    "popupclose": "Popup schließen",
+    "popupviewLocation": "Ort ansehen",
     "unavailable": "Die Karte kann in diesem Browser nicht angezeigt werden."
   },
   "menu": {

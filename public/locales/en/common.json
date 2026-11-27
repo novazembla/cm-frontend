@@ -270,6 +270,8 @@
     "slideToRight": "Show content"
   },
   "map": {
+    "popupclose": "Close popup",
+    "popupviewLocation": "View location",
     "unavailable": "The map can't be shown in this browser."
   },
   "menu": {

@@ -59,7 +59,13 @@ export class MapClusterDetail {
               spiderLeg?.feature?.title
             ),
             spiderLeg?.feature?.color,
-            self.cultureMap.tHelper.getMultilangValue(spiderLeg?.feature?.slug),
+            `/${
+              self.cultureMap.tHelper.i18n?.language === "en"
+                ? "location"
+                : "ort"
+            }/${self.cultureMap.tHelper.getMultilangValue(
+              spiderLeg?.feature?.slug
+            )}`,
             [
               spiderLeg.popupOffset.bottom[0] +
                 (primaryInput === "mouse"

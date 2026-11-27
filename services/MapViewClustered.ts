@@ -500,11 +500,12 @@ export class MapViewClustered {
       if (Object.keys(self.events).length) {
         Object.keys(self.events).forEach((key) => {
           if (self.cultureMap?.map) {
-            const params: string[] = key.split("-");
-            if (params.length > 1) {
+            // The key is "<type>-<layer id>"; layer ids contain dashes too.
+            const dash = key.indexOf("-");
+            if (dash > 0) {
               self.cultureMap.map.off(
-                params[0] as any,
-                params[1],
+                key.slice(0, dash) as any,
+                key.slice(dash + 1),
                 self.events[key]
               );
             } else {
