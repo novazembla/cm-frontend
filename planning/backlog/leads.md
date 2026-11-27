@@ -86,3 +86,10 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 
 ### Order of events and dates
 - See `planning/backlog/event-order.md` (FE-110).
+
+## From `ics` (calendar export)
+- **FE-3502:** "Alle anzeigen" under a list of more than 10 dates should be a button (`components/modules/event.tsx`, shared by both route twins); entry in `docs/known-bugs/events.md`.
+- **Times in the visitor's time zone:** the event pages show times in the browser's zone (`getTime`, `toLocaleDateString`), so a visitor outside Germany sees local times. Is that intended? An owner question.
+- **Calendar file nits:** the entry's `URL` is not percent-encoded (slugs are ASCII today); no test asserts that the blob address is revoked; an event without `id` would give a UID starting with "-"; `ORGANIZER` is left out on purpose; folding at exactly 10 or 11 dates is not pinned.
+- **English select-all name:** "Select all dates" could start with the visible word ("All dates").
+- **Not tried:** real imports in Outlook, Apple Calendar, Google Calendar and in-app browsers; VoiceOver and NVDA on the dialog.
