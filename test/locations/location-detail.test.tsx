@@ -275,6 +275,6 @@ describe("location detail: the photo credit", () => {
     const location = { ...clone(complete), images: [] };
     location.heroImage.credits = null;
     await render(location);
-    expect(screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}:`))).toBeNull();
+    expect(screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))).toBeNull();
   });
 });

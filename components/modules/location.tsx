@@ -344,7 +344,7 @@ export const ModuleComponentLocation = ({
                       "2xl": "35px",
                     }}
                   >
-                    {t("text.photo.credits", "Photo")}:{" "}
+                    {t("text.photo.credits", "©")}{" "}
                     <MultiLangValue json={location?.heroImage.credits} />
                   </Text>
                 )}

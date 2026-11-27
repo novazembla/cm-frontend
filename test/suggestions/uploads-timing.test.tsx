@@ -151,7 +151,7 @@ describe("image upload over time", () => {
     await choose(GOOD());
     await uploaded(77);
     typeInto(T.alt, "Ein Wandbild");
-    typeInto(T.credits, "Foto: Ada");
+    typeInto(T.credits, "© Ada");
     fireEvent.click(screen.getByRole("button", { name: T.submit }));
 
     await vi.waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
@@ -161,8 +161,8 @@ describe("image upload over time", () => {
         cropPosition: 0,
         alt_en: "Ein Wandbild",
         alt_de: "Ein Wandbild",
-        credits_en: "Foto: Ada",
-        credits_de: "Foto: Ada",
+        credits_en: "© Ada",
+        credits_de: "© Ada",
       },
     });
     expect(lastData().meta.suggestionImageRightsConfirmation).toBe(true);

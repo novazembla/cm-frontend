@@ -356,7 +356,7 @@ export const ModuleComponentEvent = ({
                   </Box>
                   {event.heroImage.credits !== "" && (
                     <Text textStyle="finePrint" mt="0.5">
-                      {t("text.photo.credits", "Photo")}:{" "}
+                      {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={event.heroImage.credits} />
                     </Text>
                   )}

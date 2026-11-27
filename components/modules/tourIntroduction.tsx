@@ -173,7 +173,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                       "2xl": "35px",
                     }}
                   >
-                    {t('text.photo.credits', 'Photo')}: <MultiLangValue json={tour?.heroImage?.credits} />
+                    {t('text.photo.credits', '©')} <MultiLangValue json={tour?.heroImage?.credits} />
                   </Text>
                 )}
               </Box>

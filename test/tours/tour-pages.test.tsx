@@ -114,7 +114,7 @@ describe("tour page", () => {
 });
 
 describe("photo credits on the tour pages", () => {
-  const photoLine = () => screen.queryAllByText(new RegExp(`^${tr("de", "text.photo.credits")}:`));
+  const photoLine = () => screen.queryAllByText(new RegExp(`^${tr("de", "text.photo.credits")}`));
 
   it("the introduction shows the credit of the tour's image", async () => {
     await renderStop("0");
@@ -129,13 +129,13 @@ describe("photo credits on the tour pages", () => {
 
   it("a stop shows the credit of its own image", async () => {
     await renderStop("1");
-    expect(screen.getByText(new RegExp(complete.tourStops[0].heroImage.credits.de.replace(/^Foto: /, "")))).toBeTruthy();
+    expect(screen.getByText(new RegExp(complete.tourStops[0].heroImage.credits.de))).toBeTruthy();
   });
 
   it("[BUG] FE-704 a stop that shows its location's image names that image's credit", async () => {
     const stop = structuredClone(complete.tourStops[0]);
     const locationImage = structuredClone(complete.heroImage);
-    locationImage.credits = { de: "Foto: Bildautorin vom Ort", en: "Photo: Image author of the place" };
+    locationImage.credits = { de: "Bildautorin vom Ort", en: "Image author of the place" };
     stop.heroImage = null;
     stop.location.heroImage = locationImage;
     await renderStop("1", "de", complete, stop);

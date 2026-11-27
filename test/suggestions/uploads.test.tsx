@@ -295,7 +295,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     });
     await waitFor(() => expect(dropzoneInput()).toBeNull());
     typeInto(T.alt, "A facade");
-    typeInto(T.credits, "Photo: Ada");
+    typeInto(T.credits, "©Ada");
     fireEvent.click(screen.getByRole("button", { name: T.submit }));
 
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
@@ -305,8 +305,8 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
         cropPosition: 0,
         alt_en: "A facade",
         alt_de: "A facade",
-        credits_en: "Photo: Ada",
-        credits_de: "Photo: Ada",
+        credits_en: "©Ada",
+        credits_de: "©Ada",
       },
     });
     expect(lastData().meta.suggestionImageRightsConfirmation).toBe(true);

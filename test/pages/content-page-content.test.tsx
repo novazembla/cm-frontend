@@ -57,7 +57,7 @@ describe("content page: the hero image and the translation", () => {
   it("names the credit of the hero image", async () => {
     const page = pageOf("page-published-de");
     await render(page, "de");
-    expect(screen.getByText(new RegExp(page.heroImage.credits.de.replace(/^Foto: /, "")))).toBeTruthy();
+    expect(screen.getByText(new RegExp(page.heroImage.credits.de))).toBeTruthy();
   });
 
   it("in English, a page without a translation shows the notice and the German text", async () => {

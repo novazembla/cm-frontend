@@ -20,3 +20,6 @@
 
 ### D7 Profile links stay on Twitter for now (round; owner 2026-11-27)
 - Only the share button moves to Bluesky in this round. A Bluesky profile field in the suggestion forms (and its display) is a lead in `planning/backlog/leads.md`, planned with the monorepo.
+
+### D8 Image credits read "© Name" (round; owner 2026-11-27)
+- The credit line under a hero image reads "© <credit>" in both languages (no "Foto:"/"Photo:", no colon). The API's seed and test data carry the credit without a prefix (monorepo staging); the recorded fixtures follow it.

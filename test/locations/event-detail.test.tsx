@@ -127,6 +127,6 @@ describe("event detail page: the photo credit", () => {
       pageProps: { frontendSettings: world.settings, event },
       router: createTestRouter("de", { asPath: "/veranstaltung/event-complete-de" }),
     });
-    expect(screen.queryAllByText(/^Foto:/)).toHaveLength(0);
+    expect(screen.queryAllByText(/^©/)).toHaveLength(0);
   });
 });

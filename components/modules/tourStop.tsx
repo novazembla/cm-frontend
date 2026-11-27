@@ -222,7 +222,7 @@ export const ModuleComponentTourStop = ({
                         "2xl": "35px",
                       }}
                     >
-                      {t('text.photo.credits', 'Photo')}: <MultiLangValue json={tourStop?.heroImage?.credits} />
+                      {t('text.photo.credits', '©')} <MultiLangValue json={tourStop?.heroImage?.credits} />
                     </Text>
                   )}
                 </Box>

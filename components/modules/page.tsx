@@ -138,7 +138,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                   </Box>
                   {page.heroImage.credits && (
                     <Text fontSize="xs" mt="0.5" color="cm.text">
-                      {t("text.photo.credits", "Photo")}:{" "}
+                      {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={page.heroImage.credits} />
                     </Text>
                   )}
