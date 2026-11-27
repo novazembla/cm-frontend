@@ -267,8 +267,8 @@ export const ModuleComponentLocation = ({
         : ""
     }   
     ${
-      location?.socialMedia?.twitter
-        ? `<a href="${location?.socialMedia?.twitter}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.twitter}</a><br/>`
+      location?.socialMedia?.bluesky
+        ? `<a href="${location?.socialMedia?.bluesky}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.bluesky}</a><br/>`
         : ""
     }   
     ${

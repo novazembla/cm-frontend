@@ -193,9 +193,71 @@ describe("event page: the accessibility section", () => {
     expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(keys.map((k: string) => `/accessibility/${k}`));
   });
 
-  it("an event without such terms has no accessibility section", async () => {
-    await render("event-1-date-de");
+  it("an event without such terms and without a venue has no accessibility section", async () => {
+    await render("event-no-location-address-only-de");
     expect(screen.queryByText(tr("de", "location.title.accessibilityInformation"))).toBeNull();
     expect(accessibilityIcons()).toHaveLength(0);
+  });
+
+  it("a recorded event without such terms shows the icons of its venue", async () => {
+    await render("event-1-date-de");
+    expect(screen.getByText(tr("de", "location.title.accessibilityInformation"))).toBeTruthy();
+    expect(accessibilityIcons().length).toBeGreaterThan(0);
+  });
+  describe("an event without terms of its own takes the accessibility terms of its venue", () => {
+    const accessibilityId = () => Number(world.settings.taxMapping.accessibility);
+    const venueTerm = (id: number, iconKey: string | null, taxonomyId = accessibilityId()) => ({
+      id,
+      taxonomyId,
+      iconKey,
+      name: { de: `Venue ${id}`, en: `Venue ${id}` },
+      slug: { de: `venue-${id}`, en: `venue-${id}` },
+    });
+
+    // the recorded venue may not carry terms with an icon yet: the test brings its own, in the shape the query asks for
+    const renderWith = async (venueTerms: any[], locale: "de" | "en" = "de") => {
+      const event = structuredClone(eventOf(`event-1-date-${locale}`));
+      event.terms = event.terms.filter((t: any) => t.taxonomyId !== accessibilityId());
+      event.locations[0].terms = venueTerms;
+      const Page = (props: any) =>
+        locale === "de" ? <veranstaltungPage.default {...props} /> : <eventPage.default {...props} />;
+      await renderApp({
+        Component: Page,
+        locale,
+        pageProps: { frontendSettings: world.settings, event },
+        router: createTestRouter(locale, {
+          query: { slug: event.slug[locale] },
+          asPath: `${locale === "de" ? "/veranstaltung/" : "/en/event/"}${event.slug[locale]}`,
+        }),
+      });
+    };
+
+    it.each(["de", "en"] as const)("shows the venue's icons, once each (%s)", async (locale) => {
+      await renderWith(
+        [venueTerm(9001, "a.png"), venueTerm(9002, "b.png"), venueTerm(9003, "other.png", accessibilityId() + 1000)],
+        locale
+      );
+      expect(screen.getAllByText(tr(locale, "location.title.accessibilityInformation")).length).toBeGreaterThan(0);
+      expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(["/accessibility/a.png", "/accessibility/b.png"]);
+    });
+
+    it("shows nothing when the venue's terms are of other taxonomies or have no icon", async () => {
+      await renderWith([venueTerm(9001, null), venueTerm(9002, "x.png", accessibilityId() + 1000)]);
+      expect(screen.queryByText(tr("de", "location.title.accessibilityInformation"))).toBeNull();
+      expect(accessibilityIcons()).toHaveLength(0);
+    });
+
+    it("an event with accessibility terms of its own keeps them and shows none of the venue's", async () => {
+      const event = structuredClone(eventOf("event-complete-de"));
+      event.locations[0].terms = [venueTerm(9001, "from-venue.png")];
+      const keys = event.terms.filter((t: any) => t.iconKey).map((t: any) => t.iconKey);
+      await renderApp({
+        Component: (props: any) => <veranstaltungPage.default {...props} />,
+        locale: "de",
+        pageProps: { frontendSettings: world.settings, event },
+        router: createTestRouter("de", { query: { slug: event.slug.de }, asPath: `/veranstaltung/${event.slug.de}` }),
+      });
+      expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(keys.map((k: string) => `/accessibility/${k}`));
+    });
   });
 });

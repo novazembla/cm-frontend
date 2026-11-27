@@ -47,6 +47,7 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
       venues: (event?.locations ?? []).map((location: any) => ({
         title: getMultilangValue(location?.title),
         slug: getMultilangValue(location?.slug),
+        address: location?.address ?? null,
       })),
     };
     const icsDates: IcsDate[] = selected.map((d) => ({ begin: d.begin, end: d.end }));

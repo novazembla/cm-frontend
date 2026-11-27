@@ -55,3 +55,11 @@ Taken from the owner conversation of 2026-11-27 (questions and answers: `work/jo
 - **What:** the description fields of both suggestion forms (venue `description` and `description_other`, event `description`) take at most 2000 characters and show a counter as in the admin app ("N/2000 Zeichen", red above the limit; typing past it is allowed and refused on submit). The event's `organiser` and `address` are capped at 500 characters by the field itself, without a counter. The comment fields stay unchanged.
 - **Who:** the owner, 2026-11-27.
 - **Undo:** revert WP2.
+
+### D10 The calendar keeps the venue address when the location text names the venue
+- **Kind:** round
+- **What:** when the event's "Veranstaltungsort" text already names a venue, the calendar `LOCATION` does not name it again, but still adds its address lines; an address line the text already holds is not repeated.
+- **Alternatives:** leave the venue out entirely (the first WP2 version; the address was lost exactly where editors type the venue name).
+- **Why:** the owner asked for the venue's full address in the calendar entry (`ics` D7); the no-repeat rule was about the name.
+- **Who:** the orchestrator, 2026-11-27, on a review finding while the owner was away; for the owner's review.
+- **Undo:** restore the skip in `utils/ics.ts › locationOf`.

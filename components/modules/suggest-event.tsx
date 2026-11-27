@@ -51,8 +51,8 @@ import { slugify } from "~/utils/slugify";
 export const EventSuggestionSchema = object().shape({
   title: string().required(),
   description: string().max(2000).required(),
-  address: string(),
-  organiser: string(),
+  address: string().max(500),
+  organiser: string().max(500),
   isFree: boolean(),
   // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
   ticketFee: string().when("isFree", {
@@ -454,6 +454,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldTextArea
                           name="description"
                           id="description"
+                          counterLimit={2000}
                           label={t(
                             "eventSuggestion.field.label.description",
                             "Description"
@@ -473,6 +474,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldTextArea
                           name="organiser"
                           id="organiser"
+                          maxLength={500}
                           label={t(
                             "eventSuggestion.field.label.organiser",
                             "Organiser"
@@ -491,6 +493,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldTextArea
                           name="address"
                           id="address"
+                          maxLength={500}
                           label={t(
                             "eventSuggestion.field.label.address",
                             "Address"

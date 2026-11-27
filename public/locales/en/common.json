@@ -154,6 +154,9 @@
     "writeErrorEvent": "We could unfortunately not save your suggestion at the moment. Please try again later."
   },
   "form": {
+    "counter": {
+      "characters": "{{count}}/{{maxLength}} characters"
+    },
     "filter": {
       "reset": "Reset all filters"
     },
@@ -376,6 +379,7 @@
     "field": {
       "label": {
         "alt": "Image description",
+        "bluesky": "Bluesky",
         "city": "City",
         "comments": "Further comments",
         "credits": "Image credits",
@@ -397,7 +401,6 @@
         "suggestionSubmittersName": "Your name",
         "suggestionSubmittersTandCAcceptance": "I accept the terms and conditions",
         "title": "Name of location",
-        "twitter": "Twitter",
         "website": "Website",
         "youtube": "Youtube"
       },

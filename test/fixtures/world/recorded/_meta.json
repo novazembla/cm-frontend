@@ -1,5 +1,5 @@
 {
-  "monorepoCommit": "e677c29c7e098bf8293cca799c089ed8d56e9c2d",
+  "monorepoCommit": "60d17b12a7cfbec02f4a086015edfd959f9bba05",
   "pin": "2030-03-28T10:37:00+01:00",
   "dateMode": "preload",
   "shiftDays": 0,
@@ -8,14 +8,14 @@
     "frontendSettings": "ac0682e9ceed65a2c92ae19a9451860ca679ade0dbf4fc797110d582c60883c6",
     "homepage+frontendSettings": "e52ce86648e3247fa2ea1b0a9cb4c5ba9927bda31ea574c119ecde09200154c5",
     "frontendSettings+location": "887b08c6243a6ebd063bfda2cb26dec6ebed0ca0228b24fba6319b36b06f4666",
-    "frontendSettings+event": "96f4be3068f0e8cb18bfcf8beac17fa03e0248e6f3faa80a3000c0bee6a1f100",
+    "frontendSettings+event": "16fad028851edc1a63cf957503f697cac2c24379dea52e2eee64959788e98e64",
     "frontendSettings+tour": "912a51fe1c98097e9acc0a592fc34a0e7dd30b8c8e8f4fdc66298a9b7f55aeda",
     "frontendSettings+page": "f867ff96587501c9835a5184931cd8f4fba25b86a8c252fdca14101bcd614898",
     "tours": "bea4e9168dc73252a59b74b2708f14f820cb1a9579747fe889bd1347a5a4673f",
     "events": "7a62e3751c74d884758d3f46a377fd31f83017775b59d79ed75e191b0b903b22",
     "locations": "10ed69b0164804c13811140b924e28cbb24e34feacc907d8e5d97df0c9c6f083",
     "locationsIds": "d880e8c847987f81488e2a080b9eeeed9f213e1370ebf639002018d641236b6d",
-    "locations:embedSearch": "dd32f4ef692632a1ba830d6a5e37d1fe78ff6112acedc607949ae7d5ce0f070b",
+    "locations:embedSearch": "13f3d6b8e15132a0599845f0c9a74cebb229dda44cba600981b59b27000779e8",
     "quickSearch": "844b65161eee3659019c86bc0b438f1d7045f79c7f6cbde3b33005ea681faeef"
   },
   "ties": [

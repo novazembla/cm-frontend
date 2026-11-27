@@ -2006,29 +2006,6 @@
       "type": "Feature",
       "geometry": {
         "coordinates": [
-          0,
-          0
-        ],
-        "type": "Point"
-      },
-      "properties": {
-        "id": "loc-100",
-        "color": "#0069B4",
-        "primaryTermId": 6,
-        "slug": {
-          "de": "location-no-coordinates-de",
-          "en": "location-no-coordinates-en"
-        },
-        "title": {
-          "de": "Location: no coordinates (DE)",
-          "en": "Location: no coordinates (EN)"
-        }
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "coordinates": [
           13.513189,
           52.504127
         ],

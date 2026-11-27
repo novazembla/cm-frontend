@@ -2090,11 +2090,13 @@
         }
       },
       "data": {
-        "locationIds": {
-          "ids": [],
-          "__typename": "LocationIDsQueryResult"
+        "locationIds": null
+      },
+      "errors": [
+        {
+          "message": "Bad request"
         }
-      }
+      ]
     }
   ]
 }

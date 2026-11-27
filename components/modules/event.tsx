@@ -43,6 +43,7 @@ import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
 import { eventPageUrl } from "~/utils/ics";
+import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
 
 const eventQuery = gql`
   query ($slug: String!) {
@@ -82,10 +83,13 @@ const eventQuery = gql`
           credits
           cropPosition
         }
+        address
         terms {
           id
           name
           slug
+          taxonomyId
+          iconKey
         }
         primaryTerms {
           id
@@ -221,6 +225,12 @@ export const ModuleComponentEvent = ({
         return acc;
       }
     }, {}) ?? {};
+
+  const accessibilityTerms = eventAccessibilityTerms(
+    taxonomies?.["accessibility"],
+    event?.locations,
+    settings?.taxMapping?.accessibility
+  );
 
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
@@ -522,9 +532,9 @@ export const ModuleComponentEvent = ({
                   </Box>
                 )}
 
-                {taxonomies?.["accessibility"]?.length > 0 && (
+                {accessibilityTerms.length > 0 && (
                   <AccessibilityInformation
-                    terms={taxonomies?.["accessibility"]}
+                    terms={accessibilityTerms}
                   />
                 )}
               </SimpleGrid>

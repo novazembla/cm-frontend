@@ -280,13 +280,48 @@ describe("location detail: the photo credit", () => {
 });
 
 describe("location detail: the social media links", () => {
-  it("every filled value of socialMedia is a link to that address (today including the twitter one)", async () => {
-    await render(complete);
-    const entries = Object.entries(complete.socialMedia as Record<string, string>).filter(([, value]) => !!value);
-    expect(entries.length).toBeGreaterThanOrEqual(5);
-    for (const [, url] of entries) {
-      const link = screen.getByRole("link", { name: url });
-      expect(link.getAttribute("href")).toBe(url);
+  // the recorded venue may or may not carry a bluesky link yet: the test brings its own, next to the stored twitter one
+  const withBluesky = () => {
+    const location = clone(complete);
+    location.socialMedia = { ...location.socialMedia, bluesky: "https://bsky.app/profile/complete.example.org" };
+    return location;
+  };
+
+  it.each(["ort", "location"] as const)(
+    "every filled value of socialMedia is a link to that address, a stored twitter value is not (%s route)",
+    async (route) => {
+      const location = withBluesky();
+      const locale = route === "ort" ? "de" : "en";
+      await render(location, locale);
+      const { twitter, ...shown } = location.socialMedia as Record<string, string>;
+      expect(twitter).toBeTruthy();
+      const entries = Object.entries(shown).filter(([, value]) => !!value);
+      expect(entries.map(([key]) => key)).toContain("bluesky");
+      expect(entries.length).toBeGreaterThanOrEqual(5);
+      for (const [, url] of entries) {
+        const link = screen.getByRole("link", { name: url });
+        expect(link.getAttribute("href")).toBe(url);
+      }
+      expect(screen.queryByRole("link", { name: twitter })).toBeNull();
+      expect(document.body.innerHTML).not.toContain(twitter);
     }
+  );
+
+  it("the bluesky link stands where the twitter link stood: after instagram, before youtube", async () => {
+    const location = withBluesky();
+    await render(location);
+    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    const at = (key: string) => hrefs.indexOf(location.socialMedia[key]);
+    expect(at("instagram")).toBeGreaterThan(-1);
+    expect(at("bluesky")).toBe(at("instagram") + 1);
+    expect(at("youtube")).toBe(at("bluesky") + 1);
+  });
+
+  it("a venue without a bluesky value shows no bluesky link", async () => {
+    const location = clone(complete);
+    delete location.socialMedia.bluesky;
+    await render(location);
+    // the share buttons link to bsky.app too, to its compose page, never to a profile
+    expect(screen.queryAllByRole("link").filter((link) => link.getAttribute("href")?.includes("bsky.app/profile"))).toHaveLength(0);
   });
 });

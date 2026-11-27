@@ -50,12 +50,13 @@ import { slugify } from "~/utils/slugify";
 
 export const SuggestionSchema = object().shape({
   title: string().required(),
-  description: string().required(),
+  description: string().max(2000).required(),
   street1: string().required(),
   houseNumber: string().required(),
   // t("validation.error.postcode", "Please provide a valid postcode")
   postCode: number().typeError("validation.error.postcode").required(),
   city: string().required(),
+  description_other: string().max(2000),
   phone1: string(),
   alt: string().when("heroImage", {
     is: (value: any) => value && !isNaN(value) && value > 0,
@@ -69,7 +70,7 @@ export const SuggestionSchema = object().shape({
   }),
   email1: string().email(),
   facebook: string().url(),
-  twitter: string().url(),
+  bluesky: string().url(),
   instagram: string().url(),
   youtube: string().url(),
   website: string().url(),
@@ -198,7 +199,7 @@ export const ModuleComponentSuggestLocation = () => {
             description: {
               [i18n.language]: convertToHtml(newData.description),
               [i18n.language === "en" ? "de" : "en"]: convertToHtml(
-                newData.description_other
+                newData.description_other ?? ""
               ),
             },
             terms: {
@@ -217,7 +218,7 @@ export const ModuleComponentSuggestLocation = () => {
             },
             socialMedia: pick(newData, [
               "facebook",
-              "twitter",
+              "bluesky",
               "instagram",
               "youtube",
               "website",
@@ -459,6 +460,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldTextArea
                           name="description"
                           id="description"
+                          counterLimit={2000}
                           label={
                             i18n.language === "en"
                               ? t(
@@ -484,6 +486,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldTextArea
                           name="description_other"
                           id="description_other"
+                          counterLimit={2000}
                           label={
                             i18n.language === "en"
                               ? t(
@@ -835,11 +838,11 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldRow>
                           <FieldInput
                             type="text"
-                            name="twitter"
-                            id="twitter"
+                            name="bluesky"
+                            id="bluesky"
                             label={t(
-                              "suggestion.field.label.twitter",
-                              "Twitter"
+                              "suggestion.field.label.bluesky",
+                              "Bluesky"
                             )}
                             settings={{
                               hideLabel: false,

@@ -36,6 +36,7 @@ const LABELS: Record<Locale, Labels> = {
     email1: /^Email address/,
     website: /^Website/,
     facebook: /^Facebook/,
+    bluesky: /^Bluesky/,
     name: /^Your name/,
     email: /^Your email address/,
     comments: /^Further comments/,
@@ -55,6 +56,7 @@ const LABELS: Record<Locale, Labels> = {
     email1: /^Emailadresse/,
     website: /^Webseite/,
     facebook: /^Facebook/,
+    bluesky: /^Bluesky/,
     name: /^Ihr Name/,
     email: /^Ihre Emailadresse/,
     comments: /^Weitere Anmerkungen/,
@@ -195,6 +197,40 @@ describe.each(["de", "en"] as const)("location form validation (%s)", (locale) =
   });
 });
 
+describe.each(["de", "en"] as const)("location form: the Bluesky link (%s)", (locale) => {
+  it("asks for a Bluesky link and not for a Twitter link", async () => {
+    await renderApp({ Component: Form, locale });
+    const input = field(locale, "bluesky") as HTMLInputElement;
+    expect(input.name).toBe("bluesky");
+    expect(input.id).toBe("bluesky");
+    expect(screen.queryByLabelText(/Twitter/)).toBeNull();
+    expect(document.querySelector('[name="twitter"]')).toBeNull();
+  });
+
+  it("refuses a Bluesky value that is not a URL, and accepts any URL", async () => {
+    await renderApp({ Component: Form, locale });
+    typeInto(label(locale, "bluesky"), "not a url");
+    submit(locale);
+    await waitFor(() => expect(errorOf(field(locale, "bluesky"))).toBe(MESSAGES[locale].url));
+    expect(mutationSpy).not.toHaveBeenCalled();
+
+    typeInto(label(locale, "bluesky"), "https://bsky.app/profile/venue.example.org");
+    await waitFor(() => expect(errorOf(field(locale, "bluesky"))).toBe(""));
+  });
+
+  it("sends the value as socialMedia.bluesky and no twitter key", async () => {
+    mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
+    await renderApp({ Component: Form, locale });
+    fillRequired(locale);
+    typeInto(label(locale, "bluesky"), "https://bsky.app/profile/venue.example.org");
+    submit(locale);
+
+    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+    expect(lastData().socialMedia.bluesky).toBe("https://bsky.app/profile/venue.example.org");
+    expect(Object.keys(lastData().socialMedia).sort()).toEqual(["bluesky", "facebook", "instagram", "website", "youtube"]);
+  });
+});
+
 describe("location form: title label", () => {
   it.each([
     ["de", "Name des Ortes"],
@@ -250,7 +286,7 @@ describe("location form submit payload", () => {
       socialMedia: {
         facebook: "https://facebook.com/x",
         website: "https://example.com",
-        twitter: "",
+        bluesky: "",
         instagram: "",
         youtube: "",
       },

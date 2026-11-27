@@ -23,10 +23,12 @@ export const blur = (label: string | RegExp) => {
   fireEvent.blur(el);
 };
 
-/** The error text a field shows (read through aria-describedby), or "". */
+/** The error text a field shows (read through aria-describedby), or "". A field may also point to a counter. */
 export const errorOf = (el: HTMLElement) => {
-  const id = el.getAttribute("aria-describedby");
-  const target = id ? document.getElementById(id) : null;
+  const ids = (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  const target = ids
+    .map((id) => document.getElementById(id))
+    .find((node) => node?.getAttribute("data-part") === "error-text");
   return target?.textContent ?? "";
 };
 

@@ -266,6 +266,48 @@ describe("calendar file: location and description", () => {
     expect(build({ address: "<p> </p>" }, [timed])).not.toContain("LOCATION");
   });
 
+  it("a venue with an address: its name, then the street and the post code lines", () => {
+    const venue = {
+      title: "Halle",
+      slug: "halle",
+      address: { co: "c/o Verein", street1: "Marktstr.", houseNumber: "5a", street2: "Hinterhaus", postCode: "10365", city: "Berlin" },
+    };
+    expect(line(build({ address: "<p>Im Hof</p>", venues: [venue] }, [timed]), "LOCATION")).toBe(
+      "LOCATION:Im Hof\\, Halle\\, Marktstr. 5a\\, 10365 Berlin"
+    );
+    expect(line(build({ venues: [venue] }, [timed]), "LOCATION")).toBe("LOCATION:Halle\\, Marktstr. 5a\\, 10365 Berlin");
+  });
+
+  it("a partial address: empty parts are skipped", () => {
+    const only = (address: object) => line(build({ venues: [{ title: "Halle", slug: "halle", address }] }, [timed]), "LOCATION");
+    expect(only({ street1: "Marktstr.", houseNumber: "", postCode: "", city: "Berlin" })).toBe("LOCATION:Halle\\, Marktstr.\\, Berlin");
+    expect(only({ street1: "", houseNumber: "5", postCode: "10365", city: "" })).toBe("LOCATION:Halle\\, 5\\, 10365");
+    expect(only({ co: "c/o X", street2: "Y", street1: "", houseNumber: "", postCode: "", city: "" })).toBe("LOCATION:Halle");
+  });
+
+  it("a venue without an address, or with a null one, is named only", () => {
+    const text = build({ venues: [{ title: "Halle", slug: "halle" }, { title: "Hof", slug: "hof", address: null }] }, [timed]);
+    expect(line(text, "LOCATION")).toBe("LOCATION:Halle\\, Hof");
+  });
+
+  it("a venue that the location text names is not named twice, but its address lines follow", () => {
+    const venues = [{ title: "Halle", slug: "halle", address: { street1: "Marktstr.", houseNumber: "5", postCode: "10365", city: "Berlin" } }];
+    expect(line(build({ address: "<p>Halle</p>", venues }, [timed]), "LOCATION")).toBe("LOCATION:Halle\\, Marktstr. 5\\, 10365 Berlin");
+  });
+
+  it("an address line the location text already holds is not repeated", () => {
+    const venues = [{ title: "Halle", slug: "halle", address: { street1: "Marktstr.", houseNumber: "5", postCode: "10365", city: "Berlin" } }];
+    expect(line(build({ address: "<p>Halle<br>Marktstr. 5</p>", venues }, [timed]), "LOCATION")).toBe("LOCATION:Halle\\, Marktstr. 5\\, 10365 Berlin");
+  });
+
+  it("each of several venues brings its own address lines", () => {
+    const venues = [
+      { title: "A", slug: "a", address: { street1: "Weg", houseNumber: "1", postCode: "10000", city: "Berlin" } },
+      { title: "B", slug: "b", address: { street1: "Allee", houseNumber: "2", postCode: "20000", city: "Hamburg" } },
+    ];
+    expect(line(build({ venues }, [timed]), "LOCATION")).toBe("LOCATION:A\\, Weg 1\\, 10000 Berlin\\, B\\, Allee 2\\, 20000 Hamburg");
+  });
+
   it("the venue name is compared without regard to case", () => {
     const text = build({ address: "<p>HALLE</p>", venues: [{ title: "Halle", slug: "halle" }] }, [timed]);
     expect(line(text, "LOCATION")).toBe("LOCATION:HALLE");

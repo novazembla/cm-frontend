@@ -154,6 +154,9 @@
     "writeErrorEvent": "Entschuldigung, wir konnten leider Ihren Veranstaltungsvorschlag nicht speichern. Bitte versuchen Sie es zu einem späteren Zeitpunkt noch einmal."
   },
   "form": {
+    "counter": {
+      "characters": "{{count}}/{{maxLength}} Zeichen"
+    },
     "filter": {
       "reset": "Filter zurücksetzen"
     },
@@ -376,6 +379,7 @@
     "field": {
       "label": {
         "alt": "Kurze Bildbeschreibung",
+        "bluesky": "Bluesky",
         "city": "Stadt",
         "comments": "Weitere Anmerkungen",
         "credits": "Urheberrechtsinformation",
@@ -397,7 +401,6 @@
         "suggestionSubmittersName": "Ihr Name",
         "suggestionSubmittersTandCAcceptance": "Ich stimme einer Datenverarbeitung im Sinne der DSVGO zu.",
         "title": "Name des Ortes",
-        "twitter": "Twitter",
         "website": "Webseite",
         "youtube": "Youtube"
       },

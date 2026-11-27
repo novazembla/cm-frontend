@@ -14,6 +14,12 @@ Every visual that shows a credit (a photo, an illustration, a graphic, a scan or
 **Plain text from HTML keeps its word breaks**
 Where the site shows rich text as plain text (cards, teasers), each paragraph end, line break, list item, heading and table cell becomes one space, runs of whitespace become one space, and entities are decoded. The server and the browser produce the same text, so the hydrated page shows what the server rendered. A long text is cut at the limit, after the word the limit falls in, whatever line breaks it holds. Meta descriptions keep their line breaks: a paragraph end is a blank line, a line break a new line.
 
+**A venue links Bluesky, not Twitter**
+The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTube links. A Twitter link stored for older venues is not shown, and the venue suggestion form asks for a Bluesky link (any URL) instead of a Twitter one.
+
+**An event without accessibility terms shows its venues' ones**
+The event page shows the event's own accessibility terms. An event without any shows the accessibility terms of its venues, each term once (terms only, not the venue's accessibility text). The filters of the event list, the map and the embedded map look at the event's own terms only.
+
 ## Languages
 
 **Two languages, German first**
@@ -64,3 +70,6 @@ The email fields of the suggestion forms use the same check as the admin app: yu
 
 **Slugs transliterate German letters**
 Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip other accents (`utils/slugify.ts`).
+
+**Description limits and counter**
+The description fields of both suggestion forms take at most 2000 characters and show a counter below the field ("N/2000 Zeichen", red above the limit), as the admin app does. Typing past the limit is allowed; the form refuses it on submit. The event's organiser and address fields stop at 500 characters, without a counter. The comment fields have no limit.

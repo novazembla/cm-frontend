@@ -174,7 +174,7 @@
                   "de": "erinnerungsorte-in-lichtenberg",
                   "en": "places-of-remembrance-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -242,7 +242,7 @@
                   "de": "erinnerungsorte-in-lichtenberg",
                   "en": "places-of-remembrance-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -270,7 +270,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 25,
+            "totalCount": 24,
             "items": [
               {
                 "id": 62,
@@ -714,27 +714,6 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 100,
-                "title": {
-                  "de": "Location: no coordinates (DE)",
-                  "en": "Location: no coordinates (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-no-coordinates-de",
-                  "en": "location-no-coordinates-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 0,
-                  "lng": 0,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
                 "id": 105,
                 "title": {
                   "de": "Location: no terms (DE)",
@@ -802,7 +781,7 @@
           },
           {
             "module": "event",
-            "totalCount": 7,
+            "totalCount": 8,
             "items": [
               {
                 "id": 50,
@@ -903,6 +882,42 @@
                 "slug": {
                   "de": "veranstaltung-jazz-treff-karlshorst-streamline-orchestra-198017",
                   "en": "event-jazz-treff-karlshorst-streamline-orchestra-198017"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 2,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst-grosser-saal",
+                      "en": "kulturhaus-karlshorst-great-hall"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst, Großer Saal",
+                      "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 20,
+                "title": {
+                  "de": "Konzert - Fiddlaffairs",
+                  "en": "Konzert - Fiddlaffairs"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-konzert-fiddlaffairs-197825",
+                  "en": "event-konzert-fiddlaffairs-197825"
                 },
                 "countTourStops": null,
                 "geopoint": {
@@ -1045,7 +1060,7 @@
             "totalCount": 1,
             "items": [
               {
-                "id": 10,
+                "id": 14,
                 "title": {
                   "de": "Page: HTML content (DE)",
                   "en": "Page: HTML content (EN)"
@@ -1083,7 +1098,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 22,
+            "totalCount": 21,
             "items": [
               {
                 "id": 92,
@@ -1359,27 +1374,6 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 100,
-                "title": {
-                  "de": "Location: no coordinates (DE)",
-                  "en": "Location: no coordinates (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-no-coordinates-de",
-                  "en": "location-no-coordinates-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 0,
-                  "lng": 0,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
                 "id": 105,
                 "title": {
                   "de": "Location: no terms (DE)",
@@ -1569,7 +1563,7 @@
         "quickSearch": [
           {
             "module": "event",
-            "totalCount": 20,
+            "totalCount": 21,
             "items": [
               {
                 "id": 91,
@@ -2226,6 +2220,42 @@
                 "slug": {
                   "de": "event-ticket-fee-de",
                   "en": "event-ticket-fee-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 99,
+                    "slug": {
+                      "de": "location-many-events-de",
+                      "en": "location-many-events-en"
+                    },
+                    "title": {
+                      "de": "Location: many events (DE)",
+                      "en": "Location: many events (EN)"
+                    },
+                    "lat": 52.511744,
+                    "lng": 13.488627,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 79,
+                "title": {
+                  "de": "Event: today (DE)",
+                  "en": "Event: today (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-today-de",
+                  "en": "event-today-en"
                 },
                 "countTourStops": null,
                 "geopoint": {
@@ -3533,7 +3563,7 @@
           },
           {
             "module": "page",
-            "totalCount": 12,
+            "totalCount": 13,
             "items": [
               {
                 "id": 3,
@@ -3553,7 +3583,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 13,
+                "id": 17,
                 "title": {
                   "de": "Kiezporträt Alt-Hohenschönhausen",
                   "en": "Neighbourhood Portrait Alt-Hohenschönhausen"
@@ -3570,7 +3600,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 14,
+                "id": 18,
                 "title": {
                   "de": "Kiezporträt Falkenberg",
                   "en": "Neighbourhood Portrait Falkenberg"
@@ -3587,7 +3617,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 15,
+                "id": 19,
                 "title": {
                   "de": "Kiezporträt Fennpfuhl",
                   "en": "Neighbourhood Portrait Fennpfuhl"
@@ -3604,7 +3634,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 16,
+                "id": 20,
                 "title": {
                   "de": "Kiezporträt Friedrichsfelde",
                   "en": "Neighbourhood Portrait Friedrichsfelde"
@@ -3621,7 +3651,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 17,
+                "id": 21,
                 "title": {
                   "de": "Kiezporträt Karlshorst",
                   "en": "Neighbourhood Portrait Karlshorst"
@@ -3638,7 +3668,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 18,
+                "id": 22,
                 "title": {
                   "de": "Kiezporträt Lichtenberg",
                   "en": "Neighbourhood Portrait Lichtenberg"
@@ -3655,7 +3685,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 19,
+                "id": 23,
                 "title": {
                   "de": "Kiezporträt Malchow",
                   "en": "Neighbourhood Portrait Malchow"
@@ -3672,7 +3702,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 20,
+                "id": 24,
                 "title": {
                   "de": "Kiezporträt Neu-Hohenschönhausen",
                   "en": "Neighbourhood Portrait Neu-Hohenschönhausen"
@@ -3689,7 +3719,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 21,
+                "id": 25,
                 "title": {
                   "de": "Kiezporträt Rummelsburg",
                   "en": "Neighbourhood Portrait Rummelsburg"
@@ -3723,7 +3753,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 33,
+                "id": 37,
                 "title": {
                   "de": "Kulturnetzwerk Lichtenberg",
                   "en": "Lichtenberg Culture Network"
@@ -3732,6 +3762,23 @@
                 "slug": {
                   "de": "kulturnetzwerk-lichtenberg",
                   "en": "lichtenberg-culture-network"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 7,
+                "title": {
+                  "de": "Über die Kulturkarte",
+                  "en": "About the Culture Map"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "ueber-die-kulturkarte",
+                  "en": "about-the-culture-map"
                 },
                 "countTourStops": null,
                 "geopoint": null,
@@ -3757,7 +3804,7 @@
                   "de": "tour-complete-de",
                   "en": "tour-complete-en"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -3774,7 +3821,7 @@
                   "de": "den-weitlingkiez-entdecken",
                   "en": "discovering-the-weitlingkiez"
                 },
-                "countTourStops": null,
+                "countTourStops": 6,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -3791,7 +3838,7 @@
                   "de": "bibliotheken-in-lichtenberg",
                   "en": "libraries-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -3808,7 +3855,7 @@
                   "de": "erinnerungsorte-in-lichtenberg",
                   "en": "places-of-remembrance-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -3851,7 +3898,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 22,
+            "totalCount": 21,
             "items": [
               {
                 "id": 91,
@@ -4120,27 +4167,6 @@
                 "geopoint": {
                   "lat": 52.504127,
                   "lng": 13.513263,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 100,
-                "title": {
-                  "de": "Location: no coordinates (DE)",
-                  "en": "Location: no coordinates (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-no-coordinates-de",
-                  "en": "location-no-coordinates-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 0,
-                  "lng": 0,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -4883,8 +4909,25 @@
           },
           {
             "module": "page",
-            "totalCount": 12,
+            "totalCount": 13,
             "items": [
+              {
+                "id": 7,
+                "title": {
+                  "de": "Über die Kulturkarte",
+                  "en": "About the Culture Map"
+                },
+                "type": "page",
+                "slug": {
+                  "de": "ueber-die-kulturkarte",
+                  "en": "about-the-culture-map"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
               {
                 "id": 1,
                 "title": {
@@ -4920,7 +4963,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 33,
+                "id": 37,
                 "title": {
                   "de": "Kulturnetzwerk Lichtenberg",
                   "en": "Lichtenberg Culture Network"
@@ -4937,7 +4980,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 13,
+                "id": 17,
                 "title": {
                   "de": "Kiezporträt Alt-Hohenschönhausen",
                   "en": "Neighbourhood Portrait Alt-Hohenschönhausen"
@@ -4954,7 +4997,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 14,
+                "id": 18,
                 "title": {
                   "de": "Kiezporträt Falkenberg",
                   "en": "Neighbourhood Portrait Falkenberg"
@@ -4971,7 +5014,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 15,
+                "id": 19,
                 "title": {
                   "de": "Kiezporträt Fennpfuhl",
                   "en": "Neighbourhood Portrait Fennpfuhl"
@@ -4988,7 +5031,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 16,
+                "id": 20,
                 "title": {
                   "de": "Kiezporträt Friedrichsfelde",
                   "en": "Neighbourhood Portrait Friedrichsfelde"
@@ -5005,7 +5048,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 17,
+                "id": 21,
                 "title": {
                   "de": "Kiezporträt Karlshorst",
                   "en": "Neighbourhood Portrait Karlshorst"
@@ -5022,7 +5065,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 18,
+                "id": 22,
                 "title": {
                   "de": "Kiezporträt Lichtenberg",
                   "en": "Neighbourhood Portrait Lichtenberg"
@@ -5039,7 +5082,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 19,
+                "id": 23,
                 "title": {
                   "de": "Kiezporträt Malchow",
                   "en": "Neighbourhood Portrait Malchow"
@@ -5056,7 +5099,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 20,
+                "id": 24,
                 "title": {
                   "de": "Kiezporträt Neu-Hohenschönhausen",
                   "en": "Neighbourhood Portrait Neu-Hohenschönhausen"
@@ -5073,7 +5116,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 21,
+                "id": 25,
                 "title": {
                   "de": "Kiezporträt Rummelsburg",
                   "en": "Neighbourhood Portrait Rummelsburg"
@@ -5107,7 +5150,7 @@
                   "de": "tour-complete-de",
                   "en": "tour-complete-en"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -5124,7 +5167,7 @@
                   "de": "den-weitlingkiez-entdecken",
                   "en": "discovering-the-weitlingkiez"
                 },
-                "countTourStops": null,
+                "countTourStops": 6,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -5141,7 +5184,7 @@
                   "de": "bibliotheken-in-lichtenberg",
                   "en": "libraries-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,
@@ -5158,7 +5201,7 @@
                   "de": "erinnerungsorte-in-lichtenberg",
                   "en": "places-of-remembrance-in-lichtenberg"
                 },
-                "countTourStops": null,
+                "countTourStops": 4,
                 "geopoint": null,
                 "dates": null,
                 "locations": null,

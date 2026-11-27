@@ -4,9 +4,10 @@ import React, {
   useRef,
   useEffect,
 } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
-import { Field, Textarea, VisuallyHidden } from "@chakra-ui/react";
+import { Badge, Box, Field, FieldContext, Textarea, VisuallyHidden } from "@chakra-ui/react";
+import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
 import { FieldLabel } from "./FieldLabel";
@@ -39,6 +40,7 @@ export const FieldTextArea = ({
   isRequired,
   isDisabled,
   maxLength,
+  counterLimit,
 }: {
   settings?: FieldTextAreaSettings;
   id: string;
@@ -46,15 +48,24 @@ export const FieldTextArea = ({
   isDisabled?: boolean;
   label: string;
   name: string;
+  /** The browser's hard cap. Not combined with a counter: with a counter, typing past the limit is allowed. */
   maxLength?: number;
+  /** Shows "N/limit characters" below the field, red above the limit. The form's validation refuses a text above it. */
+  counterLimit?: number;
 }) => {
+  const { t } = useAppTranslations();
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
   
   const {
     formState: { errors },
     register,
     setValue,
+    control,
   } = useFormContext();
+
+  const value = useWatch({ control, name });
+  const characterCount = typeof value === "string" ? value.length : 0;
+  const counterId = `${id}-counter`;
 
   let fieldProps: FieldTextAreaSettings = {
     name: name,
@@ -95,12 +106,14 @@ export const FieldTextArea = ({
 
   const { ref, onBlur, onChange } = register(id, { required: isRequired });
 
-  let input = (
+  // the counter is described after what the field already points to (the error text); it is no live region
+  const buildInput = (describedBy?: string) => (
     <Textarea
       h="200px"
-      maxLength={maxLength}
+      maxLength={counterLimit ? undefined : maxLength}
       variant="outline"
       aria-required={isRequired ? "true" : undefined}
+      aria-describedby={describedBy}
       name={name}
       onBlur={(event) => {
         onBlur(event);
@@ -158,8 +171,40 @@ export const FieldTextArea = ({
           {label}
         </FieldLabel>
       )}
-      {input}
+      {counterLimit ? (
+        <FieldContext>
+          {(field) =>
+            buildInput(
+              [field.ariaDescribedby, counterId].filter(Boolean).join(" ")
+            )
+          }
+        </FieldContext>
+      ) : (
+        buildInput()
+      )}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
+      {counterLimit ? (
+        <Box id={counterId}>
+          <Badge
+            // the theme has no badge recipe, so the colours are set here: green within the limit, red above it
+            color={characterCount > counterLimit ? "red.800" : "green.800"}
+            bg={characterCount > counterLimit ? "red.100" : "green.100"}
+            px="2"
+            py="0.5"
+            mt="1"
+            borderRadius="sm"
+            fontSize="xs"
+            fontWeight="medium"
+            data-over-limit={characterCount > counterLimit ? "true" : "false"}
+          >
+            {t("form.counter.characters", {
+              count: characterCount,
+              maxLength: counterLimit,
+              defaultValue: "{{count}}/{{maxLength}} characters",
+            })}
+          </Badge>
+        </Box>
+      ) : null}
     </Field.Root>
   );
 };

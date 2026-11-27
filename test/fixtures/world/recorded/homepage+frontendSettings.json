@@ -57,14 +57,22 @@
                   }
                 }
               ],
-              "terms": [],
+              "terms": [
+                {
+                  "id": 1,
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  }
+                }
+              ],
               "heroImage": {
                 "id": 74,
                 "meta": {
-                  "size": 253420,
-                  "mimeType": "image/jpeg",
-                  "imageType": "normal",
-                  "uploadFolder": "/img/seed",
                   "availableSizes": {
                     "original": {
                       "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
@@ -109,11 +117,12 @@
                       "isWebP": true
                     }
                   },
-                  "originalFileUrl": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                  "originalFileName": "01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                  "originalFilePath": "/seed/img/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg"
+                  "mimeType": "image/jpeg",
+                  "size": 253420,
+                  "imageType": "normal"
                 },
                 "status": 4,
+                "cropPosition": 0,
                 "alt": {
                   "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
                   "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
@@ -153,10 +162,6 @@
               "heroImage": {
                 "id": 122,
                 "meta": {
-                  "size": 241954,
-                  "mimeType": "image/jpeg",
-                  "imageType": "normal",
-                  "uploadFolder": "/img/seed",
                   "availableSizes": {
                     "original": {
                       "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
@@ -201,11 +206,12 @@
                       "isWebP": true
                     }
                   },
-                  "originalFileUrl": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
-                  "originalFileName": "25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
-                  "originalFilePath": "/seed/img/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg"
+                  "mimeType": "image/jpeg",
+                  "size": 241954,
+                  "imageType": "normal"
                 },
                 "status": 4,
+                "cropPosition": 0,
                 "alt": {
                   "de": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec",
                   "en": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec"
@@ -609,10 +615,6 @@
               "heroImage": {
                 "id": 124,
                 "meta": {
-                  "size": 253420,
-                  "mimeType": "image/jpeg",
-                  "imageType": "normal",
-                  "uploadFolder": "/img/seed",
                   "availableSizes": {
                     "original": {
                       "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
@@ -657,11 +659,12 @@
                       "isWebP": true
                     }
                   },
-                  "originalFileUrl": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                  "originalFileName": "01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                  "originalFilePath": "/seed/img/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg"
+                  "mimeType": "image/jpeg",
+                  "size": 253420,
+                  "imageType": "normal"
                 },
                 "status": 4,
+                "cropPosition": 0,
                 "alt": {
                   "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
                   "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
@@ -702,14 +705,22 @@
                   }
                 }
               ],
-              "terms": [],
+              "terms": [
+                {
+                  "id": 3,
+                  "name": {
+                    "de": "Erinnerungsorte",
+                    "en": "Memorials"
+                  },
+                  "slug": {
+                    "de": "erinnerungsorte",
+                    "en": "memorials"
+                  }
+                }
+              ],
               "heroImage": {
                 "id": 54,
                 "meta": {
-                  "size": 298902,
-                  "mimeType": "image/jpeg",
-                  "imageType": "normal",
-                  "uploadFolder": "/img/seed",
                   "availableSizes": {
                     "original": {
                       "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
@@ -754,11 +765,12 @@
                       "isWebP": true
                     }
                   },
-                  "originalFileUrl": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
-                  "originalFileName": "34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
-                  "originalFilePath": "/seed/img/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg"
+                  "mimeType": "image/jpeg",
+                  "size": 298902,
+                  "imageType": "normal"
                 },
                 "status": 4,
+                "cropPosition": 0,
                 "alt": {
                   "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627",
                   "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627"
@@ -798,10 +810,6 @@
               "heroImage": {
                 "id": 123,
                 "meta": {
-                  "size": 290477,
-                  "mimeType": "image/jpeg",
-                  "imageType": "normal",
-                  "uploadFolder": "/img/seed",
                   "availableSizes": {
                     "original": {
                       "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
@@ -846,11 +854,12 @@
                       "isWebP": true
                     }
                   },
-                  "originalFileUrl": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
-                  "originalFileName": "27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
-                  "originalFilePath": "/seed/img/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg"
+                  "mimeType": "image/jpeg",
+                  "size": 290477,
+                  "imageType": "normal"
                 },
                 "status": 4,
+                "cropPosition": 0,
                 "alt": {
                   "de": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)",
                   "en": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)"
@@ -950,7 +959,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#A86500",
                   "_count": {
-                    "locations": 16,
+                    "locations": 15,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -992,7 +1001,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#64125A",
                   "_count": {
-                    "locations": 11,
+                    "locations": 10,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1034,7 +1043,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 42,
+                    "locations": 34,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1055,7 +1064,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#006A99",
                   "_count": {
-                    "locations": 10,
+                    "locations": 8,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1139,7 +1148,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#006B66",
                   "_count": {
-                    "locations": 11,
+                    "locations": 10,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1174,7 +1183,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 42,
+                    "locations": 34,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1195,7 +1204,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 20,
+                    "locations": 18,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1293,7 +1302,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 57,
+                    "locations": 47,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1335,7 +1344,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 20,
+                    "locations": 18,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1371,7 +1380,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 16
+                    "events": 14
                   },
                   "__typename": "Term"
                 },
@@ -1392,7 +1401,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 6
                   },
                   "__typename": "Term"
                 },
@@ -1434,7 +1443,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 19
+                    "events": 17
                   },
                   "__typename": "Term"
                 },
@@ -1455,7 +1464,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 16
+                    "events": 15
                   },
                   "__typename": "Term"
                 },
@@ -1476,7 +1485,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 20
+                    "events": 17
                   },
                   "__typename": "Term"
                 },
@@ -1686,7 +1695,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 12
+                    "events": 10
                   },
                   "__typename": "Term"
                 },
@@ -1867,7 +1876,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 40,
                     "events": 21
                   },
                   "__typename": "Term"

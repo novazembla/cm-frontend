@@ -2,6 +2,8 @@
 // Times are written in UTC; whether a date is an all-day date, and which calendar day it is, is decided in Berlin time.
 // Nothing here reads the time zone of the process or of the browser, so the file is the same everywhere.
 
+import { formatAddress, type VenueAddress } from "~/utils/formatAddress";
+
 export type IcsDate = { begin: string; end?: string | null };
 
 export type IcsEvent = {
@@ -16,7 +18,8 @@ export type IcsEvent = {
   metaDesc: string;
   /** In the page language, HTML. */
   description: string;
-  venues: { title: string; slug: string }[];
+  /** `address` is the venue's address as the API sends it; a venue without one is named only. */
+  venues: { title: string; slug: string; address?: VenueAddress | null }[];
 };
 
 export type IcsOptions = { language: "de" | "en"; siteUrl: string; now: Date };
@@ -170,9 +173,10 @@ const locationOf = (event: IcsEvent): string => {
   for (const venue of event.venues) {
     const name = htmlToLines(venue.title).join(" ");
     if (name === "") continue;
-    // a venue that the location text already names is not named twice
-    if (parts.some((part) => part.toLowerCase() === name.toLowerCase())) continue;
-    parts.push(name);
+    const named = (line: string) => parts.some((part) => part.toLowerCase() === line.toLowerCase());
+    // a venue that the location text already names is not named twice; its address lines still follow, each once
+    if (!named(name)) parts.push(name);
+    for (const line of formatAddress(venue.address)) if (!named(line)) parts.push(line);
   }
   return parts.join(", ");
 };
