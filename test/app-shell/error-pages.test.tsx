@@ -4,9 +4,17 @@ import type { ReactElement } from "react";
 import { HeadManagerContext } from "next/dist/shared/lib/head-manager-context.shared-runtime";
 import Page404 from "~/pages/404";
 import Page500 from "~/pages/500";
-import { renderApp, type Locale } from "../support/renderApp";
+import * as Page500Module from "~/pages/500";
+import type { ComponentType } from "react";
+import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import MyApp from "~/pages/_app";
+import nextI18nextConfig from "../../next-i18next.config.js";
+import { frontendSettings } from "../fixtures/frontendSettings";
+import { createTestRouter, renderApp, type Locale } from "../support/renderApp";
 import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
+import { stubWorldClient } from "../pages/worldApollo";
 
 // The error pages inside their layout: content in both languages, the skip link, and the title they hand to the
 // real `next/head` (with a head manager of the test). The title the browser ends up with differs: FE-802.
@@ -46,6 +54,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   Reflect.deleteProperty(document, "fonts");
 });
 
@@ -73,5 +82,48 @@ describe.each(PAGES)("error page $name", ({ Page, key }) => {
     await renderApp({ Component: withHead(Page, manager), locale: "de" });
     await screen.findByRole("heading", { level: 1, name: tr("de", key) });
     expect(titleOf(state.elements)).toMatch(new RegExp(`^${tr("de", key)} - `));
+  });
+});
+
+/** Renders the same app again with another component and the given props, as the router does on a route change. */
+async function rerenderApp(
+  rerender: (ui: ReactElement) => void,
+  { Component, pageProps }: { Component: ComponentType<any>; pageProps: Record<string, unknown> }
+) {
+  const translations = await serverSideTranslations("de", undefined, { ...nextI18nextConfig, initAsync: false });
+  const router = createTestRouter("de");
+  const App = MyApp as unknown as ComponentType<any>;
+  rerender(
+    <RouterContext.Provider value={router}>
+      <App Component={Component} pageProps={{ ...translations, frontendSettings, ...pageProps }} router={router} />
+    </RouterContext.Provider>
+  );
+}
+
+// After the browser has taken over a prerendered 500 page, the router hands its props to the route of the address (a slug
+// page whose data failed). The app keeps the 500 page on screen as long as the props carry the mark of the 500 page.
+describe("the 500 page after the router hands its props to another route", () => {
+  it("the 500 page's getStaticProps marks its props", async () => {
+    stubWorldClient();
+    const result = await Page500Module.getStaticProps({ locale: "de" } as never);
+    expect("props" in result && result.props).toMatchObject({ errorStatus: 500 });
+  });
+
+  it("keeps showing the 500 page when a route's component arrives with those props", async () => {
+    const { rerender } = await renderApp({ Component: Page500, locale: "de", pageProps: { errorStatus: 500 } });
+    expect(await screen.findByRole("heading", { level: 1, name: tr("de", "error.internalServerError") })).toBeTruthy();
+
+    const SlugPage = ({ location }: { location?: { title: string } }) => <p>{location!.title}</p>;
+    await rerenderApp(rerender, { Component: SlugPage, pageProps: { errorStatus: 500 } });
+    expect(screen.getByRole("heading", { level: 1, name: tr("de", "error.internalServerError") })).toBeTruthy();
+  });
+
+  it("shows the route's own component when its props do not carry the mark", async () => {
+    const { rerender } = await renderApp({ Component: Page500, locale: "de", pageProps: { errorStatus: 500 } });
+    await screen.findByRole("heading", { level: 1, name: tr("de", "error.internalServerError") });
+
+    const SlugPage = () => <p>own page</p>;
+    await rerenderApp(rerender, { Component: SlugPage, pageProps: { errorStatus: undefined } });
+    expect(screen.getByText("own page")).toBeTruthy();
   });
 });

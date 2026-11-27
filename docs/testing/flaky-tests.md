@@ -14,10 +14,10 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Test:** `test/browser/shell/errors.spec.ts › error pages [BUG] FE-802 …` (one of the document-title tests; the first run did not keep which; the second time it was `error pages [BUG] FE-802 de: the not-found page sets its own document title`)
 - **Error:** none: the `[BUG]` test passed, so the run reported it as turned green
 - **First seen:** round `chakra-3`, 2026-11-26, during a step check while other runs loaded the machine
-- **Times seen:** 2 (failed by assertion in 3 of 3 re-runs after the first; seen again in round `ics`, 2026-11-27, in the baseline gate on an otherwise idle rig)
-- **Cause:** unknown; probably the title is read before the error page's generic title is set; the same shape as FLAKE-3 (an error page read before the client replaces it), so the likely guard is the `settled()` wait of `backend-errors.spec.ts`
-- **Guard:** none
-- **Status:** open
+- **Times seen:** 2 (failed by assertion in 3 of 3 re-runs after the first; seen again in round `ics`, 2026-11-27, in the baseline gate on an otherwise idle rig; a third time in round `bugs-1`, 2026-11-27, the 500-page test, in a step gate)
+- **Cause:** the server's HTML carries the page's own title and the client replaces it later; `toHaveTitle` retries and passed on an early read
+- **Guard:** the tests wait for `settled()` (`test/browser/shell/helpers.ts`, shared with `backend-errors.spec.ts`) and read the title once
+- **Status:** guarded
 
 ### FLAKE-2 Menu, drawer and header specs failed once each under heavy artificial load
 - **Test:** `test/browser/shell/` specs of the menu, the drawer and the header (the stress run did not keep which titles)
@@ -28,14 +28,14 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Guard:** none
 - **Status:** open
 
-### FLAKE-3 The `[BUG] FE-1315` tests passed now and then on Next 16
-- **Test:** `test/browser/shell/backend-errors.spec.ts`, the `[BUG] FE-1315` tests
+### FLAKE-3 The backend-error tests (then `[BUG]` tests) passed now and then on Next 16
+- **Test:** `test/browser/shell/backend-errors.spec.ts`, the tests of a slug page whose data fails
 - **Error:** none: the `[BUG]` tests passed, so the runs reported them as turned green
 - **First seen:** round `next-16`, 2026-11-26, in two step gates
 - **Times seen:** 5
 - **Cause:** the tests read the server's error page before the client crashed and replaced it; under load the crash comes later
-- **Guard:** the tests read the page only after hydration has settled (`settled()` in the spec); afterwards every run under load failed by assertion
-- **Status:** guarded
+- **Guard:** the tests read the page only after hydration has settled (`settled()` in the spec); afterwards every run under load failed by assertion. The bug is fixed since (the client no longer crashes), and the tests stay behind the same wait
+- **Status:** fixed (round `bugs-1`)
 
 ### FLAKE-4 jsdom tests time out at 5 s under machine load
 - **Test:** `test/events/event-list.test.tsx › event list: German shows the heading, the count of the answer and the first 50 cards, with 'load more' below` (in a gate); earlier in the same round 63 jsdom tests across several files in one targeted run (the run did not keep which)
@@ -45,3 +45,13 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Cause:** probably load: the default jsdom test timeout of 5 s against a slow render of 50 cards while other sessions' runs load the machine; not confirmed
 - **Guard:** none
 - **Status:** open
+
+### FLAKE-4 The select-all box of the event dates export read the rows before they had updated
+- **Test:** `test/events/ics-dialog.test.tsx › event dates export: the dialog the header box is ticked, then mixed after one row is cleared, ticks all again, then clears all`
+- **Error:** `AssertionError: expected false to be true` (every row box checked, right after the header box showed "checked")
+- **First seen:** round `bugs-1`, 2026-11-27, in the WP2 step gate (full jsdom run); not seen in 5 runs of the file alone and 2 full jsdom runs
+- **Times seen:** 1
+- **Cause:** the test waited for the header box's state, then read the row boxes at once; they update a moment later
+- **Guard:** the row check runs inside the same kind of wait (`waitFor`); the assertions are unchanged
+- **Status:** guarded
+

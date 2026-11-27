@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { declineTracking, PATHS, shellReady } from "./helpers";
+import { declineTracking, PATHS, settled, shellReady } from "./helpers";
 
 // S10 404 and 500. Browser-only reasons: the real status of a server-rendered not-found page, the document title that
 // the browser ends up with (FE-802: the title the page hands to the head is right in jsdom, see
@@ -26,14 +26,17 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     await page.goto(PATHS.notFoundDe);
     await shellReady(page);
     await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
-    await expect(page).toHaveTitle(new RegExp(`^${ERR.notFound} - `));
+    // read once after the client has taken over: the server's HTML carries the right title, the loss comes later
+    await settled(page);
+    expect(await page.title()).toMatch(new RegExp(`^${ERR.notFound} - `));
   });
 
   test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page }) => {
     await page.goto("/500");
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: ERR.server })).toBeVisible();
-    await expect(page).toHaveTitle(new RegExp(`^${ERR.server} - `));
+    await settled(page);
+    expect(await page.title()).toMatch(new RegExp(`^${ERR.server} - `));
   });
 
   // the detail routes answer an unknown slug with the not-found page: once per route pair (the German route of each)

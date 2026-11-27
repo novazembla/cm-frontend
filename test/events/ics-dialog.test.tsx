@@ -169,11 +169,11 @@ describe("event dates export: the dialog", () => {
 
     fireEvent.click(header());
     await waitFor(() => expect(state()).toBe("checked"));
-    expect(boxes(dialog).every((box) => box.checked)).toBe(true);
+    await waitFor(() => expect(boxes(dialog).every((box) => box.checked)).toBe(true));
 
     fireEvent.click(header());
     await waitFor(() => expect(state()).toBe("unchecked"));
-    expect(boxes(dialog).every((box) => !box.checked)).toBe(true);
+    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
   });
 
   it("the hint and the Outlook sentence share one info row", async () => {

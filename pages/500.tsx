@@ -82,6 +82,9 @@ export const getStaticProps: GetStaticProps = async (context) => {
     props: {
       ...(await serverSideTranslations(locale ?? "en")),
       frontendSettings: data?.frontendSettings,
+      // Read by _app: right after the browser has taken this page over, the router puts these props onto the route
+      // of the address (a slug page whose data failed). _app keeps this page on screen then.
+      errorStatus: 500,
     },
     revalidate: 300,
   };

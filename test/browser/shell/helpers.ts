@@ -101,3 +101,20 @@ export async function settledBox(locator: Locator) {
     .toBe(true);
   return box!;
 }
+
+// Waits until the client has taken the page over: all scripts loaded and run, the network quiet, React holding the
+// container, and the render work that follows flushed (two animation frames and a timer turn). A read before that sees
+// only the server's page.
+export async function settled(page: Page) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForFunction(() => {
+    const root = document.getElementById("__next");
+    return !!root && Object.keys(root).some((k) => k.startsWith("__reactContainer"));
+  });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))),
+      ),
+  );
+}

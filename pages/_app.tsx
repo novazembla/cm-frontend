@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { appWithTranslation } from "next-i18next/pages";
 import { ChakraProvider } from "@chakra-ui/react";
@@ -24,7 +24,14 @@ type AppPropsWithLayout = AppProps & {
 };
 
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
-  const getLayout = Component.getLayout || ((page) => page);
+  // The server answers a failed slug page with the prerendered 500 page. Right after the browser has taken it over, the
+  // router replaces it by the route of the address and hands the 500 page's props (marked with errorStatus) to that
+  // route's component, which has no data and throws. So the component of the first render is kept for as long as the
+  // props carry the mark.
+  const isErrorProps = (pageProps as { errorStatus?: number } | undefined)?.errorStatus === 500;
+  const [errorPage] = useState(() => (isErrorProps ? Component : null));
+  const Page: NextPageWithLayout = errorPage && isErrorProps ? errorPage : Component;
+  const getLayout = Page.getLayout || ((page) => page);
 
   // Panels open and close with a CSS animation and stay in place until it has ended (theme/recipes/motion.ts). Where the
   // browser cannot run animations at all, as in the unit tests' jsdom, the mark stays off and they switch at once.
@@ -65,7 +72,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
             frontendSettings={(pageProps as any).frontendSettings}
           >
             <MapContextProvider>
-              {getLayout(<Component {...pageProps} />)}
+              {getLayout(<Page {...pageProps} />)}
             </MapContextProvider>
           </SettingsContextProvider>
         </ChakraProvider>

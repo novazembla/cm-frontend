@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures";
-import { declineTracking } from "./helpers";
+import { declineTracking, settled } from "./helpers";
 
 // S11 Backend errors while a page renders on the server. Browser-only reason: the real status of the answer and the
 // page the server sends for it, across Next.js (fallback rendering at request time) and the mock API. What each
@@ -7,9 +7,8 @@ import { declineTracking } from "./helpers";
 // (the pages answer 404 or render without data) and is not repeated here: the cached 404 is `notFound` with `revalidate: 240`.
 // The mock fails any request whose variables carry a reserved slug (test/mock-api/failure-triggers.mjs), whatever the
 // test id; the slug pages are rendered on demand (no static paths), so only a request at run time reaches them.
-// Today the status is right, but the page the visitor gets is not the 500 page: Next.js renders it without the props
-// of its getStaticProps (no settings, no translations), the render crashes on the server, and the browser shows
-// "Application error: a client-side exception". The tests are [BUG] FE-1315 and assert the status first.
+// The server answers with status 500 and sends the prerendered 500 page with its props. Right after the browser has
+// taken it over, the router replaces it by the route of the address; _app keeps the 500 page on screen then.
 // The Apollo client retries a failed request 3 times (about 2 s), so these tests take a few seconds each.
 const ERR = {
   de: {
@@ -29,23 +28,12 @@ const PAGES = [
   ["tour", "/tour", "/en/tour"],
 ] as const;
 
-// The server sends the 500 page, then the client takes the page over and the route's component throws. A read before
-// that moment sees the server's page and passes by chance. So the page is read only once the client has had its turn:
+// The server sends the 500 page, then the client takes the page over and its router hands the props on to the route of
+// the address. A read before that moment sees only the server's page and proves nothing about the client. So the page
+// is read only once the client has had its turn:
 // all scripts are loaded and run (load), React has taken the container, and the render work that follows has been
 // flushed (two animation frames and a timer turn), and the network is quiet (so the page does not change under the read).
-async function settled(page: import("@playwright/test").Page) {
-  await page.waitForLoadState("networkidle");
-  await page.waitForFunction(() => {
-    const root = document.getElementById("__next");
-    return !!root && Object.keys(root).some((k) => k.startsWith("__reactContainer"));
-  });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))),
-      ),
-  );
-}
+// (settled() lives in ./helpers.)
 
 async function expect500(page: import("@playwright/test").Page, path: string, lang: "de" | "en") {
   const res = await page.goto(path, { waitUntil: "load" });
@@ -60,22 +48,22 @@ test.describe("backend errors", { tag: ["@desktop"] }, () => {
 
   for (const [failure, slug] of Object.entries(FAILURES)) {
     for (const [type, de] of PAGES) {
-      test(`[BUG] FE-1315 S11-1 ${type} (de): ${failure} while the page renders answers 500 and shows the 500 page`, async ({ page }) => {
+      test(`S11-1 ${type} (de): ${failure} while the page renders answers 500 and shows the 500 page`, async ({ page }) => {
         await expect500(page, `${de}/${slug}`, "de");
       });
     }
-    test(`[BUG] FE-1315 S11-2 tour stop (de): ${failure} while the page renders answers 500 and shows the 500 page`, async ({ page }) => {
+    test(`S11-2 tour stop (de): ${failure} while the page renders answers 500 and shows the 500 page`, async ({ page }) => {
       await expect500(page, `/tour/${slug}/1`, "de");
     });
   }
 
   // English once per route pair (the tour and its stop have one name)
   for (const [type, , en] of PAGES) {
-    test(`[BUG] FE-1315 S11-3 ${type} (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`, async ({ page }) => {
+    test(`S11-3 ${type} (en): an HTTP 500 while the page renders answers 500 and shows the English 500 page`, async ({ page }) => {
       await expect500(page, `${en}/__fail-500`, "en");
     });
   }
-  test("[BUG] FE-1315 S11-4 tour stop (en): an unreachable API while the page renders answers 500 and shows the English 500 page", async ({ page }) => {
+  test("S11-4 tour stop (en): an unreachable API while the page renders answers 500 and shows the English 500 page", async ({ page }) => {
     await expect500(page, "/en/tour/__fail-drop/1", "en");
   });
 });
