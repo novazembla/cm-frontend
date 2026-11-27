@@ -35,6 +35,22 @@
     "detail": {
       "title": "Event"
     },
+    "ics": {
+      "button": "Export dates as iCal/ICS",
+      "closeDialog": "Close dialog",
+      "columnDate": "Date",
+      "columnSingle": "Single",
+      "columnTime": "Time",
+      "downloadOne": "Download {{date}} as .ics",
+      "export_one": "Export {{count}} date",
+      "export_other": "Export {{count}} dates",
+      "hint": "Open the downloaded file to add the dates to your calendar.",
+      "outlookNote": "Outlook puts several dates into a separate calendar. To add a single date, use the download icon.",
+      "selectAll": "Select all dates",
+      "selectAllLabel": "All",
+      "selectDate": "Select {{date}}",
+      "title": "Export dates to your calendar"
+    },
     "info": {
       "adminssionFee": {
         "freeEntrance": "Free entrance",

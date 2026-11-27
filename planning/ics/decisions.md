@@ -116,3 +116,58 @@ DIALOG
 - **Kind:** round
 - **What:** `block(34)` for WP0 and `block(35)` for WP1.
 - **Who:** the owner, 2026-11-27.
+
+### D13 A dialog recipe in the theme
+- **Kind:** round
+- **What:** the theme builds on `defaultBaseConfig` and has no dialog recipe, so Chakra's `Dialog` would render unstyled. WP1 adds `theme/recipes/dialog.ts` (z-index `popover`, above the header and the phone bottom bar) and registers it in `theme/recipes/index.ts`.
+- **Alternatives:** style props on the dialog parts.
+- **Why:** this is the theme's pattern (`drawer.ts`), and no other component uses `Dialog`.
+- **Who:** the orchestrator, on the design note's question (2026-11-27).
+- **Undo:** revert.
+
+### D14 Bug found in planning: `htmlToText` keeps markers
+- **Kind:** round
+- **What:** `utils/htmlHelpers.ts › htmlToText` replaces only the first `<br>`/`</p>` marker, so meta descriptions can carry `PPPPPP`/`BBBRRR`. WP1 records it under the bug policy (an ID from `block(35)`, a `[BUG]` test, a bug-list entry). It does not fix it. The builder does not use `htmlToText` or `getMetaDescriptionContent`; it has its own conversion from HTML to text.
+- **Who:** the orchestrator (2026-11-27).
+
+### D15 Leads and small choices
+- **Kind:** round
+- **What:**
+  - " UHR" is never shown on the page (`getTime` checks `locale === "de"`, but callers pass `"de-DE"`). The page stays as it is; this is a report-only lead for the owner.
+  - In `LOCATION`, a venue name that repeats a line of the event's location text is dropped, so names are not doubled.
+  - The `DESCRIPTION` teaser comes from the builder's own conversion, not from `getMetaDescriptionContent` (this replaces the plan's default).
+- **Who:** the orchestrator (2026-11-27).
+
+### D16 Review findings of WP1, settled by the orchestrator
+- **Kind:** round
+- **What:**
+  - `SUMMARY` is always written, even when empty (RFC 5546 §3.2.1: presence "1, can be null").
+  - `ORGANIZER`, which RFC 5546 lists for `METHOD:PUBLISH`, is left out on purpose: the site has no organiser address to give, and the export is a plain import. No real import failure is known; not verified on devices.
+  - The FE-3501 entry also names `map`, because the map pages build their meta description through `htmlToText`.
+  - The `@mobile` dialog render check went into `test/browser/render/events.spec.ts`, a file the plan listed under **Keeps**. It is accepted: one describe block and an import were added, and no existing test changed.
+  - The time-zone test resets the environment in `afterEach`.
+  - The "⤓ .ics" control is a `<button>` (it is an action), where the plan said "link".
+- **Not done (nits, noted in the handover):** `URL` is not percent-encoded (slugs are ASCII); nothing asserts the revoke of the blob address; an event without an `id` gives a UID starting with "-".
+- **Who:** the orchestrator (2026-11-27).
+
+
+### D17 Event times carry no "Uhr"
+- **Kind:** round
+- **What:** event dates and times are shown without "Uhr" or "UHR", as the page does today. The dead branches in `event.tsx › getTime` that were meant to add " UHR" for the locale `"de"` (callers pass `"de-DE"`, so they never ran) are removed in WP1. The only text difference is the trailing space after a time range, which goes away; nothing visible changes.
+- **Alternatives:** show "Uhr" in German (a visible change on every event page).
+- **Who:** the owner, 2026-11-27 ("I don't want the event dates to have an 'UHR'"). This replaces D15's " UHR" lead.
+- **Undo:** revert.
+
+### D18 The owner's review of the WP1 screenshots (2026-11-27)
+- **Kind:** round
+- **What:**
+  - **"UHR" stays on the event list.** D17 applies to the event detail page only. The owner restored `components/ui/ListedEvent.tsx`, so the list's German single-date cards keep "HH:MM UHR", and the event list test keeps its assertion.
+  - **Date list on the detail page:** date and time form two columns about 30 px apart, not stretched across the full width. The times are right-aligned within their column, so the rows line up.
+  - **Export button:** a text-only look (no border). The icon and text are vertically centred, with space between them.
+  - **Dialog:**
+    - the "select all" checkbox gets a visible label;
+    - one info row instead of two: the hint, plus the Outlook sentence while two or more dates are ticked;
+    - no "Schließen" button, only the ✕;
+    - the row's "⤓ .ics" control has no underline and a slightly bigger icon.
+- **Who:** the owner, on the review page.
+

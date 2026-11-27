@@ -46,3 +46,16 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:**
   - `test/app-shell/i18n-texts.test.tsx › the day buttons of the date picker: the month [BUG] FE-2902 the day button's name names the day and the month (de)`
   - `test/app-shell/i18n-texts.test.tsx › the day buttons of the date picker: the month [BUG] FE-2902 the day button's name names the day and the month (en)`
+
+## Meta descriptions
+
+### FE-3501 A meta description built from several paragraphs keeps its markers
+- **Severity:** medium
+- **Class:** SEO
+- **Module:** events, locations, map, tours, pages, homepage, suggestions, embed
+- **What the code does:** `htmlToText` writes the marker `PPPPPP` before every `</p>` and `BBBRRR` before every `<br>`, and then replaces each marker with `replace(/…/, …)` without the `g` flag, so only the first one of each kind becomes a line break. A description of two or more paragraphs, or of a text with two or more line breaks, comes out with the literal `PPPPPP` or `BBBRRR` in it ("Eins\n\nZweiPPPPPPDreiPPPPPP"). Every page whose meta description is taken from its text (no meta text of its own, or a meta text with markup) passes through it, so search results and link previews show the marker.
+- **What it should do:** turn every paragraph end into a blank line and every line break into a line break, and leave no marker in the text.
+- **Where:** `utils/htmlHelpers.ts › htmlToText` (used through `getMetaDescriptionContent` by the pages of every module listed)
+- **Proven by:**
+  - `test/app-shell/html-helpers.test.ts › htmlToText [BUG] FE-3501 turns every paragraph end and every line break into a line break, not only the first`
+  - `test/app-shell/html-helpers.test.ts › getMetaDescriptionContent [BUG] FE-3501 builds the description of a text with several paragraphs without leftover markers`

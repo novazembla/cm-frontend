@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test } from "../fixtures";
+import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
 import * as theme from "../../../theme/tokens";
 import { MOB_DESK, PATHS, declineTracking, openList } from "../events/helpers";
@@ -87,5 +87,32 @@ test.describe("render check: event pages in English", { tag: ["@desktop"] }, () 
       },
       landmarks: forBand(band, main, map),
     });
+  });
+});
+
+test.describe("render check: the export dialog of an event on a phone", { tag: ["@mobile"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("/veranstaltung/<slug>: twelve dates scroll inside the dialog, nothing sticks out sideways and the export button is in reach", async ({ page }) => {
+    // low enough that twelve rows are taller than the dialog
+    await page.setViewportSize({ width: 390, height: 560 });
+    await page.goto(PATHS.detailDe("event-12-dates"));
+    await page.getByRole("button", { name: "Termine als iCal/ICS exportieren" }).click();
+    const dialog = page.getByRole("dialog", { name: "Termine in den Kalender exportieren" });
+    await expect(dialog).toBeVisible();
+
+    const overflow = await dialog.evaluate((el) => ({
+      page: document.documentElement.scrollWidth - window.innerWidth,
+      dialog: el.scrollWidth - el.clientWidth,
+    }));
+    expect(overflow.page, "the page does not scroll sideways").toBeLessThanOrEqual(0);
+    expect(overflow.dialog, "the dialog does not scroll sideways").toBeLessThanOrEqual(0);
+
+    const scroller = dialog.locator("[data-scroll=dates]");
+    expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight), "the table scrolls inside the dialog").toBe(true);
+
+    await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await expect(dialog.getByRole("row").last()).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: "12 Termine exportieren" })).toBeInViewport();
   });
 });

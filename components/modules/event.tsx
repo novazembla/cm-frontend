@@ -41,6 +41,8 @@ import { PageTitle } from "~/components/ui/PageTitle";
 import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
+import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
+import { eventPageUrl } from "~/utils/ics";
 
 const eventQuery = gql`
   query ($slug: String!) {
@@ -124,27 +126,61 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
       return `${begin.toLocaleTimeString(locale, {
         hour: "2-digit",
         minute: "2-digit",
-      })}${locale === "de" ? " UHR" : ""}`;
+      })}`;
     } else if (begin && includeEnd) {
       if (end && begin < end) {
         return `${begin.toLocaleTimeString(locale, {
           hour: "2-digit",
           minute: "2-digit",
-        })} &mdash; ${end.toLocaleTimeString(locale, {
+        })} — ${end.toLocaleTimeString(locale, {
           hour: "2-digit",
           minute: "2-digit",
-        })} ${locale === "de" ? " UHR" : ""}`;
+        })}`;
       } else {
         return `${begin.toLocaleTimeString(locale, {
           hour: "2-digit",
           minute: "2-digit",
-        })}${locale === "de" ? " UHR" : ""}`;
+        })}`;
       }
     }
   } catch (err) {}
 
   return "";
 };
+
+// The dates still to come, as the page shows them: the day, and the time of day.
+const getUpcomingDates = (
+  dates: any[] | null | undefined,
+  locale: "de-DE" | "en-GB",
+  today: Date
+): UpcomingDate[] =>
+  (dates ?? []).flatMap((date) => {
+    const day = new Date(date?.date);
+    // a date that is not valid compares false and stays out
+    if (!(day >= today)) return [];
+    return [
+      {
+        begin: date.begin,
+        end: date.end ?? null,
+        dateText: day.toLocaleDateString(locale),
+        timeText: getTime(date, locale, true),
+      },
+    ];
+  });
+
+// One row per date; the space between the cells keeps the row's text readable as "<day> <time>".
+const DateRows = ({ dates }: { dates: UpcomingDate[] }) => (
+  <Box display="grid" gridTemplateColumns="auto auto" columnGap="30px" justifyContent="start" alignItems="baseline">
+    {dates.map((d, i) => (
+      <Box key={`${d.begin}-${i}`} display="contents">
+        <chakra.span>{d.dateText}</chakra.span>{" "}
+        <chakra.span justifySelf="end" textAlign="end" whiteSpace="nowrap">
+          {d.timeText}
+        </chakra.span>
+      </Box>
+    ))}
+  </Box>
+);
 
 export const ModuleComponentEvent = ({
   event,
@@ -224,7 +260,12 @@ export const ModuleComponentEvent = ({
     }
   }, [event, setHighlight, settings]);
 
-  let multipleUpcommingDates = [];
+  const upcomingDates = getUpcomingDates(
+    event?.dates,
+    i18n.language === "de" ? "de-DE" : "en-GB",
+    today
+  );
+
   if (event?.dates?.length > 0) {
     if (event?.dates?.length > 1) {
       try {
@@ -252,24 +293,6 @@ export const ModuleComponentEvent = ({
           )}`;
         }
       } catch (err) {}
-
-      multipleUpcommingDates = event?.dates.reduce((acc: any, date: any) => {
-        try {
-          const dd = new Date(date.date);
-          if (dd >= today) {
-            acc.push(
-              `${dd.toLocaleDateString(
-                i18n.language === "de" ? "de-DE" : "en-GB"
-              )} ${getTime(
-                date,
-                i18n.language === "de" ? "de-DE" : "en-GB",
-                true
-              )}<br/>`
-            );
-          }
-        } catch (err) {}
-        return acc;
-      }, []);
     } else {
       try {
         dateInfo = `${new Date(event?.dates[0].date).toLocaleDateString(
@@ -375,12 +398,13 @@ export const ModuleComponentEvent = ({
                   borderTop="1px solid"
                   borderBottom="1px solid"
                 >
-                  <Box
-                    dangerouslySetInnerHTML={{
-                      __html: `${dateInfo} ${timeInfo}`,
-                    }}
-                  />
+                  <Box>{`${dateInfo} ${timeInfo}`}</Box>
                 </Box>
+                {event?.dates?.length === 1 && upcomingDates.length === 1 && (
+                  <Box mb="1em">
+                    <EventIcsExport event={event} dates={upcomingDates} />
+                  </Box>
+                )}
                 {!isEmptyHtml(
                   getMultilangHtml(event?.description ?? "", true)
                 ) && (
@@ -505,54 +529,51 @@ export const ModuleComponentEvent = ({
                 )}
               </SimpleGrid>
 
-              {multipleUpcommingDates?.length > 0 && (
-                <Box className="item" mt="1em">
-                  <Box
-                    textStyle="categories"
-                    mb="0.5em"
-                    color="cm.accentDark"
-                    textTransform="uppercase"
-                  >
-                    {t("event.label.eventDatesMultiple", "Upcoming dates")}
-                  </Box>
+              {event?.dates?.length > 1 && upcomingDates.length > 0 && (
+                <>
+                  <Box className="item" mt="1em">
+                    <Box
+                      textStyle="categories"
+                      mb="0.5em"
+                      color="cm.accentDark"
+                      textTransform="uppercase"
+                    >
+                      {t("event.label.eventDatesMultiple", "Upcoming dates")}
+                    </Box>
 
-                  {multipleUpcommingDates?.length > 10 ? (
-                    <Box textStyle="card">
-                      <Collapsible.Root
-                        display="contents"
-                        collapsedHeight={isMobile ? 100 : 130}
-                        open={showDates}
-                      >
-                        <Collapsible.Content>
-                          <Box
-                            dangerouslySetInnerHTML={{
-                              __html: multipleUpcommingDates.join(""),
-                            }}
-                          />
-                        </Collapsible.Content>
-                      </Collapsible.Root>
-                      <Link
-                        onClick={() => setShowDates(!showDates)}
-                        pt="1rem"
-                        display="inline-block"
-                        textDecoration="underline"
-                        textDecorationColor="cm.accentLight"
-                      >
-                        {showDates
-                          ? t("button.showLess", "Show less")
-                          : t("button.showMore", "Show all")}
-                      </Link>
-                    </Box>
-                  ) : (
-                    <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{
-                          __html: multipleUpcommingDates.join(""),
-                        }}
-                      />
-                    </Box>
-                  )}
-                </Box>
+                    {upcomingDates.length > 10 ? (
+                      <Box textStyle="card">
+                        <Collapsible.Root
+                          display="contents"
+                          collapsedHeight={isMobile ? 100 : 130}
+                          open={showDates}
+                        >
+                          <Collapsible.Content>
+                            <DateRows dates={upcomingDates} />
+                          </Collapsible.Content>
+                        </Collapsible.Root>
+                        <Link
+                          onClick={() => setShowDates(!showDates)}
+                          pt="1rem"
+                          display="inline-block"
+                          textDecoration="underline"
+                          textDecorationColor="cm.accentLight"
+                        >
+                          {showDates
+                            ? t("button.showLess", "Show less")
+                            : t("button.showMore", "Show all")}
+                        </Link>
+                      </Box>
+                    ) : (
+                      <Box textStyle="card">
+                        <DateRows dates={upcomingDates} />
+                      </Box>
+                    )}
+                  </Box>
+                  <Box mt="1em">
+                    <EventIcsExport event={event} dates={upcomingDates} />
+                  </Box>
+                </>
               )}
               <Box
                 pt={{
@@ -563,9 +584,11 @@ export const ModuleComponentEvent = ({
               >
                 <ShareIcons
                   title={getMultilangValue(event.title)}
-                  url={`${config.baseUrl}${
-                    i18n.language === "en" ? "/en/event" : "/veranstaltung"
-                  }/${getMultilangValue(event.slug)}/`}
+                  url={eventPageUrl(
+                    config.baseUrl,
+                    i18n.language === "en" ? "en" : "de",
+                    getMultilangValue(event.slug)
+                  )}
                 />
               </Box>
             </Box>

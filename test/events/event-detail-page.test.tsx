@@ -154,3 +154,28 @@ describe("event page: plain-text values", () => {
     );
   });
 });
+
+describe("event page: the list of dates in two columns", () => {
+  /** The rows of the list: the elements that hold a day and a time as two cells. */
+  const rowsOf = (label: string) =>
+    Array.from((screen.getByText(label).parentElement as HTMLElement).querySelectorAll("span"))
+      .map((span) => span.parentElement as HTMLElement)
+      .filter((row, i, all) => all.indexOf(row) === i);
+
+  it("German: each date is a row of the day, then the time (end included) in a cell of its own", async () => {
+    const event = await render("event-complete-de");
+    const rows = rowsOf("Weitere Termine");
+    expect(rows).toHaveLength(event.dates.length);
+    expect(Array.from(rows[0].children).map((cell) => cell.textContent)).toEqual(["30.3.2030", "18:00 — 21:00"]);
+    expect(Array.from(rows[3].children).map((cell) => cell.textContent)).toEqual(["20.4.2030", "11:00 — 14:00"]);
+    // the row still reads as "<day> <time>"
+    expect(rows[0].textContent).toBe("30.3.2030 18:00 — 21:00");
+  });
+
+  it("English: the same two cells, with the English date format", async () => {
+    await render("event-complete-en", "en");
+    const rows = rowsOf("Upcoming dates");
+    expect(rows).toHaveLength(4);
+    expect(Array.from(rows[0].children).map((cell) => cell.textContent)).toEqual(["30/03/2030", "18:00 — 21:00"]);
+  });
+});

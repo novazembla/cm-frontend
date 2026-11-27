@@ -3,7 +3,7 @@ import { PATHS, declineTracking } from "../events/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
 
 // Visual baselines of the event pages (D45): list and detail page at phone and desktop (the card switches at 720 px),
-// English once per route pair at desktop.
+// English once per route pair at desktop. The export dialog of the detail page is one more shot.
 
 test.use({ clock: "fixed" });
 test.beforeEach(async ({ context }) => {
@@ -31,6 +31,20 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
       map,
       fullPage: true,
       ready: (p) => p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" }),
+    }));
+
+  // the viewport, not the full page: the dialog is fixed and the page behind it is locked
+  test("/veranstaltung/<slug> with the export dialog open", async ({ page, map }) =>
+    shoot(page, {
+      path: PATHS.detailDe("event-complete"),
+      name: "event-detail-ics-dialog",
+      map,
+      ready: async (p) => {
+        await p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
+        await p.getByRole("button", { name: "Termine als iCal/ICS exportieren" }).click();
+        await p.getByRole("dialog").waitFor({ state: "visible" });
+        await p.getByText("Outlook legt", { exact: false }).waitFor({ state: "visible" });
+      },
     }));
 });
 

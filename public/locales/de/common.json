@@ -35,6 +35,22 @@
     "detail": {
       "title": "Veranstaltung"
     },
+    "ics": {
+      "button": "Termine als iCal/ICS exportieren",
+      "closeDialog": "Dialog schließen",
+      "columnDate": "Datum",
+      "columnSingle": "Einzeln",
+      "columnTime": "Uhrzeit",
+      "downloadOne": "{{date}} als .ics herunterladen",
+      "export_one": "{{count}} Termin exportieren",
+      "export_other": "{{count}} Termine exportieren",
+      "hint": "Öffne die heruntergeladene Datei, um die Termine in deinen Kalender zu übernehmen.",
+      "outlookNote": "Outlook legt für mehrere Termine einen eigenen Kalender an. Einzelne Termine über das Download-Symbol.",
+      "selectAll": "Alle Termine auswählen",
+      "selectAllLabel": "Alle",
+      "selectDate": "{{date}} auswählen",
+      "title": "Termine in den Kalender exportieren"
+    },
     "info": {
       "adminssionFee": {
         "freeEntrance": "kostenfrei",

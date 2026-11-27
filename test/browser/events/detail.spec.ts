@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "../fixtures";
 import { MOB_DESK, PATHS, TEXT, card, declineTracking, openList, recordedEvent } from "./helpers";
 
@@ -34,6 +35,30 @@ test.describe("folded list of dates (a browser: the height of the folded block, 
   });
 });
 
+test.describe("two columns of dates (a browser: the alignment of the rows)", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("the times of the list share one right edge, about 30 px right of the dates", async ({ page }) => {
+    await page.goto(PATHS.detailDe("event-complete"));
+    const block = page.getByText(TEXT.upcomingDates, { exact: true }).locator("xpath=..");
+    await expect(block).toBeVisible();
+    const cells = await block.evaluate((el) => {
+      const spans = Array.from(el.querySelectorAll("span"));
+      const rect = (s: Element) => s.getBoundingClientRect();
+      return spans.map((s, i) => ({ column: i % 2, left: rect(s).left, right: rect(s).right }));
+    });
+    const dates = cells.filter((c) => c.column === 0);
+    const times = cells.filter((c) => c.column === 1);
+    expect(times).toHaveLength(4);
+    const edge = times[0].right;
+    for (const t of times) expect(Math.abs(t.right - edge)).toBeLessThanOrEqual(1);
+    const dateEdge = Math.max(...dates.map((d) => d.right));
+    const timeStart = Math.min(...times.map((t) => t.left));
+    expect(timeStart - dateEdge).toBeGreaterThanOrEqual(25);
+    expect(timeStart - dateEdge).toBeLessThanOrEqual(35);
+  });
+});
+
 test.describe("event page on the real map and across pages", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
@@ -54,5 +79,58 @@ test.describe("event page on the real map and across pages", { tag: ["@desktop"]
     await page.getByRole("link", { name: new RegExp(TEXT.back) }).first().click();
     await expect(page).toHaveURL(/\/veranstaltungen(\/.*)?$/);
     await expect(card(page, "Event: today (DE)")).toBeVisible();
+  });
+});
+
+test.describe("export dates as .ics (a browser: focus, Escape and a real download)", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+  test("de: the dialog takes the focus, Escape closes it and returns the focus; a row and the ticked dates download as files", async ({ page }) => {
+    await page.goto(PATHS.detailDe("event-complete"));
+    const button = page.getByRole("button", { name: "Termine als iCal/ICS exportieren" });
+    await button.click();
+    const dialog = page.getByRole("dialog", { name: "Termine in den Kalender exportieren" });
+    await expect(dialog).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.querySelector("[role=dialog]")!.contains(document.activeElement)))
+      .toBe(true);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+
+    await button.click();
+    await expect(dialog).toBeVisible();
+
+    const one = page.waitForEvent("download");
+    await dialog.getByRole("button", { name: /^30\.3\.2030 .* als \.ics herunterladen$/ }).click();
+    const single = await one;
+    expect(single.suggestedFilename()).toBe("event-complete-de-2030-03-30.ics");
+    const singleText = readFileSync(await single.path(), "utf8");
+    expect(count(singleText, "BEGIN:VEVENT")).toBe(1);
+    expect(singleText.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
+    expect(singleText.endsWith("END:VCALENDAR\r\n")).toBe(true);
+
+    const all = page.waitForEvent("download");
+    await dialog.getByRole("button", { name: "4 Termine exportieren" }).click();
+    const several = await all;
+    expect(several.suggestedFilename()).toBe("event-complete-de.ics");
+    expect(count(readFileSync(await several.path(), "utf8"), "BEGIN:VEVENT")).toBe(4);
+  });
+
+  test("en: the route twin offers the same export with the English file name and addresses", async ({ page }) => {
+    await page.goto("/en/event/event-complete-en");
+    await page.getByRole("button", { name: "Export dates as iCal/ICS" }).click();
+    const dialog = page.getByRole("dialog", { name: "Export dates to your calendar" });
+    await expect(dialog).toBeVisible();
+    const download = page.waitForEvent("download");
+    await dialog.getByRole("button", { name: "Export 4 dates" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("event-complete-en.ics");
+    const text = readFileSync(await file.path(), "utf8");
+    expect(count(text, "BEGIN:VEVENT")).toBe(4);
+    expect(text).toContain("/en/event/event-complete-en/");
   });
 });
