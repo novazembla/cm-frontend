@@ -36,3 +36,12 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Cause:** the tests read the server's error page before the client crashed and replaced it; under load the crash comes later
 - **Guard:** the tests read the page only after hydration has settled (`settled()` in the spec); afterwards every run under load failed by assertion
 - **Status:** guarded
+
+### FLAKE-4 jsdom tests time out at 5 s under machine load
+- **Test:** `test/events/event-list.test.tsx › event list: German shows the heading, the count of the answer and the first 50 cards, with 'load more' below` (in a gate); earlier in the same round 63 jsdom tests across several files in one targeted run (the run did not keep which)
+- **Error:** `TestTimeoutError: Test timed out in 5000ms.`
+- **First seen:** round `deps-2`, 2026-11-27: the 63 during another session's gate on the shared machine; the event list in step gate `deps-2-wp1` (load average about 11)
+- **Times seen:** 2 runs (the gate failed with this one test as its only regression; the full jsdom layer passed alone right after, 0 failures besides `[BUG]` tests; the 63 passed with `--maxWorkers=2`)
+- **Cause:** probably load: the default jsdom test timeout of 5 s against a slow render of 50 cards while other sessions' runs load the machine; not confirmed
+- **Guard:** none
+- **Status:** open
