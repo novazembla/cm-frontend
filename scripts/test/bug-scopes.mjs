@@ -11,8 +11,8 @@
  *   modules:  module names (bug policy §3.5) matched against the entry's **Module:** bullet
  *   exclude:  IDs removed from the scope after matching
  *
- * `--wp WPn` is a short alias for `<CURRENT_ROUND>-wpN`. No round has run yet; the first
- * round's WP0 sets CURRENT_ROUND and adds its scopes (docs/runbook.md §6).
+ * `--wp WPn` is a short alias for `<CURRENT_ROUND>-wpN`. A round's WP0 sets CURRENT_ROUND
+ * and adds its scopes (docs/runbook.md §6).
  * SEC entries (docs/known-security-issues.md) are in a scope if their own ID matches
  * or if a bug entry in the scope references them ("see SEC-n").
  *
@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "ics";
+export const CURRENT_ROUND = "event-place";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -88,6 +88,12 @@ export const SCOPES = {
   "joint-1-wp0": { ranges: block(36) },
   "joint-1-wp1": { ids: ["FE-3601", "FE-3602", "FE-3603", "FE-3501"], ranges: block(37) },
   "joint-1-wp2": { ranges: block(38) },
+  /* ---- round event-place: WP0 = block(39) … WP4 = block(43); FE-110 and FE-1003 are fixed in WP1 ---- */
+  "event-place-wp0": { ranges: block(39) },
+  "event-place-wp1": { ids: ["FE-110", "FE-1003"], ranges: block(40) },
+  "event-place-wp2": { ranges: block(41) },
+  "event-place-wp3": { ranges: block(42) },
+  "event-place-wp4": { ranges: block(43) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
