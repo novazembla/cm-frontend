@@ -65,3 +65,10 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 ### Checks by hand that the round could not make
 - **Pages to look at on a production build**, all on maplibre 6: `/karte` and `/en/map` (pins, clusters, a cluster click, the same-address spiderfy and its leg popups on desktop and phone, popups after a language switch); a tour (stop numbers, route); an embed map inside another site; both suggestion forms (messages, an email with a leading dot refused, the thank-you text); a list with load-more and the quick search; a browser with WebGL switched off (the notice).
 - **Deploy:** `npm ci` (the lockfile changed a lot: TypeScript 7 native binaries, vite 8). npm warns that the install scripts of `esbuild` and `maplibre-gl` are not allowed; neither needs its script.
+
+## From `ics` (event dates as `.ics`)
+
+### API: the venue address of an event's venues
+- **Context:** the owner wants the venue's full address in the `LOCATION` of an exported calendar entry. The API's schema allows `event { locations { address } }`, but the monorepo's `packages/api/src/dao/event.ts` loads an event's venues with a `select` that leaves `address` out, so the field always answers `null`. Until then the export shows the venue name and links the venue page.
+- **What to do:** the monorepo loads the column (an additive change) and records it as a planned contract change; then this repo adds `address` to `locations` in `components/modules/event.tsx › eventQuery`, re-records the world and puts the address into `LOCATION`. Contract change: owner decision, planned with the monorepo (`docs/rules/contract.md`).
+

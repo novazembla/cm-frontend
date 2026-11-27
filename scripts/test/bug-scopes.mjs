@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "deps-2";
+export const CURRENT_ROUND = "ics";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -81,6 +81,9 @@ export const SCOPES = {
   /* ---- round deps-2: WP1 = block(32), WP2 = block(33) ---- */
   "deps-2-wp1": { ranges: block(32) },
   "deps-2-wp2": { ranges: block(33) },
+  /* ---- round ics: WP0 = block(34), WP1 = block(35) ---- */
+  "ics-wp0": { ranges: block(34) },
+  "ics-wp1": { ranges: block(35) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
