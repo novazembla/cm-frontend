@@ -1,4 +1,5 @@
 import { primaryInput } from "detect-it";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
 import { MapSpiderfier } from "./MapSpiderfier";
 
@@ -10,6 +11,12 @@ export class MapClusterDetail {
   clusterDetail: any = null;
   clusterDetailAnimating = false;
   clusterDetailClusterHash: string | null = null;
+  // Legs that wait for the camera to stop. Cancelling bumps the token, so an
+  // answer that is already on its way can tell that it is stale.
+  settleToken = 0;
+  settleListener: ((e: any) => void) | null = null;
+  settleMap: MapLibreMap | null = null;
+  settleEvent: "moveend" | "idle" = "moveend";
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
@@ -118,8 +125,52 @@ export class MapClusterDetail {
     }
   }
 
+  /**
+   * Calls `onSettled` once when the move that carries the returned token as `cmSettle` in its event data has ended and
+   * the map has drawn what it loaded for the new view (the clusters drawn at the new zoom come from tiles that arrive
+   * after the move). Other `moveend` events are ignored: starting a move first ends the one that is running, and that
+   * one's `moveend` comes before the new move. `cancelPending` makes the token stale.
+   */
+  waitForSettle(map: MapLibreMap, onSettled: () => void): number {
+    const self = this;
+    self.cancelPending();
+    const mine = self.settleToken;
+    self.settleMap = map;
+    const onIdle = () => {
+      self.settleListener = null;
+      self.settleMap = null;
+      onSettled();
+    };
+    const onMoveEnd = (e: any) => {
+      if (e?.cmSettle !== mine) return;
+      map.off("moveend", onMoveEnd);
+      if (map.loaded()) {
+        onIdle();
+      } else {
+        self.settleEvent = "idle";
+        self.settleListener = onIdle;
+        map.once("idle", onIdle);
+      }
+    };
+    self.settleEvent = "moveend";
+    self.settleListener = onMoveEnd;
+    map.on("moveend", onMoveEnd);
+    return mine;
+  }
+
+  cancelPending() {
+    const self = this;
+    self.settleToken += 1;
+    if (self.settleListener && self.settleMap) {
+      self.settleMap.off(self.settleEvent, self.settleListener);
+    }
+    self.settleListener = null;
+    self.settleMap = null;
+  }
+
   hide() {
     const self = this;
+    self.cancelPending();
     const currentHash = self.clusterDetailClusterHash;
     if (!self.spiderfier || !self.clusterDetailOpen) return;
 

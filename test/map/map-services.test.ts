@@ -214,3 +214,100 @@ describe("clustered view", () => {
     expect(options.maxzoom).toBeGreaterThan(options.clusterMaxZoom);
   });
 });
+
+describe("cluster detail: legs wait for the camera to settle", () => {
+  // A map that only keeps its listeners and fires events by hand.
+  function fakeMap() {
+    const listeners: Record<string, Set<(e?: any) => void>> = {};
+    // like the real map, `off` finds a one-time listener by the function that was given to `once`
+    const originals = new Map<(e?: any) => void, (e?: any) => void>();
+    const map = {
+      loadedNow: true,
+      on(type: string, fn: (e?: any) => void) {
+        (listeners[type] ??= new Set()).add(fn);
+      },
+      off(type: string, fn: (e?: any) => void) {
+        listeners[type]?.delete(originals.get(fn) ?? fn);
+      },
+      once(type: string, fn: (e?: any) => void) {
+        const wrapper = (e?: any) => {
+          listeners[type]?.delete(wrapper);
+          fn(e);
+        };
+        originals.set(fn, wrapper);
+        map.on(type, wrapper);
+      },
+      loaded() {
+        return map.loadedNow;
+      },
+      fire(type: string, e?: any) {
+        for (const fn of [...(listeners[type] ?? [])]) fn(e);
+      },
+      count() {
+        return Object.values(listeners).reduce((n, set) => n + set.size, 0);
+      },
+    };
+    return map;
+  }
+  const detail = () => new MapClusterDetail({} as any);
+
+  it("opens once, on the moveend that carries its token, not on one that ends another move", () => {
+    const map = fakeMap();
+    const d = detail();
+    const settled = vi.fn();
+    const token = d.waitForSettle(map as any, settled);
+    // the move that was running when the new one started ends first, and a move of another click
+    map.fire("moveend", { cmAnimation: true });
+    map.fire("moveend", { cmAnimation: true, cmSettle: token + 1 });
+    expect(settled).not.toHaveBeenCalled();
+    map.fire("moveend", { cmAnimation: true, cmSettle: token });
+    expect(settled).toHaveBeenCalledTimes(1);
+    map.fire("moveend", { cmAnimation: true, cmSettle: token });
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(map.count(), "no listener is left").toBe(0);
+  });
+
+  it("waits for idle when the map is still loading at the moveend", () => {
+    const map = fakeMap();
+    map.loadedNow = false;
+    const d = detail();
+    const settled = vi.fn();
+    const token = d.waitForSettle(map as any, settled);
+    map.fire("moveend", { cmSettle: token });
+    expect(settled).not.toHaveBeenCalled();
+    map.fire("idle");
+    expect(settled).toHaveBeenCalledTimes(1);
+    expect(map.count()).toBe(0);
+  });
+
+  it.each(["cancelPending", "hide"] as const)("%s before the moveend leaves nothing to open", (how) => {
+    for (const phase of ["moveend", "idle"] as const) {
+      const map = fakeMap();
+      map.loadedNow = phase === "moveend";
+      const d = detail();
+      const settled = vi.fn();
+      const token = d.waitForSettle(map as any, settled);
+      if (phase === "idle") map.fire("moveend", { cmSettle: token });
+      d[how]();
+      expect(map.count(), `no listener is left (${phase})`).toBe(0);
+      map.fire("moveend", { cmSettle: token });
+      map.fire("idle");
+      expect(settled).not.toHaveBeenCalled();
+      expect(d.settleToken, "the token is stale").not.toBe(token);
+    }
+  });
+
+  it("a second wait makes the first stale", () => {
+    const map = fakeMap();
+    const d = detail();
+    const first = vi.fn();
+    const second = vi.fn();
+    const t1 = d.waitForSettle(map as any, first);
+    const t2 = d.waitForSettle(map as any, second);
+    expect(t2).not.toBe(t1);
+    map.fire("moveend", { cmSettle: t1 });
+    map.fire("moveend", { cmSettle: t2 });
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
+});

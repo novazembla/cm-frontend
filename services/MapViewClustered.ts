@@ -232,38 +232,85 @@ export class MapViewClustered {
             );
             self.cultureMap.clusterDetail.hide();
           } else {
-            self.cultureMap.map.easeTo(
+            const map = self.cultureMap.map;
+            const clickedCoordinates = (
+              features[0].geometry as any
+            ).coordinates.slice();
+            const targetZoom = Math.max(
+              17.5,
+              Math.min(map.getZoom(), self.cultureMap.config.maxZoom - 1.1)
+            );
+            // The legs open for the cluster that is drawn once the camera has
+            // stopped: from a lower zoom, pins close by join the clicked cluster,
+            // and legs anchored at the old position would not match the bubble.
+            const detail = self.cultureMap.clusterDetail;
+            const settle = async () => {
+              if (!self.cultureMap?.map) return;
+              // A zoom by the visitor that cuts the ease off still ends it with this ease's data, so the zoom
+              // tells it: the legs open only where the ease was meant to end. A pan-only ease that a drag cuts
+              // off opens them at the place it was cut off, which is fine.
+              if (Math.abs(map.getZoom() - targetZoom) > 0.01) return;
+
+              let drawnId: number = clusterId;
+              let coordinates: [number, number] = clickedCoordinates;
+              const at = map.project(clickedCoordinates);
+              const drawn = map
+                .queryRenderedFeatures(
+                  [
+                    [at.x - 40, at.y - 40],
+                    [at.x + 40, at.y + 40],
+                  ],
+                  { layers: ["clusters"] }
+                )
+                .filter(
+                  (f: any) =>
+                    f.properties?.cluster_id &&
+                    f.geometry?.type === "Point"
+                );
+              let nearest: any = null;
+              let nearestDistance = Infinity;
+              for (const f of drawn) {
+                const p = map.project((f.geometry as any).coordinates);
+                const d = Math.hypot(p.x - at.x, p.y - at.y);
+                if (d < nearestDistance) {
+                  nearest = f;
+                  nearestDistance = d;
+                }
+              }
+              if (nearest) {
+                drawnId = nearest.properties.cluster_id;
+                coordinates = (nearest.geometry as any).coordinates.slice();
+              }
+
+              let leafFeatures;
+              try {
+                leafFeatures = await clusterSource.getClusterLeaves(
+                  drawnId,
+                  100,
+                  0
+                );
+              } catch {
+                return;
+              }
+              if (!leafFeatures?.length) return;
+              // a newer click, a hide or an unmount came in while the leaves were fetched
+              if (detail.settleToken !== mine || !self.cultureMap?.map) return;
+              self.cultureMap.overlayZoomLevel = map.getZoom();
+              detail.show(coordinates, leafFeatures);
+            };
+            const mine = detail.waitForSettle(map, settle);
+            map.easeTo(
               {
-                center: (features[0].geometry as any).coordinates,
+                center: clickedCoordinates,
                 offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                zoom: Math.max(
-                  17.5,
-                  Math.min(
-                    self.cultureMap.map.getZoom(),
-                    self.cultureMap.config.maxZoom - 1.1
-                  )
-                ),
+                zoom: targetZoom,
               },
               {
                 cmAnimation: true,
+                // easeTo first ends the move that is running, which sends that move's moveend: this tag tells ours
+                cmSettle: mine,
               }
             );
-            self.cultureMap.overlayZoomLevel = self.cultureMap.map.getZoom();
-            let leafFeatures;
-            try {
-              leafFeatures = await clusterSource.getClusterLeaves(
-                clusterId,
-                100,
-                0
-              );
-            } catch {
-              return;
-            }
-            if (!leafFeatures?.length) return;
-            const coordinates = (
-              features[0].geometry as any
-            ).coordinates.slice();
-            self.cultureMap.clusterDetail.show(coordinates, leafFeatures);
           }
         })();
       };

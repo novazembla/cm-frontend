@@ -27,9 +27,11 @@ export class MapSpiderfier {
       // circleSpiralSwitchover: show spiral instead of circle from this marker count upwards
       //                        0 -> always spiral; Infinity -> always circle
       circleSpiralSwitchover: 12,
-      spiralFootSeparation: 28, // related to size of spiral (experiment!)
-      spiralLengthStart: 15, // ditto
-      spiralLengthFactor: 4, // ditto
+      // The spiral starts outside the cluster bubble and the first pin (clusterRadius + dotRadius)
+      // plus spiralGap, and the feet are further apart than a pin is wide, so no two pins overlap.
+      spiralGap: 8,
+      spiralFootSeparation: 36, // related to size of spiral (experiment!)
+      spiralLengthFactor: 3, // ditto
       dotRadius: 16,
       clusterRadius: 20,
       // ---
@@ -107,7 +109,10 @@ export class MapSpiderfier {
 
   generateSpiralParams(count: any) {
     const self = this;
-    var legLength = self.options.spiralLengthStart,
+    var legLength =
+        self.options.clusterRadius +
+        self.options.dotRadius +
+        self.options.spiralGap,
       angle = 0;
     return self.mapTimes(count, (index: any) => {
       var pt;

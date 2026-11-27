@@ -331,6 +331,8 @@ export async function drawnTotal(map: MapHelper): Promise<number> {
 /** The recorded same-address pins: two places at one address, and a third five metres away. */
 export const SAME_A = "loc-101";
 export const SAME_B = "loc-102";
+export const SAME_NEXT = "loc-103";
+const SAME_AT: LngLat = geoPin(SAME_A).geometry.coordinates;
 
 export const legs = (page: Page) => page.locator(".spider-leg-container");
 export const legPin = (page: Page, id: string) => page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
@@ -345,9 +347,10 @@ export async function legCenter(page: Page, id: string): Promise<Pt> {
  * Clicks the cluster of the same-address pins at zoom 19, where it cannot split any further, so the click opens its legs.
  * The legs are drawn when the cluster's leaves come back from the data worker, which can be after the move's idle.
  * By default the cluster of the two recorded same-address pins (`SAME_A`, two legs); `at` and `count` name another one.
- * Returns the cluster's coordinates as it was drawn at the click.
+ * `count` is the points of the cluster that is clicked, `legCount` the legs that open: for the same-address cluster of two it is 3.
+ * Returns the coordinates of the bubble that shows under the legs once the camera has stopped.
  */
-export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = geoPin(SAME_A).geometry.coordinates, count = 2) {
+export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = SAME_AT, count = 2, legCount = 3) {
   const target = at;
   await bringIntoView(page, map, target, touch, REST_ZOOM);
   const near = (await freePlaced(page, map, "clusters")).filter(
@@ -356,7 +359,13 @@ export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: L
   expect(near.length, "a cluster at the same-address pins").toBe(1);
   expect(near[0].feature.properties.point_count, "the points of that cluster").toBe(count);
   await map.afterMove(() => press(page, near[0].at, touch));
-  await expect(legs(page)).toHaveCount(count);
-  // where the cluster was drawn when it was clicked: the legs are anchored there
-  return near[0].feature.coordinates!;
+  // The click eases the camera out a little, and from there the pin five metres away (`SAME_NEXT`) joins the cluster of the two
+  // same-address pins: the legs open for the cluster that shows then, so it has one leg more.
+  await expect(legs(page)).toHaveCount(legCount);
+  await map.waitForMapReady(); // the click also eases the camera, and the legs move with it until it stops
+  // The legs are anchored at the bubble that shows once the camera has stopped: the one nearest to where the clicked one was.
+  const clicked = await map.screenPoint(near[0].feature.coordinates![0], near[0].feature.coordinates![1]);
+  const now = (await placed(map, "clusters")).sort((a, b) => Math.hypot(a.at.x - clicked.x, a.at.y - clicked.y) - Math.hypot(b.at.x - clicked.x, b.at.y - clicked.y));
+  expect(now.length, "a bubble under the legs").toBeGreaterThan(0);
+  return now[0].feature.coordinates!;
 }
