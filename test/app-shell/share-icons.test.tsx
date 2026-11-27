@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { ShareIcons } from "~/components/ui/ShareIcons";
-import { appConfig } from "~/config";
 import { renderApp, type Locale } from "../support/renderApp";
 
 const input = vi.hoisted(() => ({ primary: "mouse" as "mouse" | "touch" }));
@@ -11,7 +10,6 @@ vi.mock("detect-it", () => ({
   },
 }));
 
-const twitterHandle = appConfig.twitterHandle;
 const execCommand = vi.fn(() => true);
 
 beforeEach(() => {
@@ -20,7 +18,6 @@ beforeEach(() => {
   Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true, writable: true });
 });
 afterEach(() => {
-  appConfig.twitterHandle = twitterHandle;
   delete (document as { execCommand?: unknown }).execCommand;
 });
 
@@ -31,11 +28,11 @@ async function show(title: string, url: string, locale: Locale = "en") {
 const links = () => screen.getAllByRole("link");
 
 describe("ShareIcons", () => {
-  it("with a mouse: Facebook, Twitter and copy only", async () => {
+  it("with a mouse: Facebook, Bluesky and copy only", async () => {
     await show("Museum", "https://culturemap.test/ort/museum");
     expect(links().map((a) => a.getAttribute("title"))).toEqual([
       "Share on Facebook",
-      "Share on Twitter",
+      "Share on Bluesky",
       "Copy url to clipboard",
     ]);
   });
@@ -45,7 +42,7 @@ describe("ShareIcons", () => {
     await show("Museum", "https://culturemap.test/ort/museum");
     expect(links().map((a) => a.getAttribute("title"))).toEqual([
       "Share on Facebook",
-      "Share on Twitter",
+      "Share on Bluesky",
       "Share with Whatsapp",
       "Share with facebook messenger",
       "Copy url to clipboard",
@@ -68,7 +65,7 @@ describe("ShareIcons", () => {
     await show("Museum", "https://culturemap.test/", "de");
     expect(links().map((a) => a.getAttribute("title"))).toEqual([
       "Auf Facebook teilen",
-      "Auf Twitter teilen",
+      "Auf Bluesky teilen",
       "In die Zwischenablage kopieren",
     ]);
   });
@@ -80,23 +77,21 @@ describe("ShareIcons", () => {
     );
   });
 
-  it("Twitter gets the text, the url and the handle of the site", async () => {
-    appConfig.twitterHandle = "kulturkarte";
+  it("Bluesky gets the title and the address in one text, without a handle", async () => {
     await show("Museum", "https://culturemap.test/x");
-    expect(screen.getByTitle("Share on Twitter").getAttribute("href")).toBe(
-      "https://twitter.com/intent/tweet?text=Museum&url=https%3A%2F%2Fculturemap.test%2Fx&via=kulturkarte"
+    expect(screen.getByTitle("Share on Bluesky").getAttribute("href")).toBe(
+      "https://bsky.app/intent/compose?text=Museum%20https%3A%2F%2Fculturemap.test%2Fx"
     );
   });
 
-  it("without a handle Twitter gets no via", async () => {
-    appConfig.twitterHandle = "";
+  it("no link goes to Twitter or X", async () => {
     await show("Museum", "https://culturemap.test/x");
-    expect(screen.getByTitle("Share on Twitter").getAttribute("href")).not.toMatch(/via=/);
+    expect(links().filter((a) => /twitter\.com|x\.com/.test(a.getAttribute("href") ?? ""))).toEqual([]);
   });
 
   it("the external share links open in a new tab without referrer", async () => {
     await show("Museum", "https://culturemap.test/x");
-    for (const title of ["Share on Facebook", "Share on Twitter"]) {
+    for (const title of ["Share on Facebook", "Share on Bluesky"]) {
       const a = screen.getByTitle(title);
       expect(a.getAttribute("target")).toBe("_blank");
       expect(a.getAttribute("rel")).toBe("nofollow noreferrer");

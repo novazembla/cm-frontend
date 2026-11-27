@@ -44,6 +44,10 @@ Runbook: `docs/runbook.md`
 - Exact install, lockfile diff checked (no production package moves). No code change expected.
 - **Gate:** `verify:step`.
 
+### WP3b Share on Bluesky (owner D6)
+- The share button shares on Bluesky instead of X (icon, link, label; no handle). Shared by every page with share icons. jsdom tests; owner-decided behaviour change. Profile links: lead (D7).
+- **Gate:** `verify:step`.
+
 ### WP4 Screenshots
 - One `test:visual` on the final tree; review page built from the run's failing shots only (count checked against the log); the owner's verdicts from `work/review-deps-visuals/` and `work/review/` carried over where the shot is unchanged; the owner reviews the rest. Then `--update-snapshots` per approved spec, once.
 

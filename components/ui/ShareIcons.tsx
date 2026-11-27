@@ -2,16 +2,15 @@ import { useState } from "react";
 import { chakra, HStack, Flex } from "@chakra-ui/react";
 import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { useConfigContext } from "~/provider";
 import { SVGShareIcons } from "./SVGShareIcons";
 import { primaryInput } from "detect-it";
 
 export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
   const { t } = useAppTranslations();
-  const config = useConfigContext();
   const txt = document.createElement("textarea");
   txt.innerHTML = title;
-  const parsedTitle = encodeURIComponent(txt.value);
+  const plainTitle = txt.value;
+  const parsedTitle = encodeURIComponent(plainTitle);
 
   const onCopy = () => copyToClipboard(url);
 
@@ -34,16 +33,16 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
         </chakra.a>
         <chakra.a
           className="svgHoverRI tabbedFocus"
-          href={`https://twitter.com/intent/tweet?text=${parsedTitle}&url=${encodeURIComponent(
-            url
-          )}${config.twitterHandle ? `&via=${config.twitterHandle}` : ""}`}
+          href={`https://bsky.app/intent/compose?text=${encodeURIComponent(
+            `${plainTitle} ${url}`
+          )}`}
           target="_blank"
           rel="nofollow noreferrer"
-          title={t("share.onTwitter", "Share on Twitter")}
+          title={t("share.onBluesky", "Share on Bluesky")}
           py="1px"
           pl="2px"
         >
-          <SVGShareIcons type="twitter" width="28px" height="25px" />
+          <SVGShareIcons type="bluesky" width="28px" height="25px" />
         </chakra.a>
 
         {primaryInput === "touch" && (

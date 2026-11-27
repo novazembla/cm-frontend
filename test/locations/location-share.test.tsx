@@ -36,6 +36,9 @@ describe.each([
     });
     const url = encodeURIComponent(`${appConfig.baseUrl}${route}/${location.slug[locale]}/`);
     expect(screen.getByRole("link", { name: tr(locale, "share.onFacebook") }).getAttribute("href")).toContain(`sharer.php?u=${url}`);
-    expect(screen.getByRole("link", { name: tr(locale, "share.onTwitter") }).getAttribute("href")).toContain(`url=${url}`);
+    const bluesky = screen.getByRole("link", { name: tr(locale, "share.onBluesky") }).getAttribute("href");
+    expect(bluesky).toContain("https://bsky.app/intent/compose?text=");
+    expect(bluesky).toContain(encodeURIComponent(` ${appConfig.baseUrl}${route}/${location.slug[locale]}/`));
+    expect(document.querySelector('a[href*="twitter.com/intent"], a[href*="x.com/intent"]')).toBeNull();
   });
 });

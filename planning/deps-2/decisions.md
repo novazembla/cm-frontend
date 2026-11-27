@@ -14,3 +14,9 @@
 
 ### D5 Cluster source maxzoom (round; owner 2026-11-27)
 - `maxzoom` = max zoom + 1, `clusterMaxZoom` unchanged: done in `128a9ae`.
+
+### D6 Share on Bluesky instead of X (round; owner 2026-11-27)
+- The share button shares on Bluesky (`https://bsky.app/intent/compose?text=…`, the link in the text), with Remix Icon's `RiBlueskyLine`; no handle for now (`twitterHandle` goes).
+
+### D7 Profile links stay on Twitter for now (round; owner 2026-11-27)
+- Only the share button moves to Bluesky in this round. A Bluesky profile field in the suggestion forms (and its display) is a lead in `planning/backlog/leads.md`, planned with the monorepo.

@@ -54,6 +54,10 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 - **FE-1313** (the quick search's filter ids: a GraphQL error shows no message) is still open; FE-1312 and FE-1314 were closed by the shared error policy without a route-twin variant test. Add one when the list code is next touched.
 - **Not verified:** a non-2xx API answer that carries both `data` and `errors` now rejects (`ServerError`) and the build keeps the old page; under Apollo 3 it resolved. It matters only if the API answers that way; check with the monorepo.
 
+### Bluesky profile links in the suggestion forms
+- **Context:** the share button moved from X to Bluesky in `deps-2`. Places (and events) still carry a Twitter profile link: `socialMedia.twitter`, entered in the location suggestion form (`components/modules/suggest-location.tsx`, routes `/ort-vorschlagen` and `/suggest-a-location`) and shown on the place page (`components/modules/location.tsx`). The owner wants suggestions to offer Bluesky instead.
+- **What it needs:** `socialMedia` is untyped JSON in the API, so no GraphQL document changes, but the admin app's location form (monorepo, `apps/backend/src/modules/Locations/forms/ModuleForm.tsx`) has a fixed Twitter field and no Bluesky field: a `socialMedia.bluesky` sent by the site would be stored but not editable there. Plan it with the monorepo: the admin field first, then the site's form field (`bluesky`, a URL like the other links) and a Bluesky line on the place page (and the event suggestion form if it gets social links). Existing Twitter links keep showing.
+
 ### For the monorepo (report there, not here)
 - Its fixture `packages/api/test/fixtures/frontend/documents.json` differs from this repo's documents only by graphql 17's printing; it needs re-recording.
 - `scripts/test/record-frontend-documents.mjs` walks build folders other than `.next` and fails on a minified chunk (its skip list should cover `.next*`), and fails on `test/pages/previewMatrix.ts`.

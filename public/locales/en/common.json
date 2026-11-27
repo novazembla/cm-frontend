@@ -339,9 +339,9 @@
   },
   "share": {
     "copyUrl": "Copy url to clipboard",
+    "onBluesky": "Share on Bluesky",
     "onFacebook": "Share on Facebook",
     "onFbMessenger": "Share with facebook messenger",
-    "onTwitter": "Share on Twitter",
     "onWhatsapp": "Share with Whatsapp"
   },
   "suggest": {
