@@ -5,6 +5,7 @@ import * as eventPage from "~/pages/event/[slug]";
 import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { world } from "../fixtures/world";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { tr } from "../pages/locale";
 
 // What the event page shows for the recorded events: dates and times, the ticket line, the list of further dates, the
 // place cards and the highlight handed to the map, the organiser and the links. (The data functions, the canonical
@@ -177,5 +178,24 @@ describe("event page: the list of dates in two columns", () => {
     const rows = rowsOf("Upcoming dates");
     expect(rows).toHaveLength(4);
     expect(Array.from(rows[0].children).map((cell) => cell.textContent)).toEqual(["30/03/2030", "18:00 — 21:00"]);
+  });
+});
+
+describe("event page: the accessibility section", () => {
+  const accessibilityIcons = () =>
+    screen.queryAllByRole("img").filter((i) => i.getAttribute("src")?.startsWith("/accessibility/"));
+
+  it("shows the icons of the terms of the accessibility taxonomy that have an icon", async () => {
+    const event = await render("event-complete-de");
+    const keys = event.terms.filter((t: any) => t.iconKey).map((t: any) => t.iconKey);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(screen.getByText(tr("de", "location.title.accessibilityInformation"))).toBeTruthy();
+    expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(keys.map((k: string) => `/accessibility/${k}`));
+  });
+
+  it("an event without such terms has no accessibility section", async () => {
+    await render("event-1-date-de");
+    expect(screen.queryByText(tr("de", "location.title.accessibilityInformation"))).toBeNull();
+    expect(accessibilityIcons()).toHaveLength(0);
   });
 });

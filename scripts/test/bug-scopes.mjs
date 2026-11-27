@@ -84,6 +84,10 @@ export const SCOPES = {
   /* ---- round ics: WP0 = block(34), WP1 = block(35) ---- */
   "ics-wp0": { ranges: block(34) },
   "ics-wp1": { ranges: block(35) },
+  /* ---- round joint-1: WP0 = block(36), WP1 = block(37), WP2 = block(38) ---- */
+  "joint-1-wp0": { ranges: block(36) },
+  "joint-1-wp1": { ids: ["FE-3601", "FE-3602", "FE-3603", "FE-3501"], ranges: block(37) },
+  "joint-1-wp2": { ranges: block(38) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

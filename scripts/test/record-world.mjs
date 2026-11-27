@@ -6,7 +6,7 @@
 //   node scripts/test/record-world.mjs --check [--monorepo <dir>]    record into test-results/record-world-check/ and diff
 //
 // The monorepo directory: --monorepo, else CM_MONOREPO_DIR, else ../cm-monorepo (a setting, never a fixed path).
-// The recorder refuses the main checkout (it runs only from a separate worktree) and a dirty tree, and unless that checkout's HEAD is the commit of `staging` (--allow-commit <sha> overrides),
+// The recorder accepts the monorepo's main checkout as well as a linked worktree. It refuses a dirty tree, and unless that checkout's HEAD is the commit of `staging` (--allow-commit <sha> overrides),
 // and unless 127.0.0.1:4599 is free (with --attach: unless an API already answers there).
 // It starts `npm run e2e:serve-api` with an offset clock that starts at the pin (scripts/test/record-clock-preload.cjs),
 // so nothing has to be shifted (--date-mode shift is the fallback), and it reaches only http://127.0.0.1:4599.
@@ -152,18 +152,25 @@ function git(dir, ...args) {
   return run.stdout.trim();
 }
 
+/**
+ * The rule for the monorepo checkout: a clean tree whose HEAD is the commit of `staging` (or the one passed with --allow-commit).
+ * The main checkout and a linked worktree are both fine. Pure: the git answers come in as arguments.
+ * @param {{ dir: string, dirty: boolean, head: string, staging: string, allowCommit?: string }} state
+ */
+export function assertRecordableCheckout({ dir, dirty, head, staging, allowCommit }) {
+  if (dirty) throw new Error(`${dir} has uncommitted changes; record only from a clean checkout`);
+  if (head !== staging && head !== allowCommit) {
+    throw new Error("the checkout's HEAD is not the commit of staging; check out staging there, or pass --allow-commit <sha>");
+  }
+}
+
 function checkMonorepo(dir, allowCommit) {
   if (!existsSync(join(dir, "package.json"))) throw new Error(`${dir} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR`);
-  if (resolve(dir, git(dir, "rev-parse", "--git-dir")) === resolve(dir, git(dir, "rev-parse", "--git-common-dir"))) {
-    throw new Error(`${dir} is the main checkout of the monorepo; the recorder runs only from a separate worktree (D32): git worktree add --detach <dir> staging`);
-  }
-  if (git(dir, "status", "--porcelain")) throw new Error(`${dir} has uncommitted changes; record only from a clean worktree`);
+  const dirty = Boolean(git(dir, "status", "--porcelain"));
   const head = git(dir, "rev-parse", "HEAD");
   const staging = git(dir, "rev-parse", "staging");
   console.log(`monorepo ${dir}\n  HEAD    ${head}\n  staging ${staging}`);
-  if (head !== staging && head !== allowCommit) {
-    throw new Error("the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>");
-  }
+  assertRecordableCheckout({ dir, dirty, head, staging, allowCommit });
   return head;
 }
 

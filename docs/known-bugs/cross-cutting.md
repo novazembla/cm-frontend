@@ -59,3 +59,40 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:**
   - `test/app-shell/html-helpers.test.ts › htmlToText [BUG] FE-3501 turns every paragraph end and every line break into a line break, not only the first`
   - `test/app-shell/html-helpers.test.ts › getMetaDescriptionContent [BUG] FE-3501 builds the description of a text with several paragraphs without leftover markers`
+
+## Card and teaser text
+
+### FE-3601 Plain text from HTML runs paragraphs and lines together
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events, locations, tours, homepage
+- **What the code does:** `htmlToString` takes the text of the HTML as it is. The end of a paragraph, a heading, a list item or a `<br>` leaves no space, so "<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>" becomes "Lorem ipsums sit amed.Dolor emus temus.". `htmlToTrimmedString` passes it on, so the description line of every event, venue, tour and tour stop card and the teaser of a tour show words glued together.
+- **What it should do:** put one space at each paragraph end, heading end, list item end and line break, and collapse the whitespace ("Lorem ipsums sit amed. Dolor emus temus."), in the browser and on the server alike.
+- **Where:** `utils/htmlHelpers.ts › htmlToString`, `utils/htmlHelpers.ts › htmlToTrimmedString` (used by `components/ui/CardEvent.tsx`, `CardLocation.tsx`, `CardTour.tsx`, `CardTourStop.tsx` and the teaser in `components/modules/tour.tsx`)
+- **Proven by:**
+  - `test/app-shell/html-helpers.test.ts › htmlToString, browser branch [BUG] FE-3601 puts one space at every paragraph end and line break`
+  - `test/app-shell/html-helpers.test.ts › htmlToTrimmedString, browser branch [BUG] FE-3601 keeps a space between the paragraphs of the cut text`
+  - `test/app-shell/html-helpers-server.test.ts › htmlToString, server branch [BUG] FE-3601 puts one space at every paragraph end and line break`
+  - `test/app-shell/html-helpers-server.test.ts › htmlToTrimmedString, server branch [BUG] FE-3601 keeps a space between the paragraphs of the cut text`
+  - `test/app-shell/card-description.test.tsx › card description of an HTML description [BUG] FE-3601 the event card keeps a space where one paragraph ends and the next block begins`
+
+### FE-3602 The server and the browser decode entities differently in plain text from HTML
+- **Severity:** low
+- **Class:** DATA
+- **Module:** events, locations, tours, homepage
+- **What the code does:** in the browser `htmlToString` reads the text of a DOM element, which decodes entities ("Tom &amp; Jerry" becomes "Tom & Jerry"). On the server it strips the tags with a regular expression and keeps the entities raw ("Tom &amp; Jerry"). Cards are rendered on the server and hydrated, so the server text and the hydrated text differ, and the page shows "&amp;" in the server-rendered HTML.
+- **What it should do:** decode the entities (`&amp;`, `&nbsp;` and the others) the same way on both branches, so the server-rendered text equals the hydrated text.
+- **Where:** `utils/htmlHelpers.ts › htmlToString` (server branch)
+- **Proven by:**
+  - `test/app-shell/html-helpers-server.test.ts › htmlToString, server branch [BUG] FE-3602 decodes entities the way the browser does`
+
+### FE-3603 A text with a line break is not cut at the limit
+- **Severity:** low
+- **Class:** DATA
+- **Module:** events, locations, tours, homepage
+- **What the code does:** `htmlToTrimmedString` cuts with the regular expression `^(.{N}[^\s]*).*` without the `s` flag, so `.` does not match a line break. A text with a line break before the limit does not match, and the whole text comes back uncut; a card then shows far more than 200 characters.
+- **What it should do:** cut the text at the limit (and at the end of the word it stands in), whatever line breaks the text holds.
+- **Where:** `utils/htmlHelpers.ts › htmlToTrimmedString`
+- **Proven by:**
+  - `test/app-shell/html-helpers.test.ts › htmlToTrimmedString, browser branch [BUG] FE-3603 cuts a text with a line break before the limit at the limit`
+  - `test/app-shell/html-helpers-server.test.ts › htmlToTrimmedString, server branch [BUG] FE-3603 cuts a text with a line break before the limit at the limit`

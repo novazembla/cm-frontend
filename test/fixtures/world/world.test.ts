@@ -271,11 +271,13 @@ describe("the record set and the recorder (offline)", () => {
       expect(record(dir).stderr).toContain("is not a monorepo checkout");
     });
 
-    it("refuses the main checkout, even on staging", () => {
+    it("accepts the main checkout on staging: it passes the checkout check (the throwaway repo then has no API to start)", () => {
       const { main } = makeRepo();
       const run = record(main);
-      expect(run.status).toBe(1);
-      expect(run.stderr).toContain("main checkout");
+      expect(run.stdout).toContain(`monorepo ${main}`);
+      expect(run.stderr).not.toContain("main checkout");
+      expect(run.stderr).not.toContain("uncommitted changes");
+      expect(run.stderr).not.toContain("HEAD is not the commit of staging");
     });
 
     it("refuses a worktree with uncommitted changes", () => {

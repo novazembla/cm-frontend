@@ -278,3 +278,15 @@ describe("location detail: the photo credit", () => {
     expect(screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))).toBeNull();
   });
 });
+
+describe("location detail: the social media links", () => {
+  it("every filled value of socialMedia is a link to that address (today including the twitter one)", async () => {
+    await render(complete);
+    const entries = Object.entries(complete.socialMedia as Record<string, string>).filter(([, value]) => !!value);
+    expect(entries.length).toBeGreaterThanOrEqual(5);
+    for (const [, url] of entries) {
+      const link = screen.getByRole("link", { name: url });
+      expect(link.getAttribute("href")).toBe(url);
+    }
+  });
+});
