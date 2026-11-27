@@ -342,7 +342,7 @@ describe("location form submit payload", () => {
     });
   });
 
-  it("[BUG] FE-601 sends the phone number the visitor typed", async () => {
+  it("sends the phone number the visitor typed", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: Form, locale: "en" });
     fillRequired("en");

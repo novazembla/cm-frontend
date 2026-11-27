@@ -66,6 +66,17 @@ describe("embedded map: the filter segment", () => {
     expect(await askedWhere()).toEqual({ AND: [fullText("kunst")] });
   });
 
+  it("a hand-written keyword with blanks around it is trimmed before the match and the length check", async () => {
+    await render("s=%20%20kunst%20%20");
+    expect(await askedWhere()).toEqual({ AND: [fullText("kunst")] });
+  });
+
+  it("a keyword that is only two characters between blanks is ignored", async () => {
+    await render("s=%20ku%20");
+    await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
+    expect(callsOf(calls, "locationsIds")).toHaveLength(0);
+  });
+
   it("a keyword of two characters is ignored", async () => {
     await render("s=ku");
     await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
@@ -102,7 +113,7 @@ describe("embedded map: the filter segment", () => {
     await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
   });
 
-  it("[BUG] FE-1206 an empty ids list asks the API for no location: no request, or an id list that is empty", async () => {
+  it("an empty ids list asks the API for no location: no request, or an id list that is empty", async () => {
     calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }) });
     await render("ids=");
     const where = await askedWhereOrNone();
@@ -112,7 +123,7 @@ describe("embedded map: the filter segment", () => {
     expect(callsTo("setCurrentViewData").filter(([data]) => data === undefined)).toEqual([]);
   });
 
-  it("[BUG] FE-717 the accessibility filter of the search is applied (tacc)", async () => {
+  it("the accessibility filter of the search is applied (tacc)", async () => {
     await render("tacc=43,44");
     const where = JSON.stringify(await askedWhereOrNone());
     expect(where).toContain("43");

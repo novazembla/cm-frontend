@@ -150,6 +150,8 @@ export const ModuleComponentSuggestEvent = () => {
   const onSubmit = async (
     newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
   ) => {
+    // The image is not part of the data yet: wait for the upload.
+    if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
@@ -171,23 +173,19 @@ export const ModuleComponentSuggestEvent = () => {
             }
           : undefined;
 
-      let terms: string[] = [];
-
-      if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        terms = ["eventType", "accessibility"].reduce(
-          (accTerms: any[], tax: any) => {
-            return [
-              ...accTerms,
-              ...(Array.isArray(newData?.[tax])
-                ? (newData[tax] as string[]).map((id: string) => ({
-                    id: parseInt(id),
-                  }))
-                : []),
-            ];
-          },
-          []
-        );
-      }
+      const terms = ["eventType", "accessibility"].reduce(
+        (accTerms: any[], tax: any) => {
+          return [
+            ...accTerms,
+            ...(Array.isArray(newData?.[tax])
+              ? (newData[tax] as string[]).map((id: string) => ({
+                  id: parseInt(id),
+                }))
+              : []),
+          ];
+        },
+        []
+      );
 
       const now = new Date().getTime();
 
@@ -270,7 +268,7 @@ export const ModuleComponentSuggestEvent = () => {
       if (settings?.taxonomies?.eventType?.terms) {
         setActiveTermsEventType(settings?.taxonomies?.eventType?.terms);
 
-        if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
+        if (settings?.taxonomies?.eventType?.terms?.length) {
           resetVars = {
             ...resetVars,
             eventType: [],
@@ -290,7 +288,7 @@ export const ModuleComponentSuggestEvent = () => {
       }
 
       reset({
-        resetVars,
+        ...resetVars,
         dates: [
           {
             date: new Date(),

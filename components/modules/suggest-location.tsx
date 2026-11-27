@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
-import { boolean, object, number, string } from "yup";
+import { boolean, object, string } from "yup";
 import {
   getMultilangSortedList,
   isEmptyHtml,
@@ -54,7 +54,11 @@ export const SuggestionSchema = object().shape({
   street1: string().required(),
   houseNumber: string().required(),
   // t("validation.error.postcode", "Please provide a valid postcode")
-  postCode: number().typeError("validation.error.postcode").required(),
+  // Kept as text so a leading zero survives; blanks inside are dropped.
+  postCode: string()
+    .transform((value) => (typeof value === "string" ? value.replace(/\s/g, "") : value))
+    .matches(/^\d+$/, "validation.error.postcode")
+    .required("validation.error.postcode"),
   city: string().required(),
   description_other: string().max(2000),
   phone1: string(),
@@ -142,6 +146,8 @@ export const ModuleComponentSuggestLocation = () => {
   const onSubmit = async (
     newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
   ) => {
+    // The image is not part of the data yet: wait for the upload.
+    if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
@@ -214,7 +220,9 @@ export const ModuleComponentSuggestLocation = () => {
             contactInfo: {
               email2: "",
               phone2: "",
-              ...pick(newData, ["email1", "phone1"]),
+              ...pick(newData, ["email1"]),
+              // An empty phone number is not sent.
+              ...(newData.phone1 ? { phone1: newData.phone1 } : {}),
             },
             socialMedia: pick(newData, [
               "facebook",
@@ -625,8 +633,8 @@ export const ModuleComponentSuggestLocation = () => {
                       <FieldRow>
                         <FieldInput
                           type="text"
-                          name="phone"
-                          id="phone"
+                          name="phone1"
+                          id="phone1"
                           label={t(
                             "suggestion.field.label.phone",
                             "Phone number"

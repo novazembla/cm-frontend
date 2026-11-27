@@ -345,7 +345,7 @@ describe("submit while an upload is running", () => {
     fireEvent.click(screen.getByLabelText(/I accept the terms/));
   };
 
-  it("[BUG] FE-604 does not send the location suggestion while an image upload is running", async () => {
+  it("does not send the location suggestion while an image upload is running", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: LocationForm, locale: "en" });
     fillLocation();
@@ -360,7 +360,7 @@ describe("submit while an upload is running", () => {
     expect(mutationSpy).not.toHaveBeenCalled();
   });
 
-  it("[BUG] FE-605 does not send the event suggestion while an image upload is running", async () => {
+  it("does not send the event suggestion while an image upload is running", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "5" } } });
     await renderApp({ Component: EventForm, locale: "en" });
     fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Fest" } });

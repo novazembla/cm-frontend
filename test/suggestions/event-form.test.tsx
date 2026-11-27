@@ -258,7 +258,7 @@ describe("event form submit payload", () => {
     expect(lastData().terms).toEqual({ connect: [{ id: 21 }, { id: 31 }] });
   });
 
-  it("[BUG] FE-606 sends the chosen event type when the settings carry no institution taxonomy", async () => {
+  it("sends the chosen event type when the settings carry no institution taxonomy", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     const settings = {
       ...frontendSettings,
@@ -379,7 +379,7 @@ describe("event dates", () => {
     expect(last.end).toEqual(new Date("2030-03-31T16:00:00Z"));
   });
 
-  it("[BUG] FE-608 labels the begin time input as Begin and the end time input as End", async () => {
+  it("labels the begin time input as Begin and the end time input as End", async () => {
     await renderApp({ Component: Form, locale: "en" });
     const [begin, end] = timeInputs();
     expect(labelText(begin)).toContain("Begin");

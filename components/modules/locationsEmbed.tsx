@@ -73,7 +73,10 @@ export const ModuleComponentLocationsEmbed = ({
       ? urlParams.get("ta")?.split(",") ?? []
       : [];
 
-    
+    const termsAcc: string[] = urlParams.get("tacc")
+      ? urlParams.get("tacc")?.split(",") ?? []
+      : [];
+
     if (termsToI?.length) {
       allTerms = [...allTerms, ...termsToI.map((t: string) => parseInt(t))];
       if (urlParams.get("and") === "1") {
@@ -128,6 +131,24 @@ export const ModuleComponentLocationsEmbed = ({
       }
     }
 
+    if (termsAcc?.length) {
+      allTerms = [...allTerms, ...termsAcc.map((t: string) => parseInt(t))];
+      if (urlParams.get("and") === "1") {
+        termsWhere = [
+          ...termsWhere,
+          ...termsAcc.map((t: string) => ({
+            terms: {
+              some: {
+                id: {
+                  in: [parseInt(t)],
+                },
+              },
+            },
+          })),
+        ];
+      }
+    }
+
     
 
     if (
@@ -145,9 +166,9 @@ export const ModuleComponentLocationsEmbed = ({
       });
     }
 
-    const s = urlParams.get("s") ?? "";
+    const s = (urlParams.get("s") ?? "").trim();
 
-    if (s && s.trim() && s.length > 2) {
+    if (s.length > 2) {
       where.push({
         fullText: {
           contains: s,
@@ -169,13 +190,8 @@ export const ModuleComponentLocationsEmbed = ({
       })       
     }
 
-    if (urlParams.get("ids") === "") {
-      where.push({
-        id: {
-          in: 0
-        }
-      })
-    }
+    // An empty id list selects no location: nothing to ask the API for.
+    const isEmptyIdList = urlParams.get("ids") === "";
 
     let newQueryState = {};
 
@@ -213,7 +229,12 @@ export const ModuleComponentLocationsEmbed = ({
 
     cultureMap?.clearOnloadJobs();
 
-    if (where.length > 0) {
+    if (isEmptyIdList) {
+      cultureMap?.setFilteredViewData([]);
+      cultureMap?.renderCurrentView();
+      cultureMap?.showCurrentView();
+      setIsFiltered(false);
+    } else if (where.length > 0) {
       ignoreAbort(
         layzLocationIdsQuery({
           variables: {

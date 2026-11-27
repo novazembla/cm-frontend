@@ -11,8 +11,8 @@ vi.mock("@apollo/client/react", async (orig) => ({
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
 
-// Edge values of the two suggestion forms that the validation library decides: the post code (a number in the
-// schema), empty optional fields, and the verdict on a few email addresses. The field messages in general are in
+// Edge values of the two suggestion forms that the validation library decides: the post code (digits, kept as
+// typed), empty optional fields, and the verdict on a few email addresses. The field messages in general are in
 // location-form.test.tsx and event-form.test.tsx; the texts of the default messages are in validation-defaults.test.tsx.
 const LocationForm = () => <ModuleComponentSuggestLocation />;
 const EventForm = () => <ModuleComponentSuggestEvent />;
@@ -152,7 +152,7 @@ describe("location form: post code", () => {
     expect(lastData().address.postCode).toBe("12345");
   });
 
-  it("[BUG] FE-2901 sends a post code with a leading zero as typed", async () => {
+  it("sends a post code with a leading zero as typed", async () => {
     await renderApp({ Component: LocationForm, locale: "de" });
     fillLocation("de", { postCode: "01067" });
     submit(LOC.de.submit);
