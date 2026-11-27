@@ -83,13 +83,13 @@ describe("event detail page", () => {
     expect(screen.getByRole("heading", { level: 1, name: event.title.de })).toBeTruthy();
   });
 
-  it("[BUG] FE-712 the canonical address is the event's own page, not a tour page", async () => {
+  it("the canonical address is the event's own page, not a tour page", async () => {
     await render(eventOf("event-complete-de"));
     expect(lastSeo().canonical).not.toContain("/tour/");
     expect(lastSeo().canonical).toMatch(/\/event-complete-de$/);
   });
 
-  it("[BUG] FE-713 a term that the settings do not know does not take the whole page down", async () => {
+  it("a term that the settings do not know does not take the whole page down", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     event.terms = [{ ...event.terms[0], id: 9999 }, event.terms[1]];
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -102,12 +102,22 @@ describe("event detail page", () => {
     expect(renderError instanceof Error ? renderError.message : renderError).toBeUndefined();
   });
 
-  it("[BUG] FE-714 external links give no referrer (rel carries a valid noreferrer)", async () => {
+  it("external links give no referrer (rel carries a valid noreferrer)", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     await render(event);
     const external = screen.getAllByRole("link").filter((a) => a.getAttribute("target") === "_blank");
     expect(external.length).toBeGreaterThan(0);
     for (const a of external) expect(a.getAttribute("rel")?.split(/\s+/)).toContain("noreferrer");
+  });
+
+  it("a website value with an unsafe scheme is shown as text, not as a link", async () => {
+    const event = structuredClone(eventOf("event-complete-de"));
+    event.socialMedia.website = "data:text/html,<b>x</b>";
+    event.socialMedia.facebook = "https://www.facebook.com/complete";
+    await render(event);
+    expect(document.querySelector('a[href^="data:"]')).toBeNull();
+    expect(screen.getByText("data:text/html,<b>x</b>", { exact: false })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "https://www.facebook.com/complete" })).toBeTruthy();
   });
 });
 
@@ -118,7 +128,7 @@ describe("event detail page: the photo credit", () => {
     seoProps.length = 0;
   });
 
-  it("[BUG] FE-715 a hero image without credits shows no credit line", async () => {
+  it("a hero image without credits shows no credit line", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     event.heroImage.credits = null;
     await renderApp({

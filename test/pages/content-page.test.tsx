@@ -49,7 +49,7 @@ describe.each([
     expect(lastSeo().title).toMatch(new RegExp(`^${page.title[locale]} - `));
   });
 
-  it("[BUG] FE-716 the canonical address is the page's own route, with its language's route name", async () => {
+  it("the canonical address is the page's own route, with its language's route name", async () => {
     await render(pageOf(slug), locale);
     const routeName = locale === "de" ? "seite" : "page";
     expect(lastSeo().canonical).toMatch(new RegExp(`/${routeName}/${slug}$`));
@@ -114,7 +114,7 @@ describe("content page: suggest-content page buttons", () => {
     expect(screen.queryByRole("button", { name: tr("de", "suggestContent.button.suggestLocation") })).toBeNull();
   });
 
-  it("[BUG] FE-718 the English page sends the visitor to the English route of the location form", async () => {
+  it("the English page sends the visitor to the English route of the location form", async () => {
     const { router, push } = createEventRouter("en");
     const page = { ...suggestPage(), slug: { de: "inhalte-vorschlagen", en: "suggest-content" } };
     await render(page, "en", router);

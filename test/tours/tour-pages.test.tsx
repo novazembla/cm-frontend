@@ -121,7 +121,7 @@ describe("photo credits on the tour pages", () => {
     expect(screen.getByText(/Singlespeedfahrer/)).toBeTruthy();
   });
 
-  it("[BUG] FE-703 the introduction shows no credit line for an image without credits", async () => {
+  it("the introduction shows no credit line for an image without credits", async () => {
     const tour = { ...structuredClone(complete), heroImage: { ...structuredClone(complete.heroImage), credits: null } };
     await renderStop("0", "de", tour);
     expect(photoLine()).toHaveLength(0);
@@ -132,7 +132,7 @@ describe("photo credits on the tour pages", () => {
     expect(screen.getByText(new RegExp(complete.tourStops[0].heroImage.credits.de))).toBeTruthy();
   });
 
-  it("[BUG] FE-704 a stop that shows its location's image names that image's credit", async () => {
+  it("a stop that shows its location's image names that image's credit", async () => {
     const stop = structuredClone(complete.tourStops[0]);
     const locationImage = structuredClone(complete.heroImage);
     locationImage.credits = { de: "Bildautorin vom Ort", en: "Image author of the place" };

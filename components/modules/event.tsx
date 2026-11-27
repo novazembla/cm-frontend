@@ -42,6 +42,8 @@ import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
+import { getSafeHref } from "~/utils/safeHref";
+import { hasCredit } from "~/utils/hasCredit";
 import { eventPageUrl } from "~/utils/ics";
 import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
 
@@ -212,7 +214,7 @@ export const ModuleComponentEvent = ({
 
   const taxonomies =
     event?.terms?.reduce((acc: any, term: any) => {
-      if (settings?.terms[term.id]?.taxonomyId) {
+      if (settings?.terms?.[term.id]?.taxonomyId) {
         const tax = Object.keys(settings?.taxMapping).find(
           (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
         );
@@ -222,8 +224,8 @@ export const ModuleComponentEvent = ({
         if (!(tax in acc)) acc = { ...acc, [tax]: [] };
 
         acc[tax].push(term);
-        return acc;
       }
+      return acc;
     }, {}) ?? {};
 
   const accessibilityTerms = eventAccessibilityTerms(
@@ -343,8 +345,8 @@ export const ModuleComponentEvent = ({
     <MainContent>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
-        }/tour/${getMultilangValue(event?.slug)}`}
+          i18n.language === "en" ? "/en/event" : "/veranstaltung"
+        }/${getMultilangValue(event?.slug)}`}
         title={`${getMultilangValue(event?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
@@ -387,7 +389,7 @@ export const ModuleComponentEvent = ({
                       objectFit="cover"
                     />
                   </Box>
-                  {event.heroImage.credits !== "" && (
+                  {hasCredit(event.heroImage.credits) && (
                     <Text textStyle="finePrint" mt="0.5">
                       {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={event.heroImage.credits} />
@@ -436,22 +438,32 @@ export const ModuleComponentEvent = ({
                     {links.length > 1 ? t("event.label.websites", "Websites") : t("event.label.website", "Website")}
                   </Box>
                   <Box textStyle="card">
-                    {links.map((link) => <Box key={link as Key}>
-                      <Link
-                        target="_blank"
-                        rel="no-referral no-follow"
-                        href={link as string}
-                        display="inline-block"
-                        textDecoration="underline"
-                        textDecorationColor="cm.accentLight"
-                        maxW="100%"
-                        overflow="hidden"
-                        whiteSpace="nowrap"
-                        textOverflow="ellipsis"
-                      >
-                        {link}
-                      </Link>
-                    </Box>)}
+                    {links.map((link) => {
+                      const href = getSafeHref(link);
+
+                      return (
+                        <Box key={link as Key}>
+                          {href ? (
+                            <Link
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              href={href}
+                              display="inline-block"
+                              textDecoration="underline"
+                              textDecorationColor="cm.accentLight"
+                              maxW="100%"
+                              overflow="hidden"
+                              whiteSpace="nowrap"
+                              textOverflow="ellipsis"
+                            >
+                              {link}
+                            </Link>
+                          ) : (
+                            link
+                          )}
+                        </Box>
+                      );
+                    })}
                     
                   </Box>
                 </Box>
@@ -562,17 +574,20 @@ export const ModuleComponentEvent = ({
                             <DateRows dates={upcomingDates} />
                           </Collapsible.Content>
                         </Collapsible.Root>
-                        <Link
+                        <chakra.button
+                          type="button"
+                          aria-expanded={showDates}
                           onClick={() => setShowDates(!showDates)}
                           pt="1rem"
                           display="inline-block"
+                          cursor="pointer"
                           textDecoration="underline"
                           textDecorationColor="cm.accentLight"
                         >
                           {showDates
                             ? t("button.showLess", "Show less")
                             : t("button.showMore", "Show all")}
-                        </Link>
+                        </chakra.button>
                       </Box>
                     ) : (
                       <Box textStyle="card">

@@ -6,6 +6,7 @@ import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { queryForBuild } from "~/services";
+import { hasCredit } from "~/utils/hasCredit";
 import {
   Box,
   Text,
@@ -97,7 +98,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
     <MainContent isDrawer>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
+          i18n.language === "en" ? "/en/page" : "/seite"
         }/${getMultilangValue(page?.slug)}`}
         title={`${getMultilangValue(page?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
@@ -136,7 +137,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                       sizes="(min-width: 45rem) 700px, 100vw"
                     />
                   </Box>
-                  {page.heroImage.credits && (
+                  {hasCredit(page.heroImage.credits) && (
                     <Text fontSize="xs" mt="0.5" color="cm.text">
                       {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={page.heroImage.credits} />
@@ -165,7 +166,11 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                 <VStack marginTop="6" alignItems="flex-start" gap="2">
                   <Button
                     onClick={() => {
-                      router.push(`/ort-vorschlagen`);
+                      router.push(
+                        i18n.language === "en"
+                          ? `/suggest-a-location`
+                          : `/ort-vorschlagen`
+                      );
                     }}
                     variant="ghost"
                     minW="160px"

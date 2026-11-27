@@ -37,6 +37,7 @@ import {
   getSeoImage,
   isEmptyHtml,
 } from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 
 import { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
@@ -45,7 +46,6 @@ import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 
-const ONE_DAY = 1000 * 60 * 60 * 24;
 
 const locationQuery = gql`
   query ($slug: String!) {
@@ -170,7 +170,7 @@ export const ModuleComponentLocation = ({
         meta = t("card.meta.location", "Location");
       }
 
-      if (!highlight) {
+      if (!highlight && location.lat != null && location.lng != null) {
         setHighlight({
           id: location.id,
           lng: location?.lng,
@@ -201,7 +201,7 @@ export const ModuleComponentLocation = ({
 
   const taxonomies =
     location?.terms?.reduce((acc: any, term: any) => {
-      if (settings?.terms[term.id]?.taxonomyId) {
+      if (settings?.terms?.[term.id]?.taxonomyId) {
         const tax = Object.keys(settings?.taxMapping).find(
           (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
         );
@@ -211,8 +211,8 @@ export const ModuleComponentLocation = ({
         if (!(tax in acc)) acc = { ...acc, [tax]: [] };
 
         acc[tax].push(term);
-        return acc;
       }
+      return acc;
     }, {}) ?? {};
 
   const addressData = location?.address;
@@ -246,12 +246,17 @@ export const ModuleComponentLocation = ({
     (value) => typeof value === "string" && value.trim().length > 0
   );
 
+  // Calendar days, not 24-hour steps: a clock change must not move the limit
+  const lookAheadLimit = new Date();
+  lookAheadLimit.setHours(0, 0, 0, 0);
+  lookAheadLimit.setDate(lookAheadLimit.getDate() + config.eventLookAheadDays);
+
   return (
     <MainContent>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
-        }/tour/${getMultilangValue(location?.slug)}`}
+          i18n.language === "en" ? "/en/location" : "/ort"
+        }/${getMultilangValue(location?.slug)}`}
         title={`${getMultilangValue(location?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
@@ -302,7 +307,7 @@ export const ModuleComponentLocation = ({
                     )}
                   </Box>
                 </AspectRatio>
-                {location?.heroImage.credits !== "" && (
+                {hasCredit(location?.heroImage?.credits) && (
                   <Text
                     textStyle="finePrint"
                     mt="0.5"
@@ -619,11 +624,7 @@ export const ModuleComponentLocation = ({
 
                   return (
                     end >= new Date() &&
-                    begin <=
-                      new Date(
-                        new Date().setHours(0, 0, 0, 0) +
-                          ONE_DAY * config.eventLookAheadDays
-                      )
+                    begin <= lookAheadLimit
                   );
                 })
                 .sort((a: any, b: any) => {

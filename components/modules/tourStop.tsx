@@ -30,6 +30,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { GetStaticProps } from "next";
 import { useRouter } from "next/router";
 import { getLocationColors, getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 
 import { tourQuery, createTourStops } from "./tourShared";
 
@@ -212,7 +213,7 @@ export const ModuleComponentTourStop = ({
                       )}
                     </Box>
                   </AspectRatio>
-                  {tourStop?.heroImage?.credits !== "" && (
+                  {hasCredit(image?.credits) && (
                     <Text
                       textStyle="finePrint"
                       mt="0.5"
@@ -222,7 +223,7 @@ export const ModuleComponentTourStop = ({
                         "2xl": "35px",
                       }}
                     >
-                      {t('text.photo.credits', '©')} <MultiLangValue json={tourStop?.heroImage?.credits} />
+                      {t('text.photo.credits', '©')} <MultiLangValue json={image?.credits} />
                     </Text>
                   )}
                 </Box>

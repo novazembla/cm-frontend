@@ -13,7 +13,6 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** link to `/seite/<slug>` in German and `/page/<slug>` in English.
 - **Where:** `pages/index.tsx › Home`
 - **Proven by:** `test/homepage/home.test.tsx › home page: the mission statement [BUG] FE-719 the link leads to the page under its language's route name (seite, not page)`
-- **Also:** FE-718
 
 ## Highlight cards and the map
 

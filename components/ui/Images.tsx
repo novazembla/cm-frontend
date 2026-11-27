@@ -3,6 +3,7 @@ import { Box, Text, SimpleGrid } from "@chakra-ui/react";
 import { ApiImage, ImageCropPosition } from "~/components/ui/ApiImage";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { hasCredit } from "~/utils/hasCredit";
 
 
 export const Images = ({ images }: { images: any }) => {
@@ -49,9 +50,10 @@ export const Images = ({ images }: { images: any }) => {
               useImageAspectRatioPB={true}
             />
 
-            {image.credits !== "" && (
+            {hasCredit(image.credits) && (
               <Text textStyle="finePrint" mt="0.5">
-                {t('text.photo.credits', 'Photo')}: <MultiLangValue json={image.credits} />
+                {t('text.photo.credits', '©')}{" "}
+                <MultiLangValue json={image.credits} />
               </Text>
             )}
           </Box>

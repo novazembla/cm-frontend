@@ -113,7 +113,7 @@ describe("location detail: the map", () => {
     expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([complete.lng, complete.lat]);
   });
 
-  it("[BUG] FE-705 a location without coordinates is not highlighted and the map does not pan to it", async () => {
+  it("a location without coordinates is not highlighted and the map does not pan to it", async () => {
     const noCoordinates = locationOf("location-no-coordinates-de");
     expect(noCoordinates.lat).toBeNull();
     await render(noCoordinates);
@@ -177,7 +177,7 @@ describe("location detail: events held at the location", () => {
     expect(shown()).toEqual(["Event 1"]);
   });
 
-  it("[BUG] FE-706 the look-ahead is 100 calendar days: an event after midnight of the 100th day stays out across the clock change", async () => {
+  it("the look-ahead is 100 calendar days: an event after midnight of the 100th day stays out across the clock change", async () => {
     // The clocks go forward on the 31st of March, so 100 steps of 24 hours end at 01:00 on the 6th of July.
     await render(
       withEvents([
@@ -205,7 +205,7 @@ describe("location detail: the head", () => {
     expect(lastSeo().title).toMatch(/^Location: complete \(DE\) - /);
   });
 
-  it("[BUG] FE-707 the canonical address is the location's own page, not a tour page", async () => {
+  it("the canonical address is the location's own page, not a tour page", async () => {
     await render(complete);
     expect(lastSeo().canonical).toMatch(/\/location-complete-de$/);
     expect(lastSeo().canonical).not.toContain("/tour/");
@@ -233,7 +233,7 @@ describe("location detail: terms of the location and the settings", () => {
     expect(screen.getByText("Begegnungsstätten")).toBeTruthy();
   });
 
-  it("[BUG] FE-708 a term that the settings do not know does not take the whole page down", async () => {
+  it("a term that the settings do not know does not take the whole page down", async () => {
     const location = { ...clone(complete), terms: [term(9999, 1, "Neu angelegt"), term(1, 1, "Begegnungsstätten")] };
     vi.spyOn(console, "error").mockImplementation(() => {});
     let renderError: unknown;
@@ -303,11 +303,21 @@ describe("location detail: the photo credit", () => {
     expect(screen.getByText(/Singlespeedfahrer/)).toBeTruthy();
   });
 
-  it("[BUG] FE-711 a hero image without credits shows no credit line", async () => {
+  it("a hero image without credits shows no credit line", async () => {
     const location = { ...clone(complete), images: [] };
     location.heroImage.credits = null;
     await render(location);
     expect(screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))).toBeNull();
+  });
+
+  // docs/rules/site.md: the credit is the sign and the name, no colon
+  it("a gallery image's credit is the credit sign and the name, without a colon", async () => {
+    const location = clone(complete);
+    location.heroImage.credits = null;
+    location.images = [{ ...location.images[0], credits: { de: "Galerie-Autorin" } }];
+    await render(location);
+    const line = screen.getByText(/Galerie-Autorin/).closest("p")!;
+    expect(line.textContent).toBe(`${tr("de", "text.photo.credits")} Galerie-Autorin`);
   });
 });
 

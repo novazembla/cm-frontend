@@ -24,6 +24,7 @@ import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useRouter } from "next/router";
 import { getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { createTourStops } from "./tourShared";
 import { PageTitle } from "~/components/ui/PageTitle";
@@ -163,7 +164,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                     )}
                   </Box>
                 </AspectRatio>
-                {tour?.heroImage?.credits !== "" && (
+                {hasCredit(tour?.heroImage?.credits) && (
                   <Text
                     textStyle="finePrint"
                     mt="0.5"

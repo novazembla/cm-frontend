@@ -26,6 +26,7 @@ import {
   Grid,
 } from "@chakra-ui/react";
 import { htmlToTrimmedString, getSeoAppTitle, getSeoImage, getMetaDescriptionContent } from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -510,7 +511,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                               </Box>
                             </AspectRatio>
                           </Box>
-                          {!isMobile && tour?.heroImage?.credits !== "" && (
+                          {!isMobile && hasCredit(tour?.heroImage?.credits) && (
                             <Text
                               textStyle="finePrint"
                               mt="0.5"
