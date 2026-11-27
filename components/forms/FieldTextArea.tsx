@@ -6,7 +6,7 @@ import React, {
 } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { Badge, Box, Field, FieldContext, Textarea, VisuallyHidden } from "@chakra-ui/react";
+import { Box, chakra, Field, FieldContext, Textarea, VisuallyHidden } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
@@ -50,7 +50,7 @@ export const FieldTextArea = ({
   name: string;
   /** The browser's hard cap. Not combined with a counter: with a counter, typing past the limit is allowed. */
   maxLength?: number;
-  /** Shows "N/limit characters" below the field, red above the limit. The form's validation refuses a text above it. */
+  /** Shows "N/limit characters" inside the field at its bottom right, gray within the limit and red above the limit. The form's validation refuses a text above it. */
   counterLimit?: number;
 }) => {
   const { t } = useAppTranslations();
@@ -110,6 +110,8 @@ export const FieldTextArea = ({
   const buildInput = (describedBy?: string) => (
     <Textarea
       h="200px"
+      // room below the last line for the counter, inside the scroll area, so text never runs under it
+      pb={counterLimit ? "7" : undefined}
       maxLength={counterLimit ? undefined : maxLength}
       variant="outline"
       aria-required={isRequired ? "true" : undefined}
@@ -172,39 +174,40 @@ export const FieldTextArea = ({
         </FieldLabel>
       )}
       {counterLimit ? (
-        <FieldContext>
-          {(field) =>
-            buildInput(
-              [field.ariaDescribedby, counterId].filter(Boolean).join(" ")
-            )
-          }
-        </FieldContext>
+        <Box position="relative" w="100%">
+          <FieldContext>
+            {(field) =>
+              buildInput(
+                [field.ariaDescribedby, counterId].filter(Boolean).join(" ")
+              )
+            }
+          </FieldContext>
+          <Box
+            id={counterId}
+            position="absolute"
+            right="5"
+            bottom="1.5"
+            pointerEvents="none"
+          >
+            <chakra.span
+              // plain text, no background: gray within the limit, red above it (both pass AA on white)
+              color={characterCount > counterLimit ? "red.700" : "gray.600"}
+              fontSize="xs"
+              fontWeight="medium"
+              data-over-limit={characterCount > counterLimit ? "true" : "false"}
+            >
+              {t("form.counter.characters", {
+                count: characterCount,
+                maxLength: counterLimit,
+                defaultValue: "{{count}}/{{maxLength}} characters",
+              })}
+            </chakra.span>
+          </Box>
+        </Box>
       ) : (
         buildInput()
       )}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-      {counterLimit ? (
-        <Box id={counterId}>
-          <Badge
-            // the theme has no badge recipe, so the colours are set here: green within the limit, red above it
-            color={characterCount > counterLimit ? "red.800" : "green.800"}
-            bg={characterCount > counterLimit ? "red.100" : "green.100"}
-            px="2"
-            py="0.5"
-            mt="1"
-            borderRadius="sm"
-            fontSize="xs"
-            fontWeight="medium"
-            data-over-limit={characterCount > counterLimit ? "true" : "false"}
-          >
-            {t("form.counter.characters", {
-              count: characterCount,
-              maxLength: counterLimit,
-              defaultValue: "{{count}}/{{maxLength}} characters",
-            })}
-          </Badge>
-        </Box>
-      ) : null}
     </Field.Root>
   );
 };

@@ -72,4 +72,4 @@ The email fields of the suggestion forms use the same check as the admin app: yu
 Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip other accents (`utils/slugify.ts`).
 
 **Description limits and counter**
-The description fields of both suggestion forms take at most 2000 characters and show a counter below the field ("N/2000 Zeichen", red above the limit), as the admin app does. Typing past the limit is allowed; the form refuses it on submit. The event's organiser and address fields stop at 500 characters, without a counter. The comment fields have no limit.
+The description fields of both suggestion forms take at most 2000 characters and show a counter inside the field at its bottom right ("N/2000 Zeichen"): plain text, gray within the limit, red above it, no background; the last line of text never runs under it. Typing past the limit is allowed; the form refuses it on submit. The event's organiser and address fields stop at 500 characters, without a counter. The comment fields have no limit.

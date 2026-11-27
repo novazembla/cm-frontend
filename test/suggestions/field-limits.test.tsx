@@ -133,6 +133,22 @@ describe.each(["de", "en"] as const)("suggestion forms: description limit and co
     expect(over.hasAttribute("aria-live")).toBe(false);
   });
 
+  it.each(cases)("%s: the counter is plain text inside the field's frame, with no background", async (_name, Component, label) => {
+    await renderApp({ Component, locale: l });
+    const field = screen.getByLabelText(label) as HTMLTextAreaElement;
+    const counter = counterOf(field)!;
+    // the counter and the textarea share one wrapper (the frame the counter sits in), and no click is caught by it
+    const frame = field.parentElement!;
+    expect(frame.contains(counter)).toBe(true);
+    expect(getComputedStyle(counter).position).toBe("absolute");
+    expect(getComputedStyle(counter).pointerEvents).toBe("none");
+    const text = counter.querySelector("[data-over-limit]") as HTMLElement;
+    for (const el of [counter, text]) {
+      const background = getComputedStyle(el).backgroundColor;
+      expect(["", "transparent", "rgba(0, 0, 0, 0)"]).toContain(background);
+    }
+  });
+
   it("the venue description of 2001 characters is refused on submit with the message, 2000 pass", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: LocationForm, locale: l });

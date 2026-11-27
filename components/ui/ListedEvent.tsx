@@ -42,7 +42,7 @@ export const ListedEvent = ({ event }: { event: any }) => {
                   <chakra.span textTransform="lowercase"> {t("event.label.dateUntil", "Until")} </chakra.span>
                 </> : 
                 <>
-                  <br/>{t("event.label.dateUntil", "Until")}
+                  <br/>{t("event.label.dateUntil", "Until")}{" "}
                 </>
               }{end.toLocaleDateString(
                 i18n.language === "de" ? "de-DE" : "en-GB"
