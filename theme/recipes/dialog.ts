@@ -27,7 +27,8 @@ export const dialogSlotRecipe = defineSlotRecipe({
     content: {
       display: "flex",
       flexDirection: "column",
-      bg: "white",
+      // the panel's fading pink (layer style `pageBg`)
+      layerStyle: "pageBg",
       color: "cm.text",
       outline: 0,
       boxShadow: "xl",
@@ -35,7 +36,7 @@ export const dialogSlotRecipe = defineSlotRecipe({
       maxW: { base: "100%", md: "36rem" },
       h: { base: "100dvh", md: "auto" },
       maxH: { base: "100dvh", md: "calc(100dvh - 4rem)" },
-      borderRadius: { base: "none", md: "lg" },
+      borderRadius: "none",
       "html[data-animations] &": {
         _open: {
           animationName: "fade-in",
@@ -78,8 +79,6 @@ export const dialogSlotRecipe = defineSlotRecipe({
       gap: 3,
       px: 4,
       py: 4,
-      borderTop: "1px solid",
-      borderColor: "gray.100",
     },
   },
 });

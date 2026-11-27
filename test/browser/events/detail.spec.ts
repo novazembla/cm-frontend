@@ -89,9 +89,9 @@ test.describe("export dates as .ics (a browser: focus, Escape and a real downloa
 
   test("de: the dialog takes the focus, Escape closes it and returns the focus; a row and the ticked dates download as files", async ({ page }) => {
     await page.goto(PATHS.detailDe("event-complete"));
-    const button = page.getByRole("button", { name: "Termine als iCal/ICS exportieren" });
+    const button = page.getByRole("button", { name: "Termin(e) als iCal/ICS exportieren" });
     await button.click();
-    const dialog = page.getByRole("dialog", { name: "Termine in den Kalender exportieren" });
+    const dialog = page.getByRole("dialog", { name: "Termin(e) in den Kalender exportieren" });
     await expect(dialog).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => document.querySelector("[role=dialog]")!.contains(document.activeElement)))
@@ -122,8 +122,8 @@ test.describe("export dates as .ics (a browser: focus, Escape and a real downloa
 
   test("en: the route twin offers the same export with the English file name and addresses", async ({ page }) => {
     await page.goto("/en/event/event-complete-en");
-    await page.getByRole("button", { name: "Export dates as iCal/ICS" }).click();
-    const dialog = page.getByRole("dialog", { name: "Export dates to your calendar" });
+    await page.getByRole("button", { name: "Export date(s) as iCal/ICS" }).click();
+    const dialog = page.getByRole("dialog", { name: "Export date(s) to your calendar" });
     await expect(dialog).toBeVisible();
     const download = page.waitForEvent("download");
     await dialog.getByRole("button", { name: "Export 4 dates" }).click();

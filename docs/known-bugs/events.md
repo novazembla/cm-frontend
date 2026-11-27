@@ -148,6 +148,15 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/locations/event-detail.test.tsx › event detail page: the photo credit [BUG] FE-715 a hero image without credits shows no credit line`
 - **Also:** FE-711
 
+### FE-3502 "Show all" under a long list of dates cannot be reached with the keyboard
+- **Severity:** medium
+- **Class:** A11Y
+- **Module:** events
+- **What the code does:** the control that unfolds a list of more than 10 dates is a `Link` with an `onClick` and no `href`. An `<a>` without `href` is not in the Tab order and does not answer Enter, so a keyboard user cannot unfold the list (WCAG 2.1.1).
+- **What it should do:** be a button (or carry an address), reachable with Tab and working with Enter and Space.
+- **Where:** `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:** `test/events/event-detail-page.test.tsx › event page: the folded list of dates [BUG] FE-3502 the 'show all' control can be reached with the keyboard`
+
 ## Backend errors
 
 ### FE-1302 A GraphQL error on an event page answers 404

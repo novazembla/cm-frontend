@@ -41,7 +41,7 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
       map,
       ready: async (p) => {
         await p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
-        await p.getByRole("button", { name: "Termine als iCal/ICS exportieren" }).click();
+        await p.getByRole("button", { name: "Termin(e) als iCal/ICS exportieren" }).click();
         await p.getByRole("dialog").waitFor({ state: "visible" });
         await p.getByText("Outlook legt", { exact: false }).waitFor({ state: "visible" });
       },

@@ -57,6 +57,9 @@ The analytics script (umami) is loaded only after the visitor has allowed tracki
 
 The consent banner asks but blocks nothing: it is a named region early in the page, not a modal dialog. It does not keep the focus or lock the scrolling of the page, and Escape hides it without storing a choice.
 
+**The focus ring keeps the site's colours**
+Every control shows the site's focus ring when it has the keyboard focus: the half-transparent accent red of the colour scheme (theme shadow `outline`). It stays as it is on white and on the pink page background, even where its contrast is below the 3:1 of WCAG 1.4.11; the colour scheme decides it, and changing it is an owner decision for the whole site. A control may not hide the ring or replace it with a weaker one.
+
 **The calendar follows the ARIA grid pattern**
 The calendar of the date filter and the one of the suggestion form are a grid of days: one stop in the Tab order, the arrow keys, Home, End, Page Up and Page Down move between days, and the days before today are marked as disabled.
 

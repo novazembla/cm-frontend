@@ -97,8 +97,8 @@ test.describe("render check: the export dialog of an event on a phone", { tag: [
     // low enough that twelve rows are taller than the dialog
     await page.setViewportSize({ width: 390, height: 560 });
     await page.goto(PATHS.detailDe("event-12-dates"));
-    await page.getByRole("button", { name: "Termine als iCal/ICS exportieren" }).click();
-    const dialog = page.getByRole("dialog", { name: "Termine in den Kalender exportieren" });
+    await page.getByRole("button", { name: "Termin(e) als iCal/ICS exportieren" }).click();
+    const dialog = page.getByRole("dialog", { name: "Termin(e) in den Kalender exportieren" });
     await expect(dialog).toBeVisible();
 
     const overflow = await dialog.evaluate((el) => ({

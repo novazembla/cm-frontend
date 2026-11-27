@@ -183,3 +183,22 @@ DIALOG
   - every Playwright run, build or install takes `/tmp/cm-test-rig.lock` and `/tmp/fe-test-rig-pw.lock`;
   - `scripts/test/bug-scopes.mjs` keeps `CURRENT_ROUND = "ics"` until `ics` closes. The other round adds its own scopes from `block(36)` on, and switches `CURRENT_ROUND` only after the `ics` close.
 - **Who:** the owner, 2026-11-27.
+
+## D20 Dialog styling and texts after the owner's dev review (behaviour)
+- **Dialog:** square corners; the panel's pink gradient (layer style `pageBg`, also on the sticky table header); no lines between the dates; the header's line dark gray and drawn as an inset shadow, so it sticks with the header; "Einzeln" column centred and renamed "Exportieren" / "Export"; "Alle" 8 px from its box; the export button carries the download icon.
+- **Info row:** smaller text, dark gray; the sentences impersonal (no "Du", no "Sie").
+- **Trigger:** body font size, dark text with the red underline of the page's links, a smaller icon in the text colour.
+- **Texts allow a single date:** "Termin(e)" / "date(s)" in the trigger, the title and the hint. The trigger's and the dialog's accessible names change with it; the page tests that find them by name follow (owner-decided behaviour change, runbook §10).
+- **Texts approved:** the owner approved the new German and English texts as they stand, including the English title "Export date(s) to your calendar" (2026-11-27).
+- **Headings:** Datum, Uhrzeit and Einzeln in the text style of the page's "Upcoming dates" label (`categories`, dark red); "Alle" in the same style but in the text colour (`cm.text`); the header's line stays `gray.600` (a lighter `gray.400` was tried and reverted); the info row gets the same line above it.
+- **Who:** the owner, 2026-11-27.
+
+## D21 After the accessibility review (behaviour and rule)
+- **Kinds:** behaviour (the dialog), rule (the focus ring).
+- **Last column:** headed "iCal" in both languages (shown in capitals), so the table fits a phone. The page tests' phone width is 390 px; the owner does not design for 320 px.
+- **Footer:** no line above the export button.
+- **Outlook sentence:** shown for every event with two or more dates, whatever is ticked, so the dialog keeps its height; a single-date event shows only the hint. The jsdom test that pinned "the note goes away below two ticked dates" follows (owner-decided behaviour change, runbook §10).
+- **Focus ring (rule):** the half-transparent accent red stays, also on the pink dialog, although its contrast is below 3:1 (WCAG 1.4.11). It is the colour scheme; a change is an owner decision for the whole site. New rule "The focus ring keeps the site's colours" in `docs/rules/site.md`.
+- **Done without a decision (no visible change):** the date list keeps 40 px below the sticky header when a row gets the focus (WCAG 2.4.11); the row download buttons show the site's focus ring.
+- **Found:** FE-3502, "show all" under a long date list is a link without an address and cannot be reached with the keyboard (recorded, not fixed).
+- **Who:** the owner, 2026-11-27.

@@ -261,3 +261,14 @@ describe("event page: the accessibility section", () => {
     });
   });
 });
+
+describe("event page: the folded list of dates", () => {
+  it("[BUG] FE-3502 the 'show all' control can be reached with the keyboard", async () => {
+    await render("event-12-dates-de");
+    const control = screen.getByText(tr("de", "button.showMore"), { exact: true }).closest("a, button") as HTMLElement;
+    // a button, or a link with an address: both are in the Tab order and answer Enter
+    const reachable =
+      control.tagName === "BUTTON" || (control.tagName === "A" && control.hasAttribute("href"));
+    expect(reachable).toBe(true);
+  });
+});

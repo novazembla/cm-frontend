@@ -190,7 +190,7 @@ describe("event dates export: the dialog", () => {
     expect(within(dialog).getByRole("checkbox", { name: tr("de", "event.ics.selectAll") })).toBeTruthy();
   });
 
-  it("with no date ticked the export is disabled and there is no Outlook note; one date: no note; two or more: the note", async () => {
+  it("with no date ticked the export is disabled; the Outlook note stays, whatever is ticked", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
     const note = () => within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")));
@@ -198,16 +198,19 @@ describe("event dates export: the dialog", () => {
 
     fireEvent.click(boxes(dialog)[0]);
     await waitFor(() => expect((within(dialog).getByRole("button", { name: tr("de", "event.ics.export_other", { count: 0 }) }) as HTMLButtonElement).disabled).toBe(true));
-    expect(note()).toBeNull();
+    expect(note()).not.toBeNull();
 
     fireEvent.click(boxes(dialog)[1]);
     await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy());
     expect((exportButton(dialog, "de", 1) as HTMLButtonElement).disabled).toBe(false);
-    expect(note()).toBeNull();
-
-    fireEvent.click(boxes(dialog)[2]);
-    await waitFor(() => expect(exportButton(dialog, "de", 2)).toBeTruthy());
     expect(note()).not.toBeNull();
+  });
+
+  it("a single-date event shows no Outlook note", async () => {
+    await render("event-1-date-de");
+    const dialog = await openDialog();
+    expect(within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")))).toBeNull();
+    expect(within(dialog).getByText(inRow(tr("de", "event.ics.hint")))).toBeTruthy();
   });
 
   it("closing and opening again ticks every date again", async () => {
