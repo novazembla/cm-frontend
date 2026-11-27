@@ -15,7 +15,7 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Error:** none: the `[BUG]` test passed, so the run reported it as turned green
 - **First seen:** round `chakra-3`, 2026-11-26, during a step check while other runs loaded the machine
 - **Times seen:** 1 (failed by assertion in 3 of 3 re-runs, and in every gate since)
-- **Cause:** unknown; probably the title is read before the error page's generic title is set
+- **Cause:** unknown; probably the title is read before the error page's generic title is set; the same shape as FLAKE-3 (an error page read before the client replaces it), so the likely guard is the `settled()` wait of `backend-errors.spec.ts`
 - **Guard:** none
 - **Status:** open
 

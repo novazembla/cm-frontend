@@ -6,7 +6,7 @@ Owner decisions that carry over from the earlier next-16 backlog plan (answered 
 Runs after the `deps` round (`planning/deps/plan.md`), which already removes several unused packages and bumps `prettier`; re-measure fallow after it.
 
 ## 1. Biome lint: the monorepo's rule set (D4, D5, D6)
-- **Where lint stands after `next-16` (D-Q13 there):** Biome already replaced ESLint, with a rule set equal to the old `next/core-web-vitals` checks, scoped to `pages/` and `components/`. Biome's formatter is configured with the monorepo's settings but not run. ESLint, `eslint-config-next` and `.eslintrc.json` are gone. The checks Biome has no rule for are listed in `leads.md`.
+- **Where lint stands after `next-16` (D-Q13 of `next-16`, under its tag):** Biome already replaced ESLint, with a rule set equal to the old `next/core-web-vitals` checks, scoped to `pages/` and `components/`. Biome's formatter is configured with the monorepo's settings but not run. ESLint, `eslint-config-next` and `.eslintrc.json` are gone. The checks Biome has no rule for are listed in `leads.md`.
 - **Target:** the monorepo's rules: its `apps/backend` set for all app code and tests, its scripts set for `scripts/` and root files, plus the Next rules already on.
   - Scope: everything, `test/` and `scripts/` included; recorded fixtures are excluded.
   - Strictness: `--error-on-warnings`, 0 errors and 0 warnings.
