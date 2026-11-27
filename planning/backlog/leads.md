@@ -43,14 +43,7 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 ## From `deps` (Apollo 4, forms, i18n, TypeScript 7, maplibre 6)
 
-### Screenshots: two sets wait for the owner's look
-- **Context:** the round ran overnight without the owner, so no baseline was accepted by him. Until the second item is settled, `npm run test:visual` is red on the branch.
-  - **12 spiderfy baselines** (`test/browser/__screenshots__/…/spiderfy.visual.spec.ts/`: circle, spiral and popup, with and without the canvas, desktop and mobile) were shot on maplibre 2 and committed as new, provisional. maplibre 6 is measured against them. If they are rejected: shoot them again on the commit before the maplibre step (`ed0833e`), then repeat the comparison below.
-  - **15 shots differ under maplibre 6** and were not updated: the spiderfy circle and popup with the canvas (desktop, mobile), and, on desktop, the location page (de, en), the event list (de, en) and seven suggestion-form shots (the map beside the form). All differences are pin and cluster edges drawn by the new renderer; no canvas-free shot and nothing outside the map differs.
-- **What to do:** `npm run test:visual`, then `npm run visual:review`, and compare the page's shot count with the log's failures (the artifact folder can hold leftovers of older runs). On approval, `--update-snapshots` for `spiderfy`, `content`, `events` and `forms` visual specs only.
-
-### Map: the cluster source's zoom (`clusterMaxZoom`)
-- **Context:** the cluster source has `clusterMaxZoom` = `maxzoom` = the map's largest zoom (20). maplibre 6 warns in the browser console about a hundred times per page-test run that `maxzoom` should be greater (`services/MapViewClustered.ts › setData`). Two ways out: raise the source's `maxzoom` by one (no visible change), or lower `clusterMaxZoom` by one (pins un-cluster one level earlier, a visible change; the same-address spiderfy at zoom 19 and 20 needs a look). On 2026-11-27 the working tree held an uncommitted change that takes the first way, with a test in `test/map/map-services.test.ts`.
+The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, react-icons, the email check, the notice without WebGL2, the cluster zoom); round `deps-2` carries them out. What is left:
 
 ### Build-time reads: one shared function instead of the client subclass
 - **Context:** Apollo 4 resolves a failed `client.query` with `result.error`, network errors included. To keep the old behaviour (a failing API rejects, so Next.js keeps the page it has; a GraphQL error resolves with its data), `services/apolloClient.ts` wraps `query` in a `CultureMapApolloClient` subclass, with a hand-written client type and an `as unknown as` cast. No caller reads the `errors` the wrapper adds.
@@ -60,13 +53,6 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 ### Errors: what the round left open
 - **FE-1313** (the quick search's filter ids: a GraphQL error shows no message) is still open; FE-1312 and FE-1314 were closed by the shared error policy without a route-twin variant test. Add one when the list code is next touched.
 - **Not verified:** a non-2xx API answer that carries both `data` and `errors` now rejects (`ServerError`) and the build keeps the old page; under Apollo 3 it resolved. It matters only if the API answers that way; check with the monorepo.
-
-### Libraries held or decided by the orchestrator, for the owner's review
-- **`react-icons`** stays at 5.3.0: 5.7 redraws the X share icon by a few pixels on 12 detail-page shots (event, location, tour introduction and tour stop). Taking it means updating those 12 baselines after a look.
-- **yup's email check:** the forms keep yup 0.32's pattern (one override next to `setLocale` in `config/index.ts`). yup 1's own accepts `.a@b.de`, `a..b@b.de`, `a.@b.de` and `a@b` and refuses `ä@b.de`. Compare with the API's own validation before switching.
-- **The notice without WebGL2** (rule in `docs/rules/site.md` › Browsers): text "Die Karte kann in diesem Browser nicht angezeigt werden." / "The map can't be shown in this browser." (key `map.unavailable`), a small box at the bottom centre of the map area. Text and place were the orchestrator's proposal; no screenshot of it exists.
-- **`form-controls.test.tsx`:** three error-text checks were wrapped in `waitFor` (Chakra links `aria-describedby` one effect after `aria-invalid` under the new libraries); expected values unchanged.
-- **Pins:** `i18next` stays at the version `i18next-cli` pins, so that one copy is installed.
 
 ### For the monorepo (report there, not here)
 - Its fixture `packages/api/test/fixtures/frontend/documents.json` differs from this repo's documents only by graphql 17's printing; it needs re-recording.
