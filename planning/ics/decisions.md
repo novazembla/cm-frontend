@@ -171,3 +171,15 @@ DIALOG
     - the row's "⤓ .ics" control has no underline and a slightly bigger icon.
 - **Who:** the owner, on the review page.
 
+
+### D19 Another session works on `chore/upgrade` while `ics` is open
+- **Kind:** round (a one-off exception to runbook §1, "two rounds never run at the same time on one branch"; the runbook is not changed)
+- **What:** the session `frontend-fa` may start its own work on `chore/upgrade` while `ics` waits for the owner's screenshot approval and handover acceptance. `ics` has committed all its code (`8ce9d5f`). What is left for `ics`:
+  - the approved screenshot baselines (`events.visual.spec.ts`: `event-detail` desktop and mobile, `event-detail-en`, and the new `event-detail-ics-dialog` desktop and mobile);
+  - the handover;
+  - the close: the `docs/rounds.md` line, the removal of `planning/ics/`, the tag.
+- **Rules for both sessions:**
+  - commits by explicit path only, and neither stages the other's files;
+  - every Playwright run, build or install takes `/tmp/cm-test-rig.lock` and `/tmp/fe-test-rig-pw.lock`;
+  - `scripts/test/bug-scopes.mjs` keeps `CURRENT_ROUND = "ics"` until `ics` closes. The other round adds its own scopes from `block(36)` on, and switches `CURRENT_ROUND` only after the `ics` close.
+- **Who:** the owner, 2026-11-27.
