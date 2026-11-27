@@ -76,3 +76,14 @@ Status: taken 2026-11-26. D1–D3 were answered for the backlog maplibre plan an
   - Never push, merge or close the round.
 - **Who:** owner, 2026-11-26 (delegation), rules by the orchestrator with the advisor.
 - **Undo:** the owner reviews the morning report; every step is its own commit.
+
+### D10 Judgement calls of the night (round, under D9)
+Taken by the orchestrator while the owner was away, each keeping today's behaviour. Owner review in the handover, §12.
+- **react-icons held at 5.3.0:** 5.7.0 redraws the X share icon on 12 shots (handover Q2).
+- **Email check:** yup 0.32's pattern is kept for `string().email()`, set once next to `setLocale`. yup 1's would change verdicts (Q3). URL verdicts are unchanged.
+- **`client.query`:** keeps Apollo 3's split through a client subclass. Network and server errors reject; GraphQL errors resolve with their data. Otherwise a failing API at build time would become a cached 404.
+- **FE-1004:** closed with FE-1312 and FE-1314 under D5 (the events twin, same cause).
+- **D5's reach:** limited to lists and the quick search. The image status poll and the embed autocomplete ignore GraphQL errors as before.
+- **`clusterMaxZoom`:** unchanged despite maplibre 6's warning (Q6).
+- **Screenshots:** the WP1 spiderfy baselines are committed provisionally (Q1). The maplibre 6 differences are not accepted (Q4). The D3 notice text and place are pending (Q5).
+- **Undo:** each item is in its own commit (handover §6).
