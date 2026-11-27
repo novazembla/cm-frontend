@@ -214,20 +214,57 @@ describe("suggestion forms: the verdict on email addresses", () => {
     expect(lastData().meta.suggestionSubmittersEmail).toBe("ada+tag@example.com");
   });
 
-  it("an address with a leading dot is refused in both forms, in both languages", async () => {
-    await renderApp({ Component: LocationForm, locale: "de" });
-    fillLocation("de", { email: ".ada@example.com", email1: ".info@example.com" });
-    submit(LOC.de.submit);
-    await waitFor(() => expect(errorOf(by(LOC.de.email))).toBe(LOC.de.emailMessage));
-    expect(errorOf(by(LOC.de.email1))).toBe(LOC.de.emailMessage);
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
+  it.each([".ada@example.com", "ada.@example.com", "a..b@example.com", "ada@localhost"])(
+    "the location form accepts %s as typed, in both address fields",
+    async (address) => {
+      await renderApp({ Component: LocationForm, locale: "de" });
+      fillLocation("de", { email: address, email1: address });
+      submit(LOC.de.submit);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().meta.suggestionSubmittersEmail).toBe(address);
+      expect(lastData().contactInfo.email1).toBe(address);
+    },
+  );
 
-  it("the event form refuses an address with a leading dot", async () => {
-    await renderApp({ Component: EventForm, locale: "en" });
-    fillEvent("en", { email: ".ada@example.com" });
-    submit(EV.en.submit);
-    await waitFor(() => expect(errorOf(by(EV.en.email))).toBe(EV.en.emailMessage));
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
+  it.each([".ada@example.com", "ada.@example.com", "a..b@example.com", "ada@localhost"])(
+    "the event form accepts %s as typed",
+    async (address) => {
+      await renderApp({ Component: EventForm, locale: "de" });
+      fillEvent("de", { email: address });
+      submit(EV.de.submit);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().meta.suggestionSubmittersEmail).toBe(address);
+    },
+  );
+
+  it.each(["abc", "ada@", "@example.com", "a b@example.com", "ada@exa mple.com", "äda@example.com", "ada@exa_mple.com"])(
+    "the location form refuses %s in both address fields, in both languages",
+    async (address) => {
+      for (const l of ["de", "en"] as const) {
+        mutationSpy.mockClear();
+        const view = await renderApp({ Component: LocationForm, locale: l });
+        fillLocation(l, { email: address, email1: address });
+        submit(LOC[l].submit);
+        await waitFor(() => expect(errorOf(by(LOC[l].email))).toBe(LOC[l].emailMessage));
+        expect(errorOf(by(LOC[l].email1))).toBe(LOC[l].emailMessage);
+        expect(mutationSpy).not.toHaveBeenCalled();
+        view.unmount();
+      }
+    },
+  );
+
+  it.each(["abc", "ada@", "@example.com", "a b@example.com", "ada@exa mple.com", "äda@example.com", "ada@exa_mple.com"])(
+    "the event form refuses %s, in both languages",
+    async (address) => {
+      for (const l of ["de", "en"] as const) {
+        mutationSpy.mockClear();
+        const view = await renderApp({ Component: EventForm, locale: l });
+        fillEvent(l, { email: address });
+        submit(EV[l].submit);
+        await waitFor(() => expect(errorOf(by(EV[l].email))).toBe(EV[l].emailMessage));
+        expect(mutationSpy).not.toHaveBeenCalled();
+        view.unmount();
+      }
+    },
+  );
 });
