@@ -8,6 +8,9 @@ Every page loads `frontendSettings` in its data function and passes it as a page
 **Static pages with revalidation**
 Pages are built statically and revalidated in the background (`revalidate`); detail and filter pages use `fallback`. A build reads from the API configured in the environment.
 
+**Copyrighted visuals carry a © credit**
+Every visual that shows a credit (a photo, an illustration, a graphic, a scan or any other image or media item) shows it as "© <credit>": the sign, a space, the credit as the API delivers it. The line is the same in both languages, with no "Foto:"/"Photo:" label and no colon. The API delivers the credit without a prefix; the site adds the sign (text `text.photo.credits`). A visual without a credit shows no credit line.
+
 ## Languages
 
 **Two languages, German first**
@@ -52,6 +55,9 @@ The calendar of the date filter and the one of the suggestion form are a grid of
 
 **Admission costs are required**
 The event suggestion form requires the admission costs as free text (so ranges fit) unless the event is marked free, although the API accepts events without them.
+
+**An email address only has to look like one**
+The email fields of the suggestion forms use the same check as the admin app: yup's `string().email()`. It refuses what is plainly not an address (no `@`, nothing before or after it, a space, a letter outside ASCII such as `ä`, an `_` in the domain) and accepts the rest, including a domain without a dot (`ada@localhost`) and dots in unusual places (`.ada@`, `ada.@`, `a..b@`). The address is sent as typed. The API stores it unchecked.
 
 **Slugs transliterate German letters**
 Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip other accents (`utils/slugify.ts`).
