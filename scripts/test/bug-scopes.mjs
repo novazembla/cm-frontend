@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "event-place";
+export const CURRENT_ROUND = "bugs-1";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -94,6 +94,18 @@ export const SCOPES = {
   "event-place-wp2": { ranges: block(41) },
   "event-place-wp3": { ranges: block(42) },
   "event-place-wp4": { ranges: block(43) },
+  /* ---- round bugs-1: WP0 = block(44) … WP10 = block(54); ids = the planned closures ---- */
+  "bugs-1-wp0": { ranges: block(44) },
+  "bugs-1-wp1": { ids: ["FE-709", "FE-1", "FE-710"], ranges: block(45) },
+  "bugs-1-wp2": { ids: ["FE-1315"], ranges: block(46) },
+  "bugs-1-wp3": { ids: ["FE-1301", "FE-1302", "FE-1303", "FE-1304", "FE-1306", "FE-1307", "FE-1308", "FE-1309", "FE-1310", "FE-1311", "FE-402", "FE-701"], ranges: block(47) },
+  "bugs-1-wp4": { ids: ["FE-705", "FE-706", "FE-707", "FE-708", "FE-711", "FE-712", "FE-713", "FE-714", "FE-715", "FE-3502", "FE-716", "FE-718", "FE-703", "FE-704"], ranges: block(48) },
+  "bugs-1-wp5": { ids: ["FE-501", "FE-502", "FE-503", "FE-2903", "FE-905", "FE-1313", "FE-504", "FE-505", "FE-506", "FE-507", "FE-508", "FE-512", "FE-513", "FE-1002", "FE-509", "FE-510", "FE-511", "FE-909"], ranges: block(49) },
+  "bugs-1-wp6": { ids: ["FE-906", "FE-904", "FE-907", "FE-912", "FE-913", "FE-2911", "FE-901", "FE-902", "FE-903", "FE-1204"], ranges: block(50) },
+  "bugs-1-wp7": { ids: ["FE-719", "FE-1101", "FE-1102", "FE-1105", "FE-702", "FE-1103", "FE-1104", "FE-1106"], ranges: block(51) },
+  "bugs-1-wp8": { ids: ["FE-401", "FE-403", "FE-801", "FE-802", "FE-805", "FE-406", "FE-407", "FE-408", "FE-409", "FE-410", "FE-411", "FE-910", "FE-412", "FE-803", "FE-804", "FE-2301"], ranges: block(52) },
+  "bugs-1-wp9": { ids: ["FE-601", "FE-602", "FE-603", "FE-604", "FE-605", "FE-2401", "FE-606", "FE-608", "FE-2902", "FE-2001", "FE-717", "FE-1206", "FE-2901"], ranges: block(53) },
+  "bugs-1-wp10": { ranges: block(54) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
