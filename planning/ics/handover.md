@@ -43,7 +43,7 @@ None.
 - **FE-3501:** `utils/htmlHelpers.ts › htmlToText` replaces only the first paragraph and line-break marker, so meta descriptions built from several paragraphs keep the literal `PPPPPP`/`BBBRRR`.
   - It is cross-cutting: events, locations, map, tours, pages, homepage, suggestions, embed.
   - It is red by assertion in `test/app-shell/html-helpers.test.ts`.
-  - It is recorded, not fixed (D14). The owner decided that round `joint-1` (WP1) fixes it.
+  - It is recorded, not fixed (D14). Per `frontend-fa`'s report (its Q7, 2026-11-27), the owner decided that round `joint-1` (WP1) fixes it.
 
 ## 6. Commits
 | Step | Commit | Content |
@@ -119,9 +119,10 @@ To confirm by the owner: the 5 screenshots (Q1).
 - **Options:**
   - (a) approve: the orchestrator updates the 5 baselines (`playwright test … -u` for that spec only) and commits them;
   - (b) reject with comments: a follow-up in this round.
-- **Recommendation:** check two choices the worker made:
-  - the download per row is an icon without ".ics" text;
-  - the export button keeps the underline of the page's links.
+- **Recommendation:** check three choices the owner did not specify:
+  - the download per row is an icon without ".ics" text (the worker's choice);
+  - the export button keeps the underline of the page's links (the worker's choice);
+  - **one info row** holds the download hint and, while two or more dates are ticked, the Outlook sentence, which ends "Einzelne Termine über das Download-Symbol." The owner's review comment broke off after "Please have only one info row with…". This is the orchestrator's reading of it.
 
 ## 13. Leads for the next round
 - **Venue address (D7):** see §8. The lead is in `planning/backlog/leads.md`.
