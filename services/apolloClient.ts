@@ -3,12 +3,8 @@ import {
   InMemoryCache,
   HttpLink,
   ApolloLink,
-  type ErrorLike,
-  type MaybeMasked,
-  type OperationVariables,
 } from "@apollo/client";
 
-import type { GraphQLFormattedError } from "graphql";
 import { CombinedGraphQLErrors, ServerError } from "@apollo/client/errors";
 import { ErrorLink } from "@apollo/client/link/error";
 import { RetryLink } from "@apollo/client/link/retry";
@@ -35,42 +31,7 @@ declare module "@apollo/client" {
   }
 }
 
-// What a one-off query resolves with. `errors` keeps the shape of Apollo 3:
-// the GraphQL errors of the answer, next to the data that came back.
-type QueryResultWithErrors<TData> = {
-  data: TData | undefined;
-  error?: ErrorLike;
-  errors?: ReadonlyArray<GraphQLFormattedError>;
-};
-
-type CultureMapClient = Omit<ApolloClient, "query"> & {
-  query: <
-    TData = unknown,
-    TVariables extends OperationVariables = OperationVariables
-  >(
-    options: ApolloClient.QueryOptions<TData, TVariables>
-  ) => Promise<QueryResultWithErrors<MaybeMasked<TData>>>;
-};
-
-// Apollo 4 puts network and server errors of a one-off query into `error` as
-// well (the error policy covers them), so the query would resolve without
-// data. The pages read `client.query` while they are built: a failing API
-// must reject there, so that Next.js keeps the page it has. Only GraphQL
-// errors resolve, with whatever data came back.
-class CultureMapApolloClient extends ApolloClient {
-  constructor(options: ApolloClient.Options) {
-    super(options);
-    const query = this.query;
-    this.query = (async (...args: Parameters<typeof query>) => {
-      const result = await query(...args);
-      if (!result.error) return result;
-      if (!CombinedGraphQLErrors.is(result.error)) throw result.error;
-      return { ...result, errors: result.error.errors };
-    }) as typeof query;
-  }
-}
-
-let client: CultureMapClient | null = null;
+let client: ApolloClient | null = null;
 
 const errorLink = new ErrorLink(({ error }) => {
   if (CombinedGraphQLErrors.is(error))
@@ -88,8 +49,8 @@ const errorLink = new ErrorLink(({ error }) => {
 // get better by asking again.
 const noRetryStatusCodes = [400, 403, 404];
 
-const createApolloClient = (config: AppConfig): CultureMapClient => {
-  return new CultureMapApolloClient({
+const createApolloClient = (config: AppConfig): ApolloClient => {
+  return new ApolloClient({
     ssrMode: typeof window === "undefined",
     link: ApolloLink.from([
       new RetryLink({
@@ -206,7 +167,7 @@ const createApolloClient = (config: AppConfig): CultureMapClient => {
         errorPolicy: "all"
       },
     },
-  }) as unknown as CultureMapClient;
+  });
 };
 
 export const initializeClient = (settings: AppConfig) => {

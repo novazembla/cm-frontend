@@ -9,7 +9,7 @@ import {
 
 import { GetStaticProps } from "next";
 import NextLink from "next/link";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import {
   Box,
@@ -545,11 +545,10 @@ export const getStaticProps: GetStaticProps = async (context) => {
     locale,
   } = context;
 
-  const client = getApolloClient();
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: homepageQuery,
     ...(context?.preview && accessToken
       ? {

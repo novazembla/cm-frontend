@@ -5,7 +5,7 @@ import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import {
   Box,
   Text,
@@ -207,11 +207,10 @@ export const ModulePageGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModulePageGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: pageQuery,
     variables: {
       slug: context?.params?.slug,

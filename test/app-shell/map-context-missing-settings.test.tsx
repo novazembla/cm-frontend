@@ -14,7 +14,7 @@ vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("~/services/MapSpiderfier", () => ({ MapSpiderfier: class {} }));
 
 describe("MapContextProvider without settings", () => {
-  it("[BUG] FE-402 a page whose props carry no frontendSettings still renders", async () => {
+  it("FE-402 a page whose props carry no frontendSettings still renders", async () => {
     const Page = () => <p>page content</p>;
     let renderError: unknown;
     try {

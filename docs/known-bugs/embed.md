@@ -4,16 +4,6 @@ Rules: `docs/known-bugs/README.md`.
 
 ## Embedded map
 
-### FE-701 The embedded map pages are never renewed
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** embed
-- **Pattern:** `revalidate-in-props`
-- **What the code does:** `getStaticProps` of both embedded map routes puts `revalidate: 300` inside `props`, not next to it. Next.js reads it from the result, so the pages are generated once and never renewed: changed settings (terms, taxonomies, the centre) reach an embedded map only with the next deployment.
-- **What it should do:** return `revalidate: 300` beside `props`, as the embed creators do.
-- **Where:** `pages/embed/search/[filter].tsx › getStaticProps`, `pages/embed/search/index.tsx › getStaticProps`
-- **Proven by:** `test/embed/static-props.test.ts › embedded map route embed/search/[filter] [BUG] FE-701 asks Next.js to renew the page every 5 minutes`; the twin: `test/embed/static-props.test.ts › embedded map route embed/search [BUG] FE-701 asks Next.js to renew the page every 5 minutes`
-
 ### FE-717 The embedded map ignores the accessibility filter
 - **Severity:** medium
 - **Class:** DATA
@@ -51,15 +41,3 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** announce the result count in the language of the page, with texts from the locale files.
 - **Where:** `components/forms/FieldAutocomplete.tsx › FieldAutocomplete`
 - **Proven by:** `test/browser/embed/combobox-align.spec.ts › select creator: the result list of the search box [BUG] FE-2001 the result count announced to screen readers is in the language of the page`
-
-## Backend errors
-
-### FE-1310 A GraphQL error on an embed page gives a page without settings
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** embed
-- **Pattern:** `settings-error-ignored`
-- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the four embed pages.
-- **What it should do:** throw when the answer has no settings, so that Next.js answers 500 and shows the 500 page.
-- **Where:** `pages/embed/create/search.tsx › getStaticProps`, `pages/embed/create/select.tsx › getStaticProps`, `pages/embed/search/index.tsx › getStaticProps`, `pages/embed/search/[filter].tsx › getStaticProps`
-- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1310 a GraphQL error while an embed page renders answers 500, not a page without settings`

@@ -3,8 +3,8 @@ import { declineTracking, settled } from "./helpers";
 
 // S11 Backend errors while a page renders on the server. Browser-only reason: the real status of the answer and the
 // page the server sends for it, across Next.js (fallback rendering at request time) and the mock API. What each
-// getStaticProps does is pinned in test/pages/backend-errors.test.ts; the GraphQL-errors case is a [BUG] there
-// (the pages answer 404 or render without data) and is not repeated here: the cached 404 is `notFound` with `revalidate: 240`.
+// getStaticProps does is pinned in test/pages/backend-errors.test.ts; the GraphQL-errors case (the pages
+// throw, except for the API's NOT_FOUND answer, which stays a 404 with `revalidate: 240`) is not repeated here.
 // The mock fails any request whose variables carry a reserved slug (test/mock-api/failure-triggers.mjs), whatever the
 // test id; the slug pages are rendered on demand (no static paths), so only a request at run time reaches them.
 // The server answers with status 500 and sends the prerendered 500 page with its props. Right after the browser has

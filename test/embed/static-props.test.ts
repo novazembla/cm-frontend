@@ -41,7 +41,7 @@ describe.each([
     expect((await get()).props.filter).toBe("");
   });
 
-  it("[BUG] FE-701 asks Next.js to renew the page every 5 minutes", async () => {
+  it("FE-701 asks Next.js to renew the page every 5 minutes", async () => {
     stubWorldClient();
     const result = await get({ filter: "toi=1" });
     expect(result.revalidate).toBe(300);

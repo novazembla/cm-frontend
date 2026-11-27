@@ -30,8 +30,10 @@ import * as embedSearch from "~/pages/embed/search/index";
 import * as embedSearchFilter from "~/pages/embed/search/[filter]";
 import * as page404 from "~/pages/404";
 import * as page500 from "~/pages/500";
-import { getApolloClient } from "~/services";
+import { getApolloClient, queryForBuild } from "~/services";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { stubFailingClient, type BackendFailure } from "./failingApollo";
+import { stubWorldClient } from "./worldApollo";
 
 // While a page renders on the server, the API may answer HTTP 500, answer with GraphQL errors, or not be reachable.
 // Next.js answers 500 (and shows pages/500.tsx) when getStaticProps throws; it answers 404 when it returns
@@ -116,13 +118,14 @@ async function notRejecting(routes: Route[], failure: BackendFailure) {
 }
 
 describe("the real Apollo client under API failures (what getStaticProps sees)", () => {
-  const ask = () => getApolloClient().query({ query: settingsQuery });
+  const ask = () => queryForBuild({ query: settingsQuery });
 
-  it("a GraphQL errors answer resolves without data: nothing throws", async () => {
+  it("a GraphQL errors answer resolves without data, the errors in `error`: the build read throws it", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: null, errors: [{ message: "boom" }] }), { status: 200, headers: { "content-type": "application/json" } })));
-    const result = await ask();
+    const result = await getApolloClient().query({ query: settingsQuery });
     expect(result.data).toBeFalsy();
-    expect(result.errors?.[0].message).toBe("boom");
+    expect((result.error as any)?.errors?.[0].message).toBe("boom");
+    await expect(queryForBuild({ query: settingsQuery })).rejects.toThrow("boom");
   });
 
   it("an HTTP 500 is retried 3 times, then rejects", async () => {
@@ -158,37 +161,72 @@ describe.each(["http500", "unreachable"] as const)("API failure %s: every getSta
 });
 
 describe("a GraphQL errors answer: the detail routes answer 500, not 404", () => {
-  it("[BUG] FE-1301 a GraphQL error while a location page renders answers 500, not a (cached) 404", async () => {
+  it("FE-1301 a GraphQL error while a location page renders answers 500, not a (cached) 404", async () => {
     expect(await notRejecting(DETAIL.location, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1302 a GraphQL error while an event page renders answers 500, not a (cached) 404", async () => {
+  it("FE-1302 a GraphQL error while an event page renders answers 500, not a (cached) 404", async () => {
     expect(await notRejecting(DETAIL.event, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1303 a GraphQL error while a content page renders answers 500, not a (cached) 404", async () => {
+  it("FE-1303 a GraphQL error while a content page renders answers 500, not a (cached) 404", async () => {
     expect(await notRejecting(DETAIL.page, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1304 a GraphQL error while a tour, a tour stop or the tour list renders answers 500, not a (cached) 404", async () => {
+  it("FE-1304 a GraphQL error while a tour, a tour stop or the tour list renders answers 500, not a (cached) 404", async () => {
     expect(await notRejecting(DETAIL.tour, "graphql")).toEqual([]);
   });
 });
 
 describe("a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings", () => {
-  it("[BUG] FE-1306 a GraphQL error while the homepage renders answers 500, not a page without its data", async () => {
+  it("FE-1306 a GraphQL error while the homepage renders answers 500, not a page without its data", async () => {
     expect(await notRejecting(SETTINGS_ONLY.homepage, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1307 a GraphQL error while an event list page renders answers 500, not a page without settings", async () => {
+  it("FE-1307 a GraphQL error while an event list page renders answers 500, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.events, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1308 a GraphQL error while a map page renders answers 500, not a page without settings", async () => {
+  it("FE-1308 a GraphQL error while a map page renders answers 500, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.map, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1309 a GraphQL error while a suggestion form page renders answers 500, not a page without settings", async () => {
+  it("FE-1309 a GraphQL error while a suggestion form page renders answers 500, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.suggestions, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1310 a GraphQL error while an embed page renders answers 500, not a page without settings", async () => {
+  it("FE-1310 a GraphQL error while an embed page renders answers 500, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.embed, "graphql")).toEqual([]);
   });
-  it("[BUG] FE-1311 a GraphQL error while the 404 or 500 page renders fails the render, not a page without settings", async () => {
+  it("FE-1311 a GraphQL error while the 404 or 500 page renders fails the render, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.errorPages, "graphql")).toEqual([]);
   });
 });
+
+describe("a NOT_FOUND answer is a 404, any other GraphQL error is a 500", () => {
+  it.each([
+    ["location", route("pages/ort/[slug]", ort, { slug: "does-not-exist" })],
+    ["event", route("pages/veranstaltung/[slug]", veranstaltung, { slug: "does-not-exist" })],
+    ["page", route("pages/seite/[slug]", seite, { slug: "does-not-exist" })],
+    ["tour", route("pages/tour/[slug]", tour, { slug: "does-not-exist" })],
+    ["tour stop", route("pages/tour/[slug]/[stop]", tourStop, { slug: "does-not-exist", stop: "0" })],
+  ])("the recorded answer for an unknown %s is notFound, looked at again after 240 seconds", async (_name, r) => {
+    stubWorldClient();
+    const result: any = await r.get(r.ctx as never);
+    expect(result.notFound).toBe(true);
+    expect(result.revalidate).toBe(240);
+  });
+
+  it("an error with another code throws, also next to a NOT_FOUND one", async () => {
+    const errors = [
+      [{ message: "boom", extensions: { code: "INTERNAL_SERVER_ERROR" } }],
+      [
+        { message: "Not found", extensions: { code: "NOT_FOUND" } },
+        { message: "boom", extensions: { code: "INTERNAL_SERVER_ERROR" } },
+      ],
+    ];
+    for (const list of errors) {
+      vi.spyOn(getApolloClient(), "query").mockResolvedValue({
+        data: null,
+        error: new CombinedGraphQLErrors({ data: null, errors: list }),
+      } as never);
+      await expect(location_get()).rejects.toThrow("boom");
+      vi.restoreAllMocks();
+    }
+  });
+});
+
+const location_get = () => (ort.getStaticProps as Gsp)({ locale: "de", params: { slug: "x" } } as never);

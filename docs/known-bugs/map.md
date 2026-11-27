@@ -192,16 +192,6 @@ Rules: `docs/known-bugs/README.md`.
 
 ## Backend errors
 
-### FE-1308 A GraphQL error on a map page gives a page without settings
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `settings-error-ignored`
-- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the four map pages.
-- **What it should do:** throw when the answer has no settings, so that Next.js answers 500 and shows the 500 page.
-- **Where:** `pages/karte/index.tsx › getStaticProps`, `pages/karte/[filter].tsx › getStaticProps`, `pages/map/index.tsx › getStaticProps`, `pages/map/[filter].tsx › getStaticProps`
-- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1308 a GraphQL error while a map page renders answers 500, not a page without settings`
-
 ### FE-1313 A failing request for the filter's location ids shows no error message
 - **Severity:** medium
 - **Class:** DATA, MAP

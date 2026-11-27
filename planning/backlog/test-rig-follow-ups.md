@@ -4,7 +4,6 @@ Open points the owner kept when the round closed. The round's full record: `git 
 
 ## Owner decisions
 - **Tour map layer.** Should a tour map (tour page and embedded tour) show the layer of all places under its stops? Today it depends on which answer arrives first. Recommendation: no, only stops and path. The tests force "map data after the page"; X4-1 checks that both pages agree.
-- **FE-402 severity.** A page without `frontendSettings` crashes the whole app, and a GraphQL error on several pages leads there (pattern `settings-error-ignored`). Recommendation: raise from low to medium.
 
 ## Bugs to record (bug policy: a `[BUG]` test and an entry)
 - **Zero count on the location list:** "0 Ort gefunden" has the same singular as FE-1002 on the event list (pattern `count-zero-singular` names `components/modules/locations.tsx`). A separate entry with its own test.

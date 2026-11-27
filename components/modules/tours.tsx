@@ -3,7 +3,7 @@ import { gql } from "@apollo/client";
 import { CardTour } from "~/components/ui/CardTour";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import { Box, Grid, chakra } from "@chakra-ui/react";
 import { GetStaticProps } from "next";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -130,9 +130,8 @@ export const ModuleComponentTours = ({
 };
 
 export const ModuleToursGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: toursQuery,
     variables: initialQueryState,
   });

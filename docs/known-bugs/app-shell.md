@@ -13,15 +13,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `provider/SettingsContextProvider.tsx › parseSettings`
 - **Proven by:** `test/app-shell/settings-provider.test.tsx › SettingsContextProvider (parseSettings) [BUG] FE-401 a taxonomy named in taxMapping that does not exist is left out, not kept as its raw id`
 
-### FE-402 A page without `frontendSettings` crashes the whole app
-- **Severity:** low
-- **Class:** DATA
-- **Module:** app-shell
-- **What the code does:** `MapContextProvider` reads `settings.reducedVisibilityTermIds` while it creates the map object. When the page props carry no `frontendSettings` the settings are `null` and the render throws a `TypeError`, so no content shows.
-- **What it should do:** render the page, with an empty list of reduced-visibility terms.
-- **Where:** `provider/MapContextProvider.tsx › MapContextProvider`
-- **Proven by:** `test/app-shell/map-context-missing-settings.test.tsx › MapContextProvider without settings [BUG] FE-402 a page whose props carry no frontendSettings still renders`
-
 ## Header and menu
 
 ### FE-403 The German menu button labels are swapped and misspelt
@@ -165,15 +156,3 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:**
   - `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 DE to EN on the tour list: the switch lands on the English route name`
   - `test/browser/shell/language.spec.ts › language switch [BUG] FE-805 EN to DE on the tour list: the switch lands on the German route name`
-
-## Backend errors
-
-### FE-1311 A GraphQL error on the 404 or 500 page gives a page without settings
-- **Severity:** low
-- **Class:** DATA
-- **Module:** app-shell
-- **Pattern:** `settings-error-ignored`
-- **What the code does:** when the API answers with a GraphQL `errors` array and no data, `getStaticProps` returns the props with `frontendSettings: undefined` and a revalidate time, and nothing throws. The page then renders without settings (the settings provider hands `null` on; what a page without settings does is FE-402), and the server keeps that page for the revalidate time. Routes: the 404 and the 500 page.
-- **What it should do:** throw, so that the build fails or ISR keeps the last good page.
-- **Where:** `pages/404.tsx › getStaticProps`, `pages/500.tsx › getStaticProps`
-- **Proven by:** `test/pages/backend-errors.test.ts › a GraphQL errors answer: pages that need only the settings answer 500, not a page without settings [BUG] FE-1311 a GraphQL error while the 404 or 500 page renders fails the render, not a page without settings`

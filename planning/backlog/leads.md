@@ -45,10 +45,6 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, react-icons, the email check, the notice without WebGL2, the cluster zoom); round `deps-2` carries them out. What is left:
 
-### Build-time reads: one shared function instead of the client subclass
-- **Context:** Apollo 4 resolves a failed `client.query` with `result.error`, network errors included. To keep the old behaviour (a failing API rejects, so Next.js keeps the page it has; a GraphQL error resolves with its data), `services/apolloClient.ts` wraps `query` in a `CultureMapApolloClient` subclass, with a hand-written client type and an `as unknown as` cast. No caller reads the `errors` the wrapper adds.
-- **The same callers carry a bug family:** FE-1301 to FE-1311 (a GraphQL error at build time gives a cached 404 on detail pages and a page without settings elsewhere; `test/pages/backend-errors.test.ts`). Each entry says the page should throw, so that Next.js answers 500.
-- **What to do:** one function in `services/` for every build-time read (for example `queryForBuild`) that throws on any `result.error` and returns the data; the subclass, its types and the cast go. A second helper takes over the block that about 18 of the 24 callers repeat (settings query, `serverSideTranslations`, `frontendSettings`, `revalidate`); the detail modules (`event`, `location`, `page`, `tour`, `tourStop`, `tours`) call the first one and keep their own "no data, no error → 404" rule. Route twins come along, since every `getStaticProps` changes. It is the fix of the FE-13xx family, a behaviour change the bug entries describe; owner decision, no GraphQL document changes. Update `docs/architecture.md` (Apollo client policy) with it.
 
 ### Errors: what the round left open
 - **FE-1313** (the quick search's filter ids: a GraphQL error shows no message) is still open; FE-1312 and FE-1314 were closed by the shared error policy without a route-twin variant test. Add one when the list code is next touched.

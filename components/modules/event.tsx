@@ -8,7 +8,7 @@ import { ApiImage } from "~/components/ui/ApiImage";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import type { MapHighlightType } from "~/services/MapHighlights";
 
 import {
@@ -631,11 +631,10 @@ export const ModuleEventGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleEventGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: eventQuery,
     variables: {
       slug: context?.params?.slug,

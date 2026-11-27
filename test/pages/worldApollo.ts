@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { DocumentNode } from "@apollo/client";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { getApolloClient } from "~/services";
 import { world } from "../fixtures/world";
 
@@ -33,6 +34,11 @@ export function stubWorldClient(
     if (overrides[key]) return { data: overrides[key](options.variables) };
     const answer: any = world.answer(key, options.variables);
     if ("unmatched" in answer) throw new Error(`world: ${answer.unmatched}`);
+    // Apollo 4 with errorPolicy "all": the GraphQL errors come back in `error`, next to the data
+    if (answer.errors?.length) {
+      const data = answer.data ?? null;
+      return { data, error: new CombinedGraphQLErrors({ data, errors: answer.errors }) };
+    }
     return { data: answer.data ?? null };
   }) as any);
   return calls;

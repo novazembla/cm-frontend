@@ -23,7 +23,7 @@ import {
   useMapContext,
   useSettingsContext,
 } from "~/provider";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import type { MapHighlightType } from "~/services/MapHighlights";
 
 import NextHeadSeo from "next-head-seo";
@@ -660,11 +660,10 @@ export const ModuleLocationGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleLocationGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: locationQuery,
     variables: {
       slug: context?.params?.slug,

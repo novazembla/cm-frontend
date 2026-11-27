@@ -9,7 +9,7 @@ import { CardLocation } from "~/components/ui/CardLocation";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import {
   useMapContext,
   useConfigContext,
@@ -353,11 +353,10 @@ export const ModuleComponentTourStop = ({
 };
 
 export const ModuleTourStopGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
 
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data }: { data?: any } = await client.query({
+  const data = await queryForBuild({
     query: tourQuery,
     variables: {
       slug: context?.params?.slug,

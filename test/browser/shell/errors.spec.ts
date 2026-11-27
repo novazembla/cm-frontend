@@ -22,20 +22,23 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
 
-  test("[BUG] FE-802 de: the not-found page sets its own document title", async ({ page }) => {
+  test("[BUG] FE-802 de: the not-found page sets its own document title", async ({ page, map }) => {
     await page.goto(PATHS.notFoundDe);
     await shellReady(page);
     await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
-    // read once after the client has taken over: the server's HTML carries the right title, the loss comes later
+    // read once after the client has taken over and the map has settled: the server's HTML carries the right title,
+    // the loss comes later (under load, after the map's first render)
     await settled(page);
+    await map.waitForIdle();
     expect(await page.title()).toMatch(new RegExp(`^${ERR.notFound} - `));
   });
 
-  test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page }) => {
+  test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page, map }) => {
     await page.goto("/500");
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: ERR.server })).toBeVisible();
     await settled(page);
+    await map.waitForIdle();
     expect(await page.title()).toMatch(new RegExp(`^${ERR.server} - `));
   });
 

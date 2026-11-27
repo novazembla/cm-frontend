@@ -16,7 +16,7 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **First seen:** round `chakra-3`, 2026-11-26, during a step check while other runs loaded the machine
 - **Times seen:** 2 (failed by assertion in 3 of 3 re-runs after the first; seen again in round `ics`, 2026-11-27, in the baseline gate on an otherwise idle rig; a third time in round `bugs-1`, 2026-11-27, the 500-page test, in a step gate)
 - **Cause:** the server's HTML carries the page's own title and the client replaces it later; `toHaveTitle` retries and passed on an early read
-- **Guard:** the tests wait for `settled()` (`test/browser/shell/helpers.ts`, shared with `backend-errors.spec.ts`) and read the title once
+- **Guard:** the tests wait for `settled()` (`test/browser/shell/helpers.ts`, shared with `backend-errors.spec.ts`) and for the map to be idle, then read the title once (`settled()` alone was not enough: under load the 500-page test passed once more in round `bugs-1`)
 - **Status:** guarded
 
 ### FLAKE-2 Menu, drawer and header specs failed once each under heavy artificial load

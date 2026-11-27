@@ -1,7 +1,7 @@
 import { ReactElement } from "react";
 
 import { useEffect } from "react";
-import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { settingsStaticProps } from "~/services/staticProps";
 
 import { GetStaticProps } from "next";
 
@@ -15,8 +15,6 @@ import { getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useMapContext } from "~/provider";
 import { PageTitle } from "~/components/ui/PageTitle";
-import { settingsQuery } from "~/graphql";
-import { getApolloClient } from "~/services";
 
 export function Page404() {
   const { t } = useAppTranslations();
@@ -62,25 +60,8 @@ export function Page404() {
   );
 }
 
-export const getStaticProps: GetStaticProps = async (context) => {
-  const {
-    // params,
-    locale,
-  } = context;
-  const client = getApolloClient();
-
-  const { data }: { data?: any } = await client.query({
-    query: settingsQuery,
-  });
-
-  return {
-    props: {
-      ...(await serverSideTranslations(locale ?? "en")),
-      frontendSettings: data?.frontendSettings,
-    },
-    revalidate: 300,
-  };
-};
+export const getStaticProps: GetStaticProps = async (context) =>
+  settingsStaticProps(context.locale);
 
 Page404.getLayout = function getLayout(page: ReactElement) {
   return <LayoutFull>{page}</LayoutFull>;

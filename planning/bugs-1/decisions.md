@@ -53,3 +53,9 @@ Each decision: What, Alternatives, Why, Who, Undo, Kind (rule | process | round)
 
 ### D14 Monorepo checkout for test:e2e and test:build
 - **What:** a throwaway monorepo worktree at `staging` HEAD (`/tmp/bugs1-mono`, removed after use), not an existing checkout. `staging` already carries `event-place` WP1, which replaces `address` with `fullAddress` in `EventSuggestionInput` (API and website ship together, its D6). The website's event suggestion therefore fails against it until `event-place` finishes its website part. These failures are recorded as `event-place`'s, not this round's. `--allow-commit` (an older commit) needs the owner and is not used. **Who:** orchestrator. **Kind:** process.
+
+### D15 Two steps in the tree, one diff per gate
+- **What:** while the rig is held by `event-place`, the next step's worker may work in the main tree if its owned paths do not overlap the step waiting for its gate. The waiting step's gate runs in a gate worktree at HEAD with only that step's diff applied (its paths listed in `work/bugs-1/wpN-paths.txt`), so every gate still tests exactly one step's diff. The step is then committed by its explicit paths, and the next step is gated in the main tree. **Who:** orchestrator. **Kind:** process.
+
+### D16 A NOT_FOUND answer stays a 404
+- **What:** the API answers an unknown or unpublished slug with `data: null` and a GraphQL error coded `NOT_FOUND` (non-null root field; the recorded world shows it). `queryForBuild` treats an answer whose GraphQL errors all carry `extensions.code === "NOT_FOUND"` as "no data", so the detail modules return `notFound` (404, `revalidate: 240`) as before. Every other error still throws (D5). This keeps the existing, tested 404 behaviour (S10-3 to S10-6). **Who:** orchestrator (found by the WP3 review; D5 did not name the API's not-found answer). **Kind:** rule (`docs/architecture.md`).

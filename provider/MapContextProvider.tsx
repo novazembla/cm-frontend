@@ -29,7 +29,8 @@ export const MapContextProvider = ({
       router,
       translationHelper,
       config,
-      settings.reducedVisibilityTermIds
+      // A page whose props carry no settings still renders.
+      settings?.reducedVisibilityTermIds ?? []
     );
 
   return (
