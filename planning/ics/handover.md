@@ -4,7 +4,7 @@ Range: `8509d15` to the commit of this handover, branch `chore/upgrade` (the rou
 Kind: upgrade (a feature). Plan and decisions: `planning/ics/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/ics`.
 
-**Status: for the owner's acceptance.** The screenshots are approved (Q1). The round closes once the owner accepts this handover.
+**Status: accepted by the owner (2026-11-27).** The screenshots are approved (Q1).
 
 Round `joint-1` (`frontend-fa`) worked on the same branch meanwhile (D19) and has closed. Its commits lie inside this range. It closed two points of this round: FE-3501 (`1b32caa`) and the venue address (D7, `f5d261f`).
 
