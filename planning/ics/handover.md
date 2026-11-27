@@ -4,28 +4,22 @@ Range: `8509d15` to the commit of this handover, branch `chore/upgrade` (the rou
 Kind: upgrade (a feature). Plan and decisions: `planning/ics/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/ics`.
 
-**Status: draft for the owner.** Two things are still open:
-- **The screenshots:** 3 changed and 2 new baselines wait for the owner's approval (§12, Q1). They get their own commit afterwards.
-- **The handover itself:** the round closes once the owner accepts it.
+**Status: for the owner's acceptance.** The screenshots are approved (Q1). The round closes once the owner accepts this handover.
 
-Another session (`frontend-fa`, round `joint-1`) works on the same branch meanwhile (D19).
+Round `joint-1` (`frontend-fa`) worked on the same branch meanwhile (D19) and has closed. Its commits lie inside this range. It closed two points of this round: FE-3501 (`1b32caa`) and the venue address (D7, `f5d261f`).
 
 ## 1. Result in one table
-| | Baseline (`8509d15`, run `ics-wp0`) | Now (run `ics-wp1-3`, the tree committed as `8ce9d5f`) |
+| | Baseline (`8509d15`, run `ics-wp0`) | Now (run `ics-wp1-4`) |
 |---|---|---|
-| Normal tests passed | 1445 (jsdom 1018, page tests 350 + 77) | 1515 (jsdom 1084, page tests 354 + 77) |
-| `[BUG]` tests failing by assertion | 149 of 150 (FE-802 passed once: FLAKE-1, §11) | 152 |
-| Regressions | – | 0 |
-| `check-bugs --final` | – | 0 errors, 0 warnings, 106 entries proven |
-| `typecheck`, `lint` | clean (lint: warnings only) | clean (lint: warnings only, same in `event.tsx`) |
-| `npm run test:build` | OK | OK (at `29c032a`) |
-| `test:visual` | – | 119 same, 5 different, all expected (§12, Q1) |
+| Normal tests passed | 1445 (jsdom 1018, page tests 350 + 77) | 1648 (jsdom 1192, page tests 379 + 77) |
+| `[BUG]` tests failing by assertion | 149 of 150 (FE-802 passed once: FLAKE-1, §11) | 133 of 133 (`joint-1`'s gate before this step: 132; + FE-3502) |
+| Regressions | – | 0 (`RESULT: OK`) |
+| `check-bugs --final` | – | 0 errors, 0 warnings, 97 entries proven |
+| `typecheck`, `lint` | clean (lint: warnings only) | clean (lint: warnings only) |
+| `npm run test:build` | OK | OK at `29c032a`; not run again (§14) |
+| `test:visual`, `events.visual.spec.ts` | – | 8 of 8 against the 5 new baselines |
 
-Count check:
-- `[BUG]`: 150 at the baseline − 0 turned normal + 2 new (FE-3501) = 152.
-- Passed: 1445 at the baseline + 0 turned normal + 70 new tests (jsdom 66, page tests 4) − 0 deleted = 1515.
-
-**Commits after the last full run:** in `8ce9d5f`, one style prop: the export button's keyboard focus ring (`_focusVisible`), added after the gate `ics-wp1-3` ran. Re-run for it: `typecheck`, `lint`, and the dialog's jsdom tests (18 of 18). Not re-run: the page tests and `test:visual`; a style prop on focus does not show in the shots.
+The counts are not comparable one to one: `joint-1`'s commits in the range add, close and change tests of their own (its handover, tag `round/joint-1`). For this round's own tests see §9.
 
 ## 2. Security
 ### Closed
@@ -34,26 +28,25 @@ None.
 Unchanged by the round. The new code parses event HTML only into an inert `DOMParser` document and writes text, never HTML (reviewed).
 
 ## 3. Closed IDs and patterns
-None.
+None by this round. FE-3501, found here, was fixed by `joint-1` (`1b32caa`).
 
 ## 4. Bugs found and fixed in steps
 None.
 
 ## 5. New IDs
-- **FE-3501:** `utils/htmlHelpers.ts › htmlToText` replaces only the first paragraph and line-break marker, so meta descriptions built from several paragraphs keep the literal `PPPPPP`/`BBBRRR`.
-  - It is cross-cutting: events, locations, map, tours, pages, homepage, suggestions, embed.
-  - It is red by assertion in `test/app-shell/html-helpers.test.ts`.
-  - It is recorded, not fixed (D14). Per `frontend-fa`'s report (its Q7, 2026-11-27), the owner decided that round `joint-1` (WP1) fixes it.
+- **FE-3501:** `utils/htmlHelpers.ts › htmlToText` replaced only the first paragraph and line-break marker. Found in WP1 (D14); **fixed by `joint-1`** (`1b32caa`); its entry is gone.
+- **FE-3502:** "Alle anzeigen" under a list of more than 10 dates is a `Link` with `onClick` and no `href`, so it is not in the Tab order and keyboard users cannot unfold the list (WCAG 2.1.1). Found by the accessibility review (D21). Open, `docs/known-bugs/events.md`; red by assertion in `test/events/event-detail-page.test.tsx`.
 
 ## 6. Commits
 | Step | Commit | Content |
 |---|---|---|
-| WP0 | `8509d15` | plan and decisions; `CURRENT_ROUND = "ics"`, scopes `block(34)`/`block(35)`; the venue-address lead in `planning/backlog/leads.md` |
+| WP0 | `8509d15` | plan and decisions; `CURRENT_ROUND = "ics"`, scopes `block(34)`/`block(35)`; the venue-address lead |
 | WP0 | `ff91f00` | baseline recorded; FLAKE-1's second sighting |
 | WP1 | `8ce9d5f` | the export: date list in two columns, the dialog, `utils/ics.ts`, the dialog recipe, locales, tests, FE-3501 |
 | – | `29c032a` | D19: another session may work on the branch while `ics` waits |
+| – | `4b82a09`, `8b18b68` | handover draft |
+| WP1 | `c313328` | the owner's styling review and the accessibility review (D20, D21): dialog and trigger styling, texts, the focus-ring rule, FE-3502, the 5 approved screenshot baselines |
 | – | (this commit) | the handover |
-| WP1 | (after approval) | the 5 screenshot baselines |
 
 ## 7. Dependency versions
 None changed.
@@ -61,85 +54,58 @@ None changed.
 ## 8. Rule decisions and contract
 - **For visitors:**
   - **Date list:** the event detail page lists upcoming dates in two columns (date, then the time right-aligned, about 30 px apart).
-  - **Export button:** a text button "Termine als iCal/ICS exportieren" / "Export dates as iCal/ICS" sits below the list, or below the date of a single-date event.
-  - **Dialog:**
-    - a table of the upcoming dates, all ticked when it opens;
-    - "Alle" (select all) with three states;
-    - a download icon per row, which exports that one date;
-    - "N Termine exportieren", disabled at 0;
-    - one info row: the download hint, plus, while two or more dates are ticked, the note that Outlook puts several dates into a separate calendar;
-    - only the ✕ closes it.
-  - **The file:** built in the browser (RFC 5545). Times in UTC; all-day dates are judged in Berlin time; no calendar name, so Outlook opens one date as one appointment.
-    - Location: the event's "Veranstaltungsort" text and the venue names.
-    - Description: teaser, the page link, and one line per venue with its page link.
-  - **"UHR":** the detail page's dead " UHR" code is removed, with no visible change (D17); the event list keeps "UHR" (D18).
-- **Rules:** none (D6: a feature, not a rule).
-- **Contract:** no GraphQL document changed. The venue address is **open (D7)**:
-  - **What the owner wants:** the venue's full address in the calendar entry's location.
-  - **Why it can't be read yet:** the API's schema allows `event { locations { address } }`, but the monorepo's `packages/api/src/dao/event.ts` loads an event's venues with an explicit `select` (in both places it builds the `locations` include) that leaves `address` out. The field would always answer `null`.
-  - **Request to the monorepo (prepared, not sent; the owner hands it over):**
-    - Add `address: true` to both `select`s. This is additive, and no client has to change.
-    - Add an integration test: `event(slug) { locations { address } }` returns the address object (`co`, `street1`, `houseNumber`, `street2`, `postCode`, `city`) for a published venue in the public view.
-    - Enter it in its `planning/backlog/planned-contract-changes.md`: the frontend document `frontendSettings+event` gains `locations.address`, the fixture `packages/api/test/fixtures/frontend/documents.json` is re-recorded when the frontend change lands, and both sides deploy together.
-    - The address is already public through `location(slug) { address }`.
-  - **Then this repo:** adds `address` to `locations` in `components/modules/event.tsx › eventQuery`, re-records the world, and puts the address into `LOCATION`. The lead is in `planning/backlog/leads.md`.
+  - **Trigger:** "Termin(e) als iCal/ICS exportieren" / "Export date(s) as iCal/ICS", below the list or below the date of a single-date event. It reads like the page's links: body size, dark text, red underline, a small calendar icon.
+  - **Dialog** (D18, D20, D21):
+    - square, on the panel's pink gradient; full screen on a phone; only the ✕ closes it;
+    - title "Termin(e) in den Kalender exportieren" / "Export date(s) to your calendar";
+    - a table of the upcoming dates, all ticked when it opens. Headings in the style of "Upcoming dates" (small capitals, dark red); "Alle" (select all, three states) in the text colour; a dark gray line under the headings that stays when the list scrolls; no lines between the dates;
+    - the last column "iCal": a download icon per row, which exports that one date;
+    - one info row, small and dark gray, with a line above it: the download hint, and for an event with two or more dates the Outlook sentence. Both impersonal (no "Du", no "Sie");
+    - footer: "N Termin(e) exportieren" with the download icon, disabled at 0.
+  - **The file:** built in the browser (RFC 5545). Times in UTC; all-day dates are judged in Berlin time; no calendar name, so Outlook opens one date as one appointment. Location: the event's "Veranstaltungsort" text, the venue names and (since `joint-1`) their addresses. Description: teaser, the page link, one line per venue with its page link.
+  - **"UHR":** the detail page's dead " UHR" code is removed with no visible change (D17); the event list keeps "UHR" (D18).
+- **Rules:** one, from D21: **"The focus ring keeps the site's colours"** (`docs/rules/site.md`, accessibility). The half-transparent accent red stays, also where it is below the 3:1 of WCAG 1.4.11 (about 2:1 on the pink dialog); changing it is an owner decision for the whole site.
+- **Contract:** no GraphQL document changed by this round. The venue address (D7) came through `joint-1`, with its contract entry in the monorepo; the monorepo request prepared here is no longer needed.
 
 ## 9. Review list of test changes (runbook §10)
-- `[BUG] ID` removed on closure: none.
+- `[BUG] ID` removed on closure: none by this round (FE-3501's tests went with `joint-1`'s fix).
 - support, setup, fixtures or config: none.
 - selector or setup changes with unchanged assertions: none.
 - rewritten at behaviour level: none.
-- owner-decided behaviour changes: none. `test/events/event-list.test.tsx` was changed for a short time when the owner removed "UHR" from the list, then restored with the list (D18). It is unchanged against the baseline.
+- owner-decided behaviour changes:
+  - D20: the accessible names of the trigger and the dialog changed with the texts ("Termin(e)" / "date(s)"); the page tests that find them by name follow: `test/browser/events/detail.spec.ts`, `test/browser/render/events.spec.ts`, `test/browser/visual/events.visual.spec.ts`.
+  - D21: `test/events/ics-dialog.test.tsx` pinned "the Outlook note goes away below two ticked dates"; it now pins "the note stays whatever is ticked", plus a new test "a single-date event shows no Outlook note".
 - new tests:
-  - `test/events/ics.test.ts` (the builder: format, folding, escaping, UTC, all-day in Berlin, independence from the process time zone);
-  - `test/events/ics-dialog.test.tsx` (the dialog);
-  - `test/app-shell/html-helpers.test.ts` (one normal test, two `[BUG] FE-3501`);
-  - additions only:
-    - `test/events/event-detail-page.test.tsx` (the two-column rows, German and English);
-    - `test/browser/events/detail.spec.ts` (download caught and checked in German and English, focus and Escape, the date columns' right edge and gap);
-    - `test/browser/render/events.spec.ts` (`@mobile` dialog check; a file the plan had under **Keeps**, accepted in D16);
-    - `test/browser/visual/events.visual.spec.ts` (shot `event-detail-ics-dialog`).
-
-To confirm by the owner: the 5 screenshots (Q1).
+  - `test/events/ics.test.ts` (the builder), `test/events/ics-dialog.test.tsx` (the dialog), `test/app-shell/html-helpers.test.ts`;
+  - additions: `test/events/event-detail-page.test.tsx` (two-column rows; `[BUG] FE-3502`), `test/browser/events/detail.spec.ts` (download in both languages, focus and Escape, column alignment), `test/browser/render/events.spec.ts` (`@mobile` dialog), `test/browser/visual/events.visual.spec.ts` (shot `event-detail-ics-dialog`).
 
 ## 10. Deploy notes for the owner
-- No dependency, lockfile or environment change. No deploy together with the API: no GraphQL document changed.
+- No dependency, lockfile or environment change by this round. No deploy together with the API from this round (`joint-1`'s event query change has its own note).
 
 ## 11. Flakes and noise
-- **FLAKE-1** (`[BUG] FE-802` passed once) was seen a second time, in the baseline gate. It failed by assertion in all three later gates. The entry in `docs/testing/flaky-tests.md` is updated.
-- **A possible new flake:** `test/events/ics-dialog.test.tsx`, the test of the header checkbox's indeterminate state, failed once in a targeted run while `test:visual` loaded the machine. It passed in every run since, including three gates. It is not recorded as a flake (one sighting under load); record it if it comes back.
+- **FLAKE-1** (`[BUG] FE-802` passed once) was seen a second time, in the baseline gate; the entry in `docs/testing/flaky-tests.md` is updated.
+- **A possible new flake:** in `test/events/ics-dialog.test.tsx`, the header checkbox's indeterminate test failed once in a targeted run under load. It has passed in every run since. Not recorded; record it if it comes back.
 
 ## 12. Open points for the owner
-### Q1 Approve the 5 screenshots
-- **Context:** `test:visual` gives 5 expected differences in `events.visual.spec.ts`:
-  - `event-detail` (desktop and mobile, German) and `event-detail-en` (desktop): the two-column list and the export button;
-  - `event-detail-ics-dialog` (desktop and mobile): the new dialog. The comparison is against the first version, which the owner rejected.
+### Q1 Approve the 5 screenshots (answered)
+Approved by the owner on 2026-11-27 after two reviews: `event-detail` (desktop, mobile), `event-detail-en` (desktop), `event-detail-ics-dialog` (desktop, mobile). The event list's shots are unchanged.
 
-  The owner's first review asked for the changes now in place (D18). The second review page is built from the last run; once the session's work files are gone, `npm run test:visual` followed by `npm run visual:review` rebuilds it.
-- **Options:**
-  - (a) approve: the orchestrator updates the 5 baselines (`playwright test … -u` for that spec only) and commits them;
-  - (b) reject with comments: a follow-up in this round.
-- **Recommendation:** check three choices the owner did not specify:
-  - the download per row is an icon without ".ics" text (the worker's choice);
-  - the export button keeps the underline of the page's links (the worker's choice);
-  - **one info row** holds the download hint and, while two or more dates are ticked, the Outlook sentence, which ends "Einzelne Termine über das Download-Symbol." The owner's review comment broke off after "Please have only one info row with…". This is the orchestrator's reading of it.
+No other open point.
 
 ## 13. Leads for the next round
-- **Venue address (D7):** see §8. The lead is in `planning/backlog/leads.md`.
+- **FE-3502:** make "Alle anzeigen" a button (both route twins share `components/modules/event.tsx`).
 - **Times in the visitor's time zone:** the event pages show times in the browser's zone (`getTime`, `toLocaleDateString`), so a visitor outside Germany sees local times. Is that intended? An owner question.
-- **Nits from the review, not done:**
+- **Nits from the reviews, not done:**
   - the calendar entry's `URL` is not percent-encoded (slugs are ASCII today);
   - no test asserts that the blob address is revoked;
   - an event without `id` would give a UID starting with "-";
-  - `ORGANIZER`, which RFC 5546 lists for `METHOD:PUBLISH`, is left out on purpose (D16).
+  - `ORGANIZER` is left out on purpose (D16);
+  - English select-all name "Select all dates" could start with the visible word ("All dates").
 - **Folding at exactly 10 or 11 dates** is not pinned (only 12 is).
 
 ## 14. Not verified for this handover
-- **Screenshots:** not approved yet (Q1).
-- **Real imports:** none tested in Outlook (classic or new), Apple Calendar on iOS or macOS, Google Calendar or Android, or an in-app browser (Instagram, WhatsApp). D3 promises only the documented download.
-- **The export button's keyboard focus ring** (`_focusVisible`, added after the gate) was not looked at in a browser.
-- **Pages to look at in a browser:**
-  - `/veranstaltung/event-complete` and `/en/event/event-complete-en` (4 dates);
-  - `/veranstaltung/event-12-dates` (fold and dialog with 12 rows);
-  - a single-date event (button below the top date);
-  - `/veranstaltung/event-past` (no button).
+- **Real imports:** none tested in Outlook (classic or new), Apple Calendar on iOS or macOS, Google Calendar or Android, or an in-app browser. D3 promises only the documented download.
+- **Screen readers:** VoiceOver and NVDA were not tried on the dialog (table with checkboxes, the mixed state).
+- **`npm run test:build`** was not re-run after the styling and text changes (last OK at `29c032a`); the gate's main pass runs a production build against the mock API.
+- **320 px width:** the screenshots are 390 px wide; the owner does not design for 320 px (D21).
+- **Pages to look at in a browser:** `/veranstaltung/event-complete` and `/en/event/event-complete-en` (4 dates); `/veranstaltung/event-12-dates` (fold, 12 rows, the sticky header while scrolling with the keyboard); a single-date event; `/veranstaltung/event-past` (no button).
