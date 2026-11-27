@@ -119,6 +119,30 @@ for (const [name, path] of [
   });
 }
 
+// The description counters of the location form: the German description focused and within the limit, the English one
+// left above the limit (red counter, error text). A clip of the two fields.
+test.describe("visual: location form description counters", { tag: ["@desktop"] }, () => {
+  test(`${PATH.location.de}: one description focused within the limit, one above it`, async ({ page, map }) =>
+    shoot(page, {
+      path: PATH.location.de,
+      name: "location-form-counters",
+      map,
+      layer: null,
+      ready: async (p) => {
+        const de = p.locator("#description");
+        const en = p.locator("#description_other");
+        await en.fill("asfdadf ".repeat(300));
+        await en.evaluate((el) => (el.scrollTop = el.scrollHeight));
+        await de.fill("Ein kurzer Text über den Ort.");
+        await de.focus();
+        await expect(en).toHaveAttribute("aria-invalid", "true");
+        await expect(de).toBeFocused();
+      },
+      // the nearest element that holds both fields
+      target: (p) => p.locator("xpath=//textarea[@id='description']/ancestor::*[.//textarea[@id='description_other']][1]"),
+    }));
+});
+
 // Checked checkbox and switches of the location form (it has no radio; the radio of the event filter is in interactive.visual.spec.ts).
 test.describe("visual: location form with a checkbox and switches on", { tag: ["@desktop"] }, () => {
   test(`${PATH.location.de}: checkboxes and switches checked`, async ({ page, map }) =>

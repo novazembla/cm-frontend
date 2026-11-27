@@ -46,6 +46,56 @@ test.describe("event suggestion form limits", { tag: ["@desktop"] }, () => {
     await expect(counter.locator("[data-over-limit='true']")).toHaveCount(1);
   });
 
+  test("the counter stays visible while the field has the focus", async ({ page }) => {
+    await openForm(page, "event", "de");
+    const field = page.getByLabel(/^Beschreibung/);
+    const counter = page.locator("#description-counter");
+    await field.click();
+    await field.pressSequentially("abc");
+    await expect(field).toBeFocused();
+    // the counter takes no pointer events, so the topmost element at its centre is either the counter (it is on top) or the field
+    const onTop = await counter.evaluate((el) => {
+      el.style.pointerEvents = "auto";
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      el.style.pointerEvents = "";
+      return !!hit && el.contains(hit);
+    });
+    expect(onTop, "the counter is drawn above the focused field").toBe(true);
+  });
+
+  test("the last line of a long text ends above the counter", async ({ page }) => {
+    await openForm(page, "event", "de");
+    const field = page.getByLabel(/^Beschreibung/);
+    const counter = page.locator("#description-counter");
+    await field.fill("asfdadf ".repeat(300));
+    await field.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    const room = await field.evaluate((el, counterEl) => {
+      const box = el.getBoundingClientRect();
+      const c = (counterEl as HTMLElement).getBoundingClientRect();
+      // the text's last line ends where the content box ends: the bottom border and padding stay free
+      const style = getComputedStyle(el);
+      const textBottom = box.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom);
+      return { textBottom, counterTop: c.top };
+    }, await counter.elementHandle());
+    expect(room.textBottom, "the text ends above the counter's top").toBeLessThanOrEqual(room.counterTop);
+  });
+
+  test("above the limit the counter has the colour of the error text", async ({ page }) => {
+    await openForm(page, "event", "de");
+    const field = page.getByLabel(/^Beschreibung/);
+    await field.fill("a".repeat(2001));
+    await field.blur();
+    // the error text is the first element the field points to (the counter is the last)
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    const errorId = (await field.getAttribute("aria-describedby"))!.split(" ")[0];
+    const error = page.locator(`[id="${errorId}"]`);
+    await expect(error).toBeVisible();
+    const errorColour = await error.evaluate((el) => getComputedStyle(el).color);
+    const counterColour = await page.locator("#description-counter [data-over-limit='true']").evaluate((el) => getComputedStyle(el).color);
+    expect(counterColour).toBe(errorColour);
+  });
+
   test("the counter changes its colour above 2000 characters", async ({ page }) => {
     await openForm(page, "event", "de");
     const field = page.getByLabel(/^Beschreibung/);

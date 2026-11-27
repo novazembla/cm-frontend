@@ -186,12 +186,15 @@ export const FieldTextArea = ({
             id={counterId}
             position="absolute"
             right="5"
-            bottom="1.5"
+            bottom="1"
+            // above the focused field, which the recipe lifts to z-index 1
+            zIndex={2}
+            lineHeight="1"
             pointerEvents="none"
           >
             <chakra.span
-              // plain text, no background: gray within the limit, red above it (both pass AA on white)
-              color={characterCount > counterLimit ? "red.700" : "gray.600"}
+              // plain text, no background: gray within the limit, above it the red of the error text
+              color={characterCount > counterLimit ? "red.500" : "gray.600"}
               fontSize="xs"
               fontWeight="medium"
               data-over-limit={characterCount > counterLimit ? "true" : "false"}
