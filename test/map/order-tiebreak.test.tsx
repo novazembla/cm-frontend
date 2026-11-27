@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 
 describe("list requests order by a unique tie-breaker", () => {
-  it("[BUG] FE-110 the location list sorts by title and id, so paging never skips or repeats a location", async () => {
+  it("the location list sorts by title and id, so paging never skips or repeats a location", async () => {
     calls = stubGraphql({
       locations: (v) => ({
         locations: { __typename: "LocationList", totalCount: 2, locations: [locationRow(1), locationRow(2)].slice(v.pageIndex * 20) },
@@ -46,7 +46,7 @@ describe("list requests order by a unique tie-breaker", () => {
     for (const call of callsOf(calls, "locations")) expect(sortKeys(call.variables.orderBy)).toContain("id");
   });
 
-  it("[BUG] FE-110 the event list sorts by date, title and id, so paging never skips or repeats an event", async () => {
+  it("the event list sorts by date, title and id, so paging never skips or repeats an event", async () => {
     calls = stubGraphql({
       events: () => ({ events: { __typename: "EventList", totalCount: 2, events: [eventRow(1), eventRow(2)] } }),
     });

@@ -22,7 +22,7 @@ vi.mock("~/services/CultureMap", () => ({
 const Events = (props: any) => <EventsFilterPage {...props} />;
 const Veranstaltungen = (props: any) => <VeranstaltungenFilterPage {...props} />;
 
-const ORDER_DE = [{ firstEventDate: "asc" }, { title_de: "asc" }];
+const ORDER_DE = [{ firstEventDate: "asc" }, { title_de: "asc" }, { id: "asc" }];
 const termsIn = (ids: number[]) => ({ terms: { some: { id: { in: ids } } } });
 const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" } });
 
@@ -101,6 +101,14 @@ describe("event filter: where sent to the API", () => {
     expect(lastEvents().pageSize).toBe(50);
   });
 
+  it("a filtered request orders like the first one and ends with the unique id", async () => {
+    pin();
+    stub();
+    await render("tet=50,51&tacc=40&s=jazz");
+    await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(4));
+    expect(lastEvents().orderBy).toEqual(ORDER_DE);
+  });
+
   it("a keyword of two characters is not sent", async () => {
     pin();
     stub();
@@ -117,6 +125,7 @@ describe("event filter: where sent to the API", () => {
     expect(callsOf(calls, "events")[0].variables.orderBy).toEqual([
       { firstEventDate: "asc" },
       { title_en: "asc" },
+      { id: "asc" },
     ]);
   });
 

@@ -92,13 +92,16 @@ const eventsQuery: TypedDocumentNode<any, any> = gql`
   }
 `;
 
+// The id comes last because it is unique: events of the same day with the same
+// title would otherwise come back in no defined order, and paging could skip or repeat one.
+const eventsOrderBy = (language: string) => [
+  { firstEventDate: "asc" },
+  { [`title_${language}`]: "asc" },
+  { id: "asc" },
+];
+
 const initialQueryState = {
   where: {},
-  orderBy: [
-    {
-      firstEventDate: "asc",
-    },
-  ],
   pageSize: 50,
   pageIndex: 0,
 };
@@ -109,6 +112,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const cultureMap = useMapContext();
   const resultRef = useRef<HTMLDivElement>(null);
   const config = useConfigContext();
+  const { t, i18n, getMultilangValue } = useAppTranslations();
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isFiltered, setIsFiltered] = useState(false);
@@ -127,7 +131,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         },
       },
     },
-    orderBy: initialQueryState.orderBy,
+    orderBy: eventsOrderBy(i18n.language),
   });
 
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -140,8 +144,6 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [cultureMap]);
-
-  const { t, i18n, getMultilangValue } = useAppTranslations();
 
   const { data, loading, error, fetchMore, refetch } = useQuery(eventsQuery, {
     notifyOnNetworkStatusChange: true,
@@ -160,14 +162,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
           },
         },
       },
-      orderBy: [
-        {
-          firstEventDate: "asc",
-        },
-        {
-          [`title_${i18n.language}`]: "asc",
-        },
-      ],
+      orderBy: eventsOrderBy(i18n.language),
     },
   });
 

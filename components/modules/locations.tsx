@@ -44,6 +44,7 @@ import {
   locationsIdsQuery,
   locationsQuery,
   locationsInitialQueryState,
+  locationsOrderBy,
 } from "./locationsShared";
 
 import { PageTitle } from "../ui/PageTitle";
@@ -72,11 +73,7 @@ export const ModuleComponentLocations = ({
 
   const [currentQueryState, setCurrentQueryState] = useState<any>({
     where: locationsInitialQueryState.where,
-    orderBy: [
-      {
-        [`title_${i18n.language}`]: "asc",
-      },
-    ],
+    orderBy: locationsOrderBy(i18n.language),
   });
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -93,11 +90,7 @@ export const ModuleComponentLocations = ({
       notifyOnNetworkStatusChange: true,
       variables: {
         ...locationsInitialQueryState,
-        orderBy: [
-          {
-            [`title_${i18n.language}`]: "asc",
-          },
-        ],
+        orderBy: locationsOrderBy(i18n.language),
       },
     }
   );

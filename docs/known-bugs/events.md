@@ -92,16 +92,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1002 a count of 0 is written in the plural`
 - **Also:** FE-2903
 
-### FE-1003 The request after the first one drops the title order
-- **Severity:** low
-- **Class:** DATA
-- **Module:** events
-- **What the code does:** the first request orders by first date and title (in the page language); the refetch the page sends right after loading, and every filter request, order by first date only, so events of the same day come back in no defined order.
-- **What it should do:** keep the title (and the unique tie-breaker, FE-110) in every request.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1003 the request the page sends after the first one keeps the title order`
-- **Also:** FE-110
-
 ## Event detail
 
 ### FE-712 The canonical address of an event is a tour address

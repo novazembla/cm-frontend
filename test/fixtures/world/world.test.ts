@@ -202,7 +202,7 @@ describe("the record set and the recorder (offline)", () => {
   it("builds the events variables the app sends on the pinned day (midnight Berlin plus 100 days, as an instant)", () => {
     const v = eventsVariables("en", 2, "2030-03-28T10:37:00+01:00");
     expect(v.where.dates.some.date.lt).toBe("2030-07-05T23:00:00.000Z");
-    expect(v.orderBy).toEqual([{ firstEventDate: "asc" }, { title_en: "asc" }]);
+    expect(v.orderBy).toEqual([{ firstEventDate: "asc" }, { title_en: "asc" }, { id: "asc" }]);
     expect(v).toMatchObject({ pageSize: 50, pageIndex: 2 });
   });
 

@@ -79,13 +79,13 @@ describe("location filter: where sent to the API", () => {
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
     expect(callsOf(calls, "locations")[0].variables).toEqual({
       where: {},
-      orderBy: [{ title_de: "asc" }],
+      orderBy: [{ title_de: "asc" }, { id: "asc" }],
       pageSize: 20,
       pageIndex: 0,
     });
     expect(lastLocations()).toEqual({
       where: { AND: [REDUCED] },
-      orderBy: [{ title_de: "asc" }],
+      orderBy: [{ title_de: "asc" }, { id: "asc" }],
       pageIndex: 0,
       pageSize: 20,
     });
@@ -161,7 +161,7 @@ describe("location filter: where sent to the API", () => {
     stub();
     await render("", "en");
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
-    expect(callsOf(calls, "locations")[0].variables.orderBy).toEqual([{ title_en: "asc" }]);
+    expect(callsOf(calls, "locations")[0].variables.orderBy).toEqual([{ title_en: "asc" }, { id: "asc" }]);
   });
 });
 
@@ -278,7 +278,7 @@ describe("location list: load more", () => {
     await waitFor(() => expect(screen.getAllByRole("article").length).toBe(40));
     expect(lastLocations()).toEqual({
       where: { AND: [REDUCED] },
-      orderBy: [{ title_de: "asc" }],
+      orderBy: [{ title_de: "asc" }, { id: "asc" }],
       pageIndex: 1,
       pageSize: 20,
     });
@@ -308,7 +308,7 @@ describe("location list: load more", () => {
     await waitFor(() =>
       expect(lastLocations()).toEqual({
         where: { AND: [fullText("abc"), REDUCED] },
-        orderBy: [{ title_de: "asc" }],
+        orderBy: [{ title_de: "asc" }, { id: "asc" }],
         pageIndex: 0,
         pageSize: 20,
       })

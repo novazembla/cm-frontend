@@ -49,12 +49,18 @@ export function readNavPageSlugs(root = FRONTEND_ROOT) {
 const ONE_DAY = 1000 * 60 * 60 * 24;
 const EVENT_LOOK_AHEAD_DAYS = 100; // config/index.ts › eventLookAheadDays
 
+/** The `orderBy` of the event list: first date, title, then the unique id (as `eventsOrderBy` in components/modules/events.tsx). */
+export const eventsOrderBy = (lang) => [{ firstEventDate: "asc" }, { [`title_${lang}`]: "asc" }, { id: "asc" }];
+
+/** The `orderBy` of the location list: title, then the unique id (as `locationsOrderBy` in components/modules/locationsShared.ts). */
+export const locationsOrderBy = (lang) => [{ [`title_${lang}`]: "asc" }, { id: "asc" }];
+
 /** `events` variables of ModuleComponentEvents on first load, on the pinned day. */
 export function eventsVariables(lang, pageIndex, pin) {
   const midnight = Date.parse(`${pin.slice(0, 10)}T00:00:00${pin.slice(-6)}`);
   return {
     where: { dates: { some: { date: { lt: new Date(midnight + ONE_DAY * EVENT_LOOK_AHEAD_DAYS).toISOString() } } } },
-    orderBy: [{ firstEventDate: "asc" }, { [`title_${lang}`]: "asc" }],
+    orderBy: eventsOrderBy(lang),
     pageSize: 50,
     pageIndex,
   };
@@ -63,7 +69,7 @@ export function eventsVariables(lang, pageIndex, pin) {
 /** `locations` variables of ModuleComponentLocations on first load. */
 export const locationsVariables = (lang, pageIndex) => ({
   where: {},
-  orderBy: [{ [`title_${lang}`]: "asc" }],
+  orderBy: locationsOrderBy(lang),
   pageSize: 20,
   pageIndex,
 });
@@ -75,16 +81,17 @@ export const locationsSearchWhere = (term) => ({
 
 /**
  * `events` variables of the refetch the page sends when the filter or the look-ahead settles: the filter clauses in
- * the order the page pushes them (terms, date range, keyword), then the look-ahead clause, ordered by date only.
+ * the order the page pushes them (terms, date range, keyword), then the look-ahead clause, ordered as the first load
+ * of the page in that language (the title in the order is the page language's).
  */
-export function eventsRefetchVariables(pin, ...clauses) {
-  const base = eventsVariables("de", 0, pin);
-  return { where: { AND: [...clauses, base.where] }, orderBy: [{ firstEventDate: "asc" }], pageSize: base.pageSize, pageIndex: 0 };
+export function eventsRefetchVariables(lang, pin, ...clauses) {
+  const base = eventsVariables(lang, 0, pin);
+  return { where: { AND: [...clauses, base.where] }, orderBy: base.orderBy, pageSize: base.pageSize, pageIndex: 0 };
 }
 
 /** `events` variables after the quick-search hand-off `/veranstaltungen/s=<term>`: the keyword and the look-ahead window. */
 export const eventsSearchVariables = (lang, term, pin) =>
-  eventsRefetchVariables(pin, { fullText: { contains: term, mode: "insensitive" } });
+  eventsRefetchVariables(lang, pin, { fullText: { contains: term, mode: "insensitive" } });
 
 /** The date clause of the events filter for the days `from` (included) to `to` (excluded), counted from today's local midnight. */
 export function eventsDayWindow(pin, from, to) {
@@ -188,13 +195,15 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
   // the quick-search hand-offs /map/s=Lichtenberg and /events/s=Lichtenberg (variables as the app sends them)
   for (const lang of LANGS) {
     const where = locationsSearchWhere("Lichtenberg");
-    add({ key: "locations", label: `locations, keyword Lichtenberg (${lang})`, variables: { where, orderBy: [{ [`title_${lang}`]: "asc" }], pageSize: 20, pageIndex: 0 } });
+    add({ key: "locations", label: `locations, keyword Lichtenberg (${lang})`, variables: { where, orderBy: locationsOrderBy(lang), pageSize: 20, pageIndex: 0 } });
   }
-  // the keyword search orders by date only, so the German and the English request are the same one
-  add({ key: "events", label: "events, keyword Lichtenberg", variables: eventsSearchVariables("de", "Lichtenberg", pin) });
+  // the keyword search orders by the page language's title, so each language sends its own request
+  for (const lang of LANGS) {
+    add({ key: "events", label: lang === "de" ? "events, keyword Lichtenberg" : `events, keyword Lichtenberg (${lang})`, variables: eventsSearchVariables(lang, "Lichtenberg", pin) });
+  }
   // the map page as the app sends it: the primary-terms filter is always part of the where
   const unfiltered = { AND: [{ AND: { primaryTerms: { none: { id: { in: [] } } } } }] };
-  const orderByLang = (lang) => [{ [`title_${lang}`]: "asc" }];
+  const orderByLang = locationsOrderBy;
   const listOf = (where, lang) => ({ where, orderBy: orderByLang(lang), pageSize: 20, pageIndex: 0 });
   for (const lang of LANGS) {
     add({ key: "locations", label: `locations, map page (${lang})`, variables: listOf(unfiltered, lang), pages: "all" });
@@ -233,13 +242,18 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
   add({ key: "locationsIds", label: "embed, ids=1,2", variables: { where: { AND: [{ id: { in: [1, 2] } }] } } });
   add({ key: "locationsIds", label: "embed, empty ids=", variables: { where: { AND: [{ id: { in: 0 } }] } } });
 
-  // the event list's refetches: the look-ahead alone, the date ranges (Thursday pin: weekend is Saturday and Sunday), each event type
-  // (the page sends this refetch on load, so "load more" pages continue it; "all" records the following pages too)
-  add({ key: "events", label: "events, look-ahead only", variables: eventsRefetchVariables(pin), pages: "all" });
-  for (const [name, from, to] of [["today", 0, 1], ["tomorrow", 1, 2], ["weekend", 2, 4], ["next 7 days", 0, 7], ["own date 30 March", 2, 3]]) {
-    add({ key: "events", label: `events, ${name}`, variables: eventsRefetchVariables(pin, eventsDayWindow(pin, from, to)) });
+  // the event list's refetches: the look-ahead alone, the date ranges (Thursday pin: weekend is Saturday and Sunday) and each
+  // event type, in both languages (the title in the order is the page language's). The look-ahead alone differs from the
+  // first load (its where is wrapped in AND); the page sends it on load, so "load more" continues it and "all" records the
+  // following pages too.
+  for (const lang of LANGS) {
+    const tag = lang === "de" ? "" : ` (${lang})`;
+    add({ key: "events", label: `events, look-ahead only${tag}`, variables: eventsRefetchVariables(lang, pin), pages: "all" });
+    for (const [name, from, to] of [["today", 0, 1], ["tomorrow", 1, 2], ["weekend", 2, 4], ["next 7 days", 0, 7], ["own date 30 March", 2, 3]]) {
+      add({ key: "events", label: `events, ${name}${tag}`, variables: eventsRefetchVariables(lang, pin, eventsDayWindow(pin, from, to)) });
+    }
+    for (const id of TERMS.eventType) add({ key: "events", label: `events, event type ${id}${tag}`, variables: eventsRefetchVariables(lang, pin, termsIn([id])) });
   }
-  for (const id of TERMS.eventType) add({ key: "events", label: `events, event type ${id}`, variables: eventsRefetchVariables(pin, termsIn([id])) });
 
   // quick search with titles of the seed's own records
   for (const [search, langs] of [["Stasi", LANGS], ["Konzert", ["de"]]]) {

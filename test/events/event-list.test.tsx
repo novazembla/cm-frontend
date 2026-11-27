@@ -25,7 +25,7 @@ const recordedPage = (locale: "de" | "en", pageIndex: number) =>
   (
     world.answer("events", {
       where: LOOK_AHEAD,
-      orderBy: [{ firstEventDate: "asc" }, { [`title_${locale}`]: "asc" }],
+      orderBy: [{ firstEventDate: "asc" }, { [`title_${locale}`]: "asc" }, { id: "asc" }],
       pageSize: 50,
       pageIndex,
     }) as any
@@ -102,12 +102,12 @@ describe("event list: German", () => {
     expect(JSON.stringify(lastEvents().where)).not.toContain(`"gte":"${todayMidnight}"`);
   });
 
-  it("[BUG] FE-1003 the request the page sends after the first one keeps the title order", async () => {
+  it("the request the page sends after the first one keeps the title order", async () => {
     stubRecorded("de");
     await render("de");
     await settled();
-    // the first request orders by date and title; the refetch the page sends right after drops the title
-    expect(lastEvents().orderBy).toEqual([{ firstEventDate: "asc" }, { title_de: "asc" }]);
+    // the refetch the page sends right after loading orders like the first request: date, title, id
+    expect(lastEvents().orderBy).toEqual([{ firstEventDate: "asc" }, { title_de: "asc" }, { id: "asc" }]);
   });
 
   it("an empty answer shows the count, no card and no 'load more'", async () => {
@@ -159,7 +159,7 @@ describe("event list: English twin", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Events" })).toBeTruthy();
     expect(screen.getByText(`${total} events found`)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Load more events" })).toBeTruthy();
-    expect(callsOf(calls, "events")[0].variables.orderBy).toEqual([{ firstEventDate: "asc" }, { title_en: "asc" }]);
+    expect(callsOf(calls, "events")[0].variables.orderBy).toEqual([{ firstEventDate: "asc" }, { title_en: "asc" }, { id: "asc" }]);
 
     const link = screen.getByRole("link", { name: "Event: today (EN)" });
     expect(link.getAttribute("href")).toBe("/en/event/event-today-en");

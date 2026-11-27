@@ -8,6 +8,13 @@ export const locationsIdsQuery: TypedDocumentNode<any, any> = gql`
   }
 `;
 
+// The id comes last because it is unique: locations with the same title would
+// otherwise come back in no defined order, and paging could skip or repeat one.
+export const locationsOrderBy = (language: string) => [
+  { [`title_${language}`]: "asc" },
+  { id: "asc" },
+];
+
 export const locationsInitialQueryState = {
   where: {},
   orderBy: [
