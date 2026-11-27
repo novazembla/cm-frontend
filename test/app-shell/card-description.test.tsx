@@ -33,7 +33,7 @@ describe("card description of an HTML description", () => {
     expect(text).not.toMatch(/<\/?(p|h2|h3|strong|ul|li)>/);
   });
 
-  it("[BUG] FE-3601 the event card keeps a space where one paragraph ends and the next block begins", async () => {
+  it("the event card keeps a space where one paragraph ends and the next block begins", async () => {
     await renderCard(CardEvent, { event: eventOf("event-html-description-de") });
     expect(cardText()).toContain("Kulturarbeit. Unsere Angebote");
   });

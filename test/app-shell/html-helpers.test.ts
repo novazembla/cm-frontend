@@ -8,14 +8,14 @@ describe("htmlToText", () => {
     expect(htmlToText("<p>Eins<br>zwei</p>")).toBe("Eins\nzwei");
   });
 
-  it("[BUG] FE-3501 turns every paragraph end and every line break into a line break, not only the first", () => {
+  it("turns every paragraph end and every line break into a line break, not only the first", () => {
     expect(htmlToText("<p>Eins</p><p>Zwei</p><p>Drei</p>")).toBe("Eins\n\nZwei\n\nDrei");
     expect(htmlToText("<p>a<br>b<br>c<br/>d</p>")).toBe("a\nb\nc\nd");
   });
 });
 
 describe("getMetaDescriptionContent", () => {
-  it("[BUG] FE-3501 builds the description of a text with several paragraphs without leftover markers", () => {
+  it("builds the description of a text with several paragraphs without leftover markers", () => {
     const text = getMetaDescriptionContent("", "<p>Erster Absatz.</p><p>Zweiter Absatz.</p><p>Dritter Absatz.</p>");
     expect(text).not.toMatch(/PPPPPP|BBBRRR/);
   });
@@ -33,7 +33,7 @@ describe("htmlToString, browser branch", () => {
     expect(htmlToString("<p>Tom &amp; <strong>Jerry</strong></p>")).toBe("Tom & Jerry");
   });
 
-  it("[BUG] FE-3601 puts one space at every paragraph end and line break", () => {
+  it("puts one space at every paragraph end and line break", () => {
     expect(htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")).toBe("Lorem ipsums sit amed. Dolor emus temus.");
     expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe("Zeile eins Zeile zwei");
   });
@@ -55,11 +55,11 @@ describe("htmlToTrimmedString, browser branch", () => {
     expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(`${"a".repeat(195)} abcdefghij`);
   });
 
-  it("[BUG] FE-3601 keeps a space between the paragraphs of the cut text", () => {
+  it("keeps a space between the paragraphs of the cut text", () => {
     expect(htmlToTrimmedString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>", 200)).toBe("Lorem ipsums sit amed. Dolor emus temus.");
   });
 
-  it("[BUG] FE-3603 cuts a text with a line break before the limit at the limit", () => {
+  it("cuts a text with a line break before the limit at the limit", () => {
     const text = `${"a".repeat(100)}\n${"b ".repeat(100)}`;
     const cut = htmlToTrimmedString(text, 200) as string;
     expect(cut.length).toBeLessThanOrEqual(200);

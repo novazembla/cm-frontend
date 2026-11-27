@@ -15,12 +15,12 @@ describe("htmlToString, server branch", () => {
     expect(htmlToString("<p>Ein <strong>Satz</strong></p>")).toBe("Ein Satz");
   });
 
-  it("[BUG] FE-3601 puts one space at every paragraph end and line break", () => {
+  it("puts one space at every paragraph end and line break", () => {
     expect(htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")).toBe("Lorem ipsums sit amed. Dolor emus temus.");
     expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe("Zeile eins Zeile zwei");
   });
 
-  it("[BUG] FE-3602 decodes entities the way the browser does", () => {
+  it("decodes entities the way the browser does", () => {
     expect(htmlToString("<p>Tom &amp; Jerry</p>")).toBe("Tom & Jerry");
     expect(htmlToString("<p>Tom&nbsp;Jerry</p>")).toMatch(/^Tom\sJerry$/);
   });
@@ -37,13 +37,30 @@ describe("htmlToTrimmedString, server branch", () => {
     expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(`${"a".repeat(195)} abcdefghij`);
   });
 
-  it("[BUG] FE-3601 keeps a space between the paragraphs of the cut text", () => {
+  it("keeps a space between the paragraphs of the cut text", () => {
     expect(htmlToTrimmedString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>", 200)).toBe("Lorem ipsums sit amed. Dolor emus temus.");
   });
 
-  it("[BUG] FE-3603 cuts a text with a line break before the limit at the limit", () => {
+  it("cuts a text with a line break before the limit at the limit", () => {
     const text = `${"a".repeat(100)}\n${"b ".repeat(100)}`;
     const cut = htmlToTrimmedString(text, 200) as string;
     expect(cut.length).toBeLessThanOrEqual(200);
+  });
+});
+
+describe("htmlToString, server branch: blocks, breaks and entities", () => {
+  it("puts a space where a nested list or a list after text begins", () => {
+    expect(htmlToString("<ul><li>a<ul><li>b</li></ul></li></ul>")).toBe("a b");
+    expect(htmlToString("Text<ul><li>x</li></ul>")).toBe("Text x");
+    expect(htmlToString("<div>a<p>b</p></div>")).toBe("a b");
+  });
+
+  it("treats a line break with attributes and table cells as breaks", () => {
+    expect(htmlToString('d<BR class="x">e')).toBe("d e");
+    expect(htmlToString("<table><tr><td>a</td><td>b</td></tr></table>")).toBe("a b");
+  });
+
+  it("decodes the Latin-1 and the common typographic entities", () => {
+    expect(htmlToString("&oacute; &deg; &times; &rarr; 5&euro; &szlig;&ensp;x")).toBe("ó ° × → 5€ ß x");
   });
 });

@@ -11,6 +11,9 @@ Pages are built statically and revalidated in the background (`revalidate`); det
 **Copyrighted visuals carry a © credit**
 Every visual that shows a credit (a photo, an illustration, a graphic, a scan or any other image or media item) shows it as "© <credit>": the sign, a space, the credit as the API delivers it. The line is the same in both languages, with no "Foto:"/"Photo:" label and no colon. The API delivers the credit without a prefix; the site adds the sign (text `text.photo.credits`). A visual without a credit shows no credit line.
 
+**Plain text from HTML keeps its word breaks**
+Where the site shows rich text as plain text (cards, teasers), each paragraph end, line break, list item, heading and table cell becomes one space, runs of whitespace become one space, and entities are decoded. The server and the browser produce the same text, so the hydrated page shows what the server rendered. A long text is cut at the limit, after the word the limit falls in, whatever line breaks it holds. Meta descriptions keep their line breaks: a paragraph end is a blank line, a line break a new line.
+
 ## Languages
 
 **Two languages, German first**
