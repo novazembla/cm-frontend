@@ -24,12 +24,12 @@ async function show(locale: Locale) {
 }
 
 const state = () => screen.getByRole("status").textContent;
-// the whole map navigation is aria-hidden, so the buttons are found with `hidden`
+// the controls are faded out and inert here (no map), so the buttons are found with `hidden`
 const searchButtons = () => screen.getAllByRole("button", { hidden: true }).filter((b) => b.getAttribute("aria-controls") === "search");
 const reachable = () => searchButtons().filter((b) => b.getAttribute("aria-hidden") !== "true");
 
 describe("Map search button", () => {
-  it("[BUG] FE-410 the reachable search button is labelled as opening the search while it is closed, as closing it while it is open", async () => {
+  it("the reachable search button is labelled as opening the search while it is closed, as closing it while it is open", async () => {
     await show("en");
     expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual(["Open search"]);
     fireEvent.click(reachable()[0]);
@@ -37,9 +37,16 @@ describe("Map search button", () => {
     expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual(["Close search"]);
   });
 
-  it("[BUG] FE-411 the map controls are not hidden from assistive technology while they hold focusable buttons", async () => {
+  it("the map controls are not hidden from assistive technology while they hold focusable buttons", async () => {
     await show("en");
     const nav = reachable()[0].closest("nav")!;
     expect(nav.getAttribute("aria-hidden")).not.toBe("true");
+  });
+
+  // the map never loads here (no map object), so the controls stay faded out: they must be out of reach as well
+  it("while the controls are faded out, they are neither announced nor focusable (inert)", async () => {
+    await show("en");
+    const nav = reachable()[0].closest("nav")!;
+    expect(nav.hasAttribute("inert")).toBe(true);
   });
 });

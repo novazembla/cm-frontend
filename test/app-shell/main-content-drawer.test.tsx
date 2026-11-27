@@ -53,7 +53,7 @@ describe("MainContent drawer distance on close", () => {
     expect(await closeDistance(size)).toBeCloseTo(expected, 5);
   });
 
-  it("[BUG] FE-412 below 336 px the drawer slides by the phone formula, not the one for 1920 px and up", async () => {
+  it("below 336 px the drawer slides by the phone formula, not the one for 1920 px and up", async () => {
     const width = 320;
     expect(await closeDistance({ width, height: 640 })).toBeCloseTo(width * 0.9 - 60, 5);
   });

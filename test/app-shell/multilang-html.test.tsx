@@ -105,7 +105,7 @@ describe("MultiLangHtml links", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it("[BUG] FE-406 mailto and tel links are left to the browser, not opened as a new tab", async () => {
+  it("mailto and tel links are left to the browser, not opened as a new tab", async () => {
     const spy = open();
     await show({ json: '<a href="mailto:info@culturemap.test">Mail</a> <a href="tel:+4930123456">Call</a>' });
     const mail = fireEvent.click(screen.getByText("Mail"));
@@ -114,14 +114,14 @@ describe("MultiLangHtml links", () => {
     expect([mail, tel]).toEqual([true, true]);
   });
 
-  it("[BUG] FE-407 an internal link keeps its query and its hash", async () => {
+  it("an internal link keeps its query and its hash", async () => {
     const { push } = await show({ json: '<a href="/ort/museum?tab=2#opening">Museum</a>' });
     fireEvent.click(screen.getByText("Museum"));
     expect(push).toHaveBeenCalledTimes(1);
     expect((push.mock.calls[0] as unknown[])[0]).toBe("/ort/museum?tab=2#opening");
   });
 
-  it("[BUG] FE-408 typing a letter on a focused link does not follow it", async () => {
+  it("typing a letter on a focused link does not follow it", async () => {
     const { push } = await show({ json: '<a href="/ort/museum">Museum</a>' });
     fireEvent.keyPress(screen.getByText("Museum"), { key: "a", charCode: 97 });
     expect(push).not.toHaveBeenCalled();

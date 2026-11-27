@@ -73,7 +73,7 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
         )}
 
         <chakra.a
-          className={`svgHoverRI tabbedFocus${copied}? " active":""`}
+          className={`svgHoverRI tabbedFocus${copied ? " active" : ""}`}
           href="#"
           title={t("share.copyUrl", "Copy url to clipboard")}
           py="2px"

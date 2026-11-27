@@ -24,7 +24,7 @@ const parseSettings = (settings: any) => {
                 };
               }
               return acc;
-            }, settings?.taxMapping)
+            }, {})
           : {},
       terms:
         settings?.taxonomies?.length > 0

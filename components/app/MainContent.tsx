@@ -108,7 +108,7 @@ export const MainContent = ({
     let dL = window.innerWidth - 60;
 
     const isMobile = window.matchMedia(
-      "(min-width: 21em) and (max-width: 44.999em)"
+      "(max-width: 44.999em)"
     ).matches;
     const isTablet = window.matchMedia(
       "(min-width: 45em) and (max-width: 61.9999em)"

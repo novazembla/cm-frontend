@@ -101,7 +101,7 @@ describe("SettingsContextProvider (parseSettings)", () => {
     expect(read(container).defaultMetaDesc).toEqual({ de: "first" });
   });
 
-  it("[BUG] FE-401 a taxonomy named in taxMapping that does not exist is left out, not kept as its raw id", () => {
+  it("a taxonomy named in taxMapping that does not exist is left out, not kept as its raw id", () => {
     const { container } = render(
       <SettingsContextProvider
         frontendSettings={settings({ taxMapping: { typeOfInstitution: "1", topic: "2", gone: "99" } })}

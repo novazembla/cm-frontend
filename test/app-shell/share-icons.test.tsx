@@ -105,7 +105,7 @@ describe("ShareIcons", () => {
     expect(execCommand).toHaveBeenCalledWith("copy");
   });
 
-  it("[BUG] FE-409 the copy link keeps its focus style class and gains active once copied", async () => {
+  it("the copy link keeps its focus style class and gains active once copied", async () => {
     await show("Museum", "https://culturemap.test/x");
     const copy = screen.getByTitle("Copy url to clipboard");
     expect(copy.classList.contains("tabbedFocus")).toBe(true);

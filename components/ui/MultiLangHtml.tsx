@@ -30,8 +30,10 @@ export const MultiLangHtml = ({
     const url = new URL(targetLink.href);
     const locationUrl = new URL(document.location.href);
 
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
     if (url.host === locationUrl.host) {
-      router.push(url.pathname, undefined, {
+      router.push(url.pathname + url.search + url.hash, undefined, {
         locale: i18n.language,
       });
       e.preventDefault();
@@ -51,7 +53,6 @@ export const MultiLangHtml = ({
   return (
     <Box
       onClick={handleAnchorClick}
-      onKeyPress={handleAnchorClick}
       dangerouslySetInnerHTML={{
         __html: value,
       }}

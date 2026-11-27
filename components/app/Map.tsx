@@ -191,9 +191,9 @@ export const Map = ({ layout }: { layout: string }) => {
         transition="opacity 0.3s"
         opacity={buttonVisible ? 1 : 0}
         pointerEvents={buttonVisible ? undefined : "none"}
-        aria-hidden="true"
+        // hidden controls are neither announced nor focusable
+        inert={!buttonVisible}
         aria-label={t('navigation.quicksearchAndMap', 'Quicksearch and map navigation')}
-        role="presentation"
       >
         <Flex
           direction="column"
@@ -231,7 +231,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 >
                   <IconButton
                     variant="outline"
-                    aria-label={t("menu.button.openSearch", "Open search")}
+                    aria-label={t("menu.button.closeSearch", "Close search")}
                     icon={
                       <SVG
                         type="cross"
@@ -275,7 +275,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 >
                   <IconButton
                     variant="outline"
-                    aria-label={t("menu.button.closeSearch", "Close search")}
+                    aria-label={t("menu.button.openSearch", "Open search")}
                     icon={
                       <SVG
                         type="search"
