@@ -46,6 +46,7 @@ import FieldInput from "../forms/FieldInput";
 import { PageTitle } from "../ui/PageTitle";
 
 import { Calendar } from "../forms/Calendar";
+import { keywordForAddress } from "./locationsShared";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 
@@ -124,9 +125,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         some: {
           date: {
             lt: new Date(
-              new Date().setHours(0, 0, 0, 0) +
-                ONE_DAY * config.eventLookAheadDays
-            ),
+                new Date().setHours(0, 0, 0, 0) +
+                  ONE_DAY * config.eventLookAheadDays
+              ),
           },
         },
       },
@@ -178,7 +179,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const [activeTermsET, setActiveTermsET] = useState([]);
   const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
   const [accordionDefaultIndex, setAccordionDefaultIndex] = useState<
-    number[] | null
+    string[] | null
   >(null);
 
   useEffect(() => {
@@ -280,10 +281,11 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (typeof window === "undefined") return;
 
     const urlParams = new URLSearchParams(filter);
-    const aDI: number[] = [];
-    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push(0);
-    if (urlParams.get("s")) aDI.push(1);
-    if (urlParams.get("tet")) aDI.push(2);
+    const aDI: string[] = [];
+    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push("range");
+    if (urlParams.get("s")) aDI.push("keyword");
+    if (urlParams.get("tet")) aDI.push("eventType");
+    if (urlParams.get("tacc")) aDI.push("accessibility");
 
     setAccordionDefaultIndex(aDI);
     setIsFiltered(aDI.length > 0);
@@ -357,44 +359,24 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
             end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
             break;
 
-          case "weekend":
-            switch (begin.getDay()) {
-              case 1:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 5);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 7);
-                break;
-
-              case 2:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 4);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 6);
-                break;
-
-              case 3:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 3);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 5);
-                break;
-
-              case 4:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 4);
-                break;
-
-              case 5:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 3);
-                break;
-
-              case 6:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 7);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 9);
-                break;
-
-              case 0:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 6);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 8);
-                break;
+          case "weekend": {
+            // Monday to Friday: the coming Saturday and Sunday. On Saturday
+            // and Sunday the weekend that is running, from today to Monday.
+            const weekday = begin.getDay();
+            if (weekday === 6) {
+              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
+            } else if (weekday === 0) {
+              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
+            } else {
+              begin = new Date(
+                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (6 - weekday)
+              );
+              end = new Date(
+                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (8 - weekday)
+              );
             }
             break;
+          }
 
           case "7days":
             begin = new Date(new Date().setHours(0, 0, 0, 0));
@@ -425,7 +407,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (allVars?.s?.trim() && allVars.s.trim().length > 2) {
       where.push({
         fullText: {
-          contains: allVars.s,
+          contains: allVars.s.trim(),
           mode: "insensitive",
         },
       });
@@ -440,9 +422,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         some: {
           date: {
             lt: new Date(
-              new Date().setHours(0, 0, 0, 0) +
-                ONE_DAY * config.eventLookAheadDays
-            ),
+                new Date().setHours(0, 0, 0, 0) +
+                  ONE_DAY * config.eventLookAheadDays
+              ),
           },
         },
       },
@@ -495,7 +477,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       const queryString = Object.keys(query)
         .reduce((acc: any, key: string) => {
           if (key === "s" && query[key]?.length)
-            return [...acc, `s=${query[key]}`];
+            return [...acc, `s=${keywordForAddress(query[key])}`];
 
           if (key === "date" && query[key])
             return [...acc, `date=${query[key]}`];
@@ -513,7 +495,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       const queryStringEncoded = Object.keys(query)
         .reduce((acc: any, key: string) => {
           if (key === "s" && query[key]?.length)
-            return [...acc, `s=${encodeURIComponent(query[key])}`];
+            return [...acc, `s=${keywordForAddress(query[key])}`];
 
           if (key === "date" && query[key])
             return [...acc, `date=${query[key]}`];
@@ -569,20 +551,17 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   ]);
 
   const totalCount: number =  data?.events?.totalCount ?? 0;
-  let resultText = t("events.totalCount_one", "{{totalCount}} event found", {
-    totalCount,
-  });
-  if (totalCount > 1) {
-    resultText = t("events.totalCount_other", "{{totalCount}} events found", {
-      totalCount,
-    });
-  }
+  const resultText =
+    totalCount === 1
+      ? t("events.totalCount_one", "{{totalCount}} event found", {
+          totalCount,
+        })
+      : t("events.totalCount_other", "{{totalCount}} events found", {
+          totalCount,
+        });
  
   const urlParams = new URLSearchParams(filter);
 
-  // The value of an accordion item is its position among the items that are drawn.
-  let accordionItems = 0;
-  const nextAccordionValue = () => String(accordionItems++);
 
   return (
     <MainContent>
@@ -612,8 +591,8 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
             <FormProvider {...formMethods}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
                 {accordionDefaultIndex && (
-                  <FilterAccordionRoot defaultValue={accordionDefaultIndex.map(String)}>
-                    <FilterAccordionItem value={nextAccordionValue()}>
+                  <FilterAccordionRoot defaultValue={accordionDefaultIndex}>
+                    <FilterAccordionItem value="range">
                       <h2>
                         <FilterAccordionTrigger pt="0" className="tabbedFocus">
                           <Box
@@ -704,7 +683,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                       </FilterAccordionContent>
                     </FilterAccordionItem>
                     <FilterAccordionItem
-                      value={nextAccordionValue()}
+                      value="keyword"
                       css={{
                         "& > div": {
                         "overflow": isKeywordOpened ? "visible !important" : undefined
@@ -749,7 +728,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                       </FilterAccordionContent>
                     </FilterAccordionItem>
                     {activeTermsET?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="eventType">
                         <h2>
                           <FilterAccordionTrigger pt={0} className="tabbedFocus">
                             <Box
@@ -793,7 +772,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                       </FilterAccordionItem>
                     )}
                     {activeTermsAccessibility?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="accessibility">
                         <h2>
                           <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
@@ -849,7 +828,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                         customDate: null,
                         eventDateRange: "all",
                         eventType: [],
-                        accessibilty: [],
+                        accessibility: [],
                       });
                     }}
                   >

@@ -44,9 +44,6 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | Pattern | What goes wrong | Code (every copy) | Generic fix |
 |---|---|---|---|
 | `title-id-clash` | The page heading and the form's title input share `id="title"`, so the input's label points at the heading | `components/ui/PageTitle.tsx`, `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Give the input or the heading a unique id |
-| `search-term-in-url` | The keyword goes raw into the address or the pushed route, so `&`, `+`, `%` and `#` break the round trip | `components/modules/locations.tsx`, `components/modules/events.tsx`, `components/app/QuickSearchForm.tsx` | Encode once, and decode the same way on read |
-| `keyword-untrimmed` | The length check uses the trimmed keyword, the request the raw one | `components/modules/locations.tsx`, `components/modules/events.tsx`, `components/app/QuickSearchForm.tsx` | Trim once where the keyword is read |
-| `accordion-index-fixed` | Filter panels are opened by hard-coded indices, which shift when a panel is absent | `components/modules/locations.tsx`, `components/modules/events.tsx` | Open panels by id |
 | `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx`, `components/modules/location.tsx` | Add calendar days (`setDate(getDate() + n)`) |
 | `canonical-tour-prefix` | The canonical address of a detail page is built with `/tour/` | `components/modules/location.tsx`, `components/modules/event.tsx` | Build it from the page's own route |
 | `taxonomy-reduce-undefined` | The taxonomy grouping's `reduce` does not return its accumulator for an unknown term, so the page crashes | `components/modules/location.tsx`, `components/modules/event.tsx` | Always return the accumulator |
@@ -56,8 +53,6 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 | `submit-ignores-upload` | `onSubmit` ignores the active-upload counter, so a form can be sent while an image is still uploading | `components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx` | Return early, or disable submit, while uploads are running |
 | `event-key-split-on-dash` | `clear()` rebuilds the `map.off` arguments by splitting the event key on `-`, so a layer whose name has a dash is never unsubscribed | `services/MapViewClustered.ts`, `services/MapViewUnclustered.ts` | Store type, layer and handler instead of a joined key |
 | `card-index-from-places` | The card number indexes the list of places, which skips cards without a place, so the map pans to the wrong place | `pages/index.tsx` (carousel and page scroll) | Look the place up by card, not by index |
-| `count-zero-singular` | The result line takes the singular text for a count of 0 | `components/modules/locations.tsx`, `components/modules/events.tsx` | Use the plural for 0 (i18next `count`) |
-| `debounce-recreated-per-call` | The debounced function is built anew on each call or render, so each keystroke gets its own timer and the debounce never joins two of them | `components/app/QuickSearchForm.tsx` (input `onChange`) | Build the debounced function once (`useMemo`/`useRef`, cleaned up on unmount) and call that one |
 | `popup-touch-offset-fixed` | The popup of a pin or a spiderfy leg gets the fixed touch offset whatever the place, so near the right edge it leaves the map | `services/MapPopup.ts`, `services/CultureMap.ts`, `services/MapClusterDetail.ts` | Keep the popup inside the map: pick the anchor and offset from the space around the point |
 
 ## Decided as intended, not bugs

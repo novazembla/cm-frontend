@@ -2,88 +2,17 @@
 
 Rules: `docs/known-bugs/README.md`.
 
-## Location filter
-
-### FE-501 A keyword with `&` (or `+`, `%`, `#`) does not survive the address bar
-- **Severity:** medium
-- **Class:** ROUTING
-- **Module:** map
-- **Pattern:** `search-term-in-url`
-- **What the code does:** the filter writes the keyword raw into the address (`/karte/s=a&b`); only the hidden route `url` is URI-encoded. Reloading or sharing that address hands the page the segment `s=a&b`, which reads as keyword `a` plus a stray parameter `b`. A single encoding would not help either: Next.js decodes the path segment before the page sees it.
-- **What it should do:** the address of a filter reads back as the same filter, whatever the keyword contains.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/locations-filter.test.tsx › location filter: the URL follows the filter [BUG] FE-501 a keyword with & survives the trip through the address bar`
-- **Also:** FE-504, FE-510
-
-### FE-502 The location filter sends the keyword untrimmed
-- **Severity:** low
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `keyword-untrimmed`
-- **What the code does:** the length check uses the trimmed keyword, the address bar shows it trimmed, but the `fullText` clause carries the raw input: `" kunst "` is searched with its blanks.
-- **What it should do:** send the trimmed keyword, the one the address bar shows.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/locations-filter.test.tsx › location filter: keyword [BUG] FE-502 the keyword is sent trimmed, as the address bar shows it`
-- **Also:** FE-505
-
-### FE-503 A link with `and=1` opens the wrong filter panel
-- **Severity:** low
-- **Class:** A11Y
-- **Module:** map
-- **Pattern:** `accordion-index-fixed`
-- **What the code does:** the panels to open are chosen by fixed numbers (keyword 0, institution 1, audience 2, organisation 3, accessibility 4). `and=1` and `cluster=0` add 4, which is the accessibility panel; "Other settings" is 5. Panels without terms are not rendered, so the numbers also shift.
-- **What it should do:** open the panel that holds the field the link filters (here "Other settings").
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/locations-filter.test.tsx › location filter: accordion [BUG] FE-503 a link with 'and=1' opens the panel with the 'and' switch, not the accessibility panel`
-- **Also:** FE-506
-
-### FE-2903 The result count of an empty location list uses the singular form
-- **Severity:** low
-- **Class:** I18N
-- **Module:** map
-- **Pattern:** `count-zero-singular`
-- **What the code does:** the count text takes the `_one` key and switches to `_other` only when the count is above 1. With no result the location list reads "0 Ort gefunden" and "0 location found".
-- **What it should do:** use the plural form for 0: "0 Orte gefunden", "0 locations found".
-- **Where:** `components/modules/locations.tsx`
-- **Proven by:**
-  - `test/app-shell/i18n-texts.test.tsx › the result count of the lists de [BUG] FE-2903 the location list with no result shows the plural form`
-  - `test/app-shell/i18n-texts.test.tsx › the result count of the lists en [BUG] FE-2903 the location list with no result shows the plural form`
-- **Also:** FE-1002
-
-## Quick search
-
-### FE-509 Quick search is delayed, not debounced
-- **Severity:** low
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `debounce-recreated-per-call`
-- **What the code does:** every keystroke creates its own timer (`debounce(...)()` is called anew each time), and the callback reads the input's value when it fires. While the visitor keeps typing with pauses under 500 ms, a search goes out for every timer that fires with a new value: `abc`, `abcd`, `abcde` typed 300 ms apart send `abcd` and `abcde`.
-- **What it should do:** send one search, 500 ms after the last keystroke.
-- **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
-- **Proven by:** `test/map/quick-search.test.tsx › quick search: when it asks the API [BUG] FE-509 typing with pauses shorter than the delay sends one search, for the final text`
-
-### FE-510 The quick search buttons build the search address from the raw keyword
-- **Severity:** medium
-- **Class:** ROUTING
-- **Module:** map
-- **Pattern:** `search-term-in-url`
-- **What the code does:** "Show results in location/event search" pushes `/karte/s=<keyword>` (and the `/en/map`, `/veranstaltungen`, `/en/events` variants) without encoding. A keyword like `a&b` reaches the page as `a`.
-- **What it should do:** the target page receives the keyword as typed.
-- **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
-- **Proven by:** `test/map/quick-search.test.tsx › quick search: result and the pages it opens [BUG] FE-510 a keyword with & reaches the map page intact`
-- **Also:** FE-501
-
-### FE-511 Quick search looks for a keyword of blanks
-- **Severity:** low
-- **Class:** DATA
-- **Module:** map
-- **Pattern:** `keyword-untrimmed`
-- **What the code does:** the length check counts blanks: three spaces start a search (the form schema's `min(3)` does not trim either).
-- **What it should do:** ignore a keyword that is empty after trimming, as the location and event filters do.
-- **Where:** `components/app/QuickSearchForm.tsx › QuickSearchForm`
-- **Proven by:** `test/map/quick-search.test.tsx › quick search: when it asks the API [BUG] FE-511 a keyword of blanks is not searched`
-
 ## Map views and popups
+
+### FE-909 Opening a filtered address leaves the map drawing every location
+- **Severity:** medium
+- **Class:** MAP, DATA
+- **Module:** map
+- **What the code does:** the filter's address effect runs again each time its inputs change (the stored query, and `isInitialLoad` once the list answer is in) and calls `setView` on every run. While the map is not ready, `setView` queues a job that loads the data of all locations. When the answer with the filter's ids comes before the list answer and before the map is ready, the filtered data is queued first and the `setView` job of the later run is queued after it. The jobs run in that order, so the map ends with all locations (57 in the recorded world) while the list counts the filtered ones (9).
+- **What it should do:** the map draws exactly the locations the list counts, whatever the order in which the page, the filter and the map finish loading.
+- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`, `services/CultureMap.ts › CultureMap.setView`
+- **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
+
 
 ### FE-901 The map popup's texts stay English on the German page
 - **Severity:** low
@@ -131,15 +60,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `services/CultureMap.ts › CultureMap.init`
 - **Proven by:** `test/browser/map/controls.spec.ts › map without points [BUG] FE-907 M1-3 when /geojson fails, the map is still usable: the control column appears`
 
-### FE-909 Opening a filtered address leaves the map drawing every location
-- **Severity:** medium
-- **Class:** MAP, DATA
-- **Module:** map
-- **What the code does:** the filter's address effect runs again each time its inputs change (the stored query, and `isInitialLoad` once the list answer is in) and calls `setView` on every run. While the map is not ready, `setView` queues a job that loads the data of all locations. When the answer with the filter's ids comes before the list answer and before the map is ready, the filtered data is queued first and the `setView` job of the later run is queued after it. The jobs run in that order, so the map ends with all locations (57 in the recorded world) while the list counts the filtered ones (9).
-- **What it should do:** the map draws exactly the locations the list counts, whatever the order in which the page, the filter and the map finish loading.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`, `services/CultureMap.ts › CultureMap.setView`
-- **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
-
 ### FE-910 Every later position pans the map back to the visitor
 - **Severity:** medium
 - **Class:** MAP
@@ -179,27 +99,3 @@ Rules: `docs/known-bugs/README.md`.
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-4 the popup of a spiderfy leg stays inside the map on a phone`
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone`
 
-## Location filter, reset
-
-### FE-905 "Reset all filters" does not disable itself after the reset
-- **Severity:** low
-- **Class:** MAP, A11Y
-- **Module:** map
-- **What the code does:** the filter marks itself as filtered when the `where` list holds more than one clause or a term; the clause that hides reduced-visibility locations is always there, so after a reset (one clause left) the flag is never cleared and the button stays enabled.
-- **What it should do:** disable the button when no filter is set.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:** `test/map/reset-button.test.tsx › location filter: reset button [BUG] FE-905 'reset all filters' disables itself once the filter is cleared`
-
-## Backend errors
-
-### FE-1313 A failing request for the filter's location ids shows no error message
-- **Severity:** medium
-- **Class:** DATA, MAP
-- **Module:** map
-- **What the code does:** with a filter, the page asks for the ids of the matching locations to filter the map. The page reads the error of that request but never shows it: no message appears, and the map keeps showing every location, so map and list are out of step. This holds for an HTTP error, an unreachable API and a GraphQL `errors` answer.
-- **What it should do:** show the error message when the request fails, in every one of the three ways.
-- **Where:** `components/modules/locations.tsx › ModuleComponentLocations`
-- **Proven by:**
-  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 a GraphQL errors answer to the filter's location ids shows the error message`
-  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 de: an HTTP 500 while the filter's location ids load shows the error message`
-  - `test/map/list-errors.test.tsx › map filter: a failing result request (the ids the map shows) shows the error message [BUG] FE-1313 en: an unreachable API while the filter's location ids load shows the error message`

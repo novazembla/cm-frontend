@@ -118,7 +118,7 @@ describe("event list: German", () => {
     expect(screen.queryByRole("button", { name: "Weitere Veranstaltungen anzeigen" })).toBeNull();
   });
 
-  it("[BUG] FE-1002 a count of 0 is written in the plural", async () => {
+  it("a count of 0 is written in the plural", async () => {
     const empty = { events: { __typename: "EventList", totalCount: 0, events: [] } };
     calls = stubGraphql({ events: () => empty });
     await render("de");

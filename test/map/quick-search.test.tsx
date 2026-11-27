@@ -119,7 +119,7 @@ describe("quick search: when it asks the API", () => {
     expect(searches()[0].variables.search).toBe("abc");
   });
 
-  it("[BUG] FE-509 typing with pauses shorter than the delay sends one search, for the final text", async () => {
+  it("typing with pauses shorter than the delay sends one search, for the final text", async () => {
     await render();
     fakeTimers();
     // a keystroke every 300 ms: the user never pauses for 500 ms until the end
@@ -135,7 +135,7 @@ describe("quick search: when it asks the API", () => {
     expect(searches().map((c) => c.variables.search)).toEqual(["abcde"]);
   });
 
-  it("[BUG] FE-511 a keyword of blanks is not searched", async () => {
+  it("a keyword of blanks is not searched", async () => {
     await render();
     fakeTimers();
     type("   ");
@@ -197,7 +197,7 @@ describe("quick search: result and the pages it opens", () => {
     );
   });
 
-  it("[BUG] FE-510 a keyword with & reaches the map page intact", async () => {
+  it("a keyword with & reaches the map page intact", async () => {
     await render("de");
     fakeTimers();
     type("a&b");

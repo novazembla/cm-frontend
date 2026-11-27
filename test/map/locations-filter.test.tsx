@@ -203,7 +203,7 @@ describe("location filter: the URL follows the filter", () => {
     expect(lastReplaced().url).toBe(`${window.location.origin}/karte`);
   });
 
-  it("[BUG] FE-501 a keyword with & survives the trip through the address bar", async () => {
+  it("a keyword with & survives the trip through the address bar", async () => {
     stub();
     await render("");
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
@@ -218,7 +218,7 @@ describe("location filter: the URL follows the filter", () => {
 });
 
 describe("location filter: keyword", () => {
-  it("[BUG] FE-502 the keyword is sent trimmed, as the address bar shows it", async () => {
+  it("the keyword is sent trimmed, as the address bar shows it", async () => {
     stub();
     await render("");
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
@@ -261,7 +261,7 @@ describe("location filter: accordion", () => {
     expect(expanded("Angebote für")).toBe("false");
   });
 
-  it("[BUG] FE-503 a link with 'and=1' opens the panel with the 'and' switch, not the accessibility panel", async () => {
+  it("a link with 'and=1' opens the panel with the 'and' switch, not the accessibility panel", async () => {
     stub();
     await render("and=1");
     await waitFor(() => expect(expanded("Weitere Einstellungen")).toBe("true"));

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { locationRow, resetApolloCache, settingsWithTaxonomies } from "./graphqlStub";
+import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
 
 // The map object is a recorder of what the page asks it to show: "all" for a view that loads every location,
@@ -63,5 +63,25 @@ describe("location filter: the map and the list", () => {
     await act(async () => {});
     const data = asked.list.filter((job) => job === "all" || job.startsWith("filtered"));
     expect(data.at(-1)).toBe("filtered:loc-1,loc-2");
+  });
+
+  it("after 'reset all filters' the map is asked to show the places of the unfiltered list", async () => {
+    const calls = stubGraphql({
+      locations: () => ({
+        locations: { __typename: "LocationList", totalCount: 2, locations: [locationRow(1), locationRow(2)] },
+      }),
+      // the filter `toi=10` has two places, the list without it three
+      locationsIds: (v) => ({
+        locationIds: { __typename: "LocationIds", ids: JSON.stringify(v.where).includes("10") ? [1, 2] : [1, 2, 3] },
+      }),
+    });
+    await renderApp({ Component: Karte, locale: "de", pageProps: { filter: "toi=10", frontendSettings: settingsWithTaxonomies } });
+    await waitFor(() => expect(asked.list).toContain("filtered:loc-1,loc-2"));
+    const reset = screen.getByRole("button", { name: "Filter zurücksetzen" }) as HTMLButtonElement;
+    await waitFor(() => expect(reset.disabled).toBe(false));
+    const before = callsOf(calls, "locationsIds").length;
+    fireEvent.click(reset);
+    await waitFor(() => expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(before));
+    await waitFor(() => expect(asked.list.at(-1)).toBe("filtered:loc-1,loc-2,loc-3"));
   });
 });

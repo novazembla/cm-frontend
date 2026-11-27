@@ -123,7 +123,7 @@ describe("map filter: a failing result request (the ids the map shows) shows the
   it.each([
     ["de", "an HTTP 500", "http500"],
     ["en", "an unreachable API", "unreachable"],
-  ] as const)("[BUG] FE-1313 %s: %s while the filter's location ids load shows the error message", async (locale, _what, failure) => {
+  ] as const)("%s: %s while the filter's location ids load shows the error message", async (locale, _what, failure) => {
     const asked = stubApi({ locationsIds: failure });
     await renderList(locale, "toi=10");
     await waitFor(() => expect(asked.filter((op) => op === "locationsIds").length).toBeGreaterThan(0));
@@ -131,7 +131,7 @@ describe("map filter: a failing result request (the ids the map shows) shows the
     await waitFor(() => expect(document.body.textContent).toContain(MESSAGE[locale]), { timeout: 1500 });
   }, SLOW);
 
-  it("[BUG] FE-1313 a GraphQL errors answer to the filter's location ids shows the error message", async () => {
+  it("a GraphQL errors answer to the filter's location ids shows the error message", async () => {
     const asked = stubApi({ locationsIds: "graphql" });
     await renderList("de", "toi=10");
     await waitFor(() => expect(asked).toContain("locationsIds"));

@@ -29,7 +29,7 @@ beforeEach(async () => {
 });
 
 describe("location filter: reset button", () => {
-  it("[BUG] FE-905 'reset all filters' disables itself once the filter is cleared", async () => {
+  it("'reset all filters' disables itself once the filter is cleared", async () => {
     calls = stubGraphql({
       locations: (v) => ({
         locations: {

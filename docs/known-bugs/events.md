@@ -2,60 +2,7 @@
 
 Rules: `docs/known-bugs/README.md`.
 
-## Event filter
-
-### FE-504 A keyword with `&` (or `+`, `%`, `#`) does not survive the address bar
-- **Severity:** medium
-- **Class:** ROUTING
-- **Module:** events
-- **Pattern:** `search-term-in-url`
-- **What the code does:** same as the location filter: the keyword is written raw into the address (`/veranstaltungen/s=a&b`) and reads back as `a`.
-- **What it should do:** the address of a filter reads back as the same filter.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/events-filter.test.tsx › event filter: the URL follows the filter [BUG] FE-504 a keyword with & survives the trip through the address bar`
-- **Also:** FE-501
-
-### FE-505 The event filter sends the keyword untrimmed
-- **Severity:** low
-- **Class:** DATA
-- **Module:** events
-- **Pattern:** `keyword-untrimmed`
-- **What the code does:** the length check and the address use the trimmed keyword, the `fullText` clause the raw one.
-- **What it should do:** send the trimmed keyword.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/events-filter.test.tsx › event filter: where sent to the API [BUG] FE-505 the keyword is sent trimmed, as the address bar shows it`
-- **Also:** FE-502
-
-### FE-506 A link with `tacc` does not open the accessibility panel
-- **Severity:** low
-- **Class:** A11Y
-- **Module:** events
-- **Pattern:** `accordion-index-fixed`
-- **What the code does:** the panels to open are chosen by fixed numbers (range 0, keyword 1, event type 2); the accessibility panel (3) is never opened, so a filtered accessibility term sits in a closed panel.
-- **What it should do:** open the panel of every filtered field.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/events-filter.test.tsx › event filter: accordion [BUG] FE-506 a link with 'tacc' opens the accessibility panel`
-- **Also:** FE-503
-
-### FE-507 "Reset all filters" keeps the accessibility filter
-- **Severity:** medium
-- **Class:** DATA
-- **Module:** events
-- **What the code does:** the reset button resets the form with a misspelt key (`accessibilty`), so the accessibility selection stays: the list stays filtered and the request still carries the accessibility clause.
-- **What it should do:** clear the accessibility selection with the rest.
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/events-filter.test.tsx › event filter: reset [BUG] FE-507 clears the accessibility filter as well`
-
 ## Date ranges
-
-### FE-508 "Upcoming weekend" on a Saturday or Sunday jumps to the next weekend
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** events
-- **What the code does:** on Saturday the range is next Saturday to next Monday, on Sunday it is next Saturday to the Monday after; the weekend that is running is not offered.
-- **What it should do:** on Saturday and Sunday the range covers the running weekend (it includes today and ends Monday 00:00). Owner to confirm the intended reading of "upcoming".
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges away from a clock change (March 4 to 10, 2030: Monday to Sunday) [BUG] FE-508 weekend on a Saturday and a Sunday is the weekend that is running`
 
 ### FE-512 Day windows are built from 24-hour steps and drift by an hour across a clock change
 - **Severity:** low
@@ -78,19 +25,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change`
 - **Also:** FE-512, FE-706
-
-## Event list
-
-### FE-1002 A count of 0 is written in the singular
-- **Severity:** low
-- **Class:** I18N
-- **Module:** events
-- **Pattern:** `count-zero-singular`
-- **What the code does:** the result line takes the singular text for every count up to 1, so an empty list reads "0 Event gefunden" and "0 event found".
-- **What it should do:** use the plural for 0 ("0 Events gefunden", "0 events found").
-- **Where:** `components/modules/events.tsx › ModuleComponentEvents`
-- **Proven by:** `test/events/event-list.test.tsx › event list: German [BUG] FE-1002 a count of 0 is written in the plural`
-- **Also:** FE-2903
 
 ## Event detail
 

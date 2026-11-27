@@ -1,5 +1,18 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
 
+// The keyword as it goes into the path segment of a filter address (`s=<keyword>`).
+// Next.js decodes the segment once and the page reads it as a query string, so the
+// characters that would end or split the value are written as an escape sequence
+// (`&` as `%26`), and the percent signs of those sequences are escaped once more for
+// the address.
+export const keywordForAddress = (keyword: string) =>
+  keyword
+    .replace(
+      /[%&+#/?\\]/g,
+      (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`
+    )
+    .replace(/%/g, "%25");
+
 export const locationsIdsQuery: TypedDocumentNode<any, any> = gql`
   query locationsIds($where: JSON) {
     locationIds(where: $where) {

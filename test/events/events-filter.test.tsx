@@ -139,7 +139,7 @@ describe("event filter: where sent to the API", () => {
     );
   });
 
-  it("[BUG] FE-505 the keyword is sent trimmed, as the address bar shows it", async () => {
+  it("the keyword is sent trimmed, as the address bar shows it", async () => {
     pin();
     stub();
     await render("");
@@ -184,7 +184,7 @@ describe("event filter: the URL follows the filter", () => {
     );
   });
 
-  it("[BUG] FE-504 a keyword with & survives the trip through the address bar", async () => {
+  it("a keyword with & survives the trip through the address bar", async () => {
     pin();
     stub();
     await render("");
@@ -211,7 +211,7 @@ describe("event filter: reset", () => {
     expect((screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement).checked).toBe(true);
   });
 
-  it("[BUG] FE-507 clears the accessibility filter as well", async () => {
+  it("clears the accessibility filter as well", async () => {
     pin();
     stub();
     await render("tacc=40&s=jazz");
@@ -236,7 +236,7 @@ describe("event filter: accordion", () => {
     expect(expanded("Art der Veranstaltung")).toBe("true");
   });
 
-  it("[BUG] FE-506 a link with 'tacc' opens the accessibility panel", async () => {
+  it("a link with 'tacc' opens the accessibility panel", async () => {
     pin();
     stub();
     await render("tacc=40");

@@ -34,15 +34,10 @@ import { PageTitle } from "~/components/ui/PageTitle";
 
 import { QuickSearchResult } from "./QuickSearchResult";
 import { MultiLangHtml } from "../ui/MultiLangHtml";
+import { keywordForAddress } from "../modules/locationsShared";
 import { useRouter } from "next/router";
 
-const debounce = (fn: Function, ms = 300) => {
-  let timeoutId: ReturnType<typeof setTimeout>;
-  return function (this: any, ...args: any[]) {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn.apply(this, args), ms);
-  };
-};
+const SEARCH_DELAY_MS = 500;
 
 const searchQuery: TypedDocumentNode<any, any> = gql`
   query quickSearch($search: String!, $lang: String!, $modules: [String]!) {
@@ -108,6 +103,17 @@ export const QuickSearchForm = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+  // One timer for the whole input: each keystroke restarts it, so only the text
+  // after the last keystroke is searched.
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+  const searchLater = (value: string) => {
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      setSearchTerm(value.trim());
+    }, SEARCH_DELAY_MS);
+  };
+
   const {
     handleSubmit,
     reset,
@@ -160,12 +166,14 @@ export const QuickSearchForm = () => {
   }, [loading, isActiveSearch]);
 
   const onSubmit = async (newData: InferType<typeof SearchFormSchema>) => {
-    setSearchTerm(newData.search);
-    if (!loading) {
+    clearTimeout(searchTimer.current);
+    const search = newData.search.trim();
+    setSearchTerm(search);
+    if (!loading && search.length > 2) {
       ignoreAbort(
         triggerSearch({
           variables: {
-            search: newData.search,
+            search,
             lang: i18n.language,
             modules,
           },
@@ -175,6 +183,7 @@ export const QuickSearchForm = () => {
   };
 
   useEffect(() => {
+    clearTimeout(searchTimer.current);
     setSearchTerm("");
     setIsActiveSearch(false);
     reset({
@@ -262,9 +271,7 @@ export const QuickSearchForm = () => {
                               ) => {
                                 onChange(event);
 
-                                debounce(() => {
-                                  setSearchTerm(event.target.value);
-                                }, 500)(); // <<< debounce returns a function
+                                searchLater(event.target.value);
                               }}
                               aria-required="true"
                               placeholder={t(
@@ -340,9 +347,9 @@ export const QuickSearchForm = () => {
                           <Button
                             onClick={() => {
                               if (i18n.language === "de") {
-                                router.push(`/karte/s=${searchTerm}`);
+                                router.push(`/karte/s=${keywordForAddress(searchTerm)}`);
                               } else {
-                                router.push(`/en/map/s=${searchTerm}`);
+                                router.push(`/en/map/s=${keywordForAddress(searchTerm)}`);
                               }
                             }}
                             variant="ghost"
@@ -359,10 +366,10 @@ export const QuickSearchForm = () => {
                               onClick={() => {
                                 if (i18n.language === "de") {
                                   router.push(
-                                    `/veranstaltungen/s=${searchTerm}`
+                                    `/veranstaltungen/s=${keywordForAddress(searchTerm)}`
                                   );
                                 } else {
-                                  router.push(`/en/events/s=${searchTerm}`);
+                                  router.push(`/en/events/s=${keywordForAddress(searchTerm)}`);
                                 }
                               }}
                               variant="ghost"

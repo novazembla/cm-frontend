@@ -61,7 +61,7 @@ describe("the result count of the lists", () => {
   const eventPage = (locale: Locale) => (locale === "de" ? VeranstaltungenFilterPage : EventsFilterPage);
 
   describe.each(["de", "en"] as const)("%s", (locale) => {
-    it("[BUG] FE-2903 the location list with no result shows the plural form", async () => {
+    it("the location list with no result shows the plural form", async () => {
       stubGraphql({
         locations: () => ({ locations: { __typename: "LocationList", totalCount: 0, locations: [] } }),
         locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }),

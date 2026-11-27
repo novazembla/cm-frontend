@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
@@ -41,6 +41,7 @@ import {
 import NextHeadSeo from "next-head-seo";
 
 import {
+  keywordForAddress,
   locationsIdsQuery,
   locationsQuery,
   locationsInitialQueryState,
@@ -67,8 +68,13 @@ export const ModuleComponentLocations = ({
   const cultureMap = useMapContext();
 
   const [isFiltered, setIsFiltered] = useState<boolean>(false);
+  // Whether the ids query was asked for the current filter: its answer is what the map
+  // draws. Apart from `isFiltered`, because the clause that hides reduced-visibility
+  // locations is always in the query and the map must follow the list after a reset.
+  const [mapFollowsIds, setMapFollowsIds] = useState<boolean>(false);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
   const [currentMapView, setCurrentMapView] = useState("clustered");
+  const setMapView = (view: "clustered" | "unclustered") => cultureMap?.setView(view);
   const [iframeQuery, setIframeQuery] = useState("");
 
   const [currentQueryState, setCurrentQueryState] = useState<any>({
@@ -122,7 +128,7 @@ export const ModuleComponentLocations = ({
   const [activeTermsTA, setActiveTermsTA] = useState([]);
   const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
   const [accordionDefaultIndex, setAccordionDefaultIndex] = useState<
-    number[] | null
+    string[] | null
   >(null);
 
   useEffect(() => {
@@ -252,20 +258,20 @@ export const ModuleComponentLocations = ({
     if (typeof window === "undefined") return;
 
     const urlParams = new URLSearchParams(filter);
-    const aDI: number[] = [];
-    if (urlParams.get("s")) aDI.push(0);
-    if (urlParams.get("toi")) aDI.push(1);
-    if (urlParams.get("ta")) aDI.push(2);
-    if (urlParams.get("too")) aDI.push(3);
-    if (urlParams.get("tacc")) aDI.push(4);
+    const aDI: string[] = [];
+    if (urlParams.get("s")) aDI.push("keyword");
+    if (urlParams.get("toi")) aDI.push("institution");
+    if (urlParams.get("ta")) aDI.push("audience");
+    if (urlParams.get("too")) aDI.push("organisation");
+    if (urlParams.get("tacc")) aDI.push("accessibility");
     if (urlParams.get("and") === "1" || urlParams.get("cluster") === "0")
-      aDI.push(4);
+      aDI.push("other");
 
     if (urlParams.get("cluster") === "0") {
       setCurrentMapView("unclustered");
-      cultureMap?.setView("unclustered");
+      setMapView("unclustered");
     } else {
-      cultureMap?.setView("clustered");
+      setMapView("clustered");
     }
     cultureMap?.showCurrentView();
 
@@ -278,23 +284,22 @@ export const ModuleComponentLocations = ({
     };
   }, []);
 
+  // Puts the ids of the filter on the map.
+  const applyFilteredIds = () => {
+    const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
+    if (!cultureMap || !ids) return;
+    cultureMap.setFilteredViewData(ids.length ? ids.map((id: any) => `loc-${id}`) : []);
+  };
+
   useEffect(() => {
     if (
-      isFiltered &&
+      mapFollowsIds &&
       !layzLocationIdsQueryResult.loading &&
       !layzLocationIdsQueryResult.error &&
       layzLocationIdsQueryResult.data?.locationIds?.ids &&
       cultureMap
     ) {
-      if (layzLocationIdsQueryResult.data?.locationIds?.ids?.length) {
-        cultureMap?.setFilteredViewData(
-          layzLocationIdsQueryResult.data?.locationIds?.ids.map(
-            (id: any) => `loc-${id}`
-          )
-        );
-      } else {
-        cultureMap?.setFilteredViewData([]);
-      }
+      applyFilteredIds();
       cultureMap?.fitToCurrentViewBounds();
       cultureMap?.showCurrentView();
     }
@@ -303,7 +308,7 @@ export const ModuleComponentLocations = ({
     layzLocationIdsQueryResult.error,
     layzLocationIdsQueryResult.data,
     cultureMap,
-    isFiltered,
+    mapFollowsIds,
     currentMapView,
   ]);
 
@@ -410,7 +415,7 @@ export const ModuleComponentLocations = ({
     if (allVars?.s?.trim() && allVars.s.trim().length > 2) {
       where.push({
         fullText: {
-          contains: allVars.s,
+          contains: allVars.s.trim(),
           mode: "insensitive",
         },
       });
@@ -464,10 +469,10 @@ export const ModuleComponentLocations = ({
     }
 
     if (allVars?.cluster) {
-      cultureMap?.setView("clustered");
+      setMapView("clustered");
       setCurrentMapView("clustered");
     } else {
-      cultureMap?.setView("unclustered");
+      setMapView("unclustered");
       setCurrentMapView("unclustered");
     }
 
@@ -487,6 +492,7 @@ export const ModuleComponentLocations = ({
         setIsInitialLoad(false);
       });
 
+      setMapFollowsIds(where.length > 0);
       if (where.length > 0) {
         if (type === "listing") {
           ignoreAbort(
@@ -497,14 +503,19 @@ export const ModuleComponentLocations = ({
             })
           );
         }
-        if (where.length > 1 || termsToI?.length > 0) {
-          setIsFiltered(true);
-        }
       } else {
         cultureMap?.setCurrentViewData(undefined, true);
         cultureMap?.showCurrentView();
-        setIsFiltered(false);
       }
+      // The clause that hides reduced-visibility locations is always there, so it
+      // does not count as a filter.
+      setIsFiltered(
+        where.length > 1 ||
+          termsToI?.length > 0 ||
+          allVars?.and === "1" ||
+          allVars?.and === true ||
+          !allVars?.cluster
+      );
       setCurrentQueryState(newQueryState);
       setCurrentPageIndex(0);
     }
@@ -522,7 +533,7 @@ export const ModuleComponentLocations = ({
     const queryString = Object.keys(query)
       .reduce((acc: any, key: string) => {
         if (key === "s" && query[key]?.length)
-          return [...acc, `s=${query[key]}`];
+          return [...acc, `s=${keywordForAddress(query[key])}`];
 
         if (key === "and" && query[key]) return [...acc, `and=1`];
 
@@ -538,7 +549,7 @@ export const ModuleComponentLocations = ({
     const queryStringEncoded = Object.keys(query)
       .reduce((acc: any, key: string) => {
         if (key === "s" && query[key]?.length)
-          return [...acc, `s=${encodeURIComponent(query[key])}`];
+          return [...acc, `s=${keywordForAddress(query[key])}`];
 
         if (key === "and" && query[key]) return [...acc, `and=1`];
 
@@ -594,23 +605,20 @@ export const ModuleComponentLocations = ({
   ]);
 
   const totalCount: number =  data?.locations?.totalCount ?? 0;
-  let resultText = t("locations.totalCount_one", "{{totalCount}} location found", {
-    totalCount,
-  });
-  if (totalCount > 1) {
-    resultText = t("locations.totalCount_other", "{{totalCount}} locations found", {
-      totalCount,
-    });
-  }
+  const resultText =
+    totalCount === 1
+      ? t("locations.totalCount_one", "{{totalCount}} location found", {
+          totalCount,
+        })
+      : t("locations.totalCount_other", "{{totalCount}} locations found", {
+          totalCount,
+        });
 
   const title =
     type === "embed"
       ? t("locations.embed.title.filter", "Filter")
       : t("locations.title", "Map");
 
-  // The value of an accordion item is its position among the items that are drawn.
-  let accordionItems = 0;
-  const nextAccordionValue = () => String(accordionItems++);
 
   return (
     <MainContent>
@@ -648,9 +656,9 @@ export const ModuleComponentLocations = ({
             <FormProvider {...formMethods}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
                 {accordionDefaultIndex && (
-                  <FilterAccordionRoot defaultValue={accordionDefaultIndex.map(String)}>
+                  <FilterAccordionRoot defaultValue={accordionDefaultIndex}>
                     <FilterAccordionItem
-                      value={nextAccordionValue()}
+                      value="keyword"
                       css={{
                         "& > div": {
                         "overflow": isKeywordOpened ? "visible !important" : undefined
@@ -695,7 +703,7 @@ export const ModuleComponentLocations = ({
                       </FilterAccordionContent>
                     </FilterAccordionItem>
                     {activeTermsToI?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="institution">
                         <h2>
                           <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
@@ -739,7 +747,7 @@ export const ModuleComponentLocations = ({
                       </FilterAccordionItem>
                     )}
                     {activeTermsTA?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="audience">
                         <h2>
                           <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
@@ -783,7 +791,7 @@ export const ModuleComponentLocations = ({
                       </FilterAccordionItem>
                     )}
                     {activeTermsToO?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="organisation">
                         <h2>
                           <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
@@ -828,7 +836,7 @@ export const ModuleComponentLocations = ({
                     )}
 
                     {activeTermsAccessibility?.length > 0 && (
-                      <FilterAccordionItem value={nextAccordionValue()}>
+                      <FilterAccordionItem value="accessibility">
                         <h2>
                           <FilterAccordionTrigger pt="0" className="tabbedFocus">
                             <Box
@@ -872,7 +880,7 @@ export const ModuleComponentLocations = ({
                       </FilterAccordionItem>
                     )}
 
-                    <FilterAccordionItem value={nextAccordionValue()}>
+                    <FilterAccordionItem value="other">
                       <h2>
                         <FilterAccordionTrigger pt="0" className="tabbedFocus">
                           <Box
@@ -975,6 +983,9 @@ export const ModuleComponentLocations = ({
 
                 {error && <ErrorMessage type="dataLoad" />}
               </Flex>
+              {!error && layzLocationIdsQueryResult.error && (
+                <ErrorMessage type="dataLoad" />
+              )}
             </Box>
           </Box>
 

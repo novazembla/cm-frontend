@@ -120,7 +120,7 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
     });
   });
 
-  it("[BUG] FE-508 weekend on a Saturday and a Sunday is the weekend that is running", async () => {
+  it("weekend on a Saturday and a Sunday is the weekend that is running", async () => {
     for (const d of [9, 10]) {
       const now = at1037(2030, 3, d);
       const { gte, lt } = await windowFor(now, "date=weekend");
