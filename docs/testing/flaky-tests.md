@@ -18,3 +18,21 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Cause:** unknown; probably the title is read before the error page's generic title is set
 - **Guard:** none
 - **Status:** open
+
+### FLAKE-2 Menu, drawer and header specs failed once each under heavy artificial load
+- **Test:** `test/browser/shell/` specs of the menu, the drawer and the header (the stress run did not keep which titles)
+- **Error:** not kept by the stress run
+- **First seen:** round `next-16`, 2026-11-26, in a stress run (the shell folder ten times over on four workers)
+- **Times seen:** 7 in 1000 runs of that stress run; never in a gate
+- **Cause:** unknown; probably load-sensitive timing
+- **Guard:** none
+- **Status:** open
+
+### FLAKE-3 The `[BUG] FE-1315` tests passed now and then on Next 16
+- **Test:** `test/browser/shell/backend-errors.spec.ts`, the `[BUG] FE-1315` tests
+- **Error:** none: the `[BUG]` tests passed, so the runs reported them as turned green
+- **First seen:** round `next-16`, 2026-11-26, in two step gates
+- **Times seen:** 5
+- **Cause:** the tests read the server's error page before the client crashed and replaced it; under load the crash comes later
+- **Guard:** the tests read the page only after hydration has settled (`settled()` in the spec); afterwards every run under load failed by assertion
+- **Status:** guarded
