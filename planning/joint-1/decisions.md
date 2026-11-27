@@ -63,3 +63,8 @@ Taken from the owner conversation of 2026-11-27 (questions and answers: `work/jo
 - **Why:** the owner asked for the venue's full address in the calendar entry (`ics` D7); the no-repeat rule was about the name.
 - **Who:** the orchestrator, 2026-11-27, on a review finding while the owner was away; for the owner's review.
 - **Undo:** restore the skip in `utils/ics.ts › locationOf`.
+
+### D11 The description counter's look (owner review, 2026-11-27)
+- **Kind:** rule (`docs/rules/site.md`, suggestion forms)
+- **What:** the counter sits inside the field at its bottom right, about 4 px from the edge, as plain text without a background: gray within the limit, the error text's red above it. It stays visible while the field has the focus, and the last line of text ends above it.
+- **Who:** the owner, on the review page and in the chat.
