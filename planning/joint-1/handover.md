@@ -12,13 +12,14 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 | `[BUG]` tests failing by assertion | 152 | 132 |
 | Regressions | – | 0 |
 | `check-bugs --final` | – | 0 errors, 96 entries, all proven |
-| `typecheck`, `lint` | clean, 32 warnings | clean, 32 warnings (none in touched code) |
+| `typecheck`, `lint` | clean, 32 warnings | clean, 32 warnings (no new warnings) |
 | `npm run test:build` | OK | OK |
 | `test:visual` | – | 24 shots differ, for the owner (§12) |
 
 Count check:
 - `[BUG]`: 152 − 10 (FE-3501 and FE-3601..3603 closed) − 18 (FE-101..109, two bands each) + 8 (new in WP0) = 132.
-- Passed: 1515 + 28 (turned normal) + 91 new tests = 1634.
+- Totals (passed + `[BUG]`): 1515 + 152 = 1667 before, 1634 + 132 = 1766 now, so 99 new tests (8 of them `[BUG]` in WP0, closed in WP1).
+- Passed: 1515 + 20 baseline `[BUG]` tests turned normal (FE-3501 ×2, FE-101..109 ×18) + 99 new = 1634.
 
 Commits after the last full run, and what was re-run for them: none. The last gate (`joint-1-wp2b`) ran on exactly the committed state of `f5d261f`. `test:build` and `test:visual` ran after the commit.
 
@@ -131,10 +132,12 @@ To confirm by the owner: D10, and the screenshots (§12).
 ## 13. Leads for the next round
 - The API has no length limit on suggestion text fields. The website now limits the descriptions (2000) and the event organiser and address (500), but a direct request can send longer text. That is a monorepo question.
 - The venue page builds its social links as an HTML string (open FE-709 and FE-710); the Bluesky link uses the same template.
+- The re-recorded `events.json` has 9 events whose begin and end moved by one hour while the date stayed the same (pin 2030-03-28, three days before the change to summer time). No test caught it and it is not explained; worth a look in a test round.
 - `FieldTextArea` watches the field by `name` but registers it by `id`. Every caller uses the same value today.
 - The recorded world changed with the seed: the venue without coordinates left the map data, and the embed answer for an empty id list is now an error. No test broke on either. A test round could pin them.
 
 ## 14. Not verified for this handover
+- Pending from `ics` D19: `CURRENT_ROUND` in `scripts/test/bug-scopes.mjs` is still `"ics"`; it switches to `"joint-1"` when `ics` closes (or straight to the next round if `joint-1` closes first).
 - The screenshots beyond the event form (Q8).
 - No manual check in a browser. Pages worth a look: an event with a venue (calendar export and accessibility icons), `location-complete` (Bluesky), both suggestion forms (counter, typing past 2000, the 500 cap).
 - Real calendar apps importing the new `LOCATION`. The format is tested, the apps are not.
