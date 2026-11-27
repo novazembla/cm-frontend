@@ -5,6 +5,15 @@ import { declineTracking, PATHS, settled, shellReady } from "./helpers";
 // the browser ends up with (FE-802: the title the page hands to the head is right in jsdom, see
 // test/app-shell/error-pages.test.tsx, so the loss is in the browser), and real routing of the detail routes.
 // The content of both pages in both languages is pinned in test/app-shell/error-pages.test.tsx.
+// The title is right in the server's HTML and is lost some time later (under load, later still): read it a few times
+// over three seconds, and the first wrong reading fails the test.
+async function expectTitleStays(page: import("@playwright/test").Page, title: RegExp) {
+  for (let i = 0; i < 10; i++) {
+    expect(await page.title()).toMatch(title);
+    await page.waitForTimeout(300);
+  }
+}
+
 const ERR = {
   notFound: "Seite nicht gefunden",
   notFoundEn: "Page not found",
@@ -30,7 +39,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     // the loss comes later (under load, after the map's first render)
     await settled(page);
     await map.waitForIdle();
-    expect(await page.title()).toMatch(new RegExp(`^${ERR.notFound} - `));
+    await expectTitleStays(page, new RegExp(`^${ERR.notFound} - `));
   });
 
   test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page, map }) => {
@@ -39,7 +48,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     await expect(page.getByRole("heading", { level: 1, name: ERR.server })).toBeVisible();
     await settled(page);
     await map.waitForIdle();
-    expect(await page.title()).toMatch(new RegExp(`^${ERR.server} - `));
+    await expectTitleStays(page, new RegExp(`^${ERR.server} - `));
   });
 
   // the detail routes answer an unknown slug with the not-found page: once per route pair (the German route of each)
