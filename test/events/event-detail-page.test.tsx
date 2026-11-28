@@ -7,6 +7,11 @@ import { world } from "../fixtures/world";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { tr } from "../pages/locale";
 import { must } from "../support/must";
+import { render as renderUi } from "@testing-library/react";
+import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import MyApp from "~/pages/_app";
+import nextI18nextConfig from "../../next-i18next.config.js";
 
 // What the event page shows for the recorded events: dates and times, the ticket line, the list of further dates, the
 // place cards and the highlight handed to the map, the organiser and the links. (The data functions, the canonical
@@ -271,5 +276,31 @@ describe("event page: the folded list of dates", () => {
     const reachable =
       control.tagName === "BUTTON" || (control.tagName === "A" && control.hasAttribute("href"));
     expect(reachable).toBe(true);
+  });
+});
+
+describe("event page: the highlight on the map after a change of the address only", () => {
+  it("an address change with the same event leaves the event highlighted", async () => {
+    const event = eventOf("event-complete-de");
+    const translations = await serverSideTranslations("de", undefined, { ...nextI18nextConfig, initAsync: false });
+    const App = MyApp as unknown as React.ComponentType<any>;
+    const Page = (props: any) => <veranstaltungPage.default {...props} />;
+    const ui = (asPath: string) => {
+      const router = createTestRouter("de", { query: { slug: event.slug.de }, asPath });
+      return (
+        <RouterContext.Provider value={router}>
+          <App
+            Component={Page}
+            pageProps={{ ...translations, frontendSettings: world.settings, event }}
+            router={router}
+          />
+        </RouterContext.Provider>
+      );
+    };
+    const { rerender } = renderUi(ui(`/veranstaltung/${event.slug.de}`));
+    expect(callsTo("setHighlights").length).toBeGreaterThan(0);
+    rerender(ui(`/veranstaltung/${event.slug.de}#termine`));
+    const highlightCalls = mapCalls.map(([name]) => name).filter((name) => name === "setHighlights" || name === "clearHighlights");
+    expect(highlightCalls.at(-1)).toBe("setHighlights");
   });
 });

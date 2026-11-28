@@ -1,6 +1,6 @@
-import { gql, type TypedDocumentNode } from "@apollo/client";
+import { gql, NetworkStatus, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
 import { ListedEvent } from "~/components/ui/ListedEvent";
@@ -108,6 +108,19 @@ const initialQueryState = {
   pageIndex: 0,
 };
 
+// The day a filter in the address names, at the start of that day; null without one or when it cannot be read.
+const getCustomDateOfFilter = (filter?: string): Date | null => {
+  try {
+    const urlParams = new URLSearchParams(filter);
+    if (!urlParams.get("customDate")) return null;
+    return new Date(
+      new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
+    );
+  } catch {
+    return null;
+  }
+};
+
 export const EventsFilterSchema = object().shape({});
 
 export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
@@ -117,9 +130,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [isFiltered, setIsFiltered] = useState(false);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
-  const [currentQueryState, setCurrentQueryState] = useState<any>({
+  // The query the list shows now; the filter effect compares against it to see whether a fetch is due.
+  const currentQueryStateRef = useRef<any>({
     where: {
       ...initialQueryState.where,
       dates: {
@@ -136,10 +149,16 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     orderBy: eventsOrderBy(i18n.language),
   });
 
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [extendedValidationSchema, setExtendedValidationSchema] =
-    useState(EventsFilterSchema);
-  const [customDate, setCustomDate] = useState<Date | null>(null);
+  const extendedValidationSchema = EventsFilterSchema;
+  // The day the visitor picked, with the filter it was picked under; a new filter brings its own day.
+  const [pickedDate, setPickedDate] = useState<{
+    filter: string | undefined;
+    day: Date | null;
+  } | null>(null);
+  const customDate: Date | null =
+    pickedDate && pickedDate.filter === filter
+      ? pickedDate.day
+      : getCustomDateOfFilter(filter);
 
   const settings = useSettingsContext();
 
@@ -147,7 +166,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [cultureMap]);
 
-  const { data, loading, error, fetchMore, refetch } = useQuery(eventsQuery, {
+  const { data, loading, error, fetchMore, refetch, networkStatus } = useQuery(eventsQuery, {
     notifyOnNetworkStatusChange: true,
     variables: {
       ...initialQueryState,
@@ -175,74 +194,60 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
 
   const { handleSubmit, reset, getValues, setValue, control } = formMethods;
 
-  const onSubmit = async () => {};
+  const onSubmit = async () => {
+    // the filter works on every change; there is nothing to send
+  };
 
-  const [activeTermsET, setActiveTermsET] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
-  const [accordionDefaultIndex, setAccordionDefaultIndex] = useState<
-    string[] | null
-  >(null);
+  // The terms that have events.
+  const activeTermsET: any[] = useMemo(
+    () =>
+      settings?.taxonomies?.eventType?.terms?.filter(
+        (t: any) => t._count?.events > 0
+      ) ?? [],
+    [settings?.taxonomies?.eventType?.terms]
+  );
+  const activeTermsAccessibility: any[] = useMemo(
+    () =>
+      settings?.taxonomies?.accessibility?.terms?.filter(
+        (t: any) => t._count?.events > 0
+      ) ?? [],
+    [settings?.taxonomies?.accessibility?.terms]
+  );
+  // The filter sections that are open at the start: the ones the filter in the address uses.
+  const accordionDefaultIndex: string[] = useMemo(() => {
+    const urlParams = new URLSearchParams(filter);
+    const aDI: string[] = [];
+    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push("range");
+    if (urlParams.get("s")) aDI.push("keyword");
+    if (urlParams.get("tet")) aDI.push("eventType");
+    if (urlParams.get("tacc")) aDI.push("accessibility");
+    return aDI;
+  }, [filter]);
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.eventType?.terms) {
-        const terms = settings?.taxonomies?.eventType?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (t._count?.events > 0) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
         resetVars = {
           ...resetVars,
           customDate: null,
           eventDateRange: "all",
           eventType: [],
         };
-        setActiveTermsET(terms);
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        const terms = settings?.taxonomies?.accessibility?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (t._count?.events > 0) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
+        if (activeTermsAccessibility.length) {
           resetVars = {
             ...resetVars,
             accessibility: [],
           };
         }
-        setActiveTermsAccessibility(terms);
       }
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, reset]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
-  useEffect(() => {
-    let customDate: Date | null = null;
-    try {
-      const urlParams = new URLSearchParams(filter);
-
-      if (urlParams.get("customDate"))
-        customDate = new Date(
-          new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
-        );
-
-      if (customDate && urlParams.get("date") === "ownDate") {
-        setCustomDate(customDate);
-      }
-    } catch (err) {}
-  }, []);
+  }, [settings?.taxonomies, activeTermsAccessibility, reset]);
 
   useEffect(() => {
     if (filter) {
@@ -256,43 +261,25 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         ? urlParams.get("tacc")?.split(",") ?? []
         : [];
 
-      let customDate: Date | null = null;
-      try {
-        if (urlParams.get("customDate"))
-          customDate = new Date(
-            new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
-          );
-
-        if (customDate) {
-          setCustomDate(customDate);
-        }
-      } catch (err) {}
-
       reset({
         s: urlParams.get("s") ?? "",
-        customDate,
+        customDate: getCustomDateOfFilter(filter),
         eventDateRange: urlParams.get("date") ?? "all",
         eventType: tets.map((id) => id.toString()),
         accessibility: taccs.map((id) => id.toString()),
       });
     }
-  }, [filter, reset, activeTermsET]);
+  }, [filter, reset]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const urlParams = new URLSearchParams(filter);
-    const aDI: string[] = [];
-    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push("range");
-    if (urlParams.get("s")) aDI.push("keyword");
-    if (urlParams.get("tet")) aDI.push("eventType");
-    if (urlParams.get("tacc")) aDI.push("accessibility");
-
-    setAccordionDefaultIndex(aDI);
-    setIsFiltered(aDI.length > 0);
-  }, [filter]);
-
-  const watchVariables = JSON.stringify(useWatch({ control }));
+  const watchedValues = useWatch({ control });
+  const watchVariables = JSON.stringify(watchedValues);
+  // Whether any filter is set; the reset button waits for one.
+  const isFiltered =
+    (watchedValues?.eventDateRange ?? "all") !== "all" ||
+    !!watchedValues?.eventType?.length ||
+    !!watchedValues?.accessibility?.length ||
+    (watchedValues?.s?.trim()?.length ?? 0) > 2;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the values are read with getValues; the effect runs when any of them changes
   useEffect(() => {
     const allVars = getValues();
 
@@ -415,7 +402,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     }
 
     let newQueryState = {
-      ...currentQueryState,
+      ...currentQueryStateRef.current,
     };
 
     where.push({
@@ -444,13 +431,10 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       //   };
     }
 
-    if (where?.length > 1 || allVars?.eventDateRange !== "all") {
-      setIsFiltered(true);
-    } else {
-      setIsFiltered(false);
-    }
-
-    if (JSON.stringify(currentQueryState) !== JSON.stringify(newQueryState)) {
+    if (
+      JSON.stringify(currentQueryStateRef.current) !==
+      JSON.stringify(newQueryState)
+    ) {
       refetch({
         ...newQueryState,
         pageIndex: 0,
@@ -536,19 +520,16 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         `${baseUrl}${queryString ? `/${queryString}` : ""}`
       );
 
-      setCurrentQueryState(newQueryState);
-      setCurrentPageIndex(0);
+      currentQueryStateRef.current = newQueryState;
     }
   }, [
     watchVariables,
     getValues,
     refetch,
-    currentQueryState,
     i18n?.language,
     filter,
     config.eventLookAheadDays,
-    setIsInitialLoad,
-    isInitialLoad
+    isInitialLoad,
   ]);
 
   const totalCount: number =  data?.events?.totalCount ?? 0;
@@ -674,7 +655,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                                 value={customDate}
                                 onDateSelect={(day) => {
                                   setValue("customDate", day);
-                                  setCustomDate(day);
+                                  setPickedDate({ filter, day });
                                 }}
                               />
                             </Box>
@@ -878,7 +859,6 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                             pageIndex: nextPageIndex,
                           },
                         });
-                        setCurrentPageIndex(nextPageIndex);
                       }}
                       variant="ghost"
                     >
@@ -887,7 +867,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                   </Box>
                 )}
 
-              {loading && currentPageIndex > 0 && <LoadingIcon />}
+              {loading && networkStatus === NetworkStatus.fetchMore && (
+                <LoadingIcon />
+              )}
             </Box>
           </Box>
         </Box>

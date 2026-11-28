@@ -61,7 +61,7 @@ export const EventSuggestionSchema = object().shape({
   isFree: boolean(),
   // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
   ticketFee: string().when("isFree", {
-    is: (value: any) => !!!value,
+    is: (value: any) => !value,
     then: (schema) => schema.required("suggestion.ticketFee.required").max(100),
     otherwise: (schema) => schema,
   }),
@@ -118,15 +118,14 @@ export const ModuleComponentSuggestEvent = () => {
   const [successfullySubmitted, setSuccessfullySubmitted] = useState(false);
   const [activeUploadCounter, setActiveUploadCounter] = useState(0);
 
-  const [extendedValidationSchema, setExtendedValidationSchema] = useState(
-    EventSuggestionSchema
-  );
+  const extendedValidationSchema = EventSuggestionSchema;
 
   const settings = useSettingsContext();
 
   const router = useRouter();
   const cultureMap = useMapContext();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -138,7 +137,8 @@ export const ModuleComponentSuggestEvent = () => {
     resolver: yupResolver(extendedValidationSchema),
   });
 
-  const { fields, remove, insert } = useFieldArray({
+  // Registers the "dates" field array with the form; its helpers are not used here.
+  useFieldArray({
     control: formMethods.control,
     name: "dates",
     keyName: "fieldId",
@@ -267,15 +267,16 @@ export const ModuleComponentSuggestEvent = () => {
     }
   };
 
-  const [activeTermsEventType, setActiveTermsEventType] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
+  // The terms the visitor may pick from: the settings' own.
+  const activeTermsEventType: any[] =
+    settings?.taxonomies?.eventType?.terms ?? [];
+  const activeTermsAccessibility: any[] =
+    settings?.taxonomies?.accessibility?.terms ?? [];
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.eventType?.terms) {
-        setActiveTermsEventType(settings?.taxonomies?.eventType?.terms);
-
         if (settings?.taxonomies?.eventType?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -285,8 +286,6 @@ export const ModuleComponentSuggestEvent = () => {
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        setActiveTermsAccessibility(settings?.taxonomies?.accessibility?.terms);
-
         if (settings?.taxonomies?.accessibility?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -806,7 +805,7 @@ export const ModuleComponentSuggestEvent = () => {
                                 "Image description"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -826,7 +825,7 @@ export const ModuleComponentSuggestEvent = () => {
                                 "Image credits"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(

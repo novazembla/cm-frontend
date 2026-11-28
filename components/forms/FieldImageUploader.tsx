@@ -1,4 +1,4 @@
-import React, { useState, useMemo, ChangeEventHandler, useEffect } from "react";
+import { useState, useMemo, ChangeEventHandler, useEffect } from "react";
 import axios from "axios";
 import {
   Box,
@@ -27,7 +27,7 @@ import { useConfigContext } from "~/provider";
 
 const humanFileSize = (
   size: number | undefined,
-  decimalPlaces: number = 0
+  decimalPlaces = 0
 ): string => {
   if (!size || size === 0) return "0";
   const i: number = Math.floor(Math.log(size) / Math.log(1024));
@@ -155,7 +155,7 @@ export const FieldImageUploader = ({
   label: string;
   name: string;
   onUpload?: (id?: number) => void;
-  setActiveUploadCounter?: Function;
+  setActiveUploadCounter?: (update: (state: number) => number) => void;
   connectWith?: any;
   route?: string;
   objectFit?: string;
@@ -342,7 +342,7 @@ export const FieldImageUploader = ({
     return () => {
       clearTimeout(timeout);
     };
-  }, [fileDropError, setFileDropError, setShowFileDropError]);
+  }, [fileDropError]);
 
   let fileDropErrorMessage = "";
 

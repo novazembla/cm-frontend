@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
@@ -119,14 +119,14 @@ export const ModuleComponentSuggestLocation = () => {
   const [successfullySubmitted, setSuccessfullySubmitted] = useState(false);
   const [activeUploadCounter, setActiveUploadCounter] = useState(0);
 
-  const [extendedValidationSchema, setExtendedValidationSchema] =
-    useState(SuggestionSchema);
+  const extendedValidationSchema = SuggestionSchema;
 
   const settings = useSettingsContext();
 
   const router = useRouter();
   const cultureMap = useMapContext();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -267,22 +267,20 @@ export const ModuleComponentSuggestLocation = () => {
     }
   };
 
-  const [activeTermsToI, setActiveTermsToI] = useState([]);
-  const [activeTermsToO, setActiveTermsToO] = useState([]);
-  const [activeTermsTA, setActiveTermsTA] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
+  // The terms the visitor may pick from: the settings' own, without the event place term.
+  const activeTermsOf = (taxonomy: string): any[] => {
+    const terms = settings?.taxonomies?.[taxonomy]?.terms;
+    return terms ? withoutEventPlaceTerm(settings?.eventPlaceTermId, terms) : [];
+  };
+  const activeTermsToI = activeTermsOf("typeOfInstitution");
+  const activeTermsToO = activeTermsOf("typeOfOrganisation");
+  const activeTermsTA = activeTermsOf("targetAudience");
+  const activeTermsAccessibility = activeTermsOf("accessibility");
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        setActiveTermsToI(
-          withoutEventPlaceTerm(
-            settings?.eventPlaceTermId,
-            settings?.taxonomies?.typeOfInstitution?.terms
-          )
-        );
-
         if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -291,13 +289,6 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.typeOfOrganisation?.terms) {
-        setActiveTermsToO(
-          withoutEventPlaceTerm(
-            settings?.eventPlaceTermId,
-            settings?.taxonomies?.typeOfOrganisation?.terms
-          )
-        );
-
         if (settings?.taxonomies?.typeOfOrganisation?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -306,13 +297,6 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.targetAudience?.terms) {
-        setActiveTermsTA(
-          withoutEventPlaceTerm(
-            settings?.eventPlaceTermId,
-            settings?.taxonomies?.targetAudience?.terms
-          )
-        );
-
         if (settings?.taxonomies?.targetAudience?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -322,13 +306,6 @@ export const ModuleComponentSuggestLocation = () => {
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        setActiveTermsAccessibility(
-          withoutEventPlaceTerm(
-            settings?.eventPlaceTermId,
-            settings?.taxonomies?.accessibility?.terms
-          )
-        );
-
         if (settings?.taxonomies?.accessibility?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -339,7 +316,7 @@ export const ModuleComponentSuggestLocation = () => {
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, settings?.eventPlaceTermId, reset]);
+  }, [settings?.taxonomies, reset]);
 
   const heroImage = useWatch({ control, name: "heroImage" });
   const suggestionSubmittersImageRightsConfirmation = useWatch({
@@ -699,7 +676,7 @@ export const ModuleComponentSuggestLocation = () => {
                                 "Image description"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -719,7 +696,7 @@ export const ModuleComponentSuggestLocation = () => {
                                 "Image credits"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(

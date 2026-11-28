@@ -2,7 +2,6 @@ import { useEffect } from "react";
 
 import {
   useMapContext,
-  useConfigContext,
   useSettingsContext,
 } from "~/provider";
 
@@ -11,7 +10,6 @@ import { createTourStops } from "./tourShared";
 
 export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
   const cultureMap = useMapContext();
-  const config = useConfigContext();
   const settings = useSettingsContext();
   const { getMultilangValue } = useAppTranslations();
 
@@ -41,7 +39,6 @@ export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
     tour?.path,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
   ]);

@@ -60,8 +60,11 @@ export const ModuleComponentLocationEmbedCode = ({
   });
 
   const { handleSubmit } = formMethods;
-  const onSubmit = async () => {};
+  const onSubmit = async () => {
+    // the form only collects the selection, nothing is sent
+  };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -283,7 +286,9 @@ export const ModuleComponentLocationEmbedCode = ({
                 spellCheck="false"
                 autoCorrect="off"
                 autoCapitalize="off"
-                onChange={() => {}}
+                onChange={() => {
+                  // the code is only shown; the field is read-only in effect
+                }}
                 onFocus={(e) => {
                   e.target.select();
                 }}

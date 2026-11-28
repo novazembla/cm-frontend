@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
-import { SVG } from "~/components/ui/SVG";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
@@ -38,8 +37,8 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
   const settings = useSettingsContext();
   const { t, getMultilangValue, i18n } = useAppTranslations();
 
-  const [color, setColor] = useState("#333");
-  const [colorDark, setColorDark] = useState(config.colorDark);
+  const color = "#333";
+  const colorDark = config.colorDark;
 
   const scrollState = useScrollStateContext();
 
@@ -55,6 +54,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour component stays mounted
   useEffect(() => {
     if (cultureMap) {
       cultureMap.clearOnloadJobs();
@@ -85,10 +85,6 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
       }
     }
 
-    if (color) setColor(color);
-
-    if (colorDark) setColorDark(colorDark);
-
     return () => {
       if (cultureMap) cultureMap.clearHighlights();
     };
@@ -97,14 +93,11 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
     tour?.path,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
-    color,
-    colorDark,
   ]);
 
-  let meta: any = t("card.meta.tour", "Tour");
+  const meta: any = t("card.meta.tour", "Tour");
   return (
     <MainContent>
       <NextHeadSeo

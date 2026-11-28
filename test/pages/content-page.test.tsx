@@ -94,6 +94,24 @@ describe("content page: the list of institution types", () => {
   });
 });
 
+describe("content page: the settings stay as the page got them", () => {
+  it("listing the types of institution does not reorder the settings' own list", async () => {
+    const settings = structuredClone(world.settings) as any;
+    const taxonomy = settings.taxonomies.find((t: any) => String(t.id) === settings.taxMapping.typeOfInstitution);
+    taxonomy.terms.sort((a: any, b: any) => (a.name.de < b.name.de ? 1 : a.name.de > b.name.de ? -1 : 0));
+    const before = taxonomy.terms.map((t: any) => t.id);
+    expect(before.length).toBeGreaterThan(1);
+    const page = { ...structuredClone(pageOf("impressum")), content: { de: "[list-type-of-institutions]", en: "" } };
+    await renderApp({
+      Component: Seite,
+      locale: "de",
+      pageProps: { frontendSettings: settings, page },
+      router: createTestRouter("de", { asPath: "/x" }),
+    });
+    expect(taxonomy.terms.map((t: any) => t.id)).toEqual(before);
+  });
+});
+
 describe("content page: suggest-content page buttons", () => {
   const suggestPage = () => ({
     ...structuredClone(pageOf("impressum")),

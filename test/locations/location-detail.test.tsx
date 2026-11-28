@@ -10,6 +10,7 @@ import { lastSeo, seoProps } from "../pages/seoRecorder";
 import { Header } from "~/components/app/Header";
 import { setViewport } from "../support/viewport";
 import { ShellProviders } from "../app-shell/helpers";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -67,7 +68,7 @@ describe.each([
       ["taxonomy.label.typeOfOrganisation", [18, 19, 20]],
     ] as const) {
       const heading = screen.getByText(tr(locale, label));
-      expect(within(heading.parentElement!).getByText(names([...ids]))).toBeTruthy();
+      expect(within(must(heading.parentElement)).getByText(names([...ids]))).toBeTruthy();
     }
   });
 
@@ -114,6 +115,21 @@ describe("location detail: the map", () => {
     expect(highlights).toHaveLength(1);
     expect(highlights[0]).toMatchObject({ id: complete.id, lat: complete.lat, lng: complete.lng, slug: complete.slug });
     expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([complete.lng, complete.lat]);
+  });
+
+  it("the highlight carries the colour the settings give the location's first primary term", async () => {
+    const settings = clone(world.settings);
+    const termId = complete.primaryTerms[0].id;
+    for (const taxonomy of settings.taxonomies)
+      for (const term of taxonomy.terms) if (term.id === termId) term.color = "#123456";
+    await renderApp({
+      Component: Ort,
+      locale: "de",
+      pageProps: { frontendSettings: settings, location: complete },
+      router: createTestRouter("de", { query: { slug: complete.slug.de }, asPath: `/ort/${complete.slug.de}` }),
+    });
+    const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
+    expect(highlights[0].color).toBe("#123456");
   });
 
   it("a location without coordinates is not highlighted and the map does not pan to it", async () => {
@@ -238,7 +254,7 @@ describe("location detail: terms of the location and the settings", () => {
 
   it("a term that the settings do not know does not take the whole page down", async () => {
     const location = { ...clone(complete), terms: [term(9999, 1, "Neu angelegt"), term(1, 1, "Begegnungsstätten")] };
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     let renderError: unknown;
     try {
       await render(location);
@@ -319,7 +335,7 @@ describe("location detail: the photo credit", () => {
     location.heroImage.credits = null;
     location.images = [{ ...location.images[0], credits: { de: "Galerie-Autorin" } }];
     await render(location);
-    const line = screen.getByText(/Galerie-Autorin/).closest("p")!;
+    const line = must(screen.getByText(/Galerie-Autorin/).closest("p"));
     expect(line.textContent).toBe(`${tr("de", "text.photo.credits")} Galerie-Autorin`);
   });
 });

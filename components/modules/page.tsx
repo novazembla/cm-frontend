@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { gql } from "@apollo/client";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
@@ -11,9 +11,7 @@ import { hasCredit } from "~/utils/hasCredit";
 import {
   Box,
   Text,
-  chakra,
   Grid,
-  Flex,
   VStack,
 } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
@@ -64,39 +62,38 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
 
   const { getMultilangValue, i18n, t } = useAppTranslations();
 
-  const [typesOfOrganisation, setTypesOfOrganisation] = useState<any[]>([]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change, also when this page component stays mounted
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
 
-  useEffect(() => {
-    if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
-      setTypesOfOrganisation(
-        settings?.taxonomies?.typeOfInstitution?.terms
-          .sort((t1: any, t2: any) => {
-            if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
-              return -1;
-            if (getMultilangValue(t1.name) > getMultilangValue(t2.name))
-              return 1;
-            return 0;
-          })
-          .map((type: any) => {
-            // Name and colour come from the API but go into markup the site builds: the name is escaped, and a colour
-            // with any character that is not part of a colour value is left out.
-            const color = /^[#\w(),.%\s-]+$/.test(`${type.color}`)
-              ? `background: ${escapeHtml(type.color)}; `
-              : "";
-            return `
+  // Worked out while rendering; the settings' own list stays in the order the API sent it.
+  const typesOfOrganisation: string[] = useMemo(
+    () =>
+      [...(settings?.taxonomies?.typeOfInstitution?.terms ?? [])]
+        .sort((t1: any, t2: any) => {
+          if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
+            return -1;
+          if (getMultilangValue(t1.name) > getMultilangValue(t2.name))
+            return 1;
+          return 0;
+        })
+        .map((type: any) => {
+          // Name and colour come from the API but go into markup the site builds: the name is escaped, and a colour
+          // with any character that is not part of a colour value is left out.
+          const color = /^[#\w(),.%\s-]+$/.test(`${type.color}`)
+            ? `background: ${escapeHtml(type.color)}; `
+            : "";
+          return `
           <div style="display:flex;align-items:center;margin: 0.2em 0;">
             <div style="width: 20px; height: 20px; border-radius: 20px; transform: translateY(-1px); ${color}margin-right: 0.35em"></div>
             ${escapeHtml(getMultilangValue(type.name))}
           </div>
         
         `;
-          })
-      );
-    }
-  }, [settings, getMultilangValue]);
+        }),
+    [settings, getMultilangValue]
+  );
 
   return (
     <MainContent isDrawer>

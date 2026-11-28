@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useRef, useEffect } from "react";
-import { useState } from "react";
-import type { MapPin } from "~/types";
+import React, { createContext, useContext } from "react";
+import type { NextRouter } from "next/router";
 import { useConfigContext, useSettingsContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
@@ -11,7 +10,27 @@ const MapContext = createContext<CultureMap | null>(null);
 
 export const useMapContext = () => useContext(MapContext);
 
+// The one map the whole app shares: created on the first render that has
+// everything it needs, kept for the lifetime of the module.
 let mapInstance: CultureMap | null = null;
+
+const getMapInstance = (
+  router: NextRouter | null,
+  translationHelper: ReturnType<typeof useAppTranslations>,
+  config: ReturnType<typeof useConfigContext>,
+  settings: ReturnType<typeof useSettingsContext>,
+) => {
+  if (router && translationHelper && config && !mapInstance)
+    mapInstance = new CultureMap(
+      router,
+      translationHelper,
+      config,
+      // A page whose props carry no settings still renders.
+      settings?.reducedVisibilityTermIds ?? []
+    );
+  return mapInstance;
+};
+
 // context provider
 export const MapContextProvider = ({
   children,
@@ -24,16 +43,11 @@ export const MapContextProvider = ({
   const config = useConfigContext();
   const settings = useSettingsContext();
 
-  if (router && translationHelper && config && !mapInstance)
-    mapInstance = new CultureMap(
-      router,
-      translationHelper,
-      config,
-      // A page whose props carry no settings still renders.
-      settings?.reducedVisibilityTermIds ?? []
-    );
-
   return (
-    <MapContext.Provider value={mapInstance}>{children}</MapContext.Provider>
+    <MapContext.Provider
+      value={getMapInstance(router, translationHelper, config, settings)}
+    >
+      {children}
+    </MapContext.Provider>
   );
 };

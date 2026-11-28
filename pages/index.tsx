@@ -5,6 +5,7 @@ import {
   useRef,
   UIEvent,
   useCallback,
+  useMemo,
 } from "react";
 
 import { GetStaticProps } from "next";
@@ -77,7 +78,6 @@ export const Home = ({ homepage }: { homepage: any }) => {
   const footerRef = useRef<HTMLDivElement>(null);
   const highlightsCardsContainerRef = useRef<HTMLDivElement>(null);
 
-  const [highlights, setHighlights] = useState<any[]>([]);
   const [currentHightlightIndex, setCurrentHightlightIndex] = useState(0);
 
   const [isMSOpen, setIsMSOpen] = useState(true);
@@ -139,7 +139,6 @@ export const Home = ({ homepage }: { homepage: any }) => {
       }
     }
   }, []);
-  const onResizeDebounced = debounce(onResize, 350);
 
   // The layout is measured after the resize settles, but the scroll handler must
   // not treat a window that was made wide as narrow in the meantime.
@@ -158,7 +157,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
       return;
 
     if (containersRef.current?.length) {
-      let newIndex = [...containersRef.current].reduce(
+      const newIndex = [...containersRef.current].reduce(
         (acc: number, container: HTMLDivElement, index: number) => {
           if (
             container.offsetTop - 20 <= window.scrollY + 100 &&
@@ -189,8 +188,6 @@ export const Home = ({ homepage }: { homepage: any }) => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
-    setIsMSOpen(true);
-
     if (typeof window === "undefined" || !highlightsCardsContainerRef.current)
       return;
 
@@ -198,6 +195,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
     containersRef.current =
       highlightsCardsContainerRef.current.querySelectorAll(".cardContainer");
 
+    const onResizeDebounced = debounce(onResize, 350);
     window.addEventListener("resize", updateIsMobile);
     window.addEventListener("resize", onResizeDebounced);
     window.addEventListener("scroll", onScroll);
@@ -215,6 +213,71 @@ export const Home = ({ homepage }: { homepage: any }) => {
 
   }, []);
 
+  // The places of the highlights, for the map; and the place of every card shown, in card order.
+  const { highlights, placeByCard } = useMemo(() => {
+    if (!(homepage?.highlights?.length > 0 && settings))
+      return { highlights: [] as any[], placeByCard: [] as any[] };
+    const placeByCard: any[] = [];
+    const highlights = homepage?.highlights.reduce(
+      (hAcc: any, highlight: any) => {
+        const countBefore = hAcc.length;
+        if (highlight.type === "location") {
+          hAcc.push({
+            id: highlight.id,
+            lng: highlight?.lng,
+            lat: highlight?.lat,
+            title: highlight?.title,
+            slug: highlight?.slug,
+            color: getLocationColors(highlight, settings).color,
+          });
+        }
+
+        if (highlight.type === "event" && highlight?.location && new Date() <= new Date(highlight.lastEventDate ?? new Date())) {
+          hAcc.push({
+            id: highlight?.location.id,
+            lng: highlight?.location?.lng,
+            lat: highlight?.location?.lat,
+            title: highlight?.location?.title,
+            slug: highlight?.location?.slug,
+            color: getLocationColors(highlight?.location, settings).color,
+          });
+        }
+
+        if (
+          highlight.type === "tour" &&
+          highlight?.tourStops?.length &&
+          highlight?.tourStops[0]?.location
+        ) {
+          hAcc.push({
+            id: highlight?.tourStops[0]?.location.id,
+            lng: highlight?.tourStops[0]?.location?.lng,
+            lat: highlight?.tourStops[0]?.location?.lat,
+            title: highlight?.tourStops[0]?.location?.title,
+            slug: highlight?.tourStops[0]?.location?.slug,
+            color: getLocationColors(
+              highlight?.tourStops[0]?.location,
+              settings
+            ).color,
+          });
+        }
+
+        const isShownCard =
+          highlight.type !== "event" ||
+          new Date() <= new Date(highlight.lastEventDate ?? new Date());
+        if (isShownCard) {
+          placeByCard.push(
+            hAcc.length > countBefore ? hAcc[hAcc.length - 1] : null
+          );
+        }
+
+        return hAcc;
+      },
+      []
+    );
+    return { highlights, placeByCard };
+  }, [homepage?.highlights, settings]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is panned again when the breakpoint changes
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -232,70 +295,12 @@ export const Home = ({ homepage }: { homepage: any }) => {
     }
 
     if (homepage?.highlights?.length > 0 && settings && cultureMap) {
-      const placeByCard: any[] = [];
-      const highlights = homepage?.highlights.reduce(
-        (hAcc: any, highlight: any) => {
-          const countBefore = hAcc.length;
-          if (highlight.type === "location") {
-            hAcc.push({
-              id: highlight.id,
-              lng: highlight?.lng,
-              lat: highlight?.lat,
-              title: highlight?.title,
-              slug: highlight?.slug,
-              color: getLocationColors(highlight, settings).color,
-            });
-          }
-
-          if (highlight.type === "event" && highlight?.location && new Date() <= new Date(highlight.lastEventDate ?? new Date())) {
-            hAcc.push({
-              id: highlight?.location.id,
-              lng: highlight?.location?.lng,
-              lat: highlight?.location?.lat,
-              title: highlight?.location?.title,
-              slug: highlight?.location?.slug,
-              color: getLocationColors(highlight?.location, settings).color,
-            });
-          }
-
-          if (
-            highlight.type === "tour" &&
-            highlight?.tourStops?.length &&
-            highlight?.tourStops[0]?.location
-          ) {
-            hAcc.push({
-              id: highlight?.tourStops[0]?.location.id,
-              lng: highlight?.tourStops[0]?.location?.lng,
-              lat: highlight?.tourStops[0]?.location?.lat,
-              title: highlight?.tourStops[0]?.location?.title,
-              slug: highlight?.tourStops[0]?.location?.slug,
-              color: getLocationColors(
-                highlight?.tourStops[0]?.location,
-                settings
-              ).color,
-            });
-          }
-
-          const isShownCard =
-            highlight.type !== "event" ||
-            new Date() <= new Date(highlight.lastEventDate ?? new Date());
-          if (isShownCard) {
-            placeByCard.push(
-              hAcc.length > countBefore ? hAcc[hAcc.length - 1] : null
-            );
-          }
-
-          return hAcc;
-        },
-        []
-      );
       cultureMap.showCurrentView();
 
       if (highlights.length) {
         cultureMap.setInitallyFitToBounds(false);
 
         cultureMap.setHighlights(highlights);
-        setHighlights(highlights);
         parsedHighlightsRef.current = highlights;
         placeByCardRef.current = placeByCard;
       }
@@ -305,7 +310,16 @@ export const Home = ({ homepage }: { homepage: any }) => {
         cultureMap.clearHighlights();
       }
     };
-  }, [homepage?.highlights, settings, isMSOpen, cultureMap, config, isMobile]);
+  }, [
+    homepage?.highlights,
+    highlights,
+    placeByCard,
+    settings,
+    isMSOpen,
+    cultureMap,
+    config,
+    isMobile,
+  ]);
 
   if (!homepage) return <></>;
 
@@ -479,7 +493,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
                         ? (e: UIEvent<HTMLDivElement>) => {
                             if (highlights?.length && cultureMap) {
                               const scrollLeft = (e.target as any).scrollLeft;
-                              let newIndex = Math.floor(
+                              const newIndex = Math.floor(
                                 (scrollLeft + (MOBILE_CARD_WIDTH + 20) * 0.25) /
                                   (MOBILE_CARD_WIDTH + 20)
                               );

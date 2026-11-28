@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { Images } from "~/components/ui/Images";
-import { SVG } from "~/components/ui/SVG";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { CardLocation } from "~/components/ui/CardLocation";
 
@@ -52,8 +51,7 @@ export const ModuleComponentTourStop = ({
   const settings = useSettingsContext();
   const { t, i18n, getMultilangValue } = useAppTranslations();
 
-  const [color, setColor] = useState("#333");
-  const [colorDark, setColorDark] = useState(config.colorDark);
+  const { color, colorDark } = getLocationColors(tourStop?.location, settings);
 
   const scrollState = useScrollStateContext();
 
@@ -69,6 +67,7 @@ export const ModuleComponentTourStop = ({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour stop component stays mounted
   useEffect(() => {
     if (cultureMap) {
       cultureMap.clearOnloadJobs();
@@ -82,11 +81,6 @@ export const ModuleComponentTourStop = ({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    const { color, colorDark } = getLocationColors(
-      tourStop?.location,
-      settings
-    );
 
     if (tour?.tourStops?.length > 0 && settings && cultureMap) {
       const currentStop = tour?.tourStops.find(
@@ -125,10 +119,6 @@ export const ModuleComponentTourStop = ({
       }
     }
 
-    if (color) setColor(color);
-
-    if (colorDark) setColorDark(colorDark);
-
     return () => {
       if (cultureMap) cultureMap.clearHighlights();
     };
@@ -138,14 +128,13 @@ export const ModuleComponentTourStop = ({
     tourStop,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
     router.asPath,
     scrollState,
   ]);
 
-  let meta: any = t("card.meta.tour", "Tour");
+  const meta: any = t("card.meta.tour", "Tour");
 
   const image = (tourStop?.heroImage && tourStop?.heroImage.id) ? 
       tourStop?.heroImage : 

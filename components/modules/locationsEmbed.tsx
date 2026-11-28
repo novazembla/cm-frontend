@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLazyQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
@@ -6,8 +6,161 @@ import { useMapContext } from "~/provider";
 
 import {
   locationsIdsQuery,
-  locationsInitialQueryState,
 } from "./locationsShared";
+
+// What the embed's filter string asks for: the conditions of the places query, the terms and the search text.
+const parseEmbedFilter = (filter: string) => {
+  const where: any = [];
+  let termsWhere: any = [];
+  let allTerms: any[] = [];
+
+  const urlParams = new URLSearchParams(filter);
+
+  const termsToI: string[] = urlParams.get("toi")
+    ? (urlParams.get("toi")?.split(",") ?? [])
+    : [];
+
+  const termsToO: string[] = urlParams.get("too")
+    ? (urlParams.get("too")?.split(",") ?? [])
+    : [];
+
+  const termsTA: string[] = urlParams.get("ta")
+    ? (urlParams.get("ta")?.split(",") ?? [])
+    : [];
+
+  const termsAcc: string[] = urlParams.get("tacc")
+    ? (urlParams.get("tacc")?.split(",") ?? [])
+    : [];
+
+  if (termsToI?.length) {
+    allTerms = [...allTerms, ...termsToI.map((t: string) => parseInt(t))];
+    if (urlParams.get("and") === "1") {
+      termsWhere = [
+        ...termsWhere,
+        ...termsToI.map((t: string) => ({
+          terms: {
+            some: {
+              id: {
+                in: [parseInt(t)],
+              },
+            },
+          },
+        })),
+      ];
+    }
+  }
+
+  if (termsToO?.length) {
+    allTerms = [...allTerms, ...termsToO.map((t: string) => parseInt(t))];
+    if (urlParams.get("and") === "1") {
+      termsWhere = [
+        ...termsWhere,
+        ...termsToO.map((t: string) => ({
+          terms: {
+            some: {
+              id: {
+                in: [parseInt(t)],
+              },
+            },
+          },
+        })),
+      ];
+    }
+  }
+
+  if (termsTA?.length) {
+    allTerms = [...allTerms, ...termsTA.map((t: string) => parseInt(t))];
+    if (urlParams.get("and") === "1") {
+      termsWhere = [
+        ...termsWhere,
+        ...termsTA.map((t: string) => ({
+          terms: {
+            some: {
+              id: {
+                in: [parseInt(t)],
+              },
+            },
+          },
+        })),
+      ];
+    }
+  }
+
+  if (termsAcc?.length) {
+    allTerms = [...allTerms, ...termsAcc.map((t: string) => parseInt(t))];
+    if (urlParams.get("and") === "1") {
+      termsWhere = [
+        ...termsWhere,
+        ...termsAcc.map((t: string) => ({
+          terms: {
+            some: {
+              id: {
+                in: [parseInt(t)],
+              },
+            },
+          },
+        })),
+      ];
+    }
+  }
+
+  if (
+    allTerms?.length &&
+    (urlParams.get("and") === "0" || !urlParams.get("and"))
+  ) {
+    termsWhere.push({
+      terms: {
+        some: {
+          id: {
+            in: allTerms,
+          },
+        },
+      },
+    });
+  }
+
+  const s = (urlParams.get("s") ?? "").trim();
+
+  if (s.length > 2) {
+    where.push({
+      fullText: {
+        contains: s,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  const ids: string[] = urlParams.get("ids")
+    ? (urlParams.get("ids")?.split(",") ?? [])
+    : [];
+
+  if (ids?.length > 0) {
+    where.push({
+      id: {
+        in: ids.map((id: string) => parseInt(id)),
+      },
+    });
+  }
+
+  // An empty id list selects no location: nothing to ask the API for.
+  const isEmptyIdList = urlParams.get("ids") === "";
+
+  if (termsWhere?.length) {
+    if (urlParams.get("and") === "1") {
+      where.push({
+        AND: termsWhere,
+      });
+    } else {
+      where.push({
+        OR: termsWhere,
+      });
+    }
+  }
+
+  return { urlParams, where, allTerms, s, ids, isEmptyIdList };
+};
+
+const NO_EVENT_PINS: string[] = [];
 
 export const ModuleComponentLocationsEmbed = ({
   filter,
@@ -16,10 +169,15 @@ export const ModuleComponentLocationsEmbed = ({
 }) => {
   const cultureMap = useMapContext();
 
-  const [isFiltered, setIsFiltered] = useState<boolean>(false);
-  const [isInit, setIsInit] = useState(false);
+  // The filter is applied to the map once; later changes of the filter are not.
+  const isInitRef = useRef(false);
+  const parsedFilter = useMemo(() => parseEmbedFilter(filter), [filter]);
+  const isFiltered = !parsedFilter.isEmptyIdList && parsedFilter.where.length > 0;
   // The event pins that match the filter; null until the feed has answered.
-  const [eventPinIds, setEventPinIds] = useState<string[] | null>(null);
+  const [loadedEventPinIds, setEventPinIds] = useState<string[] | null>(null);
+  // Hand-picked locations come without events.
+  const eventPinIds =
+    parsedFilter.ids.length > 0 ? NO_EVENT_PINS : loadedEventPinIds;
 
   const [layzLocationIdsQuery, layzLocationIdsQueryResult] =
     useLazyQuery(locationsIdsQuery);
@@ -53,156 +211,11 @@ export const ModuleComponentLocationsEmbed = ({
   ]);
 
   useEffect(() => {
-    if (!cultureMap || isInit) return;
+    if (!cultureMap || isInitRef.current) return;
 
-    let where: any = [];
-    let termsWhere: any = [];
-    let allTerms: any[] = [];
-
-    const urlParams = new URLSearchParams(filter);
-
-    const termsToI: string[] = urlParams.get("toi")
-      ? (urlParams.get("toi")?.split(",") ?? [])
-      : [];
-
-    const termsToO: string[] = urlParams.get("too")
-      ? (urlParams.get("too")?.split(",") ?? [])
-      : [];
-
-    const termsTA: string[] = urlParams.get("ta")
-      ? (urlParams.get("ta")?.split(",") ?? [])
-      : [];
-
-    const termsAcc: string[] = urlParams.get("tacc")
-      ? (urlParams.get("tacc")?.split(",") ?? [])
-      : [];
-
-    if (termsToI?.length) {
-      allTerms = [...allTerms, ...termsToI.map((t: string) => parseInt(t))];
-      if (urlParams.get("and") === "1") {
-        termsWhere = [
-          ...termsWhere,
-          ...termsToI.map((t: string) => ({
-            terms: {
-              some: {
-                id: {
-                  in: [parseInt(t)],
-                },
-              },
-            },
-          })),
-        ];
-      }
-    }
-
-    if (termsToO?.length) {
-      allTerms = [...allTerms, ...termsToO.map((t: string) => parseInt(t))];
-      if (urlParams.get("and") === "1") {
-        termsWhere = [
-          ...termsWhere,
-          ...termsToO.map((t: string) => ({
-            terms: {
-              some: {
-                id: {
-                  in: [parseInt(t)],
-                },
-              },
-            },
-          })),
-        ];
-      }
-    }
-
-    if (termsTA?.length) {
-      allTerms = [...allTerms, ...termsTA.map((t: string) => parseInt(t))];
-      if (urlParams.get("and") === "1") {
-        termsWhere = [
-          ...termsWhere,
-          ...termsTA.map((t: string) => ({
-            terms: {
-              some: {
-                id: {
-                  in: [parseInt(t)],
-                },
-              },
-            },
-          })),
-        ];
-      }
-    }
-
-    if (termsAcc?.length) {
-      allTerms = [...allTerms, ...termsAcc.map((t: string) => parseInt(t))];
-      if (urlParams.get("and") === "1") {
-        termsWhere = [
-          ...termsWhere,
-          ...termsAcc.map((t: string) => ({
-            terms: {
-              some: {
-                id: {
-                  in: [parseInt(t)],
-                },
-              },
-            },
-          })),
-        ];
-      }
-    }
-
-    if (
-      allTerms?.length &&
-      (urlParams.get("and") === "0" || !urlParams.get("and"))
-    ) {
-      termsWhere.push({
-        terms: {
-          some: {
-            id: {
-              in: allTerms,
-            },
-          },
-        },
-      });
-    }
-
-    const s = (urlParams.get("s") ?? "").trim();
-
-    if (s.length > 2) {
-      where.push({
-        fullText: {
-          contains: s,
-          mode: "insensitive",
-        },
-      });
-    }
-
-    const ids: string[] = urlParams.get("ids")
-      ? (urlParams.get("ids")?.split(",") ?? [])
-      : [];
-
-    if (ids?.length > 0) {
-      where.push({
-        id: {
-          in: ids.map((id: string) => parseInt(id)),
-        },
-      });
-    }
-
-    // An empty id list selects no location: nothing to ask the API for.
-    const isEmptyIdList = urlParams.get("ids") === "";
+    const { urlParams, where, allTerms, s, ids, isEmptyIdList } = parsedFilter;
 
     let newQueryState = {};
-
-    if (termsWhere?.length) {
-      if (urlParams.get("and") === "1") {
-        where.push({
-          AND: termsWhere,
-        });
-      } else {
-        where.push({
-          OR: termsWhere,
-        });
-      }
-    }
 
     if (where?.length) {
       newQueryState = {
@@ -230,7 +243,6 @@ export const ModuleComponentLocationsEmbed = ({
       cultureMap?.setFilteredViewData([]);
       cultureMap?.renderCurrentView();
       cultureMap?.showCurrentView();
-      setIsFiltered(false);
     } else if (where.length > 0) {
       ignoreAbort(
         layzLocationIdsQuery({
@@ -239,10 +251,7 @@ export const ModuleComponentLocationsEmbed = ({
           },
         })
       );
-      if (ids.length > 0) {
-        // hand-picked locations: no events
-        setEventPinIds([]);
-      } else {
+      if (ids.length === 0) {
         Promise.resolve(
           cultureMap?.loadEventPinIds({
             s: s.length > 2 ? s : "",
@@ -254,23 +263,14 @@ export const ModuleComponentLocationsEmbed = ({
           .catch(() => [] as string[])
           .then(setEventPinIds);
       }
-      setIsFiltered(true);
     } else {
       cultureMap?.setCurrentViewData(undefined, true);
       cultureMap?.renderCurrentView();
       // no filter: the map's first view, not a fit to every place
       cultureMap?.showFirstView();
-      setIsFiltered(false);
     }
-    setIsInit(true);
-  }, [
-    cultureMap,
-    layzLocationIdsQuery,
-    setIsFiltered,
-    filter,
-    isInit,
-    setIsInit,
-  ]);
+    isInitRef.current = true;
+  }, [cultureMap, layzLocationIdsQuery, parsedFilter]);
 
   return <></>;
 };

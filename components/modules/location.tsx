@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 
 import { ApiImage } from "~/components/ui/ApiImage";
 import { CardEvent } from "~/components/ui/CardEvent";
@@ -130,19 +130,46 @@ export const ModuleComponentLocation = ({
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, getMultilangHtml, i18n } = useAppTranslations();
-  const [color, setColor] = useState(config.colorDark);
-  const [colorDark, setColorDark] = useState(config.colorDark);
-  const [meta, setMeta] = useState("");
 
-  const [highlight, setHighlight] = useState<MapHighlightType | null>(null);
+  const { color, colorDark } =
+    location && settings
+      ? getLocationColors(location, settings)
+      : { color: config.colorDark, colorDark: config.colorDark };
 
+  let meta = "";
+  if (location && settings) {
+    if (location?.primaryTerms?.length > 0) {
+      meta = getMultilangValue(location?.primaryTerms[0]?.name);
+    } else if (location?.terms?.length > 0) {
+      meta = getMultilangValue(location?.terms[0]?.name);
+    } else {
+      meta = t("card.meta.location", "Location");
+    }
+  }
+
+  const highlight: MapHighlightType | null = useMemo(
+    () =>
+      location && settings && location.lat != null && location.lng != null
+        ? {
+            id: location.id,
+            lng: location?.lng,
+            lat: location?.lat,
+            title: location?.title,
+            slug: location?.slug,
+            color: getLocationColors(location, settings).color,
+          }
+        : null,
+    [location, settings]
+  );
+
+  // As next.js doesn't unmount/remount if only components route changes we
+  // need to rely on router.asPath to trigger location change actions
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view and the highlight again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
-    // As next.js doesn't unmount/remount if only components route changes we
-    // need to rely on router.asPath to trigger location change actions
-    setHighlight(null);
   }, [router.asPath, cultureMap]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the highlight is set again on every route change, also when the location stays the same
   useEffect(() => {
     if (typeof window !== "undefined" && highlight && cultureMap) {
       cultureMap.setInitallyFitToBounds(false);
@@ -155,50 +182,7 @@ export const ModuleComponentLocation = ({
         cultureMap.clearHighlights();
       }
     };
-  }, [highlight, cultureMap]);
-
-  useEffect(() => {
-    if (location && settings) {
-      let meta;
-
-      const { color, colorDark } = getLocationColors(location, settings);
-
-      if (location?.primaryTerms?.length > 0) {
-        meta = getMultilangValue(location?.primaryTerms[0]?.name);
-      } else if (location?.terms?.length > 0) {
-        meta = getMultilangValue(location?.terms[0]?.name);
-      } else {
-        meta = t("card.meta.location", "Location");
-      }
-
-      if (!highlight && location.lat != null && location.lng != null) {
-        setHighlight({
-          id: location.id,
-          lng: location?.lng,
-          lat: location?.lat,
-          title: location?.title,
-          slug: location?.slug,
-          color,
-        });
-      }
-
-      setMeta(meta);
-
-      if (color) setColor(color);
-
-      if (colorDark) setColorDark(colorDark);
-    }
-  }, [
-    location,
-    setMeta,
-    setColor,
-    highlight,
-    setColorDark,
-    setHighlight,
-    t,
-    getMultilangValue,
-    settings,
-  ]);
+  }, [highlight, cultureMap, router.asPath]);
 
   const taxonomies =
     location?.terms?.reduce((acc: any, term: any) => {

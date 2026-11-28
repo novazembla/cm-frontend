@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Key } from "react";
+import { useState, useEffect, useMemo, useRef, Key } from "react";
 import { gql } from "@apollo/client";
 
 import { SafeHtml } from "~/components/ui/SafeHtml";
@@ -157,9 +157,31 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
         })}`;
       }
     }
-  } catch (err) {}
+  } catch {
+    // a date that cannot be read shows no time
+  }
 
   return "";
+};
+
+// An event with its own place is shown at its own point; lat and lng are only
+// meant when the flag is on, 0 is not a point.
+const hasOwnPoint = (event: any) =>
+  !!event?.hasOwnPlace &&
+  typeof event?.lat === "number" &&
+  typeof event?.lng === "number" &&
+  (event.lat !== 0 || event.lng !== 0);
+
+// The colour of the event's own pin on the map; when the map's data is not
+// there yet or has no such pin, the linked venue's colour, and the default
+// colour without a venue.
+const getOwnPinColor = (cultureMap: any, event: any, settings: any) => {
+  const pinColor = cultureMap?.geoJsonAllData?.features?.find(
+    (feature: any) => feature?.properties?.id === `evt-${event.id}`
+  )?.properties?.color;
+  return typeof pinColor === "string" && pinColor !== ""
+    ? pinColor
+    : getLocationColors(event?.locations?.[0] ?? {}, settings).color;
 };
 
 // The dates still to come, as the page shows them: the day, and the time of day.
@@ -224,8 +246,13 @@ export const ModuleComponentEvent = ({
 
   const today = new Date(new Date().setHours(0, 0, 0, 0));
 
-  const [highlight, setHighlight] = useState<MapHighlightType | null>(null);
   const pannedTo = useRef<string | null>(null);
+  // On a direct load the map's data comes after the page: the pin's colour
+  // found then.
+  const [lateColor, setLateColor] = useState<{
+    id: string;
+    color: string;
+  } | null>(null);
 
   const taxonomies =
     event?.terms?.reduce((acc: any, term: any) => {
@@ -249,11 +276,48 @@ export const ModuleComponentEvent = ({
     settings?.taxMapping?.accessibility
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
-
-    setHighlight(null);
   }, [router.asPath, cultureMap]);
+
+  const ownPlace = !!event && !!settings && hasOwnPoint(event);
+  const ownPinColor: string | null = ownPlace
+    ? lateColor && lateColor.id === event.id
+      ? lateColor.color
+      : getOwnPinColor(cultureMap, event, settings)
+    : null;
+
+  const highlight: MapHighlightType | null = useMemo(() => {
+    if (!event || !settings) return null;
+    if (ownPinColor !== null) {
+      return {
+        id: event.id,
+        lng: event.lng,
+        lat: event.lat,
+        title: event.title,
+        slug: event.slug,
+        color: ownPinColor,
+        type: "event",
+      };
+    }
+    if (
+      event?.locations?.length &&
+      event?.locations[0]?.lat &&
+      event?.locations[0]?.lng
+    ) {
+      const { color } = getLocationColors(event?.locations[0], settings);
+      return {
+        id: event?.locations[0].id,
+        lng: event?.locations[0].lng,
+        lat: event?.locations[0].lat,
+        title: event?.locations[0].title,
+        slug: event?.locations[0].slug,
+        color,
+      };
+    }
+    return null;
+  }, [event, settings, ownPinColor]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && highlight && cultureMap) {
@@ -274,75 +338,27 @@ export const ModuleComponentEvent = ({
     };
   }, [highlight, cultureMap]);
 
+  // on a direct load the map's data comes after the page: look the pin up
+  // again then, and take the colour only when it differs
   useEffect(() => {
-    if (event && settings) {
-      // an event with its own place is shown at its own point; lat and lng
-      // are only meant when the flag is on, 0 is not a point
-      if (
-        event?.hasOwnPlace &&
-        typeof event?.lat === "number" &&
-        typeof event?.lng === "number" &&
-        (event.lat !== 0 || event.lng !== 0)
-      ) {
-        // the colour of the event's own pin on the map; when the map's data
-        // is not there yet or has no such pin, the linked venue's colour,
-        // and the default colour without a venue
-        const colorNow = () => {
-          const pinColor = cultureMap?.geoJsonAllData?.features?.find(
-            (feature: any) => feature?.properties?.id === `evt-${event.id}`
-          )?.properties?.color;
-          return typeof pinColor === "string" && pinColor !== ""
-            ? pinColor
-            : getLocationColors(event?.locations?.[0] ?? {}, settings).color;
-        };
-        setHighlight({
-          id: event.id,
-          lng: event.lng,
-          lat: event.lat,
-          title: event.title,
-          slug: event.slug,
-          color: colorNow(),
-          type: "event",
-        });
-
-        // on a direct load the map's data comes after the page: look the pin
-        // up again then, and change the colour only when it differs
-        let cancelled = false;
-        const baseData = cultureMap?.baseData;
-        if (typeof baseData?.then === "function") {
-          baseData.then(() => {
-            if (cancelled) return;
-            const color = colorNow();
-            setHighlight((current) =>
-              current &&
-              current.type === "event" &&
-              current.id === event.id &&
-              current.color !== color
-                ? { ...current, color }
-                : current
-            );
-          });
-        }
-        return () => {
-          cancelled = true;
-        };
-      } else if (
-        event?.locations?.length &&
-        event?.locations[0]?.lat &&
-        event?.locations[0]?.lng
-      ) {
-        const { color } = getLocationColors(event?.locations[0], settings);
-        setHighlight({
-          id: event?.locations[0].id,
-          lng: event?.locations[0].lng,
-          lat: event?.locations[0].lat,
-          title: event?.locations[0].title,
-          slug: event?.locations[0].slug,
-          color,
-        });
-      }
+    if (!event || !settings || !hasOwnPoint(event)) return;
+    let cancelled = false;
+    const baseData = cultureMap?.baseData;
+    if (typeof baseData?.then === "function") {
+      baseData.then(() => {
+        if (cancelled) return;
+        const color = getOwnPinColor(cultureMap, event, settings);
+        setLateColor((current) =>
+          current && current.id === event.id && current.color === color
+            ? current
+            : { id: event.id, color }
+        );
+      });
     }
-  }, [event, setHighlight, settings, cultureMap]);
+    return () => {
+      cancelled = true;
+    };
+  }, [event, settings, cultureMap]);
 
   const addressLines = formatAddress(event?.fullAddress);
   const hasOwnPlace = !!event?.hasOwnPlace;
@@ -391,7 +407,9 @@ export const ModuleComponentEvent = ({
             i18n.language === "de" ? "de-DE" : "en-GB"
           )}`;
         }
-      } catch (err) {}
+      } catch {
+        // dates that cannot be read leave the text for a missing date
+      }
     } else {
       try {
         dateInfo = `${new Date(event?.dates[0].date).toLocaleDateString(
@@ -403,11 +421,13 @@ export const ModuleComponentEvent = ({
           i18n.language === "de" ? "de-DE" : "en-GB",
           true
         );
-      } catch (err) {}
+      } catch {
+        // a date that cannot be read leaves the text for a missing date
+      }
     }
   }
 
-  const links: String[] = [];
+  const links: string[] = [];
   if (
     (event as any)?.socialMedia?.website &&
     (event as any).socialMedia.website.trim()
@@ -424,7 +444,7 @@ export const ModuleComponentEvent = ({
   let admissionFee = t("event.info.adminssionFee.unknown", "Not specified");
   if (!event?.isFree) {
     const ticketFee = (event?.ticketFee ?? "").trim();
-    if (!!ticketFee) {
+    if (ticketFee) {
       admissionFee = ticketFee;
     }
   } else {

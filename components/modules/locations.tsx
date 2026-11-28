@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
@@ -25,7 +25,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { boolean, object, mixed, number } from "yup";
+import { object } from "yup";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { useSettingsContext, useMapContext } from "~/provider";
@@ -72,7 +72,22 @@ export const ModuleComponentLocations = ({
   const resultRef = useRef<HTMLDivElement>(null);
   const cultureMap = useMapContext();
 
-  const [isFiltered, setIsFiltered] = useState<boolean>(false);
+  // The sections of the filter the address already uses; the filter is set when it uses any.
+  const accordionDefaultIndex: string[] = useMemo(() => {
+    const urlParams = new URLSearchParams(filter);
+    const aDI: string[] = [];
+    if (urlParams.get("s")) aDI.push("keyword");
+    if (urlParams.get("toi")) aDI.push("institution");
+    if (urlParams.get("ta")) aDI.push("audience");
+    if (urlParams.get("too")) aDI.push("organisation");
+    if (urlParams.get("tacc")) aDI.push("accessibility");
+    if (urlParams.get("and") === "1" || urlParams.get("cluster") === "0")
+      aDI.push("other");
+    return aDI;
+  }, [filter]);
+  const [isFiltered, setIsFiltered] = useState<boolean>(
+    accordionDefaultIndex.length > 0
+  );
   // Whether the ids query was asked for the current filter: its answer is what the map
   // draws. Apart from `isFiltered`, because the clause that hides reduced-visibility
   // locations is always in the query and the map must follow the list after a reset.
@@ -91,21 +106,23 @@ export const ModuleComponentLocations = ({
   const fitsFilterRef = useRef<boolean>(false);
   const eventFilterKeyRef = useRef(0);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
-  const [currentMapView, setCurrentMapView] = useState("clustered");
+  const [currentMapView, setCurrentMapView] = useState(
+    new URLSearchParams(filter).get("cluster") === "0"
+      ? "unclustered"
+      : "clustered"
+  );
   const setMapView = (view: "clustered" | "unclustered") =>
     cultureMap?.setView(view);
   const [iframeQuery, setIframeQuery] = useState("");
 
-  const [currentQueryState, setCurrentQueryState] = useState<any>({
+  // The query the list shows now; the filter effect compares against it to see whether a fetch is due.
+  const currentQueryStateRef = useRef<any>({
     where: locationsInitialQueryState.where,
     orderBy: locationsOrderBy(i18n.language),
   });
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [extendedValidationSchema, setExtendedValidationSchema] = useState(
-    LocationsFilterSchema
-  );
+  const extendedValidationSchema = LocationsFilterSchema;
 
   const settings = useSettingsContext();
 
@@ -118,7 +135,9 @@ export const ModuleComponentLocations = ({
       .then((has) => {
         if (current) setMapHasEventPins(has === true);
       })
-      .catch(() => {});
+      .catch(() => {
+        // the answer stays unknown: the event place term is not listed
+      });
     return () => {
       current = false;
     };
@@ -161,91 +180,39 @@ export const ModuleComponentLocations = ({
 
   const { handleSubmit, reset, getValues, control } = formMethods;
 
-  const onSubmit = async () => {};
+  const onSubmit = async () => {
+    // the filter works on every change; there is nothing to send
+  };
 
-  const [activeTermsToI, setActiveTermsToI] = useState([]);
-  const [activeTermsToO, setActiveTermsToO] = useState([]);
-  const [activeTermsTA, setActiveTermsTA] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
-  const [accordionDefaultIndex, setAccordionDefaultIndex] = useState<
-    string[] | null
-  >(null);
+  // The terms the panel may list: those with locations, and the event place term.
+  const { activeTermsToI, activeTermsToO, activeTermsTA, activeTermsAccessibility } =
+    useMemo(() => {
+      const listedTermsOf = (taxonomy: string): any[] =>
+        settings?.taxonomies?.[taxonomy]?.terms?.filter((t: any) =>
+          isListedTerm(t, settings?.eventPlaceTermId)
+        ) ?? [];
+      return {
+        activeTermsToI: listedTermsOf("typeOfInstitution"),
+        activeTermsToO: listedTermsOf("typeOfOrganisation"),
+        activeTermsTA: listedTermsOf("targetAudience"),
+        activeTermsAccessibility: listedTermsOf("accessibility"),
+      };
+    }, [settings]);
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
-      if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        const terms = settings?.taxonomies?.typeOfInstitution?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
-          resetVars = {
-            ...resetVars,
-            typeOfInstitution: [],
-          };
-        }
-        setActiveTermsToI(terms);
+      if (activeTermsToI.length) {
+        resetVars = { ...resetVars, typeOfInstitution: [] };
       }
-      if (settings?.taxonomies?.typeOfOrganisation?.terms) {
-        const terms = settings?.taxonomies?.typeOfOrganisation?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
-          resetVars = {
-            ...resetVars,
-            typeOfOrganisation: [],
-          };
-        }
-        setActiveTermsToO(terms);
+      if (activeTermsToO.length) {
+        resetVars = { ...resetVars, typeOfOrganisation: [] };
       }
-      if (settings?.taxonomies?.targetAudience?.terms) {
-        const terms = settings?.taxonomies?.targetAudience?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
-          resetVars = {
-            ...resetVars,
-            targetAudience: [],
-          };
-        }
-        setActiveTermsTA(terms);
+      if (activeTermsTA.length) {
+        resetVars = { ...resetVars, targetAudience: [] };
       }
-
-      if (settings?.taxonomies?.accessibility?.terms) {
-        const terms = settings?.taxonomies?.accessibility?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
-          resetVars = {
-            ...resetVars,
-            accessibility: [],
-          };
-        }
-        setActiveTermsAccessibility(terms);
+      if (activeTermsAccessibility.length) {
+        resetVars = { ...resetVars, accessibility: [] };
       }
 
       resetVars = {
@@ -257,7 +224,14 @@ export const ModuleComponentLocations = ({
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, settings?.eventPlaceTermId, reset]);
+  }, [
+    settings?.taxonomies,
+    activeTermsToI,
+    activeTermsToO,
+    activeTermsTA,
+    activeTermsAccessibility,
+    reset,
+  ]);
 
   useEffect(() => {
     if (filter) {
@@ -294,26 +268,12 @@ export const ModuleComponentLocations = ({
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const urlParams = new URLSearchParams(filter);
-    const aDI: string[] = [];
-    if (urlParams.get("s")) aDI.push("keyword");
-    if (urlParams.get("toi")) aDI.push("institution");
-    if (urlParams.get("ta")) aDI.push("audience");
-    if (urlParams.get("too")) aDI.push("organisation");
-    if (urlParams.get("tacc")) aDI.push("accessibility");
-    if (urlParams.get("and") === "1" || urlParams.get("cluster") === "0")
-      aDI.push("other");
-
-    if (urlParams.get("cluster") === "0") {
-      setCurrentMapView("unclustered");
+    if (new URLSearchParams(filter).get("cluster") === "0") {
       setMapView("unclustered");
     } else {
       setMapView("clustered");
     }
     cultureMap?.showCurrentView();
-
-    setAccordionDefaultIndex(aDI);
-    setIsFiltered(aDI.length > 0);
 
     return () => {
       cultureMap?.setCurrentViewData(undefined, true);
@@ -321,17 +281,19 @@ export const ModuleComponentLocations = ({
     };
   }, []);
 
-  // Puts the ids of the filter on the map.
-  const applyFilteredIds = () => {
-    const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
-    if (!cultureMap || !ids || eventPins?.key !== eventFilterKey) return false;
-    const shown = [...ids.map((id: any) => `loc-${id}`), ...eventPins.ids];
-    shownIdsRef.current = shown;
-    cultureMap.setFilteredViewData(shown);
-    return true;
-  };
-
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map's view (clustered or not) is not read here; changing it asks for the filtered places again, as the map forgets them when its view changes
   useEffect(() => {
+    // Puts the ids of the filter on the map.
+    const applyFilteredIds = () => {
+      const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
+      if (!cultureMap || !ids || eventPins?.key !== eventFilterKey)
+        return false;
+      const shown = [...ids.map((id: any) => `loc-${id}`), ...eventPins.ids];
+      shownIdsRef.current = shown;
+      cultureMap.setFilteredViewData(shown);
+      return true;
+    };
+
     if (
       mapFollowsIds &&
       !layzLocationIdsQueryResult.loading &&
@@ -355,10 +317,11 @@ export const ModuleComponentLocations = ({
   ]);
 
   const watchVariables = JSON.stringify(useWatch({ control }));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the values are read with getValues; the effect runs when any of them changes
   useEffect(() => {
     const allVars = getValues();
 
-    let where: any = [];
+    const where: any = [];
     let termsWhere: any = [];
     let allTerms: any[] = [];
 
@@ -464,7 +427,7 @@ export const ModuleComponentLocations = ({
     }
 
     let newQueryState = {
-      ...currentQueryState,
+      ...currentQueryStateRef.current,
     };
 
     if (termsWhere?.length) {
@@ -510,15 +473,15 @@ export const ModuleComponentLocations = ({
       };
     }
 
-    if (allVars?.cluster) {
-      setMapView("clustered");
-      setCurrentMapView("clustered");
-    } else {
-      setMapView("unclustered");
-      setCurrentMapView("unclustered");
-    }
+    const mapView = allVars?.cluster ? "clustered" : "unclustered";
+    setMapView(mapView);
+    // biome-ignore lint/nursery/useReactCompiler: the map's view follows the form's cluster switch, which no handler of this component sees (the fields and the address set it too); the effect's other state changes follow the same form
+    setCurrentMapView(mapView);
 
-    if (JSON.stringify(currentQueryState) !== JSON.stringify(newQueryState)) {
+    if (
+      JSON.stringify(currentQueryStateRef.current) !==
+      JSON.stringify(newQueryState)
+    ) {
       refetch({
         ...newQueryState,
         pageIndex: 0,
@@ -575,8 +538,7 @@ export const ModuleComponentLocations = ({
           allVars?.and === true ||
           !allVars?.cluster
       );
-      setCurrentQueryState(newQueryState);
-      setCurrentPageIndex(0);
+      currentQueryStateRef.current = newQueryState;
     }
 
     // Setting the view loads the data of every location. When the answer of the filter came first, the map is asked
@@ -659,11 +621,9 @@ export const ModuleComponentLocations = ({
     refetch,
     settings.reducedVisibilityTermIds,
     layzLocationIdsQuery,
-    currentQueryState,
     i18n?.language,
     filter,
     type,
-    setIsInitialLoad,
     isInitialLoad,
   ]);
 
@@ -1125,7 +1085,6 @@ export const ModuleComponentLocations = ({
                             pageIndex: nextPageIndex,
                           },
                         });
-                        setCurrentPageIndex(nextPageIndex);
                       }}
                       variant="ghost"
                     >

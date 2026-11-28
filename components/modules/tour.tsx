@@ -46,7 +46,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
-  const [fillContainer, setFillContainer] = useState(true);
+  const fillContainer = true;
 
   const isMobileRef = useRef<boolean>(false);
   const observeVScrollPositionRef = useRef<boolean>(false);
@@ -121,7 +121,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
       }
     }
   }, []);
-  const onResizeDebounced = debounce(onResize, 350);
 
   const onScroll = () => {
     if (
@@ -134,7 +133,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
       return;
 
     if (containersRef.current?.length) {
-      let newIndex = [...containersRef.current].reduce(
+      const newIndex = [...containersRef.current].reduce(
         (acc: number, container: HTMLDivElement, index: number) => {
           if (
             index > 1 &&
@@ -225,6 +224,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
     containersRef.current =
       tourStopsCardsContainerRef.current.querySelectorAll(".cardContainer");
 
+    const onResizeDebounced = debounce(onResize, 350);
     window.addEventListener("resize", onResizeDebounced);
     window.addEventListener("scroll", onScroll);
 
@@ -251,6 +251,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
 
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour component stays mounted
   useEffect(() => {
     if (cultureMap) {
       cultureMap.clearOnloadJobs();
@@ -323,7 +324,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
     tour?.path,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
   ]);
@@ -353,7 +353,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
     }, 60);
   }, [router.asPath, scrollState]);
 
-  let color = config.colorDark;
+  const color = config.colorDark;
 
   const teaser = htmlToTrimmedString(getMultilangHtml(tour.teaser) ?? "", 200);
 
