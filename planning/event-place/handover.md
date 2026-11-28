@@ -71,6 +71,8 @@ No dependency changed.
 - New tests: `test/suggestions/event-address.test.tsx`; `test/map/{map-pins,event-pin-load,popup-navigate}.test.ts`, extensions of `locations-filter`, `embedded-map`, `map-point-navigate`; `test/browser/map/event-pins.spec.ts`; `test/events/event-place-{list,page}.test.tsx`; visual shots `karte-event-popup` (mobile, desktop), `event-detail-own-place` (desktop).
 - Red first: WP2 and WP4 pasted red output; WP3's helper tests (`map-pins`, `event-pin-load`) were written after the code (the worker proved the merge and pan tests red by breaking the code; the popup test was proven red the same way).
 
+Fixes made after a step's review (the popup link's point, the late colour lookup) were checked by one fresh reviewer after the final run: signed off, no blockers; its nit (the mouse popup navigates twice) is a lead.
+
 To confirm by the owner: W1–W4 (`planning/event-place/decisions.md`) and the screenshots in §10.
 
 ## 10. Deploy notes for the owner
