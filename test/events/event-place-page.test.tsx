@@ -267,3 +267,40 @@ describe("event page: the accessibility terms of the venue, as recorded", () => 
     expect(sources).toEqual(keys.map((k: string) => `/accessibility/${k}`));
   });
 });
+
+describe("event page: accessibility terms and the own place, as recorded", () => {
+  const accessibility = () => Number(world.settings.taxMapping.accessibility);
+  const shownIcons = () =>
+    screen
+      .queryAllByRole("img")
+      .map((i) => i.getAttribute("src"))
+      .filter((src) => src?.startsWith("/accessibility/"));
+  const venueKeys = (event: any) =>
+    event.locations.flatMap((l: any) => l.terms.filter((t: any) => t.taxonomyId === accessibility()).map((t: any) => t.iconKey));
+
+  it("[BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
+    const event = eventOf("event-own-place-and-venue-de");
+    expect(event.hasOwnPlace).toBe(true);
+    expect(event.terms.filter((t: any) => t.taxonomyId === accessibility())).toEqual([]);
+    expect(venueKeys(event).length).toBeGreaterThan(0);
+    await show(event);
+    expect(shownIcons()).toEqual([]);
+    expect(screen.queryByText("Accessibility Information")).toBeNull();
+  });
+
+  it("[BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms", async () => {
+    const event = eventOf("event-own-place-host-1-de");
+    expect(event.hasOwnPlace).toBe(true);
+    expect(event.terms.filter((t: any) => t.taxonomyId === accessibility())).toEqual([]);
+    expect(venueKeys(event).length).toBeGreaterThan(0);
+    await show(event);
+    expect(shownIcons()).toEqual([]);
+  });
+
+  it("an event without an own place and without terms of its own still shows its venue's accessibility terms", async () => {
+    const event = eventOf("event-accessibility-from-venue-de");
+    expect(event.hasOwnPlace).toBeFalsy();
+    await show(event);
+    expect(shownIcons()).toEqual(venueKeys(event).map((k: string) => `/accessibility/${k}`));
+  });
+});

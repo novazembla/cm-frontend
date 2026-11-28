@@ -107,6 +107,8 @@ export const SCOPES = {
   "bugs-1-wp9": { ids: ["FE-601", "FE-602", "FE-603", "FE-604", "FE-605", "FE-2401", "FE-606", "FE-608", "FE-2902", "FE-2001", "FE-717", "FE-1206", "FE-2901"], ranges: block(53) },
   "bugs-1-wp10": { ranges: block(54) },
   "bugs-1-wp11": { ranges: block(55) },
+  /* ---- round event-place, WP7 (accessibility with an own place) = block(56) ---- */
+  "event-place-wp7": { ranges: block(56) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

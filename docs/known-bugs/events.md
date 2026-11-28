@@ -44,3 +44,17 @@ Rules: `docs/known-bugs/README.md`.
   - `test/events/api-html-safety.test.tsx › event list card: free-text address [BUG] FE-5502 the address is drawn without script, handlers, frames, objects and unsafe link addresses`
 - **Security:** SEC-5502 – high – stored cross-site scripting in two fields that are shown on every event page and card. The event suggestion form sends the organiser exactly as typed (`organiser: newData?.organiser`, no escaping), so a visitor's text can end up in a field the site draws as HTML if the API stores it unchanged and an editor publishes the event. Editors in the admin app can write both fields directly. The API side (escaping on save, review before publishing) is not visible from this repo.
   - **Fix:** the same sanitiser as FE-5501.
+
+## Accessibility
+
+### FE-5601 An event with its own place shows the accessibility terms of its linked location
+- **Severity:** high
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** an event without accessibility terms of its own takes the terms of its linked locations, whether or not it has its own place. With an own place the linked location is the organising institution, not where the event happens, so the event page states accessibility (for example "Rollstuhlgerecht") for a building the event does not take place in.
+- **What it should do:** an event with its own place shows only its own accessibility terms and inherits none from linked locations (rule "An event without accessibility terms shows its venues' ones", `docs/rules/site.md`). An event without an own place keeps the inheritance.
+- **Where:** `utils/eventAccessibilityTerms.ts › eventAccessibilityTerms`, `components/modules/event.tsx › ModuleComponentEvent`
+- **Proven by:**
+  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded › [BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms`
+  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded › [BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms`
+- **Note:** the function gets no own-place flag, so a unit test cannot express the case; the proof is on the page.

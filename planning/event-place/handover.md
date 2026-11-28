@@ -68,7 +68,7 @@ Pattern row `order-without-tiebreaker` removed.
 - Monorepo tooling (WP5 `992fe59c`): the documents recorder did not recognise `queryForBuild({…})` (introduced by `bugs-1`).
 
 ## 5. New IDs
-None.
+- **FE-5601** (high, events; owner decision after the handover): an event with its own place and no accessibility terms of its own shows the accessibility terms of its linked location, which with an own place is the organising institution, not where the event happens. Proven on the recorded `Event: own place and venue` (Kulturhaus Karlshorst's 4 terms) and `Event: own place, host 1` ("Rollstuhlgerecht" of the host location), `test/events/event-place-page.test.tsx`. The rule in `docs/rules/site.md` now says such an event inherits none. Not fixed in this round; scope `event-place-wp7` (block 56) in `scripts/test/bug-scopes.mjs`.
 
 ## 6. Commits
 | Step | Commit | Content |
