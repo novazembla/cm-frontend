@@ -14,7 +14,7 @@ import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-loc
 // The form controls of both suggestion forms as assistive technology and the visitor meet them: the invalid state and its
 // message, the required mark, and the checkbox and the switch that toggle through their label (the radio group of the
 // filters is in test/events/filter-controls.test.tsx; the forms have none).
-// The title input shares its id with the page heading (known), so it is found by name.
+// The title input is found by name.
 
 const EventForm = () => <ModuleComponentSuggestEvent />;
 const LocationForm = () => <ModuleComponentSuggestLocation />;

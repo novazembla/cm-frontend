@@ -87,8 +87,7 @@ const MESSAGES = {
 } as const;
 
 const label = (locale: Locale, key: string) => LABELS[locale][key];
-// The title input shares its id with the page heading, so its label does not
-// reach it; find it by name.
+// The title input is found by name.
 const field = (locale: Locale, key: string): HTMLElement =>
   key === "title"
     ? (document.querySelector('input[name="title"]') as HTMLElement)

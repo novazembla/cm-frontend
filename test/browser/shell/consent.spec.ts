@@ -102,7 +102,7 @@ const layout = (page: import("@playwright/test").Page) => async () => {
 };
 
 // Browser-only reason: layout. The banner has one look below 720 px (a tall box, the content pushed to the bottom) and
-// one from 720 px up; the short landscape phone is its own case (FE-801). The buttons lying in the viewport is part of
+// one from 720 px up; the short landscape phone is its own case. The buttons lying in the viewport is part of
 // the same check.
 test.describe("consent banner layout", { tag: ["@mobile", "@phablet-landscape", "@desktop"] }, () => {
   test("S5-7 title and both buttons lie inside the viewport and inside the banner", async ({ page }) => {

@@ -109,7 +109,7 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
   });
 
-  // candidate (leads of the plan): only the height changes (an address bar, a keyboard), the visitor's choice stays
+  // only the height changes (an address bar, a keyboard), the visitor's choice stays
   test("a change of the height alone does not bring a hidden drawer back", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
     const open = await left(page);
@@ -176,7 +176,7 @@ test.describe("drawer by touch", { tag: ["@mobile", "@tablet"] }, () => {
   });
 
 
-  // candidate (leads of the plan): a swipe to the right whose y stays exactly the same reads as "no pull to the left" and closes
+  // a swipe to the right whose y stays exactly the same reads as "no pull to the left" and closes
   test("a swipe to the right that stays on one line leaves an open drawer open", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
     const open = await left(page);

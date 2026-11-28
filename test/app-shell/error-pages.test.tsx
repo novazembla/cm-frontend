@@ -17,7 +17,7 @@ import { mapCalls } from "../pages/mapRecorder";
 import { stubWorldClient } from "../pages/worldApollo";
 
 // The error pages inside their layout: content in both languages, the skip link, and the title they hand to the
-// real `next/head` (with a head manager of the test). The title the browser ends up with differs: FE-802.
+// real `next/head` (with a head manager of the test). The title the browser ends up with is pinned in test/browser/shell/errors.spec.ts.
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 
 type HeadElement = ReactElement<{ children?: unknown; property?: string; name?: string; content?: string }>;
@@ -77,7 +77,7 @@ describe.each(PAGES)("error page $name", ({ Page, key }) => {
     expect(skip.getAttribute("href")).toBe("#content");
   });
 
-  it("hands its own title to the head manager (the browser shows another one: see FE-802)", async () => {
+  it("hands its own title to the head manager", async () => {
     const { manager, state } = headManager();
     await renderApp({ Component: withHead(Page, manager), locale: "de" });
     await screen.findByRole("heading", { level: 1, name: tr("de", key) });

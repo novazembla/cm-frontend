@@ -2,8 +2,8 @@ import { expect, test } from "../fixtures";
 import { declineTracking, PATHS, settled, shellReady } from "./helpers";
 
 // S10 404 and 500. Browser-only reasons: the real status of a server-rendered not-found page, the document title that
-// the browser ends up with (FE-802: the title the page hands to the head is right in jsdom, see
-// test/app-shell/error-pages.test.tsx, so the loss is in the browser), and real routing of the detail routes.
+// the browser ends up with (the title the page hands to the head is pinned in jsdom, see
+// test/app-shell/error-pages.test.tsx; here it must also stay), and real routing of the detail routes.
 // The content of both pages in both languages is pinned in test/app-shell/error-pages.test.tsx.
 // The title is right in the server's HTML and is lost some time later (under load, later still): read it a few times
 // over three seconds, and the first wrong reading fails the test.

@@ -7,6 +7,9 @@ import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { lastSeo, seoProps } from "../pages/seoRecorder";
+import { Header } from "~/components/app/Header";
+import { setViewport } from "../support/viewport";
+import { ShellProviders } from "../app-shell/helpers";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -365,5 +368,27 @@ describe("location detail: the social media links", () => {
     await render(location);
     // the share buttons link to bsky.app too, to its compose page, never to a profile
     expect(screen.queryAllByRole("link").filter((link) => link.getAttribute("href")?.includes("bsky.app/profile"))).toHaveLength(0);
+  });
+});
+
+// The language switch sits in the header of the layout; this puts it next to the detail route (desktop band, where it is inline).
+describe("language switch on the location detail page", () => {
+  it("[BUG] FE-5201 the English link leads to the location's English slug, not to its German one", async () => {
+    setViewport("desktop");
+    const location = clone(complete);
+    location.slug = { de: "x-de", en: "x-en" };
+    await renderApp({
+      Component: (props: any) => (
+        <ShellProviders>
+          <Header />
+          <OrtRoute {...props} />
+        </ShellProviders>
+      ),
+      locale: "de",
+      pageProps: { frontendSettings: world.settings, location },
+      router: createTestRouter("de", { query: { slug: "x-de" }, asPath: "/ort/x-de" }),
+    });
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: /^en$/i });
+    expect(link.getAttribute("href")).toMatch(/\/location\/x-en$/);
   });
 });
