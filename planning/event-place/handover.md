@@ -1,8 +1,28 @@
 # Handover: round `event-place` (website side)
 
-Range: `b2cc9ae` to the handover commit, branch `chore/upgrade`. The round `bugs-1` ran in between (from `b92887e` to `c2f3843`); this round's commits are listed in §6.
+Range: `b2cc9ae` to the last handover commit, branch `chore/upgrade`. The round `bugs-1` ran in between (from `b92887e` to `c2f3843`); this round's commits are listed in §6.
 Kind: upgrade (feature), partner of the monorepo round `event-place` (its handover: `../cm-monorepo/planning/event-place/handover.md`). Plan and decisions: `planning/event-place/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/event-place`.
+
+## 0. WP5: the world re-recorded with own-place events (owner request after the first handover)
+The monorepo dev seed got named records (monorepo WP7, `ef27b66e`); the world is re-recorded from monorepo `007054c1`, and W3/W4 are reversed. The records, all `… (DE)` / `… (EN)`:
+- `Location: hosts own-place events`: the venue of the three host events.
+- `Event: own place, host 1` (directions, a place term), `Event: own place, host 2` (no directions), `Event: own place, host 3` (three dates): own place, linked to the host location.
+- `Event: own place, no venue`: own place, no venue.
+- `Event: own place and venue`: own place, linked to the regular venue Kulturhaus Karlshorst.
+- `Event: accessibility from venue`: no accessibility terms of its own; its venue `Location: complete` has all nine, and the event page shows them.
+
+Links to all of them on a local install: `docs/review-content.md` (type, name, link).
+
+What changed:
+- `test/fixtures/world/record-set.mjs` records the new events, the host location and Kulturhaus Karlshorst. `check-fixtures --strict` OK.
+- The world gained the six events and the location, five event pins in `/geojson`, a second event list page, and shifted ids, counts and tour content (the seed's random picks moved).
+- New tests against the world: `test/events/event-place-page.test.tsx` (host 1 DE/EN, host 2, no venue DE/EN, own place and venue, accessibility from venue DE/EN), `test/events/event-place-list.test.tsx` (the host page DE/EN with three notes, the Kulturhaus page DE/EN with one), `test/map/world-event-pins.test.ts` (the five event features). Each was shown to fail by changing its expected value.
+- Setup changes (no assertion change): `test/browser/map/helpers.ts` looks up the same-address pins by title (their ids moved) and gains `recordedEventPinIds`; `markers.spec.ts` uses it; `test/tours/tour-pages.test.tsx › a stop shows the credit of its own image` gives the stop a credit of its own (the recorded stop image now has the tour image's credit). `embed-code.spec.ts` X3-1 and `embedded-map.spec.ts` X2-1 allow the recorded event pins besides the filtered places, because the mock answers a filtered `/geojson` with the whole feed (to confirm by the owner).
+- `[BUG] FE-2911 PA-4` passed on the new world (the spiderfied leg no longer reached the right edge); its setup now pans the legs to the right edge, and it fails by assertion again (419 against 390). Title and assertion unchanged.
+- Screenshots: 72 shots retaken in one commit (`9739a4e`, for the owner's review), all from the new data: event pins and cluster numbers on every page with the map behind it, "98 Orte" and "103 Events" counts, the host location in quick search, a different tour stop photo, and `Location: complete` with its new event "Event: accessibility from venue". The 3 `location-complete` shots that differed before both rounds are among them; their older differences (e.g. the Bluesky link) are now in the baseline.
+- Gates: `event-place-wp5` (before the shot update): 1925 passed, 0 regressions, the PA-4 `[BUG]` pass; `event-place-wp5b` (with the PA-4 fix and the new shots): 1923 passed, 16 `[BUG]`, 1 failure, the new FLAKE-6 (`ics-dialog.test.tsx`, passed 3 of 3 alone); `test:visual` 128 passed; `test:build` OK (in `event-place-wp5`).
+- `docs/testing/flaky-tests.md` has two entries numbered FLAKE-4 (from `bugs-1`); the new one is FLAKE-6 to stay clear of both.
 
 ## 1. Result in one table
 | | Baseline (`9e98214`, run `event-place-wp0`) | Now (`9723fd5`, run `event-place-final`) |
@@ -53,6 +73,7 @@ None.
 | WP2 | `f607663`, `91e948f` | event suggestion page: full address, directions; 8 form shots |
 | WP3 | `304f8fc`, `757ab0d` | event pins on the map; event popup shot |
 | WP4 | `975a19b`, `9723fd5` | event page, venue page, lists; own-place event page shot |
+| WP5 | `ed98388`, `9739a4e` | world re-recorded with the seed's own-place events, tests against it, `docs/review-content.md`; 72 shots retaken |
 
 ## 7. Dependency versions
 No dependency changed.
