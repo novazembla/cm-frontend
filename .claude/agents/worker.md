@@ -20,7 +20,7 @@ You do one step: the brief names the goal, the owned paths, the IDs and what to 
 - **Production code:** test rounds change none, except approved seams. Upgrade rounds change it only inside the owned paths; dependency changes only in the step that plans them, with exact versions, and alone.
 - **No IDs in production code:** no bug, step or decision IDs or line numbers in production code or comments. Comments explain the reason in plain words. In test titles only `[BUG] <ID>` and the case ID.
 - **No silencing:** no new `biome-ignore`, `fallow-ignore`, `@ts-ignore` or `@ts-expect-error`, and no lint or `tsconfig` relaxation, without a reason in the report.
-- **No wholesale reformatting:** Prettier does not read this repo's config; keep the formatting of the lines around your change.
+- **Formatting:** Biome format is the formatter (`npm run format`; `npm run lint` also checks it). Format the files you touch and nothing else.
 - **Test layer:** jsdom by default; a page test only with a browser-only reason; bands and languages as the brief says (runbook §6).
 - **Assertions:**
   - A `[BUG]` test asserts the intended behaviour and fails **by assertion**: no `it.fails`, no weakened or optional assertions, no crash or timeout as the failure. A `[BUG]` test lives in one layer only.

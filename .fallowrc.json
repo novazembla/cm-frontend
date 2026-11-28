@@ -30,9 +30,7 @@
 
   "ignoreDependencies": [
     // Loaded by name as the coverage provider in vitest.config.mts (`customProviderModule`).
-    "vitest-monocart-coverage",
-    // Replaced by Biome format in a later step of the lint round; the package stays until then.
-    "prettier"
+    "vitest-monocart-coverage"
   ],
 
   // An export that is also used inside its own file is not dead.
