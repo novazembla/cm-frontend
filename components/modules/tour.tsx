@@ -284,9 +284,8 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
 
         if (
           !scrollState.wasBack() ||
-          (!isMobileRef.current &&
-            typeof window !== "undefined" &&
-            window.scrollY === 0)
+          isMobileRef.current ||
+          (typeof window !== "undefined" && window.scrollY === 0)
         ) {
           cultureMap.setTourStops(stops);
 

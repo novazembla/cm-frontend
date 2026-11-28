@@ -67,7 +67,7 @@ test.describe("a tour comes back where it was, below 720 px", { tag: ["@mobile"]
     await expect.poll(() => idsIn(map, HIGHLIGHT)).toEqual([featureId(stops[2].spot)]);
   });
 
-  test("[BUG] FE-1106 SR-3 after the introduction and back, the stops are drawn on the map again", async ({ page, map }, info) => {
+  test("SR-3 after the introduction and back, the stops are drawn on the map again", async ({ page, map }, info) => {
     await openWithMap(page, map, `/tour/${TOUR}`, "tourStops");
     await bandSettled(tourGroup(page, true), info);
     await page.locator(`a[href="/tour/${TOUR}/0"]`).click();
