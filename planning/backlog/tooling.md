@@ -15,10 +15,29 @@ Runs after the `deps` round (`planning/deps/plan.md`), which already removes sev
   - By folder: test 254, components 222, services 102, pages 59, provider 45.
   - Safe fixes clear 130; about 330 remain after unsafe fixes and need review.
 - **`useExhaustiveDependencies` (69 findings):** each is fixed with a reason, or ignored with `biome-ignore` and a reason. No blanket `--unsafe`, because the fix can change when an effect runs.
-- **Overrides:** only where Next requires a shape a rule forbids, each with a reason. Examples:
-  - `useComponentExportOnlyModules` on `pages/**`, which export `getStaticProps`;
-  - `noCommonJs` on `next.config.js` and `next-i18next.config.js`, unless those files move to ESM.
-- **Must ask the owner first:** whether to turn on React-Compiler-style checks.
+- **Owner decision (2026-11-28, answered outside a round; it becomes a round decision at round start):** be strict.
+  - 0 errors and 0 warnings, enforced with `--error-on-warnings`.
+  - Exceptions are allowed only for Next.js and for specific app exceptions, as few as possible, each with a reason (widened by the owner on 2026-11-28 from "Next.js only").
+    - A Next.js exception is a place where Next.js requires a shape that a rule forbids.
+    - A specific app exception is one named place where the app's design needs the forbidden shape. Each one is listed under "Exceptions" below, and the owner approves it.
+  - An exception narrows a rule's options before it turns the rule off. It covers named files, not folders, where it can.
+  - Everything else is fixed, or gets a `biome-ignore` with a reason on the one line.
+- **Exceptions, minimal form:**
+  - `useComponentExportOnlyModules` on `pages/**` stays on. Its `allowExportNames` lists only the Next.js data exports the pages use (`getStaticProps`, `getStaticPaths`; add `getServerSideProps` or `config` only when a page uses them). The rule is not turned off.
+  - `noCommonJs`:
+    - `next.config.js` moves to ESM (`next.config.mjs` or `.ts`), so it needs no exception.
+    - `next-i18next.config.js` gets a file-scoped exception only if next-i18next still has to `require` it; check this at round start.
+  - The CommonJS preloads (`test/browser/*-preload.cjs`, `scripts/test/record-clock-preload.cjs`) move to ESM (`--import`). A preload that has to stay CommonJS becomes a specific app exception, with its reason.
+  - **Specific app exceptions:**
+    - `noDangerouslySetInnerHtml` in `components/ui/SafeHtml.tsx`, the one place that draws cleaned HTML (in `biome.json` since `cluster-zoom`).
+      - Owner decision (2026-11-28): it stays a rule in `biome.json`, the file-scoped override, not a `biome-ignore` in the code. The reason goes into the docs (`docs/architecture.md` already names the override).
+- **React Compiler checks: on (owner decision of 2026-11-28).**
+  - The rules: Biome's `nursery/useReactCompiler`, which runs React Compiler in lint mode with `compilationMode: "infer"`, plus `noNestedComponentDefinitions`, `noComponentHookFactories`, `noReactPropAssignments` and `noReactForwardRef`.
+  - Scope: the app code, not `test/`.
+  - Level: warn. The compiler rule defaults to info, which `--error-on-warnings` would let pass.
+  - Status: the compiler rule is a nursery rule that Biome calls unfinished. A finding that is plainly wrong gets a `biome-ignore` with a reason that names the Biome issue.
+  - Turning the compiler itself on for the build (`reactCompiler` in `next.config`) is a separate decision.
+- **Probe:** `work/tooling-lint-probe/run.mjs` (README next to it) measures all of this on a snapshot without touching the tree. Its results replace the numbers above at round start.
 - **Docs:** `docs/architecture.md`, `docs/runbook.md` (the silencing grep covers `biome-ignore` and `fallow-ignore`), `CLAUDE.md`, `.claude/agents/{worker,reviewer,orchestrator}.md`.
 
 ## 2. fallow and dead code (D4)
