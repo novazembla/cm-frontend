@@ -16,7 +16,9 @@ import { appConfig } from "~/config/";
 // Apollo 4 types the results by the default error policy, so the policy that
 // the client below sets must be declared here.
 declare module "@apollo/client" {
+  // biome-ignore lint/style/noNamespace: Apollo's type extension point is a namespace; a module augmentation cannot use anything else
   namespace ApolloClient {
+    // biome-ignore lint/style/noNamespace: part of the same Apollo extension point
     namespace DeclareDefaultOptions {
       interface WatchQuery {
         errorPolicy: "all";

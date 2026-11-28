@@ -23,13 +23,12 @@ export class MapUserLocation {
   }
 
   render() {
-    const self = this;
 
-    if (self.cultureMap?.map && self.lng !== null && self.lat !== null) {
-      const currentHash = `${self.lng.toFixed(5)}-${self.lat.toFixed(5)}`;
+    if (this.cultureMap?.map && this.lng !== null && this.lat !== null) {
+      const currentHash = `${this.lng.toFixed(5)}-${this.lat.toFixed(5)}`;
 
       if (currentHash === this.hash) return;
-      self.clear();
+      this.clear();
       this.hash = currentHash;
 
       const el = document.createElement("div");
@@ -44,18 +43,17 @@ export class MapUserLocation {
 
       el.appendChild(dot);
 
-      self.marker = new Marker({ element: el })
-        .setLngLat([self.lng, self.lat])
-        .addTo(self.cultureMap?.map);
+      this.marker = new Marker({ element: el })
+        .setLngLat([this.lng, this.lat])
+        .addTo(this.cultureMap?.map);
     }
   }
 
   clear() {
-    const self = this;
-    if (self.cultureMap?.map && self.marker) {
-      self.marker.remove();
+    if (this.cultureMap?.map && this.marker) {
+      this.marker.remove();
     }
-    self.marker = null;
-    self.hash = "";
+    this.marker = null;
+    this.hash = "";
   }
 }

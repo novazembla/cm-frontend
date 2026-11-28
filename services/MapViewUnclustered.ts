@@ -7,10 +7,10 @@ export class MapViewUnclustered {
   cultureMap: CultureMap;
   bounds: LngLatBounds;
   events: Record<string, any> = {};
-  isVisible: boolean = false;
-  isDataSet: boolean = false;
+  isVisible = false;
+  isDataSet = false;
   // whether the data holds a place to fit to
-  hasPlaces: boolean = false;
+  hasPlaces = false;
 
   layers: string[] = ["unclustered-locations"];
 
@@ -23,54 +23,53 @@ export class MapViewUnclustered {
   }
 
   setData(data?: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map) return;
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map) return;
 
-      self.hide();
+      this.hide();
 
-      if (!self.cultureMap?.map) return;
+      if (!this.cultureMap?.map) return;
 
-      if (!self.cultureMap.map.getSource("unclustered-locations")) {
-        self.cultureMap.map.addSource("unclustered-locations", {
+      if (!this.cultureMap.map.getSource("unclustered-locations")) {
+        this.cultureMap.map.addSource("unclustered-locations", {
           type: "geojson",
-          data: data ?? self.cultureMap.geoJsonAllData ?? {},
+          data: data ?? this.cultureMap.geoJsonAllData ?? {},
         });
       } else {
         (
-          self.cultureMap?.map?.getSource("unclustered-locations") as any
-        )?.setData(data ?? self.cultureMap.geoJsonAllData ?? {});
+          this.cultureMap?.map?.getSource("unclustered-locations") as any
+        )?.setData(data ?? this.cultureMap.geoJsonAllData ?? {});
       }
 
       let bounds: LngLatBounds | undefined;
 
-      if ((data ?? self.cultureMap.geoJsonAllData ?? {})?.features?.length) {
+      if ((data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length) {
         for (
           let i = 0;
           i <
-          (data ?? self.cultureMap.geoJsonAllData ?? {})?.features?.length;
+          (data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length;
           i++
         ) {
-          const coordinates = (data ?? self.cultureMap.geoJsonAllData ?? {})
+          const coordinates = (data ?? this.cultureMap.geoJsonAllData ?? {})
             ?.features[i]?.geometry?.coordinates ?? [
-            self.cultureMap.config.lng,
-            self.cultureMap.config.lat,
+            this.cultureMap.config.lng,
+            this.cultureMap.config.lat,
           ];
 
-          if (self.cultureMap.inBounds(coordinates)) {
+          if (this.cultureMap.inBounds(coordinates)) {
             if (!bounds) {
               bounds = new LngLatBounds(coordinates, coordinates);
             } else {
               bounds.extend(coordinates);
             }
           } else {
-            const feature = (data ?? self.cultureMap.geoJsonAllData ?? {})
+            const feature = (data ?? this.cultureMap.geoJsonAllData ?? {})
               ?.features[i];
             console.warn(
               `Skipped location as it is out of bounds: ID(${feature.properties.id.replace(
                 "loc-",
                 ""
-              )}) - ${self.cultureMap.tHelper.getMultilangValue(
+              )}) - ${this.cultureMap.tHelper.getMultilangValue(
                 feature?.properties?.title
               )}`
             );
@@ -78,31 +77,30 @@ export class MapViewUnclustered {
         }
       }
       
-      self.hasPlaces = !!bounds;
+      this.hasPlaces = !!bounds;
       if (bounds) {
-        self.bounds = bounds;
+        this.bounds = bounds;
       } else {
-        self.bounds = new LngLatBounds(
-          [self.cultureMap.config.lng, self.cultureMap.config.lat],
-          [self.cultureMap.config.lng, self.cultureMap.config.lat]
+        this.bounds = new LngLatBounds(
+          [this.cultureMap.config.lng, this.cultureMap.config.lat],
+          [this.cultureMap.config.lng, this.cultureMap.config.lat]
         );
       }
-      self.isDataSet = true;
+      this.isDataSet = true;
     }
   }
 
   render() {
-    const self = this;
-    if (self.cultureMap?.map) {
+    if (this.cultureMap?.map) {
       if (
-        !self.cultureMap?.map ||
-        !self.cultureMap.map.getSource("unclustered-locations")
+        !this.cultureMap?.map ||
+        !this.cultureMap.map.getSource("unclustered-locations")
       )
         return;
 
-      self.clear();
+      this.clear();
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "unclustered-locations",
         type: "circle",
         source: "unclustered-locations",
@@ -127,175 +125,174 @@ export class MapViewUnclustered {
         }
         try {
           const props = feature?.properties;
-          const path = pinPath(props, self.cultureMap.tHelper);
+          const path = pinPath(props, this.cultureMap.tHelper);
           if (!path) return;
 
-          self.cultureMap.popup.show(
+          this.cultureMap.popup.show(
             coordinates,
-            self.cultureMap.tHelper.getMultilangValue(props?.title),
+            this.cultureMap.tHelper.getMultilangValue(props?.title),
             props?.color,
             path,
             undefined,
             pinKind(props),
-            pinDateText(props, self.cultureMap.tHelper.i18n?.language)
+            pinDateText(props, this.cultureMap.tHelper.i18n?.language)
           );
-        } catch (err) {}
-      };
-
-      self.events["zoom"] = () => {
-        if (self.cultureMap.isAnimating) return;
-
-        if (
-          self.cultureMap.map &&
-          (self.cultureMap.map.getZoom() <
-            self.cultureMap.overlayZoomLevel -
-              self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
-            self.cultureMap.map.getZoom() >
-              self.cultureMap.overlayZoomLevel +
-                self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
-        ) {
-          self.cultureMap.overlayZoomLevel = 0;
-          self.cultureMap.popup.hide();
+        } catch (err) {
+          // an error here is dropped on purpose: the map keeps working if this call fails
         }
       };
-      self.cultureMap.map.on("zoom", self.events["zoom"]);
+
+      this.events["zoom"] = () => {
+        if (this.cultureMap.isAnimating) return;
+
+        if (
+          this.cultureMap.map &&
+          (this.cultureMap.map.getZoom() <
+            this.cultureMap.overlayZoomLevel -
+              this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
+            this.cultureMap.map.getZoom() >
+              this.cultureMap.overlayZoomLevel +
+                this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
+        ) {
+          this.cultureMap.overlayZoomLevel = 0;
+          this.cultureMap.popup.hide();
+        }
+      };
+      this.cultureMap.map.on("zoom", this.events["zoom"]);
 
       if (primaryInput !== "touch") {
-        self.events["mouseenter-unclustered-locations"] = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
-          if (self.cultureMap.map) {
+        this.events["mouseenter-unclustered-locations"] = (e: any) => {
+          if (this.cultureMap.isAnimating) return;
+          if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
-            self.cultureMap.map.getCanvas().style.cursor = "pointer";
+            this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseenter",
           "unclustered-locations",
-          self.events["mouseenter-unclustered-locations"]
+          this.events["mouseenter-unclustered-locations"]
         );
 
-        self.events["mousemove-unclustered-locations"] = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
-          if (self.cultureMap.map) {
+        this.events["mousemove-unclustered-locations"] = (e: any) => {
+          if (this.cultureMap.isAnimating) return;
+          if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
-            self.cultureMap.map.getCanvas().style.cursor = "pointer";
+            this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
         };
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mousemove",
           "unclustered-locations",
-          self.events["mousemove-unclustered-locations"]
+          this.events["mousemove-unclustered-locations"]
         );
 
-        self.events["mouseleave-unclustered-locations"] = () => {
-          if (self.cultureMap.map) {
-            self.cultureMap.map.getCanvas().style.cursor = "";
-            self.cultureMap.popup.hide();
+        this.events["mouseleave-unclustered-locations"] = () => {
+          if (this.cultureMap.map) {
+            this.cultureMap.map.getCanvas().style.cursor = "";
+            this.cultureMap.popup.hide();
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseleave",
           "unclustered-locations",
-          self.events["mouseleave-unclustered-locations"]
+          this.events["mouseleave-unclustered-locations"]
         );
       }
 
-      self.events["click-unclustered-locations"] = (e: any) => {
+      this.events["click-unclustered-locations"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hideAll();
+          this.cultureMap.clusterDetail.hideAll();
           const feature = e?.features?.[0];
-          const path = pinPath(feature?.properties, self.cultureMap.tHelper);
+          const path = pinPath(feature?.properties, this.cultureMap.tHelper);
           if (path) {
             try {
-              self.cultureMap.onMapPointNavigate(
+              this.cultureMap.onMapPointNavigate(
                 path,
                 pinKind(feature.properties) === "event"
                   ? feature.geometry.coordinates.slice()
                   : undefined
               );
-            } catch (err) {}
+            } catch (err) {
+              // an error here is dropped on purpose: the map keeps working if this call fails
+            }
           }
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
       };
 
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "click",
         "unclustered-locations",
-        self.events["click-unclustered-locations"]
+        this.events["click-unclustered-locations"]
       );
 
-      self.show();
+      this.show();
     }
   }
 
   setFilter(filter: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (self.cultureMap.map?.getLayer("unclustered-locations"))
-        self.cultureMap.map.setFilter("unclustered-locations", filter);
+    if (this.cultureMap?.map) {
+      if (this.cultureMap.map?.getLayer("unclustered-locations"))
+        this.cultureMap.map.setFilter("unclustered-locations", filter);
       //["match", ["get", "id"], ["loc-1", "loc-2", "loc-3", "loc-4", "loc-5", "loc-8", "loc-10"], true, false]
     }
   }
 
   fitToBounds() {
-    const self = this;
-    if (self.cultureMap?.map && self.hasPlaces) {
-      self.cultureMap.fitToBounds(self.bounds, {
-        maxZoom: self.cultureMap.MAX_BOUNDS_ZOOM,
-        padding: self.cultureMap.getBoundsPadding(),
+    if (this.cultureMap?.map && this.hasPlaces) {
+      this.cultureMap.fitToBounds(this.bounds, {
+        maxZoom: this.cultureMap.MAX_BOUNDS_ZOOM,
+        padding: this.cultureMap.getBoundsPadding(),
       });      
     }
   }
 
   hide() {
-    const self = this;
-    if (!self.isVisible) return;
+    if (!this.isVisible) return;
 
-    self.cultureMap.toggleLayersVisibility(self.layers, "none");
+    this.cultureMap.toggleLayersVisibility(this.layers, "none");
 
-    self.isVisible = false;
+    this.isVisible = false;
   }
 
   show() {
-    const self = this;
-    if (self.isVisible) return;
+    if (this.isVisible) return;
 
-    self.cultureMap.toggleLayersVisibility(self.layers, "visible");
+    this.cultureMap.toggleLayersVisibility(this.layers, "visible");
 
-    self.isVisible = true;
+    this.isVisible = true;
   }
 
   clear() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.isVisible = false;
-      self.isDataSet = true;
+    if (this.cultureMap?.map) {
+      this.isVisible = false;
+      this.isDataSet = true;
 
-      self.cultureMap.removeLayers(self.layers);
+      this.cultureMap.removeLayers(this.layers);
 
-      if (Object.keys(self.events).length) {
-        Object.keys(self.events).forEach((key) => {
-          if (self.cultureMap?.map) {
+      if (Object.keys(this.events).length) {
+        Object.keys(this.events).forEach((key) => {
+          if (this.cultureMap?.map) {
             // The key is "<type>-<layer id>"; layer ids contain dashes too.
             const dash = key.indexOf("-");
             if (dash > 0) {
-              self.cultureMap.map.off(
+              this.cultureMap.map.off(
                 key.slice(0, dash) as any,
                 key.slice(dash + 1),
-                self.events[key]
+                this.events[key]
               );
             } else {
-              self.cultureMap.map.off(key as any, self.events[key]);
+              this.cultureMap.map.off(key as any, this.events[key]);
             }
           }
         });
-        self.events = {};
+        this.events = {};
       }
     }
   }

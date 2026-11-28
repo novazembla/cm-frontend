@@ -74,18 +74,17 @@ export class MapClusterDetail {
     return ids;
   }
 
-  private createSpiderfier(clusterId: number) {
-    const self = this;
-    return new MapSpiderfier(self.cultureMap.map!, {
-      color: self.cultureMap.config.colorDark,
+  private createSpiderfier(map: MapLibreMap, clusterId: number) {
+    return new MapSpiderfier(map, {
+      color: this.cultureMap.config.colorDark,
       dotRadius: 16,
       clusterRadius: 24,
       onClick: (e: any, spiderLeg: any) => {
         if (primaryInput === "mouse") {
-          const path = pinPath(spiderLeg?.feature, self.cultureMap.tHelper);
+          const path = pinPath(spiderLeg?.feature, this.cultureMap.tHelper);
 
           // The page puts its highlight on the place and centres the map there: no point to move to.
-          self.cultureMap.onMapPointNavigate(path, undefined, {
+          this.cultureMap.onMapPointNavigate(path, undefined, {
             clusterId,
             placeId: spiderLeg?.feature?.id,
           });
@@ -93,42 +92,42 @@ export class MapClusterDetail {
       },
       initializeLeg: (spiderLeg: any) => {
         const showLegPopup = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
+          if (this.cultureMap.isAnimating) return;
 
-          self.cultureMap.clickBlock = true;
+          this.cultureMap.clickBlock = true;
           e.preventDefault();
 
-          self.cultureMap.overlayZoomLevel =
-            self.cultureMap?.map?.getZoom() ?? 0;
-          self.legPopupGroup = clusterId;
+          this.cultureMap.overlayZoomLevel =
+            this.cultureMap?.map?.getZoom() ?? 0;
+          this.legPopupGroup = clusterId;
 
-          self.cultureMap.popup.show(
+          this.cultureMap.popup.show(
             spiderLeg.latLng,
-            self.cultureMap.tHelper.getMultilangValue(
+            this.cultureMap.tHelper.getMultilangValue(
               spiderLeg?.feature?.title
             ),
             spiderLeg?.feature?.color,
-            pinPath(spiderLeg?.feature, self.cultureMap.tHelper) ?? "",
+            pinPath(spiderLeg?.feature, this.cultureMap.tHelper) ?? "",
             [
               spiderLeg.popupOffset.bottom[0] +
                 (primaryInput === "mouse"
-                  ? self.cultureMap.POPUP_OFFSET_MOUSE[0]
-                  : self.cultureMap.POPUP_OFFSET_TOUCH[0]),
+                  ? this.cultureMap.POPUP_OFFSET_MOUSE[0]
+                  : this.cultureMap.POPUP_OFFSET_TOUCH[0]),
               spiderLeg.popupOffset.bottom[1] +
                 (primaryInput === "mouse"
-                  ? self.cultureMap.POPUP_OFFSET_MOUSE[1]
-                  : self.cultureMap.POPUP_OFFSET_TOUCH[1]),
+                  ? this.cultureMap.POPUP_OFFSET_MOUSE[1]
+                  : this.cultureMap.POPUP_OFFSET_TOUCH[1]),
             ],
             pinKind(spiderLeg?.feature),
             pinDateText(
               spiderLeg?.feature,
-              self.cultureMap.tHelper.i18n?.language
+              this.cultureMap.tHelper.i18n?.language
             ),
             { clusterId, placeId: spiderLeg?.feature?.id }
           );
 
           setTimeout(() => {
-            self.cultureMap.clickBlock = false;
+            this.cultureMap.clickBlock = false;
           }, 100);
         };
 
@@ -136,8 +135,8 @@ export class MapClusterDetail {
           spiderLeg.elements.pin.addEventListener("mouseenter", showLegPopup);
 
           spiderLeg.elements.pin.addEventListener("mouseleave", () => {
-            if (self.legPopupGroup === clusterId) self.legPopupGroup = null;
-            self.cultureMap.popup.hide();
+            if (this.legPopupGroup === clusterId) this.legPopupGroup = null;
+            this.cultureMap.popup.hide();
           });
         } else {
           spiderLeg.elements.pin.addEventListener("click", showLegPopup);
@@ -156,15 +155,14 @@ export class MapClusterDetail {
     leafFeatures: any,
     origin: GroupOrigin
   ) {
-    const self = this;
-    const map = self.cultureMap.map;
+    const map = this.cultureMap.map;
     if (!map) return;
 
-    const existing = self.groups.get(clusterId);
+    const existing = this.groups.get(clusterId);
     if (existing && !existing.closing) return;
-    if (existing) self.remove(existing);
+    if (existing) this.remove(existing);
 
-    const spiderfier = self.createSpiderfier(clusterId);
+    const spiderfier = this.createSpiderfier(map, clusterId);
     const legs = spiderfier.spiderfy(
       coordinates,
       leafFeatures.map((leafFeature: any) => leafFeature.properties)
@@ -185,8 +183,8 @@ export class MapClusterDetail {
         );
       }, 20)
     );
-    self.groups.set(clusterId, group);
-    self.syncColour();
+    this.groups.set(clusterId, group);
+    this.syncColour();
   }
 
   private remove(group: OpenGroup) {
@@ -197,18 +195,17 @@ export class MapClusterDetail {
   }
 
   private closeGroup(group: OpenGroup) {
-    const self = this;
     if (group.closing) return;
     group.closing = true;
     group.legs.forEach((leg: any) =>
       leg?.elements?.container?.classList.add("fadeOut")
     );
-    if (self.legPopupGroup === group.id) {
-      self.legPopupGroup = null;
-      self.cultureMap.popup.hide();
+    if (this.legPopupGroup === group.id) {
+      this.legPopupGroup = null;
+      this.cultureMap.popup.hide();
     }
-    self.syncColour();
-    group.timers.push(setTimeout(() => self.remove(group), FADE_OUT_MS));
+    this.syncColour();
+    group.timers.push(setTimeout(() => this.remove(group), FADE_OUT_MS));
   }
 
   // The bubbles of the open groups are drawn in their own colour.
@@ -218,18 +215,16 @@ export class MapClusterDetail {
 
   /** Closes every open group; a group that is closed after a leg click stays so. */
   hideAll() {
-    const self = this;
-    self.cancelPending();
-    self.cancelAutoOpen();
-    self.groups.forEach((group) => self.closeGroup(group));
+    this.cancelPending();
+    this.cancelAutoOpen();
+    this.groups.forEach((group) => this.closeGroup(group));
   }
 
   /** Closes the groups that a click opened. The ones that opened by themselves stay. */
   hideClickOpened() {
-    const self = this;
-    self.cancelPending();
-    self.groups.forEach((group) => {
-      if (group.origin === "click") self.closeGroup(group);
+    this.cancelPending();
+    this.groups.forEach((group) => {
+      if (group.origin === "click") this.closeGroup(group);
     });
   }
 
@@ -244,11 +239,10 @@ export class MapClusterDetail {
 
   /** A leg was clicked: its group closes and stays closed until the visitor moves the map or clicks the group. */
   closeAfterLegClick(clusterId: number, placeId: string) {
-    const self = this;
-    if (typeof placeId === "string") self.closedPlaces.add(placeId);
-    self.closedClusters.add(clusterId);
-    const group = self.groups.get(clusterId);
-    if (group) self.closeGroup(group);
+    if (typeof placeId === "string") this.closedPlaces.add(placeId);
+    this.closedClusters.add(clusterId);
+    const group = this.groups.get(clusterId);
+    if (group) this.closeGroup(group);
   }
 
   /** The visitor moved the map (a move by the page does not count): closed groups may open again. */
@@ -278,12 +272,11 @@ export class MapClusterDetail {
    * the next change of the zoom.
    */
   onZoom(zoom: number) {
-    const self = this;
-    if (self.cultureMap.isAtMaxZoom(zoom)) return;
-    self.cancelAutoOpen();
-    self.groups.forEach((group) => {
+    if (this.cultureMap.isAtMaxZoom(zoom)) return;
+    this.cancelAutoOpen();
+    this.groups.forEach((group) => {
       if (group.origin === "auto" || Math.abs(zoom - group.zoom) > ZOOM_EPSILON) {
-        self.closeGroup(group);
+        this.closeGroup(group);
       }
     });
   }
@@ -297,15 +290,14 @@ export class MapClusterDetail {
 
   /** To be called on every frame: looks at the groups once after a request, as soon as a cluster is drawn. */
   openIfWanted() {
-    const self = this;
-    if (!self.openWanted) return;
-    if (!self.cultureMap.isAtMaxZoom()) {
-      self.openWanted = false;
+    if (!this.openWanted) return;
+    if (!this.cultureMap.isAtMaxZoom()) {
+      this.openWanted = false;
       return;
     }
     // while tiles load, the map draws the coarser ones it has: their groups are not the ones of this zoom
-    if (!self.cultureMap.map?.isSourceLoaded(CLUSTER_SOURCE)) return;
-    if (self.openVisibleGroups(false) > 0) self.openWanted = false;
+    if (!this.cultureMap.map?.isSourceLoaded(CLUSTER_SOURCE)) return;
+    if (this.openVisibleGroups(false) > 0) this.openWanted = false;
   }
 
   /**
@@ -314,10 +306,9 @@ export class MapClusterDetail {
    * the screen close as well. Returns how many clusters are drawn.
    */
   openVisibleGroups(final = true): number {
-    const self = this;
-    if (final) self.openWanted = false;
-    const map = self.cultureMap.map;
-    if (!map || !self.cultureMap.isAtMaxZoom(map.getZoom())) return 0;
+    if (final) this.openWanted = false;
+    const map = this.cultureMap.map;
+    if (!map || !this.cultureMap.isAtMaxZoom(map.getZoom())) return 0;
     if (!map.getLayer(CLUSTER_LAYER)) return 0;
     const source = map.getSource<GeoJSONSource>(CLUSTER_SOURCE);
     if (!source) return 0;
@@ -334,15 +325,15 @@ export class MapClusterDetail {
     }
 
     if (final) {
-      self.groups.forEach((group) => {
-        if (!visible.has(group.id)) self.closeGroup(group);
+      this.groups.forEach((group) => {
+        if (!visible.has(group.id)) this.closeGroup(group);
       });
     }
 
-    const epoch = self.autoEpoch;
-    const pending = self.autoPending;
+    const epoch = this.autoEpoch;
+    const pending = this.autoPending;
     visible.forEach((coordinates, id) => {
-      if (self.isOpen(id) || self.closedClusters.has(id) || pending.has(id)) {
+      if (this.isOpen(id) || this.closedClusters.has(id) || pending.has(id)) {
         return;
       }
       pending.add(id);
@@ -350,22 +341,24 @@ export class MapClusterDetail {
         .getClusterLeaves(id, LEG_LIMIT, 0)
         .then((leafFeatures) => {
           // a zoom change, new data or a hide came in while the legs were fetched
-          if (epoch !== self.autoEpoch) return;
+          if (epoch !== this.autoEpoch) return;
           if (
             !leafFeatures?.length ||
-            !self.cultureMap.map ||
-            !self.cultureMap.isAtMaxZoom()
+            !this.cultureMap.map ||
+            !this.cultureMap.isAtMaxZoom()
           ) {
             return;
           }
           // a group that holds a place whose leg was clicked stays closed
-          if (self.holdsClosedPlace(leafFeatures)) {
-            self.closedClusters.add(id);
+          if (this.holdsClosedPlace(leafFeatures)) {
+            this.closedClusters.add(id);
             return;
           }
-          self.show(id, coordinates, leafFeatures, "auto");
+          this.show(id, coordinates, leafFeatures, "auto");
         })
-        .catch(() => {})
+        .catch(() => {
+          // a failed leaf request leaves the group closed
+        })
         .finally(() => pending.delete(id));
     });
     return visible.size;
@@ -378,13 +371,12 @@ export class MapClusterDetail {
    * one's `moveend` comes before the new move. `cancelPending` makes the token stale.
    */
   waitForSettle(map: MapLibreMap, onSettled: () => void): number {
-    const self = this;
-    self.cancelPending();
-    const mine = self.settleToken;
-    self.settleMap = map;
+    this.cancelPending();
+    const mine = this.settleToken;
+    this.settleMap = map;
     const onIdle = () => {
-      self.settleListener = null;
-      self.settleMap = null;
+      this.settleListener = null;
+      this.settleMap = null;
       onSettled();
     };
     const onMoveEnd = (e: any) => {
@@ -393,24 +385,23 @@ export class MapClusterDetail {
       if (map.loaded()) {
         onIdle();
       } else {
-        self.settleEvent = "idle";
-        self.settleListener = onIdle;
+        this.settleEvent = "idle";
+        this.settleListener = onIdle;
         map.once("idle", onIdle);
       }
     };
-    self.settleEvent = "moveend";
-    self.settleListener = onMoveEnd;
+    this.settleEvent = "moveend";
+    this.settleListener = onMoveEnd;
     map.on("moveend", onMoveEnd);
     return mine;
   }
 
   cancelPending() {
-    const self = this;
-    self.settleToken += 1;
-    if (self.settleListener && self.settleMap) {
-      self.settleMap.off(self.settleEvent, self.settleListener);
+    this.settleToken += 1;
+    if (this.settleListener && this.settleMap) {
+      this.settleMap.off(this.settleEvent, this.settleListener);
     }
-    self.settleListener = null;
-    self.settleMap = null;
+    this.settleListener = null;
+    this.settleMap = null;
   }
 }

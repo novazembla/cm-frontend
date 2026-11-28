@@ -51,7 +51,7 @@ export class CultureMap {
   geoJsonAllDataWithoutReducedVisibility: any = null;
   reducedVisibilityTermIds: number[] = [];
 
-  intitiallyFitToBounds: boolean = true;
+  intitiallyFitToBounds = true;
   // Set once the map has been asked to fit the places (a filter, a tour, an embed): the first view then must not
   // cut that fit off when the load job gets to it.
   fitRequested = false;
@@ -62,7 +62,9 @@ export class CultureMap {
   baseDataLoaded = false;
   // Settles when the base data is there, whether it was loaded or replaced by an empty one.
   baseData: Promise<void>;
-  private resolveBaseData: () => void = () => {};
+  private resolveBaseData: () => void = () => {
+    // replaced by the promise executor in the constructor
+  };
   ready = false;
   onLoadJobs: any[] = [];
   currentView = "clustered";
@@ -97,35 +99,34 @@ export class CultureMap {
     this.views["unclustered"] = new MapViewUnclustered(this);
   }
 
-  init(ref: HTMLDivElement, setIsLoaded: Function, isEmbed: boolean) {
-    const self = this;
+  init(ref: HTMLDivElement, setIsLoaded: (isLoaded: boolean) => void, isEmbed: boolean) {
 
-    self.mapContainerRef = null;
-    self.isEmbed = isEmbed;
+    this.mapContainerRef = null;
+    this.isEmbed = isEmbed;
 
-    self.ready = false;
-    self.styleLoaded = false;
-    self.loaded = false;
-    self.onLoadJobs = [];
-    self.fitRequested = false;
+    this.ready = false;
+    this.styleLoaded = false;
+    this.loaded = false;
+    this.onLoadJobs = [];
+    this.fitRequested = false;
 
     const testHooks = testHooksEnabled();
 
-    self.map = new MapLibreMap({
+    this.map = new MapLibreMap({
       container: ref,
-      style: self.config.mapStyleJsonUrl,
-      center: [self.config.lng, self.config.lat],
-      zoom: self.config.zoom,
-      maxBounds: self.config.bounds,
-      minZoom: self.config.minZoom,
-      maxZoom: self.config.maxZoom,
+      style: this.config.mapStyleJsonUrl,
+      center: [this.config.lng, this.config.lat],
+      zoom: this.config.zoom,
+      maxBounds: this.config.bounds,
+      minZoom: this.config.minZoom,
+      maxZoom: this.config.maxZoom,
       attributionControl: false,
       ...(testHooks ? { fadeDuration: 0 } : {}),
     });
     // groups of an earlier map are gone with it
-    self.clusterDetail.reset();
-    if (testHooks) installMapProbe(self.map);
-    self.map.addControl(
+    this.clusterDetail.reset();
+    if (testHooks) installMapProbe(this.map);
+    this.map.addControl(
       new AttributionControl({
         customAttribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="nofollow noreferrer">OpenStreetMap contributors</a>',
@@ -133,70 +134,70 @@ export class CultureMap {
       "bottom-right"
     );
 
-    self.onLoadJobs.push(async (resolve?: any) => {
-      if (self.currentView in self.views) {
-        self.views[self.currentView].setData();
+    this.onLoadJobs.push(async (resolve?: any) => {
+      if (this.currentView in this.views) {
+        this.views[this.currentView].setData();
         setTimeout(() => {
-          self.views[self.currentView].render();
-          if (self.intitiallyFitToBounds && !self.fitRequested) {
-            self.showFirstView();
+          this.views[this.currentView].render();
+          if (this.intitiallyFitToBounds && !this.fitRequested) {
+            this.showFirstView();
           }
-          self.setInitallyFitToBounds(true);
+          this.setInitallyFitToBounds(true);
           if (typeof resolve !== "undefined") resolve(true);
         }, 100);
       }
     });
 
     const process = async () => {
-      if (self.ready) return;
-      self.ready = true;
+      if (this.ready) return;
+      this.ready = true;
 
       if (typeof setIsLoaded === "function") setIsLoaded.call(null, true);
 
-      self.onLoadJobs.forEach(async (f) => {
+      this.onLoadJobs.forEach(async (f) => {
         await new Promise(f);
       });
     };
 
     const maybeProcess = async () => {
-      if (self.baseDataLoaded && self.styleLoaded && self.loaded)
+      if (this.baseDataLoaded && this.styleLoaded && this.loaded)
         await process();
     };
 
-    self.map.once("style.load", () => {
-      self.styleLoaded = true;
+    this.map.once("style.load", () => {
+      this.styleLoaded = true;
       maybeProcess();
     });
-    self.map.once("load", () => {
-      self.loaded = true;
+    this.map.once("load", () => {
+      this.loaded = true;
 
-      self?.map?.on("movestart", (e) => {
-        self.isAnimating = (e as any)?.cmAnimation === true;
+      this.map?.on("movestart", (e) => {
+        this.isAnimating = (e as any)?.cmAnimation === true;
         // A move of the visitor (drag, wheel, touch, keyboard, the map's own buttons) carries the DOM event; moves
         // by the code and the map's own resize do not. Places whose leg was clicked may open their group again.
-        if ((e as any)?.originalEvent) self.clusterDetail.liftClosedMarks();
+        if ((e as any)?.originalEvent) this.clusterDetail.liftClosedMarks();
       });
 
-      self?.map?.on("moveend", () => {
-        self.isAnimating = false;
+      this.map?.on("moveend", () => {
+        this.isAnimating = false;
       });
       maybeProcess();
     });
 
     if (typeof window !== "undefined") {
-      const useEmptyData = () => {
+      const fallBackToEmptyData = () => {
         const empty = { type: "FeatureCollection", features: [] } as any;
-        self.geoJsonAllData = empty;
-        self.geoJsonAllDataWithoutReducedVisibility = {
+        this.geoJsonAllData = empty;
+        this.geoJsonAllDataWithoutReducedVisibility = {
           type: "FeatureCollection",
           features: [],
         } as any;
-        self.baseDataLoaded = true;
-        self.resolveBaseData();
+        this.baseDataLoaded = true;
+        this.resolveBaseData();
         maybeProcess();
       };
 
-      fetch(`${self.config.apiUrl}/geojson`)
+      fetch(`${this.config.apiUrl}/geojson`)
         .then(async (response) => {
           const data = response.ok ? await response.json() : null;
 
@@ -205,9 +206,9 @@ export class CultureMap {
             data.type === "FeatureCollection" &&
             Array.isArray(data.features)
           ) {
-            self.geoJsonAllData = data;
+            this.geoJsonAllData = data;
 
-            self.geoJsonAllDataWithoutReducedVisibility = {
+            this.geoJsonAllDataWithoutReducedVisibility = {
               type: data.type,
               features: data.features.filter(
                 (feature: any) =>
@@ -217,15 +218,15 @@ export class CultureMap {
               ),
             };
 
-            self.baseDataLoaded = true;
-            self.resolveBaseData();
+            this.baseDataLoaded = true;
+            this.resolveBaseData();
 
             maybeProcess();
           } else {
-            useEmptyData();
+            fallBackToEmptyData();
           }
         })
-        .catch(useEmptyData);
+        .catch(fallBackToEmptyData);
     }
   }
 
@@ -248,12 +249,11 @@ export class CultureMap {
    * free. It does not fit the places, and it leaves no padding on the map.
    */
   showFirstView() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        const map = self.map;
+        const map = this.map;
         if (!map) return;
-        const padding = self.getBoundsPadding();
+        const padding = this.getBoundsPadding();
         map.easeTo(
           {
             center: map.getCenter(),
@@ -269,8 +269,8 @@ export class CultureMap {
         if (typeof resolve !== "undefined") resolve(true);
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -312,40 +312,38 @@ export class CultureMap {
     (this.intitiallyFitToBounds = flag);
 
   setCenter(lng: number, lat: number) {
-    const self = this;
-    if (self.map) {
-      self.map.setCenter([lng, lat]);
+    if (this.map) {
+      this.map.setCenter([lng, lat]);
     }
   }
   
   setView(view: string) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        Object.keys(self.views).forEach((v: string) => {
+        Object.keys(this.views).forEach((v: string) => {
           if (v !== view) {
-            self.views[v].clear();
+            this.views[v].clear();
           }
         });
-        self.popup.hide();
+        this.popup.hide();
         // another view shows other groups
-        self.clusterDetail.reset();
-        self.views[view].setData();
+        this.clusterDetail.reset();
+        this.views[view].setData();
 
         setTimeout(() => {
-          self.views[view].render();
-          self.views[view].show();
+          this.views[view].render();
+          this.views[view].show();
           if (typeof resolve !== "undefined") resolve(true);
         }, 100);
 
-        self.currentView = view;
+        this.currentView = view;
       };
 
-      if (view === self.currentView && self.views[view]?.isDataSet) return;
+      if (view === this.currentView && this.views[view]?.isDataSet) return;
 
-      if (!self.ready) {
-        self.currentView = view;
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.currentView = view;
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -353,16 +351,15 @@ export class CultureMap {
   }
 
   hideCurrentView() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.popup.hide();
-        self.clusterDetail.hideAll();
-        self.views[self.currentView].hide();
+        this.popup.hide();
+        this.clusterDetail.hideAll();
+        this.views[this.currentView].hide();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -370,17 +367,16 @@ export class CultureMap {
   }
 
   showCurrentView() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
         // the groups stay as they are: the page shows the view again on every navigation
-        self.popup.hide();
-        self.views[self.currentView].show();
+        this.popup.hide();
+        this.views[this.currentView].show();
 
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -388,15 +384,14 @@ export class CultureMap {
   }
 
   renderCurrentView() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.popup.hide();
-        self.views[self.currentView].render();
+        this.popup.hide();
+        this.views[this.currentView].render();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -404,23 +399,22 @@ export class CultureMap {
   }
 
   setCurrentViewData(data?: any, show?: boolean) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.popup.hide();
+        this.popup.hide();
         // the view closes the groups when the data is another
-        self.views[self.currentView].setData(data);
+        this.views[this.currentView].setData(data);
 
         if (show) {
           setTimeout(() => {
-            self.views[self.currentView].show();
+            this.views[this.currentView].show();
             if (typeof resolve !== "undefined") resolve(true);
           }, 100);
         }
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -428,33 +422,32 @@ export class CultureMap {
   }
 
   setFilteredViewData(ids: any[]) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.popup.hide();
+        this.popup.hide();
 
-        if (self.geoJsonAllData && self.geoJsonAllData?.features?.length) {
-          self.views[self.currentView].setData({
+        if (this.geoJsonAllData && this.geoJsonAllData?.features?.length) {
+          this.views[this.currentView].setData({
             type: "FeatureCollection",
-            features: self.geoJsonAllData?.features.filter((f: any) =>
+            features: this.geoJsonAllData?.features.filter((f: any) =>
               ids.includes(f?.properties?.id)
             ),
           });
           if (typeof resolve !== "undefined") resolve(true);
         } else {
-          self.views[self.currentView].setData({
+          this.views[this.currentView].setData({
             type: "FeatureCollection",
             features: [],
           });
           setTimeout(() => {
-            self.views[self.currentView].show();
+            this.views[this.currentView].show();
             if (typeof resolve !== "undefined") resolve(true);
           }, 100);
         }
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -462,20 +455,19 @@ export class CultureMap {
   }
 
   fitToCurrentViewBounds() {
-    const self = this;
-    if (self.map) {
-      self.fitRequested = true;
+    if (this.map) {
+      this.fitRequested = true;
       const run = async (resolve?: any) => {
-        self.popup.hide();
-        self.clusterDetail.hideAll();
-        self.views[self.currentView].fitToBounds();
+        this.popup.hide();
+        this.clusterDetail.hideAll();
+        this.views[this.currentView].fitToBounds();
         // nothing to fit (a filter with no place): the first view is not held back
-        if (!self.views[self.currentView].hasPlaces) self.fitRequested = false;
+        if (!this.views[this.currentView].hasPlaces) this.fitRequested = false;
         if (typeof resolve !== "undefined") resolve(true);
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -501,22 +493,21 @@ export class CultureMap {
    * gives no event ids, so the locations are still drawn.
    */
   async loadEventPinIds(filter: EventPinFilter): Promise<string[]> {
-    const self = this;
     try {
       const queries = eventPinRequests(filter);
 
       if (!queries.length) {
-        await self.baseData;
+        await this.baseData;
         return eventPinIdsOf(
-          [self.geoJsonAllData],
-          self.reducedVisibilityTermIds,
+          [this.geoJsonAllData],
+          this.reducedVisibilityTermIds,
           filter.hideReducedVisibility
         );
       }
 
       const answers = await Promise.all(
         queries.map(async (query) => {
-          const response = await fetch(`${self.config.apiUrl}/geojson${query}`);
+          const response = await fetch(`${this.config.apiUrl}/geojson${query}`);
           const data = response.ok ? await response.json() : null;
           if (
             !data ||
@@ -531,7 +522,7 @@ export class CultureMap {
 
       return eventPinIdsOf(
         answers,
-        self.reducedVisibilityTermIds,
+        this.reducedVisibilityTermIds,
         filter.hideReducedVisibility
       );
     } catch (err) {
@@ -550,24 +541,22 @@ export class CultureMap {
     flyTo?: [number, number],
     fromLeg?: { clusterId: number; placeId: string }
   ) {
-    const self = this;
 
     if (!slug) return null;
 
-    self.popup.hide();
-    if (fromLeg) self.clusterDetail.closeAfterLegClick(fromLeg.clusterId, fromLeg.placeId);
+    this.popup.hide();
+    if (fromLeg) this.clusterDetail.closeAfterLegClick(fromLeg.clusterId, fromLeg.placeId);
 
-    if (self.isEmbed && typeof window !== "undefined") {
-      window.open(`${self.config.baseUrl}${slug}`, "_blank");
+    if (this.isEmbed && typeof window !== "undefined") {
+      window.open(`${this.config.baseUrl}${slug}`, "_blank");
     } else {
-      if (flyTo) self.panTo(flyTo[0], flyTo[1], true);
-      self.router.push(slug);
+      if (flyTo) this.panTo(flyTo[0], flyTo[1], true);
+      this.router.push(slug);
     }
   }
 
   setTourStops(stops: MapTourType[]) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
         const stopsGeoJSON = {
           features: [
@@ -607,12 +596,12 @@ export class CultureMap {
           type: "FeatureCollection",
         };
 
-        self.tour.setTourStopsData(stopsGeoJSON);
-        self.tour.renderStops();
+        this.tour.setTourStopsData(stopsGeoJSON);
+        this.tour.renderStops();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -620,15 +609,14 @@ export class CultureMap {
   }
 
   setTourPath(path: any) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.tour.setTourPathData(path);
-        self.tour.renderPath();
+        this.tour.setTourPathData(path);
+        this.tour.renderPath();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -636,18 +624,17 @@ export class CultureMap {
   }
 
   fitToCurrentTourBounds() {
-    const self = this;
-    if (self.map) {
-      self.fitRequested = true;
+    if (this.map) {
+      this.fitRequested = true;
       const run = async (resolve?: any) => {
-        self.popup.hide();
-        self.clusterDetail.hideAll();
-        self.tour.fitToBounds();
+        this.popup.hide();
+        this.clusterDetail.hideAll();
+        this.tour.fitToBounds();
         if (typeof resolve !== "undefined") resolve(true);
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -655,15 +642,14 @@ export class CultureMap {
   }
 
   clearTour() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.tour.clear();
-        self.setView("clustered");
+        this.tour.clear();
+        this.setView("clustered");
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -671,8 +657,7 @@ export class CultureMap {
   }
 
   setHighlights(highlights: MapHighlightType[]) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
         const data = {
           features: highlights.reduce((features: any, highlight: any) => {
@@ -715,12 +700,12 @@ export class CultureMap {
           type: "FeatureCollection",
         };
 
-        self.highlights.setData(data);
-        self.highlights.render();
+        this.highlights.setData(data);
+        this.highlights.render();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -728,14 +713,13 @@ export class CultureMap {
   }
 
   clearHighlights() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.highlights.clear();
+        this.highlights.clear();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -743,15 +727,14 @@ export class CultureMap {
   }
 
   setUserLocation(lng: number, lat: number) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.userLocation.setData(lng, lat);
-        self.userLocation.render();
+        this.userLocation.setData(lng, lat);
+        this.userLocation.render();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -759,14 +742,13 @@ export class CultureMap {
   }
 
   clearUserLocation() {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
-        self.userLocation.clear();
+        this.userLocation.clear();
         if (typeof resolve !== "undefined") resolve(true);
       };
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -890,13 +872,12 @@ export class CultureMap {
     withDrawer?: boolean,
     withVerticalScroller?: boolean
   ) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
         if (isNaN(lng) || isNaN(lat)) return;
-        self.map?.stop();
+        this.map?.stop();
         // a move by the code, not the visitor's
-        self.map?.setPadding(
+        this.map?.setPadding(
           {
             top: 0,
             right: 0,
@@ -905,13 +886,13 @@ export class CultureMap {
           },
           { cmAnimation: true }
         );
-        self.map?.panTo(
+        this.map?.panTo(
           [lng, lat],
           {
             animate: true,
             duration: 1000,
             essential: true,
-            offset: self.getCenterOffset(withDrawer, withVerticalScroller),
+            offset: this.getCenterOffset(withDrawer, withVerticalScroller),
           },
           {
             cmAnimation: true,
@@ -920,8 +901,8 @@ export class CultureMap {
         if (typeof resolve !== "undefined") resolve(true);
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -934,13 +915,12 @@ export class CultureMap {
     withDrawer?: boolean,
     withVerticalScroller?: boolean
   ) {
-    const self = this;
-    if (self.map) {
+    if (this.map) {
       const run = async (resolve?: any) => {
         if (isNaN(lng) || isNaN(lat)) return;
-        self.map?.stop();
+        this.map?.stop();
         // a move by the code, not the visitor's
-        self.map?.setPadding(
+        this.map?.setPadding(
           {
             top: 0,
             right: 0,
@@ -949,13 +929,13 @@ export class CultureMap {
           },
           { cmAnimation: true }
         );
-        self.map?.panTo(
+        this.map?.panTo(
           [lng, lat],
           {
             animate: false,
             duration: 0,
             essential: false,
-            offset: self.getCenterOffset(withDrawer, withVerticalScroller),
+            offset: this.getCenterOffset(withDrawer, withVerticalScroller),
           },
           {
             cmAnimation: true,
@@ -964,8 +944,8 @@ export class CultureMap {
         if (typeof resolve !== "undefined") resolve(true);
       };
 
-      if (!self.ready) {
-        self.onLoadJobs.push(run);
+      if (!this.ready) {
+        this.onLoadJobs.push(run);
       } else {
         run();
       }
@@ -978,35 +958,32 @@ export class CultureMap {
     withDrawer?: boolean,
     withVerticalScroller?: boolean
   ) {
-    const self = this;
-    if (self.map) {
-      if (self.firstPanOrMove) {
-        self.moveTo(lng, lat, withDrawer, withVerticalScroller);
-        self.firstPanOrMove = false;
+    if (this.map) {
+      if (this.firstPanOrMove) {
+        this.moveTo(lng, lat, withDrawer, withVerticalScroller);
+        this.firstPanOrMove = false;
       } else {
-        self.panTo(lng, lat, withDrawer, withVerticalScroller);
+        this.panTo(lng, lat, withDrawer, withVerticalScroller);
       } 
     }
   }
 
   toggleLayersVisibility = (layers: string[], visibility: "visible" | "none") => {
-    const self = this;
-    if (!self.map) return;
+    if (!this.map) return;
 
     layers.forEach((l) => {
-      if (this?.map?.getLayer(l)) {
-        this?.map?.setLayoutProperty(l, "visibility", visibility);
+      if (this.map?.getLayer(l)) {
+        this.map?.setLayoutProperty(l, "visibility", visibility);
       }
     });
   };
 
   removeLayers = (layers: string[]) => {
-    const self = this;
-    if (!self.map) return;
+    if (!this.map) return;
 
     layers.forEach((l) => {
-      if (this?.map?.getLayer(l)) {
-        self.map?.removeLayer(l);
+      if (this.map?.getLayer(l)) {
+        this.map?.removeLayer(l);
       }
     });
   };
