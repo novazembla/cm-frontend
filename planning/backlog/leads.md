@@ -97,3 +97,9 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 - **Context:** the event page takes its highlight colour from the event's pin in the map's data, once that data is there; until then it shows the venue colour. A spider leg of a mixed cluster moves the map to the cluster's point, not to the leaf's own point (the legs carry only the leaf's properties). The monorepo's dev seed has no event with an own place, so the recorded world shows none; own-place cases are hand-written per test.
 - **What to do:** add an own-place event to the monorepo's dev seed and re-record; pass the leaf's own point to the spider legs.
 - **Mouse popup navigates twice:** in `services/MapPopup.ts › show`, a click on the popup's link also bubbles to the popup body, so `onMapPointNavigate` runs twice (two `router.push` to the same path, from before the round; since `event-place` also two pans for an event). Stop the link's click from reaching the body.
+
+## From `bugs-1` (bug fixes)
+
+### Forms: a submit during an image upload shows nothing
+- **Context:** the location and the event suggestion forms no longer send while an image is still uploading, so the image is not lost. A click on the submit button then does nothing visible: no message, and the button stays enabled. The owner chose to add a hint or a disabled button.
+- **What to do:** while an upload runs, either disable the submit button with a short reason, or show a message on submit ("Das Bild wird noch hochgeladen" / "The image is still uploading"), in both forms (`components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx`; the upload counter is `activeUploadCounter`). Texts in both locale files; a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.

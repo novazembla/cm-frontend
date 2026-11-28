@@ -14,8 +14,8 @@ Every visual that shows a credit (a photo, an illustration, a graphic, a scan or
 **Plain text from HTML keeps its word breaks**
 Where the site shows rich text as plain text (cards, teasers), each paragraph end, line break, list item, heading and table cell becomes one space, runs of whitespace become one space, and entities are decoded. The server and the browser produce the same text, so the hydrated page shows what the server rendered. A long text is cut at the limit, after the word the limit falls in, whatever line breaks it holds. Meta descriptions keep their line breaks: a paragraph end is a blank line, a line break a new line.
 
-**A venue's links are links only for safe schemes**
-On the venue page, the website and social-media addresses get a link only for http, https, mailto and tel; any other value is shown as text. The address and the contact details are always shown as text, never inserted as HTML.
+**Links from editorial data are links only for safe schemes**
+On the venue page and the event page, the website and social-media addresses get a link only for http, https, mailto and tel; any other value is shown as text. A venue's address and contact details are always shown as text, never inserted as HTML.
 
 **A venue links Bluesky, not Twitter**
 The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTube links. A Twitter link stored for older venues is not shown, and the venue suggestion form asks for a Bluesky link (any URL) instead of a Twitter one.
@@ -28,6 +28,9 @@ The "Veranstaltungsort" block of the event page shows the full address (street w
 
 **A venue's events at another place say so**
 On the venue page, the card of an event with an own place carries the note "An einem anderen Ort" / "At another place". The same card elsewhere (the home page) is unchanged.
+
+**"Upcoming weekend" on a weekend is the running weekend**
+In the event list, the date range "weekend" ends on Monday 00:00. From Monday to Friday it is the coming Saturday and Sunday; on a Saturday or a Sunday it is the weekend that is running, from today 00:00, not the next one.
 
 **Event lists show the full address**
 Each entry of the event list shows the full address (as on the event page) when street, house number, post code or city is filled in, else the free-text address, else the text "Wird zu einem späteren Zeitpunkt bekannt gegeben" / "TBD".

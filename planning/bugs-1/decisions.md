@@ -71,3 +71,15 @@ Each decision: What, Alternatives, Why, Who, Undo, Kind (rule | process | round)
 
 ### D20 The location screenshots stay for the owner
 - **What:** the final screenshot run: 122 shots match their baselines, 3 differ (`location-complete` de on mobile and desktop, en on desktop). These 3 already differed before the round, and WP4 changes the location page further (credit lines). Their baselines are not updated: the owner judges the old and the new difference together. No other shot changed, so no provisional baseline was committed in the round. **Who:** orchestrator. **Kind:** round.
+
+### D21 "Upcoming weekend" on a weekend is the running weekend (Q2)
+- **What:** the owner keeps FE-508's reading: on Saturday and Sunday the range "weekend" runs from today 00:00 to Monday 00:00. Written into `docs/rules/site.md`. **Who:** owner. **Kind:** rule (`docs/rules/site.md`).
+
+### D22 Safe link schemes on the event page as well (Q3, part 1)
+- **What:** the owner widens the rule to every link from editorial data. Part 1, written now: the rule in `docs/rules/site.md` names the venue page and the event page (the event page already checks, FE-4801). Part 2 is open (Q7): whether links and markup inside the HTML fields (rich text, the event's organiser and free-text address, menu links from the settings) fall under it. **Who:** owner. **Kind:** rule (`docs/rules/site.md`).
+
+### D23 A hint for a submit during an upload, later (Q4)
+- **What:** the owner wants a hint or a disabled button when a form is submitted while an image uploads. Not in this round: a backlog item in `planning/backlog/leads.md` ("From `bugs-1`"). **Who:** owner. **Kind:** backlog.
+
+### D24 A NOT_FOUND answer stays a 404 (Q6)
+- **What:** the owner keeps D16: an answer whose GraphQL errors are all `NOT_FOUND` counts as no data, so the detail page answers 404; any other error throws (500). The rule is already in `docs/architecture.md`. **Who:** owner. **Kind:** rule (`docs/architecture.md`, unchanged).
