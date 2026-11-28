@@ -14,15 +14,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
 
 
-### FE-910 Every later position pans the map back to the visitor
-- **Severity:** medium
-- **Class:** MAP
-- **Module:** map
-- **What the code does:** the position watch is started with the `geolocationUpdate` of the render in which the button was pressed. That function still sees `geolocationFirstPosition` as false, so every later position update pans the map to the visitor again, however far the visitor has moved the map away.
-- **What it should do:** pan to the position once, on the first update; later updates only move the dot.
-- **Where:** `components/app/Map.tsx › geolocationUpdate`
-- **Proven by:** `test/browser/map/geolocation.spec.ts › location button [BUG] FE-910 M7-4 a later position moves the dot but does not pull the map back to the visitor`
-
 ### FE-912 A cluster of pins that lie within metres of each other cannot be opened by a click
 - **Severity:** medium
 - **Class:** MAP

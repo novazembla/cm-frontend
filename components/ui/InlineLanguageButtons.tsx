@@ -6,6 +6,37 @@ import { useConfigContext } from "~/provider";
 import { useRouter } from "next/router";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
+// The first path segment has a German and an English route name (the pages exist twice). A page without a twin
+// (the event suggestion form) is not listed and keeps its path.
+const routePairs: Record<string, Record<string, string>> = {
+  de: {
+    touren: "tours",
+    ort: "location",
+    veranstaltung: "event",
+    veranstaltungen: "events",
+    seite: "page",
+    karte: "map",
+    "ort-vorschlagen": "suggest-a-location",
+  },
+  en: {
+    tours: "touren",
+    location: "ort",
+    event: "veranstaltung",
+    events: "veranstaltungen",
+    page: "seite",
+    map: "karte",
+    "suggest-a-location": "ort-vorschlagen",
+  },
+};
+
+const pathForLanguage = (asPath: string, from: string) => {
+  const match = asPath.match(/^\/([^/?#]+)(.*)$/);
+  if (!match) return asPath;
+  const [, first, rest] = match;
+  const translated = routePairs[from]?.[first];
+  if (!translated) return asPath;
+  return `/${translated}${rest}`;
+};
 
 export const InlineLanguageButtons = () => {
   const config = useConfigContext();
@@ -42,7 +73,7 @@ export const InlineLanguageButtons = () => {
                 }
               >
                 <NextLink
-                  href={router.asPath}
+                  href={pathForLanguage(router.asPath, i18n.language)}
                   locale={lang}
                 >
                 {lang}

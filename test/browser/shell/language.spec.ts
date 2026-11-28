@@ -73,14 +73,14 @@ test.describe("language switch", { tag: ["@desktop"] }, () => {
 
   // one case per direction: the form's route pair has the same cause (InlineLanguageButtons)
   for (const [from, to, label] of [["/touren", "/en/tours", "tour list"]]) {
-    test(`[BUG] FE-805 DE to EN on the ${label}: the switch lands on the English route name`, async ({ page }) => {
+    test(`DE to EN on the ${label}: the switch lands on the English route name`, async ({ page }) => {
       await page.goto(from);
       await shellReady(page);
       await page.getByRole("banner").getByRole("link", { name: /^en$/i }).click();
       await expect(page).toHaveURL(new RegExp(`${to}$`));
     });
 
-    test(`[BUG] FE-805 EN to DE on the ${label}: the switch lands on the German route name`, async ({ page }) => {
+    test(`EN to DE on the ${label}: the switch lands on the German route name`, async ({ page }) => {
       await page.goto(to);
       await shellReady(page);
       await page.getByRole("banner").getByRole("link", { name: /^de$/i }).click();

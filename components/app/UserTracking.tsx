@@ -139,6 +139,18 @@ export const UserTracking = () => {
             zIndex="1000"
             transition="opacity 0.5s"
             opacity={fadingOut ? 0 : 1}
+            maxH="100%"
+            overflowY="auto"
+            css={{
+              // A phone held sideways has no room for the tall box: it takes the wide layout, as from md up.
+              "@media (max-height: 500px) and (orientation: landscape)": {
+                top: "auto",
+                bottom: "0px",
+                left: "0px",
+                width: "100%",
+                height: "auto",
+              },
+            }}
           >
             <Flex
               p={{
@@ -160,6 +172,15 @@ export const UserTracking = () => {
               h="100%"
               maxW="1000px"
               mx="auto"
+              css={{
+                "@media (max-height: 500px) and (orientation: landscape)": {
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  height: "auto",
+                  padding: "15px 30px",
+                },
+              }}
             >
               <Box
                 pb={{

@@ -280,10 +280,10 @@
   "menu": {
     "button": {
       "backToTop": "Nach oben",
-      "closeMenu": "Menü aneigen",
+      "closeMenu": "Menü schließen",
       "closeSearch": "Suchfenster schließen",
       "findMyLocation": "Mein Standort anzeigen",
-      "openMenu": "Menü schließen",
+      "openMenu": "Menü öffnen",
       "openSearch": "Suchfenster öffnen",
       "suggestLocation": "Kulturellen Ort vorschlagen",
       "zoomIntoMap": "Karte vergrößern",

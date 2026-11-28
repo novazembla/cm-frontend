@@ -145,7 +145,7 @@ describe("Header buttons at tablet width", () => {
 });
 
 describe("Header labels", () => {
-  it("[BUG] FE-403 in German the closed menu button is labelled as opening the menu, not as closing it", async () => {
+  it("in German the closed menu button is labelled as opening the menu, not as closing it", async () => {
     await show("de", "tablet");
     const button = document.querySelector('button[aria-controls="menu"][aria-expanded="false"]');
     expect(button).not.toBeNull();

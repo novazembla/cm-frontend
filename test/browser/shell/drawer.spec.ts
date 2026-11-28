@@ -110,7 +110,7 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
   });
 
   // candidate (leads of the plan): only the height changes (an address bar, a keyboard), the visitor's choice stays
-  test("[BUG] FE-803 a change of the height alone does not bring a hidden drawer back", async ({ page, map }) => {
+  test("a change of the height alone does not bring a hidden drawer back", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
     const open = await left(page);
     await chevron(page, "Hide content").click();
@@ -125,7 +125,7 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
 test.describe("drawer after client-side navigation", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("[BUG] FE-804 after a client-side navigation a width change still brings a hidden drawer back", async ({ page, map, request }) => {
+  test("after a client-side navigation a width change still brings a hidden drawer back", async ({ page, map, request }) => {
     await warm(request, "/touren");
     await ready(page, PATHS.notFoundDe, map);
     await page.getByRole("banner").getByRole("link", { name: /^Touren$/i }).click();
@@ -177,7 +177,7 @@ test.describe("drawer by touch", { tag: ["@mobile", "@tablet"] }, () => {
 
 
   // candidate (leads of the plan): a swipe to the right whose y stays exactly the same reads as "no pull to the left" and closes
-  test("[BUG] FE-2301 a swipe to the right that stays on one line leaves an open drawer open", async ({ page, map }) => {
+  test("a swipe to the right that stays on one line leaves an open drawer open", async ({ page, map }) => {
     await ready(page, PATHS.notFoundEn, map);
     const open = await left(page);
     await swipe(page, { x: 40, y: 300 }, { x: 260, y: 300 });

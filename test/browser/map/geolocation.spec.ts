@@ -69,7 +69,7 @@ test.describe("location button", { tag: ["@mobile"] }, () => {
   // M7-3 (off and on again at the same position) is pinned in jsdom: test/map/map-services.test.ts, FE-902
 
   // FE-910: the update callback keeps the "first position" flag it saw when the watch started
-  test("[BUG] FE-910 M7-4 a later position moves the dot but does not pull the map back to the visitor", async ({ page, map, context }, info) => {
+  test("M7-4 a later position moves the dot but does not pull the map back to the visitor", async ({ page, map, context }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     await map.afterMove(() => locate(page).click());

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Head from "next/head";
 
@@ -80,6 +80,32 @@ export const LayoutFull = ({ children }: AppProps) => {
     
   }, [onResize]);
 
+  // One element for as long as the texts stay: next/head moves a head that renders again behind the others, and the
+  // last title wins, so a layout that renders again (fonts, breakpoints) would put its title over the page's own.
+  const defaultSeo = useMemo(
+    () => (
+    <NextHeadSeo
+      title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
+        "logo.culturemap2",
+        "Lichtenberg"
+      )}`}
+      maxDescriptionCharacters={300}
+      og={{
+        image: `${config.baseUrl}/img/social-media.png`,
+        type: "article",
+        siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
+          "logo.culturemap2",
+          "Lichtenberg"
+        )}`,
+      }}
+      twitter={{
+        card: "summary",
+      }}
+    />
+    ),
+    [t, config.baseUrl]
+  );
+
   let mapJsonBaseUrl;
 
   if (config.mapStyleJsonUrl && config.mapStyleJsonUrl.trim()) {
@@ -119,24 +145,7 @@ export const LayoutFull = ({ children }: AppProps) => {
               )}
             </Head>
             <UserTracking />
-            <NextHeadSeo
-              title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
-                "logo.culturemap2",
-                "Lichtenberg"
-              )}`}
-              maxDescriptionCharacters={300}
-              og={{
-                image: `${config.baseUrl}/img/social-media.png`,
-                type: "article",
-                siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
-                  "logo.culturemap2",
-                  "Lichtenberg"
-                )}`,
-              }}
-              twitter={{
-                card: "summary",
-              }}
-            />
+            {defaultSeo}
             <chakra.a href="#content" className="skipToContent">
               {t("header.skipToContent", "Skip to content")}
             </chakra.a>

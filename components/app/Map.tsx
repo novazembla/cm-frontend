@@ -92,13 +92,15 @@ export const Map = ({ layout }: { layout: string }) => {
   const geoLocationWatchIdRef = useRef(0);
 
   const [geolocationActive, setGeolocationActive] = useState(false);
-  const [geolocationFirstPosition, setGeolocationFirstPosition] =
-    useState(false);
+  // A ref: the watch callback is the one from the render of the button press, a state would stay false in it and pan
+  // the map back to the visitor on every position.
+  const geolocationFirstPositionRef = useRef(false);
 
   const geolocationError = (err: GeolocationPositionError) => {
     console.error(err);
     setGeolocationActive(false);
-    setGeolocationFirstPosition(false);
+    // The flag stays: the watch goes on after a transient error, and its next position must not pan the map again.
+    // Pressing the button resets it.
     cultureMap?.clearUserLocation();
   };
 
@@ -115,16 +117,16 @@ export const Map = ({ layout }: { layout: string }) => {
           position?.coords?.longitude,
           position?.coords?.latitude
         );
-        if (!geolocationFirstPosition) {
+        if (!geolocationFirstPositionRef.current) {
           cultureMap?.panTo(
             position?.coords?.longitude,
             position?.coords?.latitude
           );
-          setGeolocationFirstPosition(true);
+          geolocationFirstPositionRef.current = true;
         }
       } else {
         setGeolocationActive(false);
-        setGeolocationFirstPosition(false);
+        geolocationFirstPositionRef.current = false;
         cultureMap?.clearUserLocation();
         if (geoLocationWatchIdRef.current !== 0) {
           if ("geolocation" in navigator)
@@ -143,11 +145,11 @@ export const Map = ({ layout }: { layout: string }) => {
         geoLocationWatchIdRef.current = 0;
       }
       setGeolocationActive(false);
-      setGeolocationFirstPosition(false);
+      geolocationFirstPositionRef.current = false;
       cultureMap?.clearUserLocation();
     } else {
       setGeolocationActive(true);
-      setGeolocationFirstPosition(false);
+      geolocationFirstPositionRef.current = false;
       if (geoLocationWatchIdRef.current !== 0) {
         if ("geolocation" in navigator)
           navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);

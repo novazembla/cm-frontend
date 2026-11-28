@@ -50,6 +50,9 @@ export const MainContent = ({
   // (a page that asks for vertical content on small screens still asks for it then): it reads the current value here.
   const isVerticalContentRef = useRef(isVerticalContent);
   isVerticalContentRef.current = isVerticalContent;
+  // The width the layout was last computed for: a change of the height alone (address bar, keyboard) is no reason to
+  // bring a hidden drawer back.
+  const lastWidthRef = useRef(0);
 
   const { isMenuOpen } = useMenuButtonContext();
   const { isQuickSearchOpen } = useQuickSearchContext();
@@ -63,7 +66,6 @@ export const MainContent = ({
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
 
-  const [eventListenerAdded, setEventListenerAdded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const { t } = useAppTranslations();
@@ -106,6 +108,7 @@ export const MainContent = ({
   const onResize = useCallback(() => {
     if (!isMounted) return;
     let dL = window.innerWidth - 60;
+    lastWidthRef.current = window.innerWidth;
 
     const isMobile = window.matchMedia(
       "(max-width: 44.999em)"
@@ -154,24 +157,26 @@ export const MainContent = ({
     }
   }, [place, setMainContentStatus, isMounted]);
 
-  const onResizeDebounced = debounce(onResize, 350);
+  // The listener is added once and always calls the latest handler, so that it is also there on a page whose drawer
+  // was not active when it mounted.
+  const onResizeRef = useRef(onResize);
+  onResizeRef.current = onResize;
+  const isMainContentActiveRef = useRef(isMainContentActive);
+  isMainContentActiveRef.current = isMainContentActive;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
-    if (!isMainContentActive) return;
-
     if (typeof window === "undefined") return;
 
-    if (!eventListenerAdded) {
-      setEventListenerAdded(true);
-      window.addEventListener("resize", onResizeDebounced);
-    }
-
-    onResize();
+    lastWidthRef.current = window.innerWidth;
+    const onResizeDebounced = debounce(() => {
+      if (!isMainContentActiveRef.current) return;
+      if (window.innerWidth === lastWidthRef.current) return;
+      onResizeRef.current();
+    }, 350);
+    window.addEventListener("resize", onResizeDebounced);
 
     return () => {
-      if (typeof window === "undefined") return;
-
+      onResizeDebounced.cancel();
       window.removeEventListener("resize", onResizeDebounced);
     };
   }, []);
@@ -290,6 +295,12 @@ export const MainContent = ({
             if (isAnimationRunningRef.current) return;
 
             if (Math.abs(info.offset.y) > Math.abs(panPositionXRef.current)) {
+              return;
+            }
+
+            // an open drawer that was only pulled to the right (or not at all) stays where it is
+            if (isDrawerOpen && panPositionXRef.current >= 0) {
+              place(0, true);
               return;
             }
 

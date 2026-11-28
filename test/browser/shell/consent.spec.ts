@@ -111,7 +111,7 @@ test.describe("consent banner layout", { tag: ["@mobile", "@phablet-landscape", 
 });
 
 test.describe("consent banner layout, short landscape", { tag: ["@mobile-landscape"] }, () => {
-  test("[BUG] FE-801 at 667x375 the title and both buttons lie inside the viewport and inside the banner", async ({ page }) => {
+  test("at 667x375 the title and both buttons lie inside the viewport and inside the banner", async ({ page }) => {
     await layout(page)();
   });
 });

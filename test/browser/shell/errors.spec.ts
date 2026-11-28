@@ -31,7 +31,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
 
-  test("[BUG] FE-802 de: the not-found page sets its own document title", async ({ page, map }) => {
+  test("de: the not-found page sets its own document title", async ({ page, map }) => {
     await page.goto(PATHS.notFoundDe);
     await shellReady(page);
     await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
@@ -42,7 +42,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
     await expectTitleStays(page, new RegExp(`^${ERR.notFound} - `));
   });
 
-  test("[BUG] FE-802 de: the 500 page sets its own document title", async ({ page, map }) => {
+  test("de: the 500 page sets its own document title", async ({ page, map }) => {
     await page.goto("/500");
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: ERR.server })).toBeVisible();
