@@ -55,6 +55,12 @@ Of the 72 shots retaken in WP5 (`9739a4e`), the owner approved the three venue-p
   - the event page showing an event's place terms (the event query does not ask for them).
 - **Observation for the owner:** on the filtered map the list says "0 Orte gefunden" while five event pins show, because the list counts locations only.
 
+## 0c. WP10: the event place term only in the map filter (owner request, monorepo D21)
+- The term is not on the location suggestion form and not among a location page's terms. The map filter (and the search embed creator, same panel) lists it only while the map data holds at least one event with an own place; a link that selects it keeps filtering.
+- **Gate:** `verify:step` OK (2023 passed, 22 expected `[BUG]` failures, 0 regressions).
+- **Shots:** review page `work/event-place-review-wp10/index.html`, 11 shots (8 changed, 3 new) against the committed baselines (WP7 and WP10 together); the location suggestion form is back to its baseline.
+- **Commit:** `45ec8f6`.
+
 ## 1. Result in one table
 | | Baseline (`9e98214`, run `event-place-wp0`) | Now (`9723fd5`, run `event-place-final`) |
 |---|---|---|
