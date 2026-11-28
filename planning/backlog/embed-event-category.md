@@ -12,7 +12,8 @@ Status: backlog, not planned. The owner brought the requirement in the partner r
 - **Map points come from the listed events:** every point on the map is the venue of a listed event (its linked location), or, for an event with its own place, that place. A location without a listed event is not on the map.
 - **Logo stays, no header bar:** the logo is part of the content column; there is no full header bar.
 - **Event details open in the embed,** not in a new tab. This belongs to the listing mode.
-- **Several categories:** the creator allows choosing more than one.
+- **Several categories:** the creator allows choosing more than one. An event shows when it has any of the chosen categories.
+- **Events without a point stay in the list:** an event with neither a linked venue nor an own place is listed; it has no point on the map.
 
 ## What exists today
 - **Event list:** filters by event category (`tet`, taxonomy `eventType`) through the API.
@@ -34,9 +35,7 @@ A location record per event with an own place was weighed against the current de
 
 ## Open questions
 1. **After the event (the owner asks the client):** the feed and the list hold events that have not ended only, so a one-night event vanishes from the embed the day after. Keep it until a set date?
-2. **Several categories combined:** an event in any of the chosen categories, or only in all of them? (Default assumption: any.)
-3. **An event without a venue and without an own place:** it is listed but has no point. Keep it in the list?
-4. **Styling of the event list:** rows as on the events page (`components/ui/ListedEvent.tsx`, used in `components/modules/events.tsx`), or cards like the highlighted events on the home page (`components/ui/CardEvent.tsx`, used in `pages/index.tsx` and on the location page)?
+2. **Styling of the event list:** rows as on the events page (`components/ui/ListedEvent.tsx`, used in `components/modules/events.tsx`), or cards like the highlighted events on the home page (`components/ui/CardEvent.tsx`, used in `pages/index.tsx` and on the location page)?
 
 ## Likely work
 - Monorepo: the feed filter (both cases above), contract rule and tests.
