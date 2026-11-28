@@ -104,6 +104,8 @@ The rules are in runbook §10. In addition:
 - **An edit during `test:visual` invalidates the run:** the owner or another session editing production code while `test:visual` runs mixes old and new pages. Discard the run and repeat it after the edit.
 - **A sticky table header loses its border:** with collapsed borders the header cells' bottom border stays with the rows while the header sticks. Draw the line as an inset shadow of the header cells, and give the scroll box a `scrollPaddingTop` of the header's height, so a row that gets the keyboard focus is not hidden under it.
 - **A review page for changed tracked baselines:** after `--update-snapshots=changed` there are no `-diff` files; build the page with `--from` on a folder of `<band>__<name>-expected.png` (from `git show HEAD:<path>`) and `-actual.png` (the working copy).
+- **Map filter entries that depend on the feed:** the event place term is listed only after the map's base feed answers (`cultureMap.hasEventPins()`). A shot or test of the filter panel must wait for the feed, and every `CultureMap` mock that renders the filter must provide `hasEventPins`.
+- **Owner-approved shots:** copy the review folder's `-actual.png` files to their baseline paths, then run the affected specs once without update.
 
 ## 7. Briefs
 Contents: runbook §6. In practice:
