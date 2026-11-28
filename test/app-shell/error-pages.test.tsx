@@ -109,6 +109,14 @@ describe("the 500 page after the router hands its props to another route", () =>
     expect("props" in result && result.props).toMatchObject({ errorStatus: 500 });
   });
 
+  // A 500 page that Next.js renders again at run time carries the error in its data; the browser then replaces the
+  // page by the framework's plain error page. So the page of the build is kept.
+  it("the 500 page is not rendered again at run time", async () => {
+    stubWorldClient();
+    const result = await Page500Module.getStaticProps({ locale: "de" } as never);
+    expect(result).toMatchObject({ revalidate: false });
+  });
+
   it("keeps showing the 500 page when a route's component arrives with those props", async () => {
     const { rerender } = await renderApp({ Component: Page500, locale: "de", pageProps: { errorStatus: 500 } });
     expect(await screen.findByRole("heading", { level: 1, name: tr("de", "error.internalServerError") })).toBeTruthy();

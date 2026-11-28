@@ -68,7 +68,9 @@ export function Page500() {
 export const getStaticProps: GetStaticProps = async (context) =>
   // `errorStatus` is read by _app: right after the browser has taken this page over, the router puts these props onto
   // the route of the address (a slug page whose data failed). _app keeps this page on screen then.
-  settingsStaticProps(context.locale, { errorStatus: 500 });
+  // The page of the build is kept (no revalidation): a 500 page that Next.js renders again at run time can carry the
+  // error in its data, and the browser then replaces the page by the framework's plain error page.
+  settingsStaticProps(context.locale, { errorStatus: 500 }, false);
 
 Page500.getLayout = function getLayout(page: ReactElement) {
   return <LayoutFull>{page}</LayoutFull>;
