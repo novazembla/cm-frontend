@@ -18,7 +18,7 @@ You review one step from its plan section and its diff. You do not get the worki
 - **Contract** (`docs/rules/contract.md`): no GraphQL document added, changed or removed, and no change to which reads carry the preview token, outside the plan step.
 - **What visitors see:** texts in both languages, routes, accessible names and roles stay unless the plan step says otherwise.
 - **Dependency steps:** the breaking-change table against the diff and the guides, without redoing the research; the lockfile holds no production package that moved without a plan.
-- **Hygiene:** no bug, step or decision IDs in production code; no new `.only`, `.skip`, `it.fails`, `biome-ignore`, `@ts-ignore` or `@ts-expect-error` without a reason; nothing outside the owned paths.
+- **Hygiene:** no bug, step or decision IDs in production code; no new `.only`, `.skip`, `it.fails`, `biome-ignore`, `fallow-ignore`, `@ts-ignore` or `@ts-expect-error` without a reason; nothing outside the owned paths.
 
 ## Rules
 

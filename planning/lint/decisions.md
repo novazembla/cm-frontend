@@ -54,3 +54,14 @@
 ### D12 Baseline: map failures under load, `test:build` only at the end
 - **What:** the baseline `verify:step` (run `lint-wp0`) ended with 10 map page tests failing outside `[BUG]` (real style, labels, spiderfy legs, a popup after the language switch) while three workers ran jsdom suites at the same time; the same five spec files run alone passed 41 of 41. They count as load failures, not regressions or flakes of the code; the final gate runs alone and decides. Baseline numbers: jsdom 1546 passed, 5 `[BUG]` failing; page tests main 454 + 10 load failures, 2 `[BUG]` failing; dev 77; check-bugs 5 entries proven. `npm run test:build` runs once, in final verification (D8), not at the baseline.
 - **Who:** orchestrator. **Kind:** round.
+
+### D13 One extra full gate before the reformat
+- **What:** `verify:step` runs once after WP9 (fallow) and before WP10 (the whole-repo reformat), in addition to the final gate. No production build or page test ran since WP2; a regression found after a whole-repo reformat would have to be bisected through it.
+- **Alternatives:** only the final gate (D8).
+- **Why:** the advisor's review of the round; the one deliberate exception to D8, about 15–20 minutes.
+- **Who:** orchestrator. **Kind:** round.
+
+### D14 The pre-commit hook is added but not turned on
+- **What:** WP10 adds `.githooks/pre-commit` and the `prepare` script; nobody runs them in this round, so `core.hooksPath` stays unset until the owner runs `npm install` or `npm run prepare`.
+- **Why:** the setting is repo-local and would apply a strict `biome check --staged` to every session's commits mid-work.
+- **Who:** orchestrator. **Kind:** round.

@@ -16,7 +16,7 @@ The list holds open bugs only; a fixed bug's entry is deleted. No stored counts 
 
 - Commands, layout, helpers and limits: `docs/testing/README.md`.
 - `npm test` runs the jsdom tests; `npm run test:browser` runs the Playwright page tests (needs Docker and the `cm-map` container on `127.0.0.1:4590`). `npm run test:all` runs both layers including `[BUG]` tests plus `check-bugs` and must end with `RESULT: OK`.
-- `npm run verify` (typecheck, lint, `test:gate` = both layers without `[BUG]` tests) is the quick gate; `npm run verify:step` (typecheck, lint, `test:all`) is the gate of every step. `test:visual` and `test:e2e` run separately.
+- `npm run verify` (typecheck, lint with 0 errors and 0 warnings, `test:gate` = both layers without `[BUG]` tests) is the quick gate; `npm run verify:step` (typecheck, lint, `test:all`) is the gate of every step. `test:visual` and `test:e2e` run separately.
 - The gate's page tests already run a production build against the mock API. `npm run test:build` builds against a throwaway local API (runbook §12); `npm run build` renders against the API in `.env.local` and is not used in rounds.
 
 ## Documents

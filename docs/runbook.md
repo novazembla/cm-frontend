@@ -242,7 +242,7 @@ After §13:
    git diff -U0 -- . ':!test' ':!scripts' ':!docs' ':!planning' | grep '^+' | grep -nE "$R"
    git ls-files --others --exclude-standard -- . ':!test' ':!scripts' ':!docs' ':!planning' | xargs grep -nE "$R"
    ```
-3. **Silencing grep:** new `.only`, `.skip`, `it.fails`, `biome-ignore`, `@ts-ignore`, `@ts-expect-error` each have a reason, or go.
+3. **Silencing grep:** new `.only`, `.skip`, `it.fails`, `biome-ignore`, `fallow-ignore`, `@ts-ignore`, `@ts-expect-error` each have a reason, or go.
 4. **Classify every changed test file** under §10. An assertion change without an owner decision sends the step back.
 5. **Bug report** for the step's scope, then §9 step 10.
 6. **Review** by one fresh `reviewer` (§3), before the gate. A re-check after fixes is a new reviewer with the finding and the fix diff.

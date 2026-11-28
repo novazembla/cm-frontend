@@ -19,7 +19,7 @@ You do one step: the brief names the goal, the owned paths, the IDs and what to 
 - **Route twins:** most pages exist twice (German and English route names). A change to one needs its twin; name both in the report.
 - **Production code:** test rounds change none, except approved seams. Upgrade rounds change it only inside the owned paths; dependency changes only in the step that plans them, with exact versions, and alone.
 - **No IDs in production code:** no bug, step or decision IDs or line numbers in production code or comments. Comments explain the reason in plain words. In test titles only `[BUG] <ID>` and the case ID.
-- **No silencing:** no new `biome-ignore`, `@ts-ignore` or `@ts-expect-error`, and no lint or `tsconfig` relaxation, without a reason in the report.
+- **No silencing:** no new `biome-ignore`, `fallow-ignore`, `@ts-ignore` or `@ts-expect-error`, and no lint or `tsconfig` relaxation, without a reason in the report.
 - **No wholesale reformatting:** Prettier does not read this repo's config; keep the formatting of the lines around your change.
 - **Test layer:** jsdom by default; a page test only with a browser-only reason; bands and languages as the brief says (runbook §6).
 - **Assertions:**
@@ -37,7 +37,7 @@ You do one step: the brief names the goal, the owned paths, the IDs and what to 
 - **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>`, or `npx playwright test <file> --project=<band>`, with your `CM_TEST_RUN_ID`; `TZ=Europe/Berlin` for date tests). Playwright runs only when the brief says the test-rig locks are held for you; check first that ports 4501, 4502 and 4580 are free. Never `npm run verify`, `verify:step`, `test:all`, `test:browser`, `build` or `dev`: the orchestrator runs the gate. Never the full jsdom suite (`npm test`) either, and every run (vitest, typecheck, lint, Playwright) only while you hold the round's run lock named in your brief (runbook §12): other workers run at the same time, and parallel suites overload the machine.
 - **Editing files:** use the edit tool. On macOS `sed -i -E` takes `-E` as the backup suffix: the edit does not land and `<file>-E` copies are left behind; if a shell edit is unavoidable, use `perl -pi -e`.
 - **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
-- **Before reporting:** `npm run typecheck` and `npm run lint` clean; for production code, the hygiene grep (runbook §14).
+- **Before reporting:** `npm run typecheck` and `npm run lint` clean (0 errors and 0 warnings, tests and scripts included); for production code, the hygiene grep (runbook §14).
 
 ## Report
 
