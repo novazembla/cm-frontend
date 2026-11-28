@@ -1,7 +1,7 @@
 import { Box } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { isEmptyHtml } from "~/utils";
-import { MultiLangHtml } from "../ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "../ui/SafeHtmlMultiLang";
 
 export const AccessibilityInformation = ({
   terms,
@@ -32,7 +32,7 @@ export const AccessibilityInformation = ({
       <Box textStyle="card">
         {!isEmptyHtml(getMultilangHtml(accessibilityInformation)) && (
           <Box mb="4">
-            <MultiLangHtml json={accessibilityInformation} />
+            <SafeHtmlMultiLang json={accessibilityInformation} />
           </Box>
         )}
         <Box flexWrap="wrap" display="flex" gap="2">

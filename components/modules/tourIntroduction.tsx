@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { SVG } from "~/components/ui/SVG";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import {
@@ -242,11 +242,11 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
             >
               {tour.teaser && (
                 <Box textStyle="larger" mb="1em" fontWeight="bold">
-                  <MultiLangHtml json={tour.teaser} />
+                  <SafeHtmlMultiLang json={tour.teaser} />
                 </Box>
               )}
 
-              <MultiLangHtml json={tour.description} />
+              <SafeHtmlMultiLang json={tour.description} />
             </Box>
             <Box
               p={{

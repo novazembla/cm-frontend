@@ -4,7 +4,7 @@ import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { Images } from "~/components/ui/Images";
 import { SVG } from "~/components/ui/SVG";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { CardLocation } from "~/components/ui/CardLocation";
 
 import { MainContent } from "~/components/app/MainContent";
@@ -292,11 +292,11 @@ export const ModuleComponentTourStop = ({
               >
                 {tourStop.teaser && (
                   <Box textStyle="larger" mb="1em" fontWeight="bold">
-                    <MultiLangHtml json={tourStop.teaser} />
+                    <SafeHtmlMultiLang json={tourStop.teaser} />
                   </Box>
                 )}
 
-                <MultiLangHtml json={tourStop.description} />
+                <SafeHtmlMultiLang json={tourStop.description} />
               </Box>
 
               {tourStop?.images?.length > 0 && (

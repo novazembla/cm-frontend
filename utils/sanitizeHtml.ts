@@ -4,10 +4,10 @@ import { decodeEntities } from "./htmlHelpers";
 // writes new HTML from the parts it accepts, so nothing of the input is passed on unchecked. It needs no DOM, so the
 // server renders the same string the browser hydrates.
 //
-// Kept: p, br, b, strong, i, em and a (with an http, https or mailto address only). Every other tag is removed and its
-// text stays; script, style, frames, objects and the like are removed with their content. All other attributes go.
+// Kept: p, br, b, strong, i, em, ul, ol, li, blockquote, the headings h2 to h6 and a (with an http, https, mailto or tel address,
+// or a path on the site). The page has its own h1, so an h1 of the editors is not kept. Every other tag is removed and its text stays; script, style, frames, objects and the like are removed with their content. All other attributes go.
 
-const KEPT_TAGS = new Set(["p", "br", "b", "strong", "i", "em", "a"]);
+const KEPT_TAGS = new Set(["p", "br", "b", "strong", "i", "em", "ul", "ol", "li", "blockquote", "h2", "h3", "h4", "h5", "h6", "a"]);
 const VOID_TAGS = new Set(["br"]);
 // Elements whose content is code or markup, not text for the reader.
 const DROPPED_WITH_CONTENT = new Set([
@@ -33,13 +33,17 @@ const DROPPED_WITH_CONTENT = new Set([
 // deeper than this are not nested further (their closing tags then find nothing to close and are ignored).
 const MAX_TAG_LENGTH = 2048;
 const MAX_OPEN_TAGS = 32;
-const LINK_PROTOCOLS = ["http:", "https:", "mailto:"];
+const LINK_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
+
+// Escapes text that is not HTML (a name, a colour) so that it can be put into markup the site builds itself.
+export const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 const escapeText = (text: string) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttribute = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// The address of a link, or null. Browsers ignore tabs and line breaks inside an address and trim control characters
+// The address of a link (an absolute address with an allowed scheme, or a path on the site), or null. Browsers ignore tabs and line breaks inside an address and trim control characters
 // at its ends, so those are removed first and the checked value is the one that is written.
 const safeLinkTarget = (raw: string): string | null => {
   const value = decodeEntities(raw)
@@ -48,6 +52,8 @@ const safeLinkTarget = (raw: string): string | null => {
     .replace(/^[\u0000- ]+|[\u0000- ]+$/g, "")
     .replace(/ /g, "%20");
   if (!value) return null;
+  // a path on the site: one slash first, not "//" (another host) and not "/\" (read as "//" by browsers)
+  if (value[0] === "/") return value[1] === "/" || value[1] === "\\" ? null : value;
   try {
     return LINK_PROTOCOLS.includes(new URL(value).protocol) ? value : null;
   } catch {
@@ -207,7 +213,11 @@ export const sanitizeHtml = (input: unknown): string => {
       const target = tag.href === null ? null : safeLinkTarget(tag.href);
       // a link without a usable address is removed, its text stays
       if (!target) continue;
-      out += `<a href="${escapeAttribute(target)}" target="_blank" rel="noopener noreferrer nofollow">`;
+      // a path on the site stays in the page (the page's click handling routes it), and mailto and tel are left to the
+      // browser; only http and https addresses open in a new tab
+      out += !/^https?:/i.test(target)
+        ? `<a href="${escapeAttribute(target)}">`
+        : `<a href="${escapeAttribute(target)}" target="_blank" rel="noopener noreferrer nofollow">`;
       open.push("a");
       continue;
     }

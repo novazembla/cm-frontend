@@ -24,7 +24,7 @@ import { gql } from "@apollo/client";
 
 import LayoutFull from "~/components/app/LayoutFull";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { CardTour } from "~/components/ui/CardTour";
 import { CardLocation } from "~/components/ui/CardLocation";
 import { CardEvent } from "~/components/ui/CardEvent";
@@ -328,7 +328,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
             className={isMobile ? "clampThreeLines" : undefined}
           >
             <b>
-              <MultiLangHtml json={homepage?.missionStatement} />
+              <SafeHtmlMultiLang json={homepage?.missionStatement} />
             </b>
           </Box>
           <Flex

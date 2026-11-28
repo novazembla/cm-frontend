@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
+import { escapeHtml, isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
 
 const LINK = 'target="_blank" rel="noopener noreferrer nofollow"';
 
@@ -10,10 +10,25 @@ describe("sanitizeHtml: what stays", () => {
     );
   });
 
+  it("keeps lists and the headings h2 to h6", () => {
+    expect(sanitizeHtml('<h2 class="x">a</h2><h3>b</h3><h4>c</h4><h5>d</h5><h6>e</h6><ul><li>f</li></ul><ol><li onclick="x">g</li></ol>')).toBe(
+      "<h2>a</h2><h3>b</h3><h4>c</h4><h5>d</h5><h6>e</h6><ul><li>f</li></ul><ol><li>g</li></ol>"
+    );
+  });
+
+  it("keeps a block quote, without its attributes", () => {
+    expect(sanitizeHtml('<blockquote cite="x" style="y"><p>„Kultur gehört allen.“</p></blockquote>')).toBe(
+      "<blockquote><p>„Kultur gehört allen.“</p></blockquote>"
+    );
+  });
+
+  it("removes a first-level heading (the page has its own) and keeps its text", () => {
+    expect(sanitizeHtml("<h1>Titel</h1>")).toBe("Titel");
+  });
+
   it.each([
     ["http://example.org/a?x=1&amp;y=2", "http://example.org/a?x=1&amp;y=2"],
     ["https://example.org", "https://example.org"],
-    ["mailto:info@example.org", "mailto:info@example.org"],
     ["HTTPS://Example.org", "HTTPS://Example.org"],
   ])("keeps a link to %s, opened as the site opens external links", (href, written) => {
     expect(sanitizeHtml(`<a href="${href}">Karte</a>`)).toBe(`<a href="${written}" ${LINK}>Karte</a>`);
@@ -83,8 +98,6 @@ describe("sanitizeHtml: links with an address that is not allowed lose it", () =
     ["mixed case", "JaVaScRiPt:alert(1)"],
     ["data", "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="],
     ["vbscript", "vbscript:msgbox(1)"],
-    ["tel (not allowed here)", "tel:+49301234567"],
-    ["relative", "/ort/abc"],
     ["scheme-less", "//evil.example/x"],
     ["no address", ""],
     ["leading space and tab inside", "  java\tscript:alert(1)"],
@@ -103,6 +116,18 @@ describe("sanitizeHtml: links with an address that is not allowed lose it", () =
     expect(out).toBe("Text");
     expect(out.toLowerCase()).not.toContain("href");
     expect(out.toLowerCase()).not.toContain("javascript");
+  });
+
+  it.each(["mailto:info@example.org", "tel:+49301234567"])("keeps a link to %s without a new-tab target", (href) => {
+    expect(sanitizeHtml(`<a href="${href}">Kontakt</a>`)).toBe(`<a href="${href}">Kontakt</a>`);
+  });
+
+  it("keeps a path on the site, without a new tab, and drops other kinds of address", () => {
+    expect(sanitizeHtml('<a href="/ort/abc?x=1#y">Ort</a>')).toBe('<a href="/ort/abc?x=1#y">Ort</a>');
+    expect(sanitizeHtml('<a href="//evil.example/x">t</a>')).toBe("t");
+    expect(sanitizeHtml('<a href="/\\evil.example/x">t</a>')).toBe("t");
+    expect(sanitizeHtml('<a href="javascript:alert(1)">t</a>')).toBe("t");
+    expect(sanitizeHtml('<a href="ort/abc">t</a>')).toBe("t");
   });
 
   it("removes an anchor without href but keeps its text", () => {
@@ -144,7 +169,7 @@ describe("sanitizeHtml: hostile markup", () => {
   });
 
   it("unwraps other tags to their text", () => {
-    expect(sanitizeHtml('<div class="a"><span style="x">a</span> <h1>b</h1><ul><li>c</li></ul><u>d</u></div>')).toBe(
+    expect(sanitizeHtml('<div class="a"><span style="x">a</span> <h1>b</h1><table><tr><td>c</td></tr></table><u>d</u></div>')).toBe(
       "a bcd"
     );
   });
@@ -290,5 +315,11 @@ describe("sanitizeHtml: hostile sizes and characters", () => {
   it("removes NUL characters and writes one kind of line break", () => {
     expect(sanitizeHtml("a\0b\r\nc\rd\ne")).toBe("ab\nc\nd\ne");
     expect(sanitizeHtml('<a href="java\0script:alert(1)">t</a>')).toBe("t");
+  });
+});
+
+describe("sanitizeHtml: escaping for the site's own markup", () => {
+  it("escapeHtml makes text safe inside markup and inside a quoted attribute", () => {
+    expect(escapeHtml(`<img src=x onerror="a">&'`)).toBe("&lt;img src=x onerror=&quot;a&quot;&gt;&amp;&#39;");
   });
 });

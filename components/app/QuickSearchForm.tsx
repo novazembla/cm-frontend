@@ -33,7 +33,7 @@ import { SVG } from "~/components/ui/SVG";
 import { PageTitle } from "~/components/ui/PageTitle";
 
 import { QuickSearchResult } from "./QuickSearchResult";
-import { MultiLangHtml } from "../ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "../ui/SafeHtmlMultiLang";
 import { keywordForAddress } from "../modules/locationsShared";
 import { useRouter } from "next/router";
 
@@ -327,7 +327,7 @@ export const QuickSearchForm = () => {
                 {error && <ErrorMessage type="dataLoad" />}
                 {!error && !isActiveSearch && (
                   <Box marginTop="1.2em">
-                    <MultiLangHtml json={settings?.quickSearchInfo} />
+                    <SafeHtmlMultiLang json={settings?.quickSearchInfo} />
                   </Box>
                 )}
                 {!loading && searchTerm.length > 2 && isActiveSearch && (

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { CardEvent } from "~/components/ui/CardEvent";
 import { Images } from "~/components/ui/Images";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { PageTitle } from "~/components/ui/PageTitle";
 
@@ -451,7 +451,7 @@ export const ModuleComponentLocation = ({
                 }}
                 pb="2em"
               >
-                <MultiLangHtml
+                <SafeHtmlMultiLang
                   json={location.description}
                   addMissingTranslationInfo
                 />
@@ -477,7 +477,7 @@ export const ModuleComponentLocation = ({
                   {t("location.title.offers", "Offering the following")}:
                 </Box>
                 <Box textStyle="card">
-                  <MultiLangHtml
+                  <SafeHtmlMultiLang
                     json={location.offers}
                     addMissingTranslationInfo
                   />

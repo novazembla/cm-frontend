@@ -9,7 +9,7 @@ import { unsafeFindings } from "../app-shell/html-safety-helpers";
 vi.mock("~/services/CultureMap", async () => (await import("./mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("./seoRecorder")).seoModule);
 
-// The rule "HTML from the API is made safe before it is drawn" (docs/rules/site.md) for the list of institution types
+// The rule "Values from the API are drawn safely" (docs/rules/site.md) for the list of institution types
 // that a content page draws in place of `[list-type-of-institutions]`: the page builds that HTML itself from the
 // settings' terms (each term's colour and name), so it is API data drawn as HTML as well.
 
@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 describe("content page: the list of institution types", () => {
-  it("[BUG] FE-5503 a term's name and colour from the settings are drawn without handlers, script or a way out of the style attribute", async () => {
+  it("a term's name and colour from the settings are drawn without handlers, script or a way out of the style attribute", async () => {
     const box = await showListPage([
       term(9001, '<img src=x onerror="alert(1)">Galerie', "red"),
       term(9002, "Museum", 'red" onmouseover="alert(2)'),

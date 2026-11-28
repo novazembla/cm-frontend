@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations, type AppTranslationHelper } from "~/hooks/useAppTranslations";
 import { renderApp, type Locale } from "../support/renderApp";
@@ -40,8 +40,8 @@ describe("a text missing in the page language", () => {
     expect(el.textContent).toBe("Only English");
   });
 
-  it("MultiLangHtml falls back to the language that has it", async () => {
-    const el = await wrapper(<MultiLangHtml json={{ de: "", en: "<p>Only English</p>" }} />, "de");
+  it("SafeHtmlMultiLang falls back to the language that has it", async () => {
+    const el = await wrapper(<SafeHtmlMultiLang json={{ de: "", en: "<p>Only English</p>" }} />, "de");
     expect(el.textContent).toBe("Only English");
   });
 

@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { gql } from "@apollo/client";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
+import { escapeHtml } from "~/utils/sanitizeHtml";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { queryForBuild } from "~/services";
@@ -80,12 +81,15 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
             return 0;
           })
           .map((type: any) => {
+            // Name and colour come from the API but go into markup the site builds: the name is escaped, and a colour
+            // with any character that is not part of a colour value is left out.
+            const color = /^[#\w(),.%\s-]+$/.test(`${type.color}`)
+              ? `background: ${escapeHtml(type.color)}; `
+              : "";
             return `
           <div style="display:flex;align-items:center;margin: 0.2em 0;">
-            <div style="width: 20px; height: 20px; border-radius: 20px; transform: translateY(-1px); background: ${
-              type.color
-            }; margin-right: 0.35em"></div>
-            ${getMultilangValue(type.name)}
+            <div style="width: 20px; height: 20px; border-radius: 20px; transform: translateY(-1px); ${color}margin-right: 0.35em"></div>
+            ${escapeHtml(getMultilangValue(type.name))}
           </div>
         
         `;
@@ -147,11 +151,11 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
               )}
               {page.intro && (
                 <Box textStyle="larger" mb="3em" fontWeight="bold">
-                  <MultiLangHtml json={page.intro} addMissingTranslationInfo />
+                  <SafeHtmlMultiLang json={page.intro} addMissingTranslationInfo />
                 </Box>
               )}
 
-              <MultiLangHtml
+              <SafeHtmlMultiLang
                 json={page.content}
                 addMissingTranslationInfo
                 replace={[

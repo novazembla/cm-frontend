@@ -24,7 +24,7 @@ import { Footer } from "~/components/app/Footer";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
 import { ImageStatusEnum } from "~/components/ui/ApiImage";
 
@@ -432,7 +432,7 @@ export const ModuleComponentSuggestLocation = () => {
                     mb={isMobile ? "2em" : "3em"}
                     fontWeight="bold"
                   >
-                    <MultiLangHtml json={settings?.suggestionsIntro} />
+                    <SafeHtmlMultiLang json={settings?.suggestionsIntro} />
                   </Box>
                 )}
                 <FormProvider {...formMethods}>
@@ -1066,7 +1066,7 @@ export const ModuleComponentSuggestLocation = () => {
                         {!isEmptyHtml(
                           getMultilangValue(settings?.suggestionsTandCInfo)
                         ) && (
-                          <MultiLangHtml
+                          <SafeHtmlMultiLang
                             json={settings?.suggestionsTandCInfo}
                           />
                         )}

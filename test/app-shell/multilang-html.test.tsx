@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { renderApp, type Locale } from "../support/renderApp";
 import { createEventRouter } from "./helpers";
 
-type Props = Parameters<typeof MultiLangHtml>[0];
+type Props = Parameters<typeof SafeHtmlMultiLang>[0];
 
 async function show(props: Props, locale: Locale = "de") {
   const events = createEventRouter(locale);
   const view = await renderApp({
     Component: () => (
       <div data-wrapper>
-        <MultiLangHtml {...props} />
+        <SafeHtmlMultiLang {...props} />
       </div>
     ),
     locale,
@@ -27,7 +27,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("MultiLangHtml content", () => {
+describe("SafeHtmlMultiLang content", () => {
   it("renders nothing without a value", async () => {
     const { wrapper } = await show({ json: undefined });
     expect(wrapper.innerHTML).toBe("");
@@ -66,7 +66,7 @@ describe("MultiLangHtml content", () => {
   });
 });
 
-describe("MultiLangHtml links", () => {
+describe("SafeHtmlMultiLang links", () => {
   it("an internal link goes through the router in the page language and the browser does not follow it", async () => {
     const { push } = await show({ json: '<a href="/ort/museum">Museum</a>' }, "en");
     const notPrevented = fireEvent.click(screen.getByText("Museum"));
@@ -80,12 +80,12 @@ describe("MultiLangHtml links", () => {
     expect(push).toHaveBeenCalledTimes(1);
   });
 
-  it("an external link opens in a new tab and the browser does not follow it", async () => {
-    const spy = open();
+  it("an external link carries a new-tab target and is not routed", async () => {
     const { push } = await show({ json: '<a href="https://other.example/x">Other</a>' });
-    const notPrevented = fireEvent.click(screen.getByText("Other"));
-    expect(notPrevented).toBe(false);
-    expect(spy).toHaveBeenCalledWith("https://other.example/x", "_blank");
+    const link = screen.getByText("Other");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noopener");
+    fireEvent.click(link);
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -108,6 +108,8 @@ describe("MultiLangHtml links", () => {
   it("mailto and tel links are left to the browser, not opened as a new tab", async () => {
     const spy = open();
     await show({ json: '<a href="mailto:info@culturemap.test">Mail</a> <a href="tel:+4930123456">Call</a>' });
+    expect(screen.getByText("Mail").hasAttribute("target")).toBe(false);
+    expect(screen.getByText("Call").hasAttribute("target")).toBe(false);
     const mail = fireEvent.click(screen.getByText("Mail"));
     const tel = fireEvent.click(screen.getByText("Call"));
     expect(spy).not.toHaveBeenCalled();

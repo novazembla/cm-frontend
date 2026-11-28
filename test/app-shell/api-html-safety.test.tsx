@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { renderApp, type Locale } from "../support/renderApp";
 import { FORMATTED_HTML, HOSTILE_HTML, missingFormatting, unsafeFindings } from "./html-safety-helpers";
 
-// The rule "HTML from the API is made safe before it is drawn" (docs/rules/site.md), for the shared rich-text
+// The rule "Values from the API are drawn safely" (docs/rules/site.md), for the shared rich-text
 // component.
 
 async function showHtml(json: string | Record<string, string>, locale: Locale = "de") {
   const view = await renderApp({
     Component: () => (
       <div data-wrapper>
-        <MultiLangHtml json={json} />
+        <SafeHtmlMultiLang json={json} />
       </div>
     ),
     locale,
@@ -18,8 +18,8 @@ async function showHtml(json: string | Record<string, string>, locale: Locale = 
   return view.container.querySelector("[data-wrapper]") as HTMLElement;
 }
 
-describe("MultiLangHtml draws API HTML", () => {
-  it("[BUG] FE-5501 rich text from the API is drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
+describe("SafeHtmlMultiLang draws API HTML", () => {
+  it("rich text from the API is drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
     const wrapper = await showHtml({ de: HOSTILE_HTML, en: HOSTILE_HTML });
     expect(unsafeFindings(wrapper)).toEqual([]);
   });

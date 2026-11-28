@@ -65,6 +65,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 - **No planning IDs in production code.** Production code (everything outside `test/`, `scripts/` and `docs/`) names no bug, plan, step or decision IDs. Comments explain the reason in plain words. In tests, bug IDs appear only in `[BUG]` titles.
 - **Lint.** Biome lints `pages/` and `components/` (`npm run lint`), with a rule set that mirrors the former Next.js and React checks; `test/` and `scripts/` are not covered. Next.js does not lint during `next build`.
+- **HTML from the API goes through `SafeHtml` or `SafeHtmlMultiLang`** (`components/ui/`), which clean it with `utils/sanitizeHtml.ts`; `SafeHtml` is the only file with `dangerouslySetInnerHTML` (Biome's `noDangerouslySetInnerHtml` is on, with one override for it). The site's own markup (the missing-translation notice, `replace` values) is added after the cleaning and is built from escaped parts (`escapeHtml`). A link target from the API goes through `getSafeHref`.
 - **TypeScript.** The compiler is the native one, which has no JavaScript compiler API: Next.js runs it as a command-line check during `next build`, and no tool in the tree may need the API. Paths use `"~/*": ["./*"]` without `baseUrl`. Vitest compiles JSX through Vite's Oxc transform (`oxc.jsx` in `vitest.config.mts`).
 
 ## Where to look

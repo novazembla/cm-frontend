@@ -57,7 +57,7 @@
         "noHeadImportInDocument": "error",
         "useGoogleFontDisplay": "warn"
       },
-      "security": { "noDangerouslySetInnerHtmlWithChildren": "error" },
+      "security": { "noDangerouslySetInnerHtmlWithChildren": "error", "noDangerouslySetInnerHtml": "error" },
       "performance": {
         "noImgElement": "warn",
         "noSyncScripts": "error",
@@ -66,5 +66,11 @@
       },
       "style": { "noHeadElement": "warn" }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["components/ui/SafeHtml.tsx"],
+      "linter": { "rules": { "security": { "noDangerouslySetInnerHtml": "off" } } }
+    }
+  ]
 }

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, Key } from "react";
 import { gql } from "@apollo/client";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtml } from "~/components/ui/SafeHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { CardLocation } from "~/components/ui/CardLocation";
 import { ApiImage } from "~/components/ui/ApiImage";
@@ -509,7 +510,7 @@ export const ModuleComponentEvent = ({
                 {!isEmptyHtml(
                   getMultilangHtml(event?.description ?? "", true)
                 ) && (
-                  <MultiLangHtml
+                  <SafeHtmlMultiLang
                     json={event.description}
                     addMissingTranslationInfo
                   />
@@ -589,11 +590,7 @@ export const ModuleComponentEvent = ({
                             <Box key={`address-${i}`}>{line}</Box>
                           ))
                         : !isEmptyHtml(event?.address ?? "") && (
-                            <Box
-                              dangerouslySetInnerHTML={{
-                                __html: event?.address,
-                              }}
-                            />
+                            <SafeHtml html={event?.address} />
                           )}
                       {directions !== "" && (
                         <Box mt="0.75em">
@@ -605,9 +602,9 @@ export const ModuleComponentEvent = ({
                             {t("event.label.directions", "Directions")}
                           </Box>
                           {directionsAreHtml ? (
-                            <Box
+                            <SafeHtml
                               css={{ "& p + p": { marginTop: "0.5em" } }}
-                              dangerouslySetInnerHTML={{ __html: directions }}
+                              html={directions}
                             />
                           ) : (
                             <Box whiteSpace="pre-line">{directions}</Box>
@@ -628,9 +625,7 @@ export const ModuleComponentEvent = ({
                       {t("event.label.eventOrganiser", "Event Organiser")}
                     </Box>
                     <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{ __html: event?.organiser }}
-                      />
+                      <SafeHtml html={event?.organiser} />
                     </Box>
                   </Box>
                 )}

@@ -24,7 +24,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 
 import { ImageStatusEnum } from "~/components/ui/ApiImage";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
 
 import pick from "lodash/pick";
@@ -399,7 +399,7 @@ export const ModuleComponentSuggestEvent = () => {
                     mb={isMobile ? "2em" : "3em"}
                     fontWeight="bold"
                   >
-                    <MultiLangHtml json={settings?.suggestionsIntroEvent} />
+                    <SafeHtmlMultiLang json={settings?.suggestionsIntroEvent} />
                   </Box>
                 )}
                 <FormProvider {...formMethods}>
@@ -942,7 +942,7 @@ export const ModuleComponentSuggestEvent = () => {
                         {!isEmptyHtml(
                           getMultilangValue(settings?.suggestionsTandCInfo)
                         ) && (
-                          <MultiLangHtml
+                          <SafeHtmlMultiLang
                             json={settings?.suggestionsTandCInfo}
                           />
                         )}

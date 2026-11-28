@@ -4,6 +4,7 @@ import { Box, chakra, LinkBox, LinkOverlay, Flex } from "@chakra-ui/react";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { SafeHtml } from "~/components/ui/SafeHtml";
 import { SVG } from "~/components/ui/SVG";
 import { useSettingsContext } from "~/provider";
 import { formatAddress } from "~/utils/formatAddress";
@@ -23,7 +24,7 @@ const EventPlace = ({ event }: { event: any }) => {
     );
   }
   if (event?.address) {
-    return <Box dangerouslySetInnerHTML={{ __html: event.address }} />;
+    return <SafeHtml html={event.address} />;
   }
   return <>{t("event.missingData.eventLocation", "TBD")}</>;
 };

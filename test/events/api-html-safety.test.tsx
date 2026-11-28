@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { ListedEvent } from "~/components/ui/ListedEvent";
@@ -7,7 +7,7 @@ import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
 import { FORMATTED_HTML, HOSTILE_HTML, missingFormatting, unsafeFindings } from "../app-shell/html-safety-helpers";
 
-// The rule "HTML from the API is made safe before it is drawn" (docs/rules/site.md) for the two free-text fields of an
+// The rule "Values from the API are drawn safely" (docs/rules/site.md) for the two free-text fields of an
 // event that the site draws as HTML: the address (when no structured address is filled in) and the organiser.
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 
@@ -40,7 +40,7 @@ const showCard = async (address: string) => {
 };
 
 describe("event page: free-text address and organiser", () => {
-  it("[BUG] FE-5502 the address and the organiser are drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
+  it("the address and the organiser are drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
     await showEvent({ address: HOSTILE_HTML, organiser: HOSTILE_HTML });
     expect([...unsafeFindings(valueOf("Veranstaltungsort")), ...unsafeFindings(valueOf("Veranstalter"))]).toEqual([]);
   });
@@ -53,9 +53,11 @@ describe("event page: free-text address and organiser", () => {
 });
 
 describe("event list card: free-text address", () => {
-  it("[BUG] FE-5502 the address is drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
+  it("the address is drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
     const card = await showCard(HOSTILE_HTML);
-    expect(unsafeFindings(card)).toEqual([]);
+    // only the box of the address: the card's own arrow icon is the site's markup, not the API's
+    const address = within(card).getByText("Text").parentElement as HTMLElement;
+    expect(unsafeFindings(address)).toEqual([]);
   });
 
   it("the address keeps the editors' formatting and a safe link", async () => {
