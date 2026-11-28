@@ -12,6 +12,7 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** the map draws exactly the locations the list counts, whatever the order in which the page, the filter and the map finish loading.
 - **Where:** `components/modules/locations.tsx › ModuleComponentLocations`, `services/CultureMap.ts › CultureMap.setView`
 - **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
+- **Fix attempts:** round `bugs-1` made three attempts and reverted the fix (decision D18 of that round). Tried: remembering the last view applied per map and calling `setView` only when it changes; the same, held until the map object exists (the first version never drew, because the view was remembered before the map existed); sending the filtered ids again after each `setView`. The last one is the simplest and passes this entry's test. **Why it was reverted:** a map that obeys the filter breaks page tests whose worlds are inconsistent. `spiderWorld` and the smoke scenario replace the map's points but do not answer `locationIds` with those points' ids, so the map has nothing to draw (spiderfy SG-2, SG-3, SG-5 and the map-style smoke test fail). **To pick it up:** first make those worlds answer `locationIds` with their own points (a test-rig change), then apply the fix; also keep the map following the ids after "Reset all filters" (`mapFollowsIds` in `locations.tsx`, with its test in `test/map/filter-map-order.test.tsx`).
 
 
 ### FE-912 A cluster of pins that lie within metres of each other cannot be opened by a click
@@ -22,6 +23,7 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** open the cluster's legs when the click cannot zoom in any further.
 - **Where:** `services/MapViewClustered.ts › MapViewClustered.render`
 - **Proven by:** `test/browser/map/markers.spec.ts › cluster of pins that cannot split [BUG] FE-912 clicking a cluster of three pins within metres opens its legs`
+- **Fix attempts:** round `bugs-1` made one attempt and reverted it under that round's per-fix fallback. Tried: take the easing branch only while the map's zoom is still below `min(expansion zoom, maxZoom - 2)`, and fall through to the branch that opens the legs otherwise. The legs did not open in this entry's test, and M5-1 (`test/browser/map/markers.spec.ts`, a cluster click zooms in and splits the cluster) failed. **To pick it up:** check in the browser which branch the click takes at zoom 18 (the zoom after `easeTo` may not have settled when the condition is read), and run it together with FE-906, which changes the same first view.
 
 ### FE-2911 On a phone the popup of a pin or a spiderfy leg runs past the map's right edge
 - **Severity:** low
@@ -34,4 +36,5 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:**
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-4 the popup of a spiderfy leg stays inside the map on a phone`
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone`
+- **Fix attempts:** not attempted in round `bugs-1` (low confidence: browser geometry). Sketch from that round: after `addTo`, measure the popup against the map's box and call `setOffset` again with the horizontal shift reduced by the overflow (right and left edge); or mirror the touch offset when the point's `map.project` position is near the edge. The leg offset in `MapClusterDetail.init` adds the same touch offset and needs the same treatment. FE-913 changed `MapPopup.show` in that round (the hash now includes the path), so check the other tests in `test/browser/map/popup-anchor.spec.ts` with it.
 
