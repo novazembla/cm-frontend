@@ -193,6 +193,14 @@ export const FieldAutocomplete = ({
           const picked = collection.find(itemValue);
           if (picked) onSelect(picked);
         }}
+        translations={{
+          resultsCount: (count) =>
+            t(
+              "forms.select.autocomplete.search.resultsCount",
+              count === 1 ? "{{count}} result" : "{{count}} results",
+              { count }
+            ),
+        }}
         selectionBehavior="clear"
         allowCustomValue
         loading={loading}

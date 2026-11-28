@@ -111,7 +111,7 @@ export const FieldInput = ({
     fieldRef?.current?.focus();
   };
 
-  const { ref, onBlur, onChange } = register(id, { required: isRequired });
+  const { ref, onBlur, onChange } = register(name, { required: isRequired });
 
   let input = (
     <Input

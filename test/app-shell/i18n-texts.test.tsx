@@ -138,7 +138,7 @@ describe("the day buttons of the date picker: the month", () => {
   it.each([
     ["de", "März"],
     ["en", "March"],
-  ] as const)("[BUG] FE-2902 the day button's name names the day and the month (%s)", async (locale, month) => {
+  ] as const)("the day button's name names the day and the month (%s)", async (locale, month) => {
     installBrowserStubs();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(PINNED);

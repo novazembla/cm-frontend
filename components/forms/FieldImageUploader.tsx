@@ -359,6 +359,12 @@ export const FieldImageUploader = ({
         "Chosen file is too small"
       );
       break;
+    case "TOO_MANY_FILES":
+      fileDropErrorMessage = t(
+        "imageuploader.droperror.toomany",
+        "Only one image can be chosen"
+      );
+      break;
     case "FILE_INVALID_TYPE":
       fileDropErrorMessage = t(
         "imageuploader.droperror.invalidtype",

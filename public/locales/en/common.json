@@ -167,7 +167,9 @@
       "autocomplete": {
         "search": {
           "loading": "Searching the database",
-          "notfound": "Nothing found"
+          "notfound": "Nothing found",
+          "resultsCount_one": "{{count}} result",
+          "resultsCount_other": "{{count}} results"
         }
       }
     }
@@ -185,7 +187,8 @@
     "droperror": {
       "invalidtype": "Type of chosen file is not accepted",
       "toolarge": "Chosen file is too large",
-      "toosmall": "Chosen file is too small"
+      "toosmall": "Chosen file is too small",
+      "toomany": "Only one image can be chosen"
     },
     "error": "Unfortunately, we could not finish you upload please try again later",
     "filesizeabove": "Size min. {{minFileSize}}",

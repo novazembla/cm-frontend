@@ -236,7 +236,7 @@ describe("location form: title label", () => {
     ["de", "Name des Ortes"],
     ["en", "Name of location"],
   ] as const)(
-    "[BUG] FE-602 labels the title input with its own label (%s)",
+    "labels the title input with its own label (%s)",
     async (locale, text) => {
       await renderApp({ Component: Form, locale });
       const input = field(locale, "title") as HTMLInputElement;

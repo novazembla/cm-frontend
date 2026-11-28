@@ -39,7 +39,7 @@ export const useCalendarRootProps = (): Pick<
     translations: {
       dayCell: (state) =>
         t("event.calendar.chooseDay", "Select day {{dayAndMonth}}", {
-          dayAndMonth: toLocalMidnight(state.value).toLocaleDateString(language, { day: "numeric", year: "numeric" }),
+          dayAndMonth: toLocalMidnight(state.value).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" }),
         }),
     },
   };

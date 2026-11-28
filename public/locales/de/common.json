@@ -167,7 +167,9 @@
       "autocomplete": {
         "search": {
           "loading": "Wir durchsuchen unsere Datenbank",
-          "notfound": "Keine Einträge gefunden"
+          "notfound": "Keine Einträge gefunden",
+          "resultsCount_one": "{{count}} Ergebnis",
+          "resultsCount_other": "{{count}} Ergebnisse"
         }
       }
     }
@@ -185,7 +187,8 @@
     "droperror": {
       "invalidtype": "Dieses Dateiformat kann nicht verwendet werden.",
       "toolarge": "Die ausgewählte Datei ist zu groß.",
-      "toosmall": "Die ausgewählte Datei ist zu klein."
+      "toosmall": "Die ausgewählte Datei ist zu klein.",
+      "toomany": "Es kann nur ein Bild ausgewählt werden."
     },
     "error": "Leider konnten wir Ihren Upload nicht abschließen, bitte versuchen Sie es später noch einmal.",
     "filesizeabove": "Min. Dateigrösse {{minFileSize}}",

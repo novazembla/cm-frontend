@@ -164,7 +164,7 @@ describe.each(["de", "en"] as const)("event form validation (%s)", (l) => {
 
 describe("event form: title label", () => {
   it.each(["de", "en"] as const)(
-    "[BUG] FE-603 labels the title input with its own label (%s)",
+    "labels the title input with its own label (%s)",
     async (l) => {
       await renderApp({ Component: Form, locale: l });
       const label = l === "en" ? "Event Title" : "Titel";

@@ -433,7 +433,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldInput
                           type="text"
                           name="title"
-                          id="title"
+                          id="suggestionTitle"
                           label={t(
                             "eventSuggestion.field.label.title",
                             "Event Title"

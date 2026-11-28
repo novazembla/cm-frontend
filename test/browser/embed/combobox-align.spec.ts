@@ -31,7 +31,7 @@ test.describe("select creator: the result list of the search box", { tag: ["@des
   });
 
   // Browser-only reason: the announcement is made by a live region after a pause of the library's own, on the real clock.
-  test("[BUG] FE-2001 the result count announced to screen readers is in the language of the page", async ({ page }) => {
+  test("the result count announced to screen readers is in the language of the page", async ({ page }) => {
     await page.goto("/embed/create/select");
     await page.locator("form input").first().fill("Location");
     await expect(page.getByRole("option").first()).toBeVisible();

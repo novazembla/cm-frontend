@@ -189,7 +189,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     expect(description).toContain(T.prompt);
   });
 
-  it("[BUG] FE-2401 two dropped files are refused with a message, not with a silent red zone", async () => {
+  it("two dropped files are refused with a message, not with a silent red zone", async () => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
     const zone = document.querySelector(".dropzone") as HTMLElement;

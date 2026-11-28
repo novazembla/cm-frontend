@@ -449,7 +449,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldInput
                           type="text"
                           name="title"
-                          id="title"
+                          id="suggestionTitle"
                           label={t(
                             "suggestion.field.label.title",
                             "Name of location"
