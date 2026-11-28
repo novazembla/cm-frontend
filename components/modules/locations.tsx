@@ -52,6 +52,12 @@ const LocationEmbedCodeSearch = dynamic(
 
 export const LocationsFilterSchema = object().shape({});
 
+// A term is offered in the filter when a location carries it. The event place term is the exception: no location
+// carries it, it stands for the events with an own place, so it is always offered.
+const isListedTerm = (term: any, eventPlaceTermId: unknown) =>
+  term._count?.locations > 0 ||
+  (eventPlaceTermId != null && Number(term.id) === Number(eventPlaceTermId));
+
 export const ModuleComponentLocations = ({
   filter,
   type = "listing",
@@ -141,7 +147,7 @@ export const ModuleComponentLocations = ({
       if (settings?.taxonomies?.typeOfInstitution?.terms) {
         const terms = settings?.taxonomies?.typeOfInstitution?.terms?.reduce(
           (acc: any, t: any) => {
-            if (t._count?.locations > 0) return [...acc, t];
+            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
 
             return acc;
           },
@@ -159,7 +165,7 @@ export const ModuleComponentLocations = ({
       if (settings?.taxonomies?.typeOfOrganisation?.terms) {
         const terms = settings?.taxonomies?.typeOfOrganisation?.terms?.reduce(
           (acc: any, t: any) => {
-            if (t._count?.locations > 0) return [...acc, t];
+            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
 
             return acc;
           },
@@ -177,7 +183,7 @@ export const ModuleComponentLocations = ({
       if (settings?.taxonomies?.targetAudience?.terms) {
         const terms = settings?.taxonomies?.targetAudience?.terms?.reduce(
           (acc: any, t: any) => {
-            if (t._count?.locations > 0) return [...acc, t];
+            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
 
             return acc;
           },
@@ -196,7 +202,7 @@ export const ModuleComponentLocations = ({
       if (settings?.taxonomies?.accessibility?.terms) {
         const terms = settings?.taxonomies?.accessibility?.terms?.reduce(
           (acc: any, t: any) => {
-            if (t._count?.locations > 0) return [...acc, t];
+            if (isListedTerm(t, settings?.eventPlaceTermId)) return [...acc, t];
 
             return acc;
           },
@@ -221,7 +227,7 @@ export const ModuleComponentLocations = ({
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, reset]);
+  }, [settings?.taxonomies, settings?.eventPlaceTermId, reset]);
 
   useEffect(() => {
     if (filter) {

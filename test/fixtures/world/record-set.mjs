@@ -114,11 +114,11 @@ export const quickSearchModules = (lang) => (lang === "de" ? ["location", "page"
 
 /** The term ids of the seed's taxonomies (the ids the recorded settings list; `taxMapping` names the taxonomies). */
 const TERMS = {
-  typeOfInstitution: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-  targetAudience: [12, 13, 14, 15, 16],
-  typeOfOrganisation: [17, 18, 19],
-  accessibility: [43, 44, 45, 46, 47, 48, 49, 50, 51],
-  eventType: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42],
+  typeOfInstitution: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  targetAudience: [13, 14, 15, 16, 17],
+  typeOfOrganisation: [18, 19, 20],
+  accessibility: [44, 45, 46, 47, 48, 49, 50, 51, 52],
+  eventType: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43],
 };
 
 const titles = (kind, list) => list.map((t) => (typeof t === "string" ? { kind, title: t } : { kind, ...t }));
@@ -215,7 +215,7 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
   // each taxonomy filter term on its own (the map's `where`: the term group, plus the reduced-visibility clause
   // unless a type of institution is picked); the list in German, and in English for the first term of each taxonomy
   const single = (id, isInstitution) => ({ AND: [{ OR: [termsIn([id])] }, ...(isInstitution ? [] : [REDUCED_VISIBILITY])] });
-  const englishToo = new Set([1, 3, 12, 17, 43]);
+  const englishToo = new Set([1, 3, 12, 13, 18, 44]);
   for (const [name, ids] of Object.entries(TERMS)) {
     if (name === "eventType") continue;
     for (const id of ids) {
@@ -228,12 +228,12 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
   // "load more" on a filtered list: page 2 (pageIndex 1) of the institution type with the most locations
   add({ key: "locations", label: "locations, typeOfInstitution term 6 (de) page 1", variables: { ...listOf(single(6, true), "de"), pageIndex: 1 } });
   // two terms of different taxonomies (an institution type and a target audience): all of them (and=1), any of them (and=0)
-  const andOf = { AND: [{ AND: [termsIn([6]), termsIn([12])] }] };
-  const orOf = { AND: [{ OR: [termsIn([6, 12])] }] };
-  add({ key: "locations", label: "locations, terms 6 and 12 together (de)", variables: listOf(andOf, "de") });
-  add({ key: "locationsIds", label: "location ids, terms 6 and 12 together", variables: { where: andOf } });
-  add({ key: "locations", label: "locations, terms 6 or 12 (de)", variables: listOf(orOf, "de") });
-  add({ key: "locationsIds", label: "location ids, terms 6 or 12", variables: { where: orOf } });
+  const andOf = { AND: [{ AND: [termsIn([6]), termsIn([13])] }] };
+  const orOf = { AND: [{ OR: [termsIn([6, 13])] }] };
+  add({ key: "locations", label: "locations, terms 6 and 13 together (de)", variables: listOf(andOf, "de") });
+  add({ key: "locationsIds", label: "location ids, terms 6 and 13 together", variables: { where: andOf } });
+  add({ key: "locations", label: "locations, terms 6 or 13 (de)", variables: listOf(orOf, "de") });
+  add({ key: "locationsIds", label: "location ids, terms 6 or 13", variables: { where: orOf } });
   add({ key: "locations", label: "locations, keyword Rathaus (de)", variables: { where: locationsSearchWhere("Rathaus"), orderBy: orderByLang("de"), pageSize: 20, pageIndex: 0 } });
   add({ key: "locationsIds", label: "location ids, map page", variables: { where: unfiltered } });
   add({ key: "locationsIds", label: "location ids, keyword Rathaus", variables: { where: locationsSearchWhere("Rathaus") } });
@@ -241,7 +241,7 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
 
   // the embedded map (`/embed/search/<filter>`) asks only for ids, and adds no reduced-visibility clause; `toi=3` sends the
   // same request as the map page's term 3. `ids=1,2` picks locations; an empty `ids=` sends `id: { in: 0 }` (a number, not a list).
-  add({ key: "locationsIds", label: "embed, type of organisation 17 (too=17)", variables: { where: { AND: [{ OR: [termsIn([17])] }] } } });
+  add({ key: "locationsIds", label: "embed, type of organisation 18 (too=18)", variables: { where: { AND: [{ OR: [termsIn([18])] }] } } });
   add({ key: "locationsIds", label: "embed, ids=1,2", variables: { where: { AND: [{ id: { in: [1, 2] } }] } } });
   add({ key: "locationsIds", label: "embed, empty ids=", variables: { where: { AND: [{ id: { in: 0 } }] } } });
 

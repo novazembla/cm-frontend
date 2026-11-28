@@ -28,8 +28,8 @@ test.describe("render check: more routes", { tag: ["@desktop"] }, () => {
   }
 
   for (const [path, lang] of [
-    ["/veranstaltungen/tet=20", "de"],
-    ["/en/events/tet=20", "en"],
+    ["/veranstaltungen/tet=21", "de"],
+    ["/en/events/tet=21", "en"],
   ] as const) {
     test(`${path} draws the filtered event list`, async ({ page, map: mapHelper }) => {
       await expectRendered(page, {

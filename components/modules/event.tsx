@@ -43,6 +43,7 @@ import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
 import { getSafeHref } from "~/utils/safeHref";
+import { isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
 import { hasCredit } from "~/utils/hasCredit";
 import { eventPageUrl } from "~/utils/ics";
 import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
@@ -344,10 +345,18 @@ export const ModuleComponentEvent = ({
 
   const addressLines = formatAddress(event?.fullAddress);
   const hasOwnPlace = !!event?.hasOwnPlace;
-  const directions =
+  const rawDirections =
     hasOwnPlace && typeof event?.directions === "string"
       ? event.directions.trim()
       : "";
+  // Directions are plain text (old events) or the small HTML of the editors; the HTML is cleaned before it is drawn.
+  const directionsAreHtml = looksLikeHtml(rawDirections);
+  const cleanDirections = directionsAreHtml ? sanitizeHtml(rawDirections) : "";
+  const directions = directionsAreHtml
+    ? isBlankHtml(cleanDirections)
+      ? ""
+      : cleanDirections
+    : rawDirections;
 
   const upcomingDates = getUpcomingDates(
     event?.dates,
@@ -595,7 +604,14 @@ export const ModuleComponentEvent = ({
                           >
                             {t("event.label.directions", "Directions")}
                           </Box>
-                          <Box whiteSpace="pre-line">{directions}</Box>
+                          {directionsAreHtml ? (
+                            <Box
+                              css={{ "& p + p": { marginTop: "0.5em" } }}
+                              dangerouslySetInnerHTML={{ __html: directions }}
+                            />
+                          ) : (
+                            <Box whiteSpace="pre-line">{directions}</Box>
+                          )}
                         </Box>
                       )}
                     </Box>

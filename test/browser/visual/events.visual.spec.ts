@@ -1,5 +1,4 @@
 import { test } from "../fixtures";
-import { recordedData } from "../content/helpers";
 import { PATHS, declineTracking } from "../events/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
 
@@ -49,28 +48,20 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
     }));
 });
 
-// An event with its own place, a full address and directions, set by hand on `Event: complete` (the shot predates the
-// seed's own-place events and stays independent of them). The Next.js server
-// renders the page from that answer, so the test needs the serial pass (dev server, one worker): @serial-server.
-test.describe("visual: event page with an own place", { tag: ["@desktop", "@serial-server"] }, () => {
-  test("/veranstaltung/<slug> with an own place, a full address and directions", async ({ page, mock, map }) => {
-    const data = recordedData("frontendSettings+event", (v) => v.slug === "event-complete-de");
-    Object.assign(data.event, {
-      hasOwnPlace: true,
-      lat: 52.5208,
-      lng: 13.4094,
-      fullAddress: { street1: "Karl-Marx-Allee", houseNumber: "1", postCode: "10178", city: "Berlin" },
-      directions: "Ab U-Bahnhof Schillingstraße zwei Minuten nach links,\ndann durch den Hof zum Eingang im Seitenflügel.",
-    });
-    await mock.override("frontendSettings+event", { data });
-    await shoot(page, {
-      path: PATHS.detailDe("event-complete"),
+// The seed's own-place event "host 1": a full address, directions with bold text, its event type and its accessibility terms,
+// as the API sends them. Nothing is overridden, so the page needs no serial pass.
+test.describe("visual: event page with an own place", { tag: ["@desktop"] }, () => {
+  test("/veranstaltung/<slug> with an own place, a full address and directions", async ({ page, map }) =>
+    shoot(page, {
+      path: PATHS.detailDe("event-own-place-host-1"),
       name: "event-detail-own-place",
       map,
       fullPage: true,
-      ready: (p) => p.getByText("Anfahrt / Wegbeschreibung").waitFor({ state: "visible" }),
-    });
-  });
+      ready: async (p) => {
+        await p.getByText("Anfahrt / Wegbeschreibung").waitFor({ state: "visible" });
+        await p.locator("strong", { hasText: "der Eingang liegt im Hof links" }).waitFor({ state: "visible" });
+      },
+    }));
 });
 
 test.describe("visual: event pages in English", { tag: ["@desktop"] }, () => {

@@ -2342,7 +2342,7 @@
         "id": "evt-107",
         "type": "event",
         "color": "#7A4FD6",
-        "primaryTermId": null,
+        "primaryTermId": 12,
         "slug": {
           "de": "event-own-place-host-1-de",
           "en": "event-own-place-host-1-en"
@@ -2368,7 +2368,7 @@
         "id": "evt-108",
         "type": "event",
         "color": "#7A4FD6",
-        "primaryTermId": null,
+        "primaryTermId": 12,
         "slug": {
           "de": "event-own-place-host-2-de",
           "en": "event-own-place-host-2-en"
@@ -2394,7 +2394,7 @@
         "id": "evt-109",
         "type": "event",
         "color": "#7A4FD6",
-        "primaryTermId": null,
+        "primaryTermId": 12,
         "slug": {
           "de": "event-own-place-host-3-de",
           "en": "event-own-place-host-3-en"
@@ -2420,7 +2420,7 @@
         "id": "evt-110",
         "type": "event",
         "color": "#7A4FD6",
-        "primaryTermId": null,
+        "primaryTermId": 12,
         "slug": {
           "de": "event-own-place-no-venue-de",
           "en": "event-own-place-no-venue-en"
@@ -2446,7 +2446,7 @@
         "id": "evt-111",
         "type": "event",
         "color": "#7A4FD6",
-        "primaryTermId": null,
+        "primaryTermId": 12,
         "slug": {
           "de": "event-own-place-and-venue-de",
           "en": "event-own-place-and-venue-en"

@@ -584,7 +584,7 @@
       }
     },
     {
-      "label": "location ids, targetAudience term 12",
+      "label": "location ids, typeOfInstitution term 12",
       "variables": {
         "where": {
           "AND": [
@@ -596,6 +596,36 @@
                       "id": {
                         "in": [
                           12
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "data": {
+        "locationIds": {
+          "ids": [],
+          "__typename": "LocationIDsQueryResult"
+        }
+      }
+    },
+    {
+      "label": "location ids, targetAudience term 13",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "terms": {
+                    "some": {
+                      "id": {
+                        "in": [
+                          13
                         ]
                       }
                     }
@@ -661,7 +691,7 @@
       }
     },
     {
-      "label": "location ids, targetAudience term 13",
+      "label": "location ids, targetAudience term 14",
       "variables": {
         "where": {
           "AND": [
@@ -672,7 +702,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          13
+                          14
                         ]
                       }
                     }
@@ -721,50 +751,6 @@
       }
     },
     {
-      "label": "location ids, targetAudience term 14",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "OR": [
-                {
-                  "terms": {
-                    "some": {
-                      "id": {
-                        "in": [
-                          14
-                        ]
-                      }
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "AND": {
-                "primaryTerms": {
-                  "none": {
-                    "id": {
-                      "in": []
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "data": {
-        "locationIds": {
-          "ids": [
-            22,
-            81
-          ],
-          "__typename": "LocationIDsQueryResult"
-        }
-      }
-    },
-    {
       "label": "location ids, targetAudience term 15",
       "variables": {
         "where": {
@@ -801,10 +787,7 @@
       "data": {
         "locationIds": {
           "ids": [
-            4,
-            18,
-            23,
-            33,
+            22,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -848,6 +831,53 @@
       "data": {
         "locationIds": {
           "ids": [
+            4,
+            18,
+            23,
+            33,
+            81
+          ],
+          "__typename": "LocationIDsQueryResult"
+        }
+      }
+    },
+    {
+      "label": "location ids, targetAudience term 17",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "terms": {
+                    "some": {
+                      "id": {
+                        "in": [
+                          17
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "AND": {
+                "primaryTerms": {
+                  "none": {
+                    "id": {
+                      "in": []
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "data": {
+        "locationIds": {
+          "ids": [
             1,
             7,
             9,
@@ -867,7 +897,7 @@
       }
     },
     {
-      "label": "location ids, typeOfOrganisation term 17",
+      "label": "location ids, typeOfOrganisation term 18",
       "variables": {
         "where": {
           "AND": [
@@ -878,7 +908,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          17
+                          18
                         ]
                       }
                     }
@@ -957,7 +987,7 @@
       }
     },
     {
-      "label": "location ids, typeOfOrganisation term 18",
+      "label": "location ids, typeOfOrganisation term 19",
       "variables": {
         "where": {
           "AND": [
@@ -968,7 +998,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          18
+                          19
                         ]
                       }
                     }
@@ -1031,7 +1061,7 @@
       }
     },
     {
-      "label": "location ids, typeOfOrganisation term 19",
+      "label": "location ids, typeOfOrganisation term 20",
       "variables": {
         "where": {
           "AND": [
@@ -1042,7 +1072,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          19
+                          20
                         ]
                       }
                     }
@@ -1091,7 +1121,7 @@
       }
     },
     {
-      "label": "location ids, accessibility term 43",
+      "label": "location ids, accessibility term 44",
       "variables": {
         "where": {
           "AND": [
@@ -1102,7 +1132,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          43
+                          44
                         ]
                       }
                     }
@@ -1174,56 +1204,6 @@
       }
     },
     {
-      "label": "location ids, accessibility term 44",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "OR": [
-                {
-                  "terms": {
-                    "some": {
-                      "id": {
-                        "in": [
-                          44
-                        ]
-                      }
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "AND": {
-                "primaryTerms": {
-                  "none": {
-                    "id": {
-                      "in": []
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      },
-      "data": {
-        "locationIds": {
-          "ids": [
-            5,
-            7,
-            19,
-            25,
-            43,
-            60,
-            80,
-            81
-          ],
-          "__typename": "LocationIDsQueryResult"
-        }
-      }
-    },
-    {
       "label": "location ids, accessibility term 45",
       "variables": {
         "where": {
@@ -1260,8 +1240,13 @@
       "data": {
         "locationIds": {
           "ids": [
-            8,
-            33,
+            5,
+            7,
+            19,
+            25,
+            43,
+            60,
+            80,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1305,6 +1290,8 @@
       "data": {
         "locationIds": {
           "ids": [
+            8,
+            33,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1348,17 +1335,6 @@
       "data": {
         "locationIds": {
           "ids": [
-            1,
-            4,
-            7,
-            19,
-            22,
-            24,
-            25,
-            43,
-            60,
-            77,
-            80,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1402,10 +1378,17 @@
       "data": {
         "locationIds": {
           "ids": [
-            9,
-            30,
-            35,
-            75,
+            1,
+            4,
+            7,
+            19,
+            22,
+            24,
+            25,
+            43,
+            60,
+            77,
+            80,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1449,8 +1432,10 @@
       "data": {
         "locationIds": {
           "ids": [
-            11,
-            59,
+            9,
+            30,
+            35,
+            75,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1494,8 +1479,8 @@
       "data": {
         "locationIds": {
           "ids": [
+            11,
             59,
-            67,
             81
           ],
           "__typename": "LocationIDsQueryResult"
@@ -1539,6 +1524,51 @@
       "data": {
         "locationIds": {
           "ids": [
+            59,
+            67,
+            81
+          ],
+          "__typename": "LocationIDsQueryResult"
+        }
+      }
+    },
+    {
+      "label": "location ids, accessibility term 52",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "OR": [
+                {
+                  "terms": {
+                    "some": {
+                      "id": {
+                        "in": [
+                          52
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "AND": {
+                "primaryTerms": {
+                  "none": {
+                    "id": {
+                      "in": []
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "data": {
+        "locationIds": {
+          "ids": [
             19,
             25,
             80,
@@ -1549,7 +1579,7 @@
       }
     },
     {
-      "label": "location ids, terms 6 and 12 together",
+      "label": "location ids, terms 6 and 13 together",
       "variables": {
         "where": {
           "AND": [
@@ -1571,7 +1601,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          12
+                          13
                         ]
                       }
                     }
@@ -1612,7 +1642,7 @@
       }
     },
     {
-      "label": "location ids, terms 6 or 12",
+      "label": "location ids, terms 6 or 13",
       "variables": {
         "where": {
           "AND": [
@@ -1624,7 +1654,7 @@
                       "id": {
                         "in": [
                           6,
-                          12
+                          13
                         ]
                       }
                     }
@@ -1982,7 +2012,7 @@
       }
     },
     {
-      "label": "embed, type of organisation 17 (too=17)",
+      "label": "embed, type of organisation 18 (too=18)",
       "variables": {
         "where": {
           "AND": [
@@ -1993,7 +2023,7 @@
                     "some": {
                       "id": {
                         "in": [
-                          17
+                          18
                         ]
                       }
                     }

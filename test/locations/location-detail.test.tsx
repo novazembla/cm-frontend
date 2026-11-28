@@ -62,9 +62,9 @@ describe.each([
     const names = (ids: number[]) =>
       complete.terms.filter((t: any) => ids.includes(t.id)).map((t: any) => t.name[locale]).join(", ");
     for (const [label, ids] of [
-      ["taxonomy.label.typeOfInstitution", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
-      ["taxonomy.label.targetAudience", [12, 13, 14, 15, 16]],
-      ["taxonomy.label.typeOfOrganisation", [17, 18, 19]],
+      ["taxonomy.label.typeOfInstitution", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+      ["taxonomy.label.targetAudience", [13, 14, 15, 16, 17]],
+      ["taxonomy.label.typeOfOrganisation", [18, 19, 20]],
     ] as const) {
       const heading = screen.getByText(tr(locale, label));
       expect(within(heading.parentElement!).getByText(names([...ids]))).toBeTruthy();

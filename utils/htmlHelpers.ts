@@ -54,7 +54,7 @@ const NAMED_ENTITIES: Record<string, string> = {
 };
 
 // One pass, so "&amp;lt;" becomes "&lt;" and not "<". Unknown names stay as they are.
-const decodeEntities = (str: string): string =>
+export const decodeEntities = (str: string): string =>
   str.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]*));/g, (match, dec, hex, name) => {
     if (name) return NAMED_ENTITIES[name] ?? match;
     const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);

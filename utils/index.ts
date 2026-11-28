@@ -7,3 +7,4 @@ export * from "./seo";
 export * from "./dateHelpers"
 
 export * from "./safeHref";
+export * from "./sanitizeHtml";

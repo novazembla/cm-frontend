@@ -1,6 +1,6 @@
 {
   "key": "tours",
-  "documentSha": "bea4e9168dc73252a59b74b2708f14f820cb1a9579747fe889bd1347a5a4673f",
+  "documentSha": "6cf03eb0841d84511d7a6282e86707bfded5fb6868c8c36b80bf1dda62442858",
   "entries": [
     {
       "label": "tours, first load",
@@ -52,6 +52,7 @@
             "de": "<p>Die Kulturkarte Lichtenberg zeigt Kulturorte, Veranstaltungen und Touren im Bezirk.</p>",
             "en": "<p>The Lichtenberg culture map shows cultural venues, events and tours in the district.</p>"
           },
+          "eventPlaceTermId": 12,
           "taxonomies": [
             {
               "id": 1,
@@ -294,6 +295,27 @@
                     "events": 0
                   },
                   "__typename": "Term"
+                },
+                {
+                  "id": 12,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Veranstaltungsort",
+                    "en": "Event location"
+                  },
+                  "slug": {
+                    "de": "veranstaltungsort",
+                    "en": "event-location"
+                  },
+                  "color": "#7A4FD6",
+                  "taxonomyId": 1,
+                  "colorDark": "#4F2F9A",
+                  "_count": {
+                    "locations": 0,
+                    "events": 0
+                  },
+                  "__typename": "Term"
                 }
               ],
               "__typename": "Taxonomy"
@@ -310,7 +332,7 @@
               },
               "terms": [
                 {
-                  "id": 12,
+                  "id": 13,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -331,7 +353,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 13,
+                  "id": 14,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -352,7 +374,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 14,
+                  "id": 15,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -373,7 +395,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 15,
+                  "id": 16,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -394,7 +416,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 16,
+                  "id": 17,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -429,7 +451,7 @@
               },
               "terms": [
                 {
-                  "id": 17,
+                  "id": 18,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -450,7 +472,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 18,
+                  "id": 19,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -471,7 +493,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 19,
+                  "id": 20,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -506,7 +528,7 @@
               },
               "terms": [
                 {
-                  "id": 20,
+                  "id": 21,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -527,7 +549,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 21,
+                  "id": 22,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -548,7 +570,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 22,
+                  "id": 23,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -569,7 +591,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 23,
+                  "id": 24,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -590,7 +612,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 24,
+                  "id": 25,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -611,7 +633,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 25,
+                  "id": 26,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -632,7 +654,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 26,
+                  "id": 27,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -653,7 +675,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 27,
+                  "id": 28,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -674,7 +696,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 28,
+                  "id": 29,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -695,7 +717,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 29,
+                  "id": 30,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -716,7 +738,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 30,
+                  "id": 31,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -737,7 +759,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 31,
+                  "id": 32,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -758,7 +780,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 32,
+                  "id": 33,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -779,7 +801,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 33,
+                  "id": 34,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -800,7 +822,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 34,
+                  "id": 35,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -821,7 +843,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 35,
+                  "id": 36,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -842,7 +864,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 36,
+                  "id": 37,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -863,7 +885,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 37,
+                  "id": 38,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -884,7 +906,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 38,
+                  "id": 39,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -905,7 +927,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 39,
+                  "id": 40,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -926,7 +948,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 40,
+                  "id": 41,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -947,7 +969,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 41,
+                  "id": 42,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -968,7 +990,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 42,
+                  "id": 43,
                   "hasReducedVisibility": false,
                   "iconKey": "",
                   "name": {
@@ -1003,7 +1025,7 @@
               },
               "terms": [
                 {
-                  "id": 43,
+                  "id": 44,
                   "hasReducedVisibility": false,
                   "iconKey": "zugang_rollstuhlgerecht.png",
                   "name": {
@@ -1019,12 +1041,12 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 41,
-                    "events": 21
+                    "events": 22
                   },
                   "__typename": "Term"
                 },
                 {
-                  "id": 44,
+                  "id": 45,
                   "hasReducedVisibility": false,
                   "iconKey": "wc_rollstuhlgerecht.png",
                   "name": {
@@ -1040,12 +1062,12 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 8,
-                    "events": 14
+                    "events": 15
                   },
                   "__typename": "Term"
                 },
                 {
-                  "id": 45,
+                  "id": 46,
                   "hasReducedVisibility": false,
                   "iconKey": "wc_rollstuhlgeeignet.png",
                   "name": {
@@ -1061,12 +1083,12 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 3,
-                    "events": 1
+                    "events": 2
                   },
                   "__typename": "Term"
                 },
                 {
-                  "id": 46,
+                  "id": 47,
                   "hasReducedVisibility": false,
                   "iconKey": "wc_bedingt_rollstuhlgeeignet.png",
                   "name": {
@@ -1087,7 +1109,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 47,
+                  "id": 48,
                   "hasReducedVisibility": false,
                   "iconKey": "aufzug_rollstuhlgerecht.png",
                   "name": {
@@ -1108,7 +1130,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 48,
+                  "id": 49,
                   "hasReducedVisibility": false,
                   "iconKey": "zugang_rollstuhlgeeignet.png",
                   "name": {
@@ -1124,12 +1146,12 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 5,
-                    "events": 1
+                    "events": 2
                   },
                   "__typename": "Term"
                 },
                 {
-                  "id": 49,
+                  "id": 50,
                   "hasReducedVisibility": false,
                   "iconKey": "zugang_rollstuhlungeeignet.png",
                   "name": {
@@ -1150,7 +1172,7 @@
                   "__typename": "Term"
                 },
                 {
-                  "id": 50,
+                  "id": 51,
                   "hasReducedVisibility": true,
                   "iconKey": "fahrradstellplatz.png",
                   "name": {
@@ -1166,12 +1188,12 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 3,
-                    "events": 1
+                    "events": 2
                   },
                   "__typename": "Term"
                 },
                 {
-                  "id": 51,
+                  "id": 52,
                   "hasReducedVisibility": false,
                   "iconKey": "parken_rollstuhlgeeignet.png",
                   "name": {
@@ -1187,7 +1209,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 4,
-                    "events": 14
+                    "events": 15
                   },
                   "__typename": "Term"
                 }

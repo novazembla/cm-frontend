@@ -55,6 +55,6 @@ Rules: `docs/known-bugs/README.md`.
 - **What it should do:** an event with its own place shows only its own accessibility terms and inherits none from linked locations (rule "An event without accessibility terms shows its venues' ones", `docs/rules/site.md`). An event without an own place keeps the inheritance.
 - **Where:** `utils/eventAccessibilityTerms.ts › eventAccessibilityTerms`, `components/modules/event.tsx › ModuleComponentEvent`
 - **Proven by:**
-  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded › [BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms`
-  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded › [BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms`
+  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded [BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms`
+  - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded [BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms`
 - **Note:** the function gets no own-place flag, so a unit test cannot express the case; the proof is on the page.

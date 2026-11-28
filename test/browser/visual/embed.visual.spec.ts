@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking } from "../shell/helpers";
+import { drawnTotal, lookAtEventPins, recordedEventPinIds, recordedTermId } from "../map/helpers";
 import { SHOT_TIMEOUT, codeAndPreview, previewSteady, shoot } from "./helpers";
 
 // Visual baselines of the embed pages (D45): the three creators (full layout, code box and preview filled; the preview
@@ -53,6 +54,29 @@ for (const [name, path] of [
       }));
   });
 }
+
+// The embedded search map filtered by the "Veranstaltungsort" term, as the search creator writes the address: the five own-place event
+// pins and no location, in a fixed view. The shot waits for the filtered state.
+test.describe("visual: embedded-map filtered by the event place term", { tag: ["@desktop"] }, () => {
+  test("/embed/search/toi=<event place term>", async ({ page, map }) =>
+    shoot(page, {
+      path: `/embed/search/toi=${recordedTermId("Veranstaltungsort")}`,
+      name: "embedded-map-event-place",
+      map,
+      shell: (p) => p.getByRole("link", { name: /KULTURKARTE/ }).first(),
+      ready: async () => {
+        await expect
+          .poll(
+            async () => {
+              await lookAtEventPins(map, 12);
+              return drawnTotal(map);
+            },
+            { message: "only the event pins are drawn" }
+          )
+          .toBe(recordedEventPinIds().length);
+      },
+    }));
+});
 
 // The creator pages are translated (the code they make is German only): the tour creator once in English, desktop.
 test.describe("visual: tour-creator in English", { tag: ["@desktop"] }, () => {

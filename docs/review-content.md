@@ -8,6 +8,7 @@ What each record shows is in the monorepo's `packages/api/src/db/seed/dev/DESIGN
 |---|---|---|
 | home | Home page | DE: http://localhost:3000/<br>EN: http://localhost:3000/en |
 | map | Map | DE: http://localhost:3000/karte<br>EN: http://localhost:3000/en/map |
+| map | Map filtered by the term "Veranstaltungsort" (the five own-place events; the term has id 12 in the dev seed, the panel should list it ticked) | DE: http://localhost:3000/karte/toi=12<br>EN: http://localhost:3000/en/map/toi=12 |
 | event list | Event list | DE: http://localhost:3000/veranstaltungen<br>EN: http://localhost:3000/en/events |
 | tour list | Tour list | DE: http://localhost:3000/touren<br>EN: http://localhost:3000/en/tours |
 | suggestion form | Location suggestion | DE: http://localhost:3000/ort-vorschlagen<br>EN: http://localhost:3000/en/suggest-a-location |
@@ -88,6 +89,7 @@ What each record shows is in the monorepo's `packages/api/src/db/seed/dev/DESIGN
 | embed creator | Select embed creator | DE: http://localhost:3000/embed/create/select |
 | embed creator | Tour embed creator | DE: http://localhost:3000/embed/create/tour<br>EN: http://localhost:3000/en/embed/create/tour |
 | embed | Embedded map | DE: http://localhost:3000/embed/search |
+| embed | Embedded map filtered by the term "Veranstaltungsort" (the five own-place events) | DE: http://localhost:3000/embed/search/toi=12 |
 | embed | Embedded tour: Tour: complete | DE: http://localhost:3000/embed/tour/tour-complete-de |
 | error | 404 page | DE: http://localhost:3000/gibt-es-nicht<br>EN: http://localhost:3000/en/does-not-exist |
 | error | 500 page | DE: http://localhost:3000/500 |

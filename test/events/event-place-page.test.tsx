@@ -89,11 +89,77 @@ describe("event page: the place", () => {
     ["de", "Anfahrt / Wegbeschreibung"],
     ["en", "Directions"],
   ] as const)("an own place shows the directions as text with the line breaks kept (%s)", async (locale, label) => {
-    await show(ownPlace({ directions: "Zeile eins\nZeile <b id=\"x\">zwei</b>" }), locale);
+    await show(ownPlace({ directions: "Zeile eins\nZeile 1 < 2" }), locale);
     const text = screen.getByText(label, { exact: true }).nextElementSibling as HTMLElement;
-    expect(text.textContent).toBe('Zeile eins\nZeile <b id="x">zwei</b>');
-    expect(document.getElementById("x")).toBeNull();
+    expect(text.textContent).toBe("Zeile eins\nZeile 1 < 2");
     expect(getComputedStyle(text).whiteSpace).toBe("pre-line");
+  });
+
+  describe("directions as HTML", () => {
+    const directionsOf = (label = "Anfahrt / Wegbeschreibung") =>
+      screen.getByText(label, { exact: true }).nextElementSibling as HTMLElement;
+
+    it("draws bold, italic, line breaks, paragraphs and a link from the HTML", async () => {
+      await show(
+        ownPlace({
+          directions:
+            '<p>Ab <strong>U-Bahnhof</strong> <em>Schillingstra\u00dfe</em><br>links, dann <a href="https://example.org/weg?a=1&amp;b=2">zur Karte</a></p><p>Zweiter Absatz</p>',
+        })
+      );
+      const box = directionsOf();
+      expect(box.querySelectorAll("p")).toHaveLength(2);
+      expect(box.querySelector("strong")?.textContent).toBe("U-Bahnhof");
+      expect(box.querySelector("em")?.textContent).toBe("Schillingstra\u00dfe");
+      expect(box.querySelectorAll("br")).toHaveLength(1);
+      const link = screen.getByRole("link", { name: "zur Karte" });
+      expect(link.getAttribute("href")).toBe("https://example.org/weg?a=1&b=2");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer nofollow");
+      expect(box.textContent).toContain("Zweiter Absatz");
+    });
+
+    it("draws no script, handler, style, frame or unsafe link from hostile HTML, and keeps the text", async () => {
+      await show(
+        ownPlace({
+          directions:
+            '<p onclick="alert(1)" style="color:red" class="x" id="evil">Hin</p><script>window.__pwned = 1</script>' +
+            '<img src=x onerror="window.__pwned = 2"><svg onload="window.__pwned = 3"></svg>' +
+            '<style>p{display:none}</style><iframe src="https://example.org"></iframe>' +
+            '<p><a href="javascript:window.__pwned = 4" onclick="x">Falsch</a> <a href="JaVaScRiPt:alert(1)">Falsch 2</a> ' +
+            '<a href="data:text/html,x">Falsch 3</a> <a href="&#106;avascript:alert(1)">Falsch 4</a></p>',
+        })
+      );
+      const box = directionsOf();
+      expect(box.querySelector("script, style, iframe, img, svg")).toBeNull();
+      expect(document.querySelector("script#evil, [id=evil]")).toBeNull();
+      for (const el of Array.from(box.querySelectorAll("*"))) {
+        expect(el.getAttributeNames().filter((name) => name !== "href" && name !== "target" && name !== "rel")).toEqual([]);
+      }
+      expect(box.querySelector("a")).toBeNull();
+      expect(box.textContent).toContain("Hin");
+      expect(box.textContent).toContain("Falsch 4");
+      expect((window as any).__pwned).toBeUndefined();
+    });
+
+    it("keeps the text of a tag it removes and writes a stray < as text", async () => {
+      await show(ownPlace({ directions: "<p>Linie <u>5</u> ab 1 < 2</p>" }));
+      expect(directionsOf().textContent).toBe("Linie 5 ab 1 < 2");
+    });
+
+    it("draws old plain text, also with a lone < or &, with its line breaks", async () => {
+      await show(ownPlace({ directions: "Zeile eins\nZeile zwei < drei & vier" }));
+      const box = directionsOf();
+      expect(box.textContent).toBe("Zeile eins\nZeile zwei < drei & vier");
+      expect(getComputedStyle(box).whiteSpace).toBe("pre-line");
+    });
+
+    it.each(["<p></p>", "<p> </p>", "<p><br></p>", "<p>&nbsp;</p>", "<script>alert(1)</script>", "  <p></p>\n"])(
+      "HTML that shows nothing (%j) leaves out the directions block",
+      async (directions) => {
+        await show(ownPlace({ directions }));
+        expect(screen.queryByText("Anfahrt / Wegbeschreibung")).toBeNull();
+      }
+    );
   });
 
   it("directions that are stored while the own place is off are not shown", async () => {
@@ -222,13 +288,17 @@ describe("event page: the recorded own-place events", () => {
     expect(block.textContent).toContain(`${address.street1} ${address.houseNumber}`);
     expect(block.textContent).toContain(`${address.postCode} ${address.city}`);
     const text = screen.getByText(directions, { exact: true }).nextElementSibling as HTMLElement;
-    expect(text.textContent).toBe(event.directions);
+    // the seed stores the directions as HTML: the box shows its text, with the bold part drawn as an element
+    const plain = Object.assign(document.createElement("div"), { innerHTML: event.directions }).textContent;
+    expect(text.textContent).toBe(plain);
+    expect(text.querySelector("strong")?.textContent).toBe("der Eingang liegt im Hof links");
     expect(screen.getByText(heading)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: event.locations[0].title[locale] })).toBeTruthy();
   });
 
   it("host 2 has no directions, so no directions block", async () => {
-    await show(recorded("host-2", "de"));
+    // every recorded own-place event has directions now: this one has them taken away
+    await show({ ...recorded("host-2", "de"), directions: "" });
     expect(screen.queryByText("Anfahrt / Wegbeschreibung")).toBeNull();
     expect(screen.getByText("Veranstaltende Einrichtung")).toBeTruthy();
   });

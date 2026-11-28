@@ -193,6 +193,25 @@ export const recordedEventPinIds = (): string[] =>
     .filter((f) => f.properties.type === "event")
     .map((f) => f.properties.id);
 
+/** The id of a term in the recorded settings, by its German name (the ids move when the seed gains a term). */
+export function recordedTermId(nameDe: string): number {
+  const settings = JSON.parse(readFileSync(join(RECORDED, "frontendSettings.json"), "utf8")).entries[0].data.frontendSettings;
+  const terms: { id: number; name: { de: string } }[] = settings.taxonomies.flatMap((tax: { terms: { id: number; name: { de: string } }[] }) => tax.terms);
+  const term = terms.find((t) => t.name.de === nameDe);
+  if (!term) throw new Error(`the recorded settings have no term ${nameDe}`);
+  return term.id;
+}
+
+/**
+ * Puts the camera where all recorded event pins lie in view together, whatever the camera of a filter's fit. `shiftLng` moves the
+ * pins to the right in the picture by that many degrees (the filter drawer covers the left part of a wide screen).
+ */
+export async function lookAtEventPins(map: MapHelper, zoom = 11, shiftLng = 0) {
+  const points = recordedEventPinIds().map((id) => geoPin(id).geometry.coordinates);
+  const mid = (i: number) => (Math.min(...points.map((p) => p[i])) + Math.max(...points.map((p) => p[i]))) / 2;
+  await map.jumpTo(mid(0) - shiftLng, mid(1), zoom);
+}
+
 /** `where` of the location filter with institution term 3 ("Erinnerungsorte") and nothing else. */
 export const WHERE_TOI_3 = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
 
