@@ -377,7 +377,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
           image: getSeoImage(tour?.heroImage),
         }}
       />
-      {tour?.tourStops?.length > 0 && (
         <Box
           layerStyle="lightGray"
           overflow="hidden"
@@ -871,7 +870,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
             </Box>
           </Grid>
         </Box>
-      )}
     </MainContent>
   );
 };

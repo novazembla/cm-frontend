@@ -61,7 +61,7 @@ const homepageQuery = gql`
 const MOBILE_CARD_WIDTH = 275;
 
 export const Home = ({ homepage }: { homepage: any }) => {
-  const { t, getMultilangValue } = useAppTranslations();
+  const { t, i18n, getMultilangValue } = useAppTranslations();
   const settings = useSettingsContext();
   const config = useConfigContext();
   const cultureMap = useMapContext();
@@ -71,6 +71,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
   const isMobileRef = useRef<boolean>(false);
   const containersRef = useRef<any>(null);
   const parsedHighlightsRef = useRef<any>(null);
+  // One entry per card shown, in card order; null for a card without a place.
+  const placeByCardRef = useRef<any[]>([]);
   const currentHightlightIndexRef = useRef<number>(-1);
   const footerRef = useRef<HTMLDivElement>(null);
   const highlightsCardsContainerRef = useRef<HTMLDivElement>(null);
@@ -139,6 +141,12 @@ export const Home = ({ homepage }: { homepage: any }) => {
   }, []);
   const onResizeDebounced = debounce(onResize, 350);
 
+  // The layout is measured after the resize settles, but the scroll handler must
+  // not treat a window that was made wide as narrow in the meantime.
+  const updateIsMobile = () => {
+    isMobileRef.current = window.matchMedia("(max-width: 44.999em)").matches;
+  };
+
   const onScroll = () => {
     if (
       isMobileRef.current ||
@@ -165,11 +173,12 @@ export const Home = ({ homepage }: { homepage: any }) => {
       );
       
       if (currentHightlightIndexRef.current !== newIndex) {
-        if (parsedHighlightsRef.current?.[newIndex]) {
+        const place = placeByCardRef.current?.[newIndex];
+        if (place) {
           currentHightlightIndexRef.current = newIndex;
           cultureMap.panTo(
-            parsedHighlightsRef.current?.[newIndex].lng,
-            parsedHighlightsRef.current?.[newIndex].lat,
+            place.lng,
+            place.lat,
             !isMobileRef.current,
             isMobileRef.current && !isMSOpen
           );
@@ -189,6 +198,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
     containersRef.current =
       highlightsCardsContainerRef.current.querySelectorAll(".cardContainer");
 
+    window.addEventListener("resize", updateIsMobile);
     window.addEventListener("resize", onResizeDebounced);
     window.addEventListener("scroll", onScroll);
     onResize();
@@ -198,6 +208,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
 
     return () => {
       if (typeof window === "undefined") return;
+      window.removeEventListener("resize", updateIsMobile);
       window.removeEventListener("resize", onResizeDebounced);
       window.removeEventListener("scroll", onScroll);
     };
@@ -221,8 +232,10 @@ export const Home = ({ homepage }: { homepage: any }) => {
     }
 
     if (homepage?.highlights?.length > 0 && settings && cultureMap) {
+      const placeByCard: any[] = [];
       const highlights = homepage?.highlights.reduce(
         (hAcc: any, highlight: any) => {
+          const countBefore = hAcc.length;
           if (highlight.type === "location") {
             hAcc.push({
               id: highlight.id,
@@ -263,6 +276,15 @@ export const Home = ({ homepage }: { homepage: any }) => {
             });
           }
 
+          const isShownCard =
+            highlight.type !== "event" ||
+            new Date() <= new Date(highlight.lastEventDate ?? new Date());
+          if (isShownCard) {
+            placeByCard.push(
+              hAcc.length > countBefore ? hAcc[hAcc.length - 1] : null
+            );
+          }
+
           return hAcc;
         },
         []
@@ -275,6 +297,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
         cultureMap.setHighlights(highlights);
         setHighlights(highlights);
         parsedHighlightsRef.current = highlights;
+        placeByCardRef.current = placeByCard;
       }
     }
     return () => {
@@ -328,9 +351,9 @@ export const Home = ({ homepage }: { homepage: any }) => {
                 title={t("mission.statement.read", "read mission statement")}
               >
                 <NextLink
-                  href={`/page/${getMultilangValue(
+                  href={`/${i18n.language === "en" ? "page" : "seite"}/${getMultilangValue(
                     homepage?.missionStatementPage?.slug
-                  )}/`}
+                  )}`}
                 >
                   <SVG
                     type="arrow-right"
@@ -463,11 +486,11 @@ export const Home = ({ homepage }: { homepage: any }) => {
 
                               if (
                                 currentHightlightIndex !== newIndex &&
-                                parsedHighlightsRef.current?.[newIndex]
+                                placeByCardRef.current?.[newIndex]
                               ) {
                                 cultureMap.panTo(
-                                  parsedHighlightsRef.current[newIndex].lng,
-                                  parsedHighlightsRef.current[newIndex].lat,
+                                  placeByCardRef.current[newIndex].lng,
+                                  placeByCardRef.current[newIndex].lat,
                                   !isMobile,
                                   isMobile && !isMSOpen
                                 );

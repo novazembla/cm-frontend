@@ -140,7 +140,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
             backlink
             url={`${config.baseUrl}${
               i18n.language === "en" ? "/en" : ""
-            }/tour/${getMultilangValue(tour?.slug)}/0`}
+            }/tour/${getMultilangValue(tour?.slug)}`}
            />
 
           <Box bg="#fff" borderRadius="lg" overflow="hidden">

@@ -74,7 +74,7 @@ describe("home page: the close button of the mission statement", () => {
 describe("home page: the map follows the current card", () => {
   const panTargets = () => callsTo("panTo").map(([lng, lat]) => ({ lng, lat }));
 
-  it("[BUG] FE-1101 the carousel below 720 px brings the place of the card it shows to the map", async () => {
+  it("the carousel below 720 px brings the place of the card it shows to the map", async () => {
     setViewport("mobile");
     await render("de");
     const group = screen.getByRole("group", { name: tr("de", "homepage.title.highlights") });
@@ -115,7 +115,7 @@ describe("home page: the map follows the current card", () => {
     }
   }
 
-  it("[BUG] FE-1102 the page scroll from 720 px brings the place of the card it shows to the map", async () => {
+  it("the page scroll from 720 px brings the place of the card it shows to the map", async () => {
     await scrollPageTo(3);
     expect(panTargets().at(-1)).toEqual(SCHLOSS);
   });
@@ -125,7 +125,7 @@ describe("home page: the map follows the current card", () => {
     expect(panTargets().at(-1)).toEqual({ lng: location81.lng, lat: location81.lat });
   });
 
-  it("[BUG] FE-1105 after the window became wide, scrolling the page moves the map again", async () => {
+  it("after the window became wide, scrolling the page moves the map again", async () => {
     await scrollPageTo(0, "mobile");
     expect(panTargets().at(-1)).toEqual({ lng: location81.lng, lat: location81.lat });
   });
@@ -135,7 +135,8 @@ describe("home page: the map follows the current card", () => {
     await render("de");
     const group = screen.getByRole("group", { name: tr("de", "homepage.title.highlights") });
     expect(panTargets()).toEqual([]);
-    fireEvent.scroll(group, { target: { scrollLeft: 295 } });
+    // the third card (a tour, at its first stop) has a place; the second card, an event without a place, would not move it
+    fireEvent.scroll(group, { target: { scrollLeft: 2 * 295 } });
     expect(panTargets()).toHaveLength(1);
   });
 });

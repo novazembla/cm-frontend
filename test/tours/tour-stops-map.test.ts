@@ -45,7 +45,7 @@ describe("createTourStops", () => {
     expect(stops.map((s: any) => s.number)).toEqual([1, 2, 3]);
   });
 
-  it("[BUG] FE-702 highlights the stop whose number the page shows when the list arrives out of order", () => {
+  it("highlights the stop whose number the page shows when the list arrives out of order", () => {
     // the stop page passes number - 1 as the index, here stop 1
     const stops = createTourStops([stop(3, 30), stop(1, 10), stop(2, 20)], "t", 0, parse(settings));
     expect(stops.filter((s: any) => s.highlight).map((s: any) => s.number)).toEqual([1]);

@@ -83,7 +83,7 @@ describe("home page: the mission statement", () => {
     expect(screen.getByTitle(tr("de", "mission.statement.read"))).toBeTruthy();
   });
 
-  it("[BUG] FE-719 the link leads to the page under its language's route name (seite, not page)", async () => {
+  it("the link leads to the page under its language's route name (seite, not page)", async () => {
     await render("de");
     const link = screen.getByTitle(tr("de", "mission.statement.read")).closest("a[href]");
     expect(link?.getAttribute("href")).toMatch(/^\/seite\/kultur-in-lichtenberg\/?$/);

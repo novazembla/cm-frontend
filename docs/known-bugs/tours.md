@@ -4,24 +4,6 @@ Rules: `docs/known-bugs/README.md`.
 
 ## Tour pages
 
-### FE-702 The map highlights the wrong stop when the stops arrive out of order
-- **Severity:** low
-- **Class:** DATA, MAP
-- **Module:** tours
-- **What the code does:** `createTourStops` marks the stop at the given index as the highlighted one, then sorts the list by number. When the API's list is not in number order, the highlight stays on the stop that was at that index before the sort. The stop page passes `number - 1`.
-- **What it should do:** highlight the stop whose number is `index + 1`, whatever the order of the list.
-- **Where:** `components/modules/tourShared.ts › createTourStops`
-- **Proven by:** `test/tours/tour-stops-map.test.ts › createTourStops [BUG] FE-702 highlights the stop whose number the page shows when the list arrives out of order`
-
-### FE-1103 A tour without stops shows nothing at all
-- **Severity:** low
-- **Class:** DATA
-- **Module:** tours
-- **What the code does:** the whole panel of the tour page (title row, back link, cards, footer) is drawn only when the tour has stops. A tour without stops opens an empty drawer. Its introduction page (stop 0) shows the tour.
-- **What it should do:** show at least the title, the back link and the facts of the tour.
-- **Where:** `components/modules/tour.tsx › ModuleComponentTour`
-- **Proven by:** `test/tours/tour-contents.test.tsx › tour page: facts and heading [BUG] FE-1103 a tour without stops still shows its title`
-
 ### FE-1106 Below 720 px, back from the introduction leaves the tour map without its stops
 - **Severity:** medium
 - **Class:** MAP
@@ -31,13 +13,3 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/tour.tsx › ModuleComponentTour`
 - **Proven by:** `test/browser/content/back-links.spec.ts › a tour comes back where it was, below 720 px [BUG] FE-1106 SR-3 after the introduction and back, the stops are drawn on the map again`
 
-## Tour introduction
-
-### FE-1104 The back arrow of the tour introduction points at the introduction itself
-- **Severity:** low
-- **Class:** ROUTING
-- **Module:** tours
-- **What the code does:** the arrow in the title row of the introduction (stop 0) links to `/tour/<slug>/0`, the page it is on. With a page of the site in the history the arrow goes one step back, but for a visitor without history (a shared link, a new tab) it leads nowhere. The stop pages use the same address, which is right for them.
-- **What it should do:** lead to the tour page (`/tour/<slug>`), in both languages.
-- **Where:** `components/modules/tourIntroduction.tsx › ModuleComponentTourIntroduction`
-- **Proven by:** `test/tours/tour-contents.test.tsx › tour introduction [BUG] FE-1104 the back arrow of the introduction leads to the tour, not to the introduction itself`

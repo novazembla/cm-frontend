@@ -127,7 +127,7 @@ describe("tour page: facts and heading", () => {
     expect(stops.some((s) => s.highlight)).toBe(false);
   });
 
-  it("[BUG] FE-1103 a tour without stops still shows its title", async () => {
+  it("a tour without stops still shows its title", async () => {
     await renderTour("de", empty);
     expect(screen.queryAllByText(empty.title.de).length).toBeGreaterThan(0);
   });
@@ -185,7 +185,7 @@ describe("tour introduction", () => {
     expect((callsTo("setTourStops")[0][0] as any[]).map((s) => s.number)).toEqual([1, 2, 3, 4]);
   });
 
-  it("[BUG] FE-1104 the back arrow of the introduction leads to the tour, not to the introduction itself", async () => {
+  it("the back arrow of the introduction leads to the tour, not to the introduction itself", async () => {
     await renderStop("0", "de");
     const back = screen.getByRole("link", { name: new RegExp(`^${tr("de", "link.back.title")}`, "i") });
     expect(back.getAttribute("href")).toMatch(/\/tour\/tour-complete-de\/?$/);
