@@ -5,6 +5,7 @@ import http from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { must } from "../support/must";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // What the mock keeps per test when page tests run in parallel: the browser of a test sends its id in a header,
@@ -68,10 +69,10 @@ beforeAll(async () => {
     env: { PATH: process.env.PATH ?? "", CM_WORLD_RECORDED_DIR: dir } as unknown as NodeJS.ProcessEnv,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  child.stderr!.on("data", (c) => (stderr += c));
+  must(child.stderr).on("data", (c) => (stderr += c));
   await new Promise<void>((ready, fail) => {
     child.once("exit", (code) => fail(new Error(`mock exited with ${code}: ${stderr}`)));
-    child.stdout!.on("data", (c) => String(c).includes("listening") && ready());
+    must(child.stdout).on("data", (c) => String(c).includes("listening") && ready());
   });
 });
 

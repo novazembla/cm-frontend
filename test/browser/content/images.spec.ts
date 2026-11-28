@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { declineTracking } from "../shell/helpers";
+import { must } from "../../support/must";
 
 // The icons and logos of the shell and of a detail page: every image the page draws loads (no failed request, no
 // error answer, a real size) and the two logos of the footer keep the size the layout gives them. The pictures of the
@@ -60,7 +61,7 @@ test.describe("images", { tag: ["@desktop"] }, () => {
     await expect(footer).toBeVisible();
     await loadAll(page);
     const size = async (name: string) => {
-      const box = (await footer.getByRole("img", { name }).boundingBox())!;
+      const box = must(await footer.getByRole("img", { name }).boundingBox());
       return { width: Math.round(box.width), height: Math.round(box.height) };
     };
     // both fill the footer's navigation (two thirds of the footer) at the desktop width; the heights follow from the logos' proportions

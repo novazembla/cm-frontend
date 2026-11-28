@@ -15,6 +15,7 @@ import {
   pinch,
   placed,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // M6 map gestures with real input; every check goes through the probe and waits for the next idle.
 // Browser-only: gestures on the real map. Mouse and touch are different code (primary input), so each runs at its own band: desktop and phone.
@@ -112,7 +113,7 @@ test.describe("pan", { tag: ["@mobile", "@desktop"] }, () => {
     const touch = isTouch(info);
     const anchor = (await freePlaced(page, map, "clusters"))[0] ?? (await placed(map, "clusters"))[0];
     expect(anchor, "a cluster on screen").toBeDefined();
-    const [lng, lat] = anchor.feature.coordinates!;
+    const [lng, lat] = must(anchor.feature.coordinates);
     const start = await freeSpot(page);
     const before = await map.screenPoint(lng, lat);
     const c0 = await map.center();

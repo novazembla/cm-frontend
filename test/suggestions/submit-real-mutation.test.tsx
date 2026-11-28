@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
 import { resetApolloCache } from "../map/graphqlStub";
 import { PINNED, installBrowserStubs, type as typeInto } from "./helpers";
@@ -48,7 +48,7 @@ afterAll(async () => {
 beforeEach(async () => {
   installBrowserStubs();
   await resetApolloCache();
-  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
 });
 afterEach(() => {
   vi.useRealTimers();

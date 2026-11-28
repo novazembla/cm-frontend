@@ -4,6 +4,7 @@ import { Map } from "~/components/app/Map";
 import { renderApp, type Locale } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { ShellProviders, StateProbe } from "./helpers";
+import { must } from "../support/must";
 
 // The map object itself is not needed here, only the buttons around it.
 vi.mock("~/provider/MapContextProvider", () => ({
@@ -39,14 +40,14 @@ describe("Map search button", () => {
 
   it("the map controls are not hidden from assistive technology while they hold focusable buttons", async () => {
     await show("en");
-    const nav = reachable()[0].closest("nav")!;
+    const nav = must(reachable()[0].closest("nav"));
     expect(nav.getAttribute("aria-hidden")).not.toBe("true");
   });
 
   // the map never loads here (no map object), so the controls stay faded out: they must be out of reach as well
   it("while the controls are faded out, they are neither announced nor focusable (inert)", async () => {
     await show("en");
-    const nav = reachable()[0].closest("nav")!;
+    const nav = must(reachable()[0].closest("nav"));
     expect(nav.hasAttribute("inert")).toBe(true);
   });
 });

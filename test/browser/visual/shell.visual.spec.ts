@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { declineTracking, shellReady, swipe } from "../shell/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
+import { must } from "../../support/must";
 
 // Visual baselines of the app shell (D45): the map page at the five header looks, the 404 and the 500 page at phone and
 // desktop; English once for the map page. Two shots with the real map style, the canvas hidden.
@@ -41,7 +42,7 @@ for (const [name, path, status] of [
 
 // The drawer slides with its own animation and ignores input while it moves, so these run on the flowing clock and wait until it stands still.
 const drawer = (p: Page) => p.locator(".motionDragContainer");
-const drawerLeft = async (p: Page) => (await drawer(p).boundingBox())!.x;
+const drawerLeft = async (p: Page) => must(await drawer(p).boundingBox()).x;
 
 /** The drawer's left edge is the same in three looks in a row. */
 async function drawerStill(p: Page) {

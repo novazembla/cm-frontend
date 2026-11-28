@@ -25,6 +25,7 @@ vi.mock("axios", () => {
 
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 // What the upload does over time (the timers of the page are fake): the message that goes away, the poll of the
 // image status. Texts and the posted file are pinned in uploads.test.tsx.
@@ -141,7 +142,7 @@ describe("image upload over time", () => {
   it("the event form connects the uploaded image with its description and credits the same way", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     await renderApp({ Component: EventForm, locale: "de" });
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Fest" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Fest" } });
     typeInto(/^Beschreibung/, "Text");
     fireEvent.click(screen.getByLabelText(/kostenfrei/));
     typeInto(/^Straße/, "Siegfriedstr.");

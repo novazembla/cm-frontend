@@ -219,7 +219,7 @@ export function scanTextDates(value, day, range = 400) {
  */
 export function findTies(files) {
   const out = [];
-  const valueOf = (item, key) => {
+  const valueOfKey = (item, key) => {
     const m = /^(\w+)_(de|en)$/.exec(key);
     return m ? item?.[m[1]]?.[m[2]] : item?.[key];
   };
@@ -235,7 +235,7 @@ export function findTies(files) {
           if (!Array.isArray(list)) continue;
           const groups = new Map();
           for (const item of list) {
-            const values = sortKeys.map((k) => valueOf(item, k));
+            const values = sortKeys.map((k) => valueOfKey(item, k));
             if (values.some((v) => v === undefined)) continue;
             const id = JSON.stringify(values);
             groups.set(id, (groups.get(id) ?? 0) + 1);

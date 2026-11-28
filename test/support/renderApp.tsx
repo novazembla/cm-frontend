@@ -30,12 +30,12 @@ export function createTestRouter(
     isPreview: false,
     push: noop,
     replace: noop,
-    reload: () => {},
-    back: () => {},
-    forward: () => {},
-    prefetch: async () => {},
-    beforePopState: () => {},
-    events: { on: () => {}, off: () => {}, emit: () => {} },
+    reload: () => undefined,
+    back: () => undefined,
+    forward: () => undefined,
+    prefetch: async () => undefined,
+    beforePopState: () => undefined,
+    events: { on: () => undefined, off: () => undefined, emit: () => undefined },
     ...overrides,
   } as NextRouter;
 }

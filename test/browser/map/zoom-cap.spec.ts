@@ -21,6 +21,7 @@ import {
   spiderWorld,
   type Pt,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // ZC the map stops at zoom 18, whatever the gesture, and the groups of places end there. Browser-only: gestures (wheel, pinch,
 // double click, the zoom buttons) on the real map, and the groups it draws while it zooms. Mouse and touch are different code
@@ -34,9 +35,11 @@ async function recordZoom(page: Page) {
     const w = window as unknown as { __zooms: number[]; __zoomRun: boolean };
     w.__zooms = [];
     w.__zoomRun = true;
+    const probe = window.cmMapProbe;
+    if (!probe) throw new Error("the map probe is missing");
     const tick = () => {
       if (!w.__zoomRun) return;
-      w.__zooms.push(window.cmMapProbe!.zoom());
+      w.__zooms.push(probe.zoom());
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -92,9 +95,10 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
         w.__frames = [];
         w.__run = true;
         const near = (c?: [number, number]) => !!c && Math.abs(c[0] - where[0]) < 1e-4 && Math.abs(c[1] - where[1]) < 1e-4;
+        const probe = window.cmMapProbe;
+        if (!probe) throw new Error("the map probe is missing");
         const tick = () => {
           if (!w.__run) return;
-          const probe = window.cmMapProbe!;
           w.__frames.push({
             zoom: probe.zoom(),
             singles: probe
@@ -169,7 +173,7 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     await closeDrawerBelow992(page, info);
     await bringIntoView(page, map, SPIDER_PLACE, touch, 15);
     const group = (await freePlaced(page, map, "clusters")).filter(
-      (c) => Math.abs(c.feature.coordinates![0] - SPIDER_PLACE[0]) < 1e-4 && Math.abs(c.feature.coordinates![1] - SPIDER_PLACE[1]) < 1e-4
+      (c) => Math.abs(must(c.feature.coordinates)[0] - SPIDER_PLACE[0]) < 1e-4 && Math.abs(must(c.feature.coordinates)[1] - SPIDER_PLACE[1]) < 1e-4
     );
     expect(group.length, "the group of the twelve places").toBe(1);
     expect(group[0].feature.properties.point_count).toBe(12);

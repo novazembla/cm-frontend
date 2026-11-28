@@ -5,7 +5,7 @@
 // "Empty" mode (no recorded query file yet) checks the extraction of the documents, their keys, the record set and the
 // manual answers. "Strict" mode (any recorded file exists, or `--strict`) adds: a fresh recorded file for every query,
 // every answer walked against its document, and the content rules.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { FRONTEND_ROOT, extractDocuments, validateAnswer } from "../../test/fixtures/world/documents.mjs";

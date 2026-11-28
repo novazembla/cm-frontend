@@ -17,6 +17,7 @@ import {
   scrollPageToCard,
   screenOf,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // H1 to H3: the home page, in every band (D41: its look differs per band). Browser-only reasons: the layout of the
 // mission statement (a fixed bar below 720 px, the top of the drawer from 720 px) and of the highlight cards (a
@@ -42,9 +43,9 @@ test.describe("home: mission statement", { tag: ALL_BANDS }, () => {
     const heading = page.getByRole("heading", { level: 1, name: "Highlights", exact: true });
     await expect(heading).toBeVisible();
     const [s, h] = [await statement.boundingBox(), await heading.boundingBox()];
-    expect(s!.y).toBeLessThan(h!.y);
+    expect(must(s).y).toBeLessThan(must(h).y);
     // below 720 px the bar is fixed under the header (60 px) and does not wait for the panel
-    if (below720(info)) expect(s!.y).toBeLessThan(200);
+    if (below720(info)) expect(must(s).y).toBeLessThan(200);
   });
 });
 
@@ -86,8 +87,8 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     const cards = group(page).getByRole("article");
     await expect(cards).toHaveCount(home.cards.length);
     const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
-    expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-    expect(b!.x).toBeGreaterThan(a!.x + a!.width - 1);
+    expect(Math.abs(must(a).y - must(b).y)).toBeLessThan(2);
+    expect(must(b).x).toBeGreaterThan(must(a).x + must(a).width - 1);
     const { scroll, client } = await group(page).evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeGreaterThan(client);
   });
@@ -109,7 +110,7 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     await openWithMap(page, map, HOME, HIGHLIGHTS);
     await bandSettled(group(page), info);
     const before = await map.center();
-    const box = (await group(page).boundingBox())!;
+    const box = must(await group(page).boundingBox());
     const view = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
     const y = Math.min(box.y + 60, view.h - 30);
     await swipe(page, { x: view.w - 40, y }, { x: 20, y }, 10);
@@ -132,8 +133,8 @@ test.describe("home: the list from 720 px", { tag: FROM_720 }, () => {
     const cards = group(page).getByRole("article");
     await expect(cards).toHaveCount(home.cards.length);
     const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
-    expect(Math.abs(a!.x - b!.x)).toBeLessThan(2);
-    expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1);
+    expect(Math.abs(must(a).x - must(b).x)).toBeLessThan(2);
+    expect(must(b).y).toBeGreaterThan(must(a).y + must(a).height - 1);
     const { scroll, client } = await group(page).evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeLessThanOrEqual(client + 1);
   });

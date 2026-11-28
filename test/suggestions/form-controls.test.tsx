@@ -10,6 +10,7 @@ vi.mock("@apollo/client/react", async (orig) => ({
 
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
+import { must } from "../support/must";
 
 // The form controls of both suggestion forms as assistive technology and the visitor meet them: the invalid state and its
 // message, the required mark, and the checkbox and the switch that toggle through their label (the radio group of the
@@ -56,7 +57,7 @@ const titleInput = () => document.querySelector('input[name="title"]') as HTMLIn
 const submit = (l: Locale) => fireEvent.click(screen.getByRole("button", { name: T[l].submit }));
 const invalid = (el: HTMLElement) => el.getAttribute("aria-invalid");
 /** The `for` target of a label, clicked as a visitor clicks the label text. */
-const clickLabelOf = (input: HTMLInputElement) => fireEvent.click(input.labels![0]);
+const clickLabelOf = (input: HTMLInputElement) => fireEvent.click(must(input.labels)[0]);
 
 beforeEach(() => {
   installBrowserStubs();

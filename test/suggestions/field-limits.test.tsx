@@ -21,6 +21,7 @@ vi.mock("@apollo/client/react", async (orig) => ({
 
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
+import { must } from "../support/must";
 
 const EventForm = () => <ModuleComponentSuggestEvent />;
 const LocationForm = () => <ModuleComponentSuggestLocation />;
@@ -129,11 +130,11 @@ describe.each(["de", "en"] as const)("suggestion forms: description limit and co
     const field = screen.getByLabelText(label) as HTMLTextAreaElement;
 
     typeInto(label, "x".repeat(2000));
-    const within = counterOf(field)!;
+    const within = must(counterOf(field));
     expect(within.querySelector("[data-over-limit]")?.getAttribute("data-over-limit")).toBe("false");
 
     typeInto(label, "x".repeat(2001));
-    const over = counterOf(field)!;
+    const over = must(counterOf(field));
     expect(over.textContent).toBe(t.counter(2001, 2000));
     expect(over.querySelector("[data-over-limit]")?.getAttribute("data-over-limit")).toBe("true");
     expect(over.closest("[aria-live]")).toBeNull();
@@ -143,9 +144,9 @@ describe.each(["de", "en"] as const)("suggestion forms: description limit and co
   it.each(cases)("%s: the counter is plain text inside the field's frame, with no background", async (_name, Component, label) => {
     await renderApp({ Component, locale: l });
     const field = screen.getByLabelText(label) as HTMLTextAreaElement;
-    const counter = counterOf(field)!;
+    const counter = must(counterOf(field));
     // the counter and the textarea share one wrapper (the frame the counter sits in), and no click is caught by it
-    const frame = field.parentElement!;
+    const frame = must(field.parentElement);
     expect(frame.contains(counter)).toBe(true);
     expect(getComputedStyle(counter).position).toBe("absolute");
     expect(getComputedStyle(counter).pointerEvents).toBe("none");

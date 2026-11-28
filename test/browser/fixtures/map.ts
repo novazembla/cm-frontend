@@ -92,16 +92,32 @@ export class MapHelper {
   }
 
   zoom() {
-    return this.page.evaluate(() => window.cmMapProbe!.zoom());
+    return this.page.evaluate(() => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.zoom();
+    });
   }
   center() {
-    return this.page.evaluate(() => window.cmMapProbe!.center());
+    return this.page.evaluate(() => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.center();
+    });
   }
   bounds() {
-    return this.page.evaluate(() => window.cmMapProbe!.bounds());
+    return this.page.evaluate(() => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.bounds();
+    });
   }
   hasLayer(layerId: string) {
-    return this.page.evaluate((id) => window.cmMapProbe!.hasLayer(id), layerId);
+    return this.page.evaluate((id) => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.hasLayer(id);
+    }, layerId);
   }
   /** The rendered features of a layer, one per point: a point near a tile edge can come twice. */
   async uniqueFeatures(layerId: string) {
@@ -113,13 +129,25 @@ export class MapHelper {
     return Array.from(seen.values());
   }
   renderedFeatures(layerId: string) {
-    return this.page.evaluate((id) => window.cmMapProbe!.renderedFeatures(id), layerId);
+    return this.page.evaluate((id) => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.renderedFeatures(id);
+    }, layerId);
   }
   /** Puts the camera at `lng`, `lat`, `zoom` in one step and waits for the map to settle. */
   async jumpTo(lng: number, lat: number, zoom: number) {
-    await this.afterMove(() => this.page.evaluate(([x, y, z]) => window.cmMapProbe!.jumpTo(x, y, z), [lng, lat, zoom] as const));
+    await this.afterMove(() => this.page.evaluate(([x, y, z]) => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.jumpTo(x, y, z);
+    }, [lng, lat, zoom] as const));
   }
   screenPoint(lng: number, lat: number) {
-    return this.page.evaluate(([x, y]) => window.cmMapProbe!.screenPoint(x, y), [lng, lat] as const);
+    return this.page.evaluate(([x, y]) => {
+      const probe = window.cmMapProbe;
+      if (!probe) throw new Error("the map probe is missing");
+      return probe.screenPoint(x, y);
+    }, [lng, lat] as const);
   }
 }

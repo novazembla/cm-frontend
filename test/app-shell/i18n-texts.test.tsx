@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
-import { setViewport } from "../support/viewport";
 import { callsOf, eventRow, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "../map/graphqlStub";
 import { world } from "../fixtures/world";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -17,11 +16,21 @@ vi.mock("@apollo/client/react", async (orig) => ({
 }));
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    setView() {}
-    showCurrentView() {}
-    setCurrentViewData() {}
-    setFilteredViewData() {}
-    fitToCurrentViewBounds() {}
+    setView() {
+      // does nothing: a stand-in
+    }
+    showCurrentView() {
+      // does nothing: a stand-in
+    }
+    setCurrentViewData() {
+      // does nothing: a stand-in
+    }
+    setFilteredViewData() {
+      // does nothing: a stand-in
+    }
+    fitToCurrentViewBounds() {
+      // does nothing: a stand-in
+    }
     loadEventPinIds() {
       return Promise.resolve([]);
     }
@@ -32,6 +41,7 @@ vi.mock("~/services/CultureMap", () => ({
 }));
 
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 // The texts that the translation library fills in: the plural forms of the result count, the day buttons of the date
 // picker, the file size line of the image upload, and the default text of a key that has no entry. They are rendered
@@ -131,9 +141,9 @@ describe("the day buttons of the date picker", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(PINNED);
     await renderApp({ Component: () => <ModuleComponentSuggestEvent />, locale });
-    fireEvent.click(document.querySelector<HTMLInputElement>("input[readonly]")!);
+    fireEvent.click(must(document.querySelector<HTMLInputElement>("input[readonly]")));
     const day30 = await screen.findByRole("button", { name: new RegExp(`${prefix.source}.*\\b30\\b`) });
-    await act(async () => {});
+    await act(async () => undefined);
     // the date part comes from the platform's date formatter; the name carries no unfilled placeholder
     expect(day30.getAttribute("aria-label")).toMatch(/2030/);
     expect(day30.getAttribute("aria-label")).not.toMatch(/\{\{/);
@@ -149,9 +159,9 @@ describe("the day buttons of the date picker: the month", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(PINNED);
     await renderApp({ Component: () => <ModuleComponentSuggestEvent />, locale });
-    fireEvent.click(document.querySelector<HTMLInputElement>("input[readonly]")!);
+    fireEvent.click(must(document.querySelector<HTMLInputElement>("input[readonly]")));
     const day30 = await screen.findByRole("button", { name: /\b30\b/ });
-    await act(async () => {});
+    await act(async () => undefined);
     expect(day30.getAttribute("aria-label")).toContain(month);
   });
 });

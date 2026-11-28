@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { SettingsContextProvider, useSettingsContext } from "~/provider";
+import { must } from "../support/must";
 
 // parseSettings is private; it is observed through the context the provider hands out.
 function Show() {
@@ -9,7 +10,7 @@ function Show() {
 }
 
 const read = (container: HTMLElement) =>
-  JSON.parse(container.querySelector("output")!.textContent ?? "null");
+  JSON.parse(must(container.querySelector("output")).textContent ?? "null");
 
 const settings = (extra: Record<string, unknown> = {}) => ({
   taxMapping: { typeOfInstitution: "1", topic: "2" },

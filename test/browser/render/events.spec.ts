@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
 import * as theme from "../../../theme/tokens";
-import { MOB_DESK, PATHS, declineTracking, openList } from "../events/helpers";
+import { MOB_DESK, PATHS, declineTracking } from "../events/helpers";
 import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendered";
 
 // Render check of the event pages (D45): the list and the detail page, German at a phone and a desktop width (the

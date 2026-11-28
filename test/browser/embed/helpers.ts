@@ -3,6 +3,7 @@ import { expect } from "../fixtures";
 import type { MapHelper } from "../fixtures/map";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 import { focusPin, isTouch, popupOf, type Pt } from "../map/helpers";
+import { must } from "../../support/must";
 
 export { declineTracking } from "../shell/helpers";
 export { NEXT_ORIGIN };
@@ -21,7 +22,7 @@ export const previewFrame = (page: Page) => page.locator("iframe");
 export async function embedSrc(page: Page): Promise<string> {
   const frame = previewFrame(page);
   await expect(frame).toHaveCount(1);
-  const src = (await frame.getAttribute("src"))!;
+  const src = must(await frame.getAttribute("src"));
   await expect(codeBox(page)).toHaveValue(iframeCode(src));
   return src;
 }

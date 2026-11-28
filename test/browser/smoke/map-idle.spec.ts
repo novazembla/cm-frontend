@@ -1,7 +1,17 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { POINT_LAYER } from "../fixtures/map";
+import { must } from "../../support/must";
 
 test.use({ scenario: "smoke" });
+
+/** How often the map has gone idle; the probe is read in the page, so a missing probe throws there. */
+const idleCount = (page: Page) =>
+  page.evaluate(() => {
+    const probe = window.cmMapProbe;
+    if (!probe) throw new Error("the map probe is missing");
+    return probe.idleCount;
+  });
 
 test.describe("map probe", { tag: ["@mobile", "@desktop"] }, () => {
   test("the map reaches idle, and the probe answers about zoom, position and layers", async ({ page, map }) => {
@@ -12,7 +22,7 @@ test.describe("map probe", { tag: ["@mobile", "@desktop"] }, () => {
 
     // Page overlays cover the middle of the map, so the offset is checked at the corners of the view:
     // the north-west and south-east corners of the bounds are the canvas's own corners on the page.
-    const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+    const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
     const [[w, s], [e, n]] = await map.bounds();
     expect(w).toBeLessThan(e);
     expect(s).toBeLessThan(n);
@@ -50,7 +60,7 @@ test.describe("map probe, mouse", { tag: ["@desktop"] }, () => {
     await page.getByRole("button", { name: "Nein, danke" }).click();
 
     const zoomBefore = await map.zoom();
-    const countBefore = await page.evaluate(() => window.cmMapProbe!.idleCount);
+    const countBefore = await idleCount(page);
     const free = await page.evaluate(() => {
       for (let y = 40; y < innerHeight; y += 40) {
         for (let x = 40; x < innerWidth; x += 40) {
@@ -62,11 +72,11 @@ test.describe("map probe, mouse", { tag: ["@desktop"] }, () => {
     expect(free).not.toBeNull();
 
     await map.afterMove(async () => {
-      await page.mouse.move(free!.x, free!.y);
+      await page.mouse.move(must(free).x, must(free).y);
       await page.mouse.wheel(0, 400);
     });
 
     expect(await map.zoom()).toBeLessThan(zoomBefore);
-    expect(await page.evaluate(() => window.cmMapProbe!.idleCount)).toBeGreaterThan(countBefore);
+    expect(await idleCount(page)).toBeGreaterThan(countBefore);
   });
 });

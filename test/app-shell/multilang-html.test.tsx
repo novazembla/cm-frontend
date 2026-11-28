@@ -21,7 +21,7 @@ async function show(props: Props, locale: Locale = "de") {
   return { ...events, wrapper };
 }
 
-const open = () => vi.spyOn(window, "open").mockReturnValue({ focus: () => {} } as unknown as Window);
+const open = () => vi.spyOn(window, "open").mockReturnValue({ focus: () => undefined } as unknown as Window);
 
 afterEach(() => {
   vi.restoreAllMocks();

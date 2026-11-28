@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, settled } from "./helpers";
+import { must } from "../../support/must";
 
 // S11 Backend errors while a page renders on the server. Browser-only reason: the real status of the answer and the
 // page the server sends for it, across Next.js (fallback rendering at request time) and the mock API. What each
@@ -37,7 +38,7 @@ const PAGES = [
 
 async function expect500(page: import("@playwright/test").Page, path: string, lang: "de" | "en") {
   const res = await page.goto(path, { waitUntil: "load" });
-  expect(res!.status()).toBe(500);
+  expect(must(res).status()).toBe(500);
   await settled(page);
   await expect(page.getByRole("heading", { level: 1, name: ERR[lang].heading })).toBeVisible();
   await expect(page.getByText(ERR[lang].text, { exact: true })).toBeVisible();

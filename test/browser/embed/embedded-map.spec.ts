@@ -5,6 +5,7 @@ import type { MockApi } from "../fixtures/mock-api";
 import { POINT_LAYER, WHERE_TOI_3, bringIntoView, geoPin, holdMapData, isTouch, recordedEventPinIds, recordedIds, releaseMapData } from "../map/helpers";
 import { featureId, tourStops } from "../content/helpers";
 import { NEXT_ORIGIN, clickPin, countPlaceNavigations, declineTracking, openPinInNewTab } from "./helpers";
+import { must } from "../../support/must";
 
 // X2 the embedded map pages (LayoutLight): the real map, and a click on a place opens the site in a new tab. The tabs
 // go to this site (loopback), so the address is read, and only the address. What the filter segment asks the API for
@@ -58,7 +59,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
     await page.goto(`/embed/search/${FILTER}`);
     await map.waitForCanvas();
     await map.waitForMapReady();
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     const outside: string[] = [];
     for (const id of recordedIds(WHERE_TOI_3).map((n) => `loc-${n}`)) {
       const [lng, lat] = geoPin(id).geometry.coordinates;
@@ -71,7 +72,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
   test("the embedded tour shows every stop", async ({ page, map, mock }) => {
     await openTourMapLate(page, map, mock, `/embed/tour/${TOUR}`);
     await map.waitForMapReady("tourStops");
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     const outside: number[] = [];
     for (const stop of tourStops(TOUR)) {
       const at = await map.screenPoint(stop.spot.lng, stop.spot.lat);

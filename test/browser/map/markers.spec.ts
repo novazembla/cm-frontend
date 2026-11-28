@@ -22,14 +22,12 @@ import {
   popupOf,
   press,
   putAt,
-  routesSeen,
   SAME_A,
   SAME_B,
-  SAME_NEXT,
   spiderfy,
   START,
-  watchRoutes,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // M4 pin -> popup -> page, M5 clusters and spiderfy, M9 popups after a language switch.
 // Pins that lead to pages are the seed locations the recorded world knows (location-complete, same address A/B).
@@ -71,7 +69,7 @@ test.describe("pins with a mouse", { tag: ["@desktop"] }, () => {
     await hoverOn(page, at);
     await expect(popupOf(page).locator(".title")).toHaveText(titleDe(COMPLETE));
     // the mouse travels from the pin to the popup (the whole popup is the link under a mouse), as a visitor's does
-    const box = (await popupOf(page).locator(".title").boundingBox())!;
+    const box = must(await popupOf(page).locator(".title").boundingBox());
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
     await expect(popupOf(page)).toHaveCount(1);
     await page.mouse.down();
@@ -139,7 +137,11 @@ const TILE = 1e-5;
 /** A cluster on free canvas that holds 2 to 6 points at different places, with the geo coordinates of those points. */
 async function splittableCluster(page: Page, map: MapHelper) {
   const geo = geojsonFeatures().filter((f) => f.geometry.coordinates[0] > 1);
-  const screen = await page.evaluate((list) => list.map((c) => window.cmMapProbe!.screenPoint(c[0], c[1])), geo.map((f) => f.geometry.coordinates));
+  const screen = await page.evaluate((list) => {
+    const probe = window.cmMapProbe;
+    if (!probe) throw new Error("the map probe is missing");
+    return list.map((c) => probe.screenPoint(c[0], c[1]));
+  }, geo.map((f) => f.geometry.coordinates));
   for (const cluster of await freePlaced(page, map, "clusters")) {
     const count = Number(cluster.feature.properties.point_count);
     if (count < 2 || count > 6) continue;
@@ -161,7 +163,7 @@ test.describe("clusters", { tag: ["@mobile", "@desktop"] }, () => {
     await putAt(page, map, [START.lng, START.lat], START.zoom, await freeSpot(page));
     const { cluster, members } = await splittableCluster(page, map);
     const z0 = await map.zoom();
-    const [lng, lat] = cluster.feature.coordinates!;
+    const [lng, lat] = must(cluster.feature.coordinates);
 
     await map.afterMove(() => press(page, cluster.at, touch));
     // the cluster's answer from the data worker can come after the first idle; wait until the map has settled
@@ -228,10 +230,10 @@ test.describe("cluster of pins that cannot split", { tag: ["@desktop"] }, () => 
     // where they open by themselves)
     await bringIntoView(page, map, target, false, 17);
     const cluster = (await freePlaced(page, map, "clusters")).find(
-      (c) => Math.abs(c.feature.coordinates![0] - target[0]) < 3e-4 && Math.abs(c.feature.coordinates![1] - target[1]) < 3e-4
+      (c) => Math.abs(must(c.feature.coordinates)[0] - target[0]) < 3e-4 && Math.abs(must(c.feature.coordinates)[1] - target[1]) < 3e-4
     );
     expect(Number(cluster?.feature.properties.point_count), "the cluster of the three pins").toBe(3);
-    await map.afterMove(() => press(page, cluster!.at, false));
+    await map.afterMove(() => press(page, must(cluster).at, false));
     await expect(legs(page)).toHaveCount(3);
   });
 });

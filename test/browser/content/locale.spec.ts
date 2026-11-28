@@ -40,7 +40,7 @@ test.describe("locale: links keep the language", { tag: ["@desktop"] }, () => {
   /** The internal links (an address that starts with a slash) inside a region of the page. */
   const internalLinks = (page: import("@playwright/test").Page, region: string) =>
     page.locator(`${region} a[href]`).evaluateAll((as) =>
-      as.map((a) => a.getAttribute("href")!).filter((h) => h.startsWith("/") || h.startsWith(location.origin))
+      as.map((a) => a.getAttribute("href") ?? "").filter((h) => h.startsWith("/") || h.startsWith(location.origin))
     );
 
   for (const path of ["/en", "/en/tours", "/en/location/location-complete-en"]) {
@@ -57,7 +57,7 @@ test.describe("locale: links keep the language", { tag: ["@desktop"] }, () => {
     await page.goto("/en/tours");
     const cards = page.locator("main article a[href]");
     await expect(cards.first()).toBeVisible();
-    const links = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    const links = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     expect(links.length).toBeGreaterThan(0);
     for (const href of links) expect(href).toMatch(/^\/en\/tour\//);
   });
@@ -66,7 +66,7 @@ test.describe("locale: links keep the language", { tag: ["@desktop"] }, () => {
     await page.goto("/en");
     const cards = page.locator("main article a[href]");
     await expect(cards.first()).toBeVisible();
-    const links = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href")!));
+    const links = await cards.evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     expect(links.length).toBeGreaterThan(0);
     for (const href of links) expect(href).toMatch(/^\/en\/(location|event|tour)\//);
   });

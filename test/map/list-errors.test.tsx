@@ -14,11 +14,21 @@ import { locationRow, resetApolloCache, settingsWithTaxonomies } from "./graphql
 // 3 times with real timers (about 1 to 3 seconds), a GraphQL errors answer is not retried.
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    setView() {}
-    showCurrentView() {}
-    setCurrentViewData() {}
-    setFilteredViewData() {}
-    fitToCurrentViewBounds() {}
+    setView() {
+      // does nothing: a stand-in
+    }
+    showCurrentView() {
+      // does nothing: a stand-in
+    }
+    setCurrentViewData() {
+      // does nothing: a stand-in
+    }
+    setFilteredViewData() {
+      // does nothing: a stand-in
+    }
+    fitToCurrentViewBounds() {
+      // does nothing: a stand-in
+    }
     loadEventPinIds() {
       return Promise.resolve([]);
     }
@@ -81,8 +91,8 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   await resetApolloCache();
   window.history.replaceState(null, "", "/");
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -169,7 +179,7 @@ describe("quick search: a failing search request shows the error message", () =>
     const asked = stubApi({ quickSearch: "graphql" });
     await search("de");
     await waitFor(() => expect(asked).toContain("quickSearch"), RETRY_WAIT);
-    await act(async () => {});
+    await act(async () => undefined);
     await waitFor(() => expect(document.body.textContent).toContain(MESSAGE.de));
   });
 });

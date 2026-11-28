@@ -13,8 +13,12 @@ vi.mock("maplibre-gl", () => {
     on(name: string, fn: () => void) {
       this.listeners[name] = fn;
     }
-    once() {}
-    addControl() {}
+    once() {
+      // does nothing: a stand-in
+    }
+    addControl() {
+      // does nothing: a stand-in
+    }
     getZoom() {
       return 7;
     }
@@ -32,7 +36,7 @@ vi.mock("maplibre-gl", () => {
     }
   }
   class Plain {}
-  return { Map: FakeMap, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => {} };
+  return { Map: FakeMap, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("~/services/MapSpiderfier", () => ({ MapSpiderfier: class {} }));
@@ -55,7 +59,7 @@ const config = {
 async function initMap() {
   const { CultureMap } = await import("~/services/CultureMap");
   const cm = new CultureMap({} as never, {} as never, config as never, []);
-  cm.init(document.createElement("div"), () => {}, false);
+  cm.init(document.createElement("div"), () => undefined, false);
   return created[created.length - 1];
 }
 
@@ -65,7 +69,7 @@ describe("map test hook", () => {
     jumps.length = 0;
     vi.resetModules();
     // init() asks the API for the points; never answered, nothing is contacted
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
   });
   afterEach(() => {
     vi.unstubAllEnvs();

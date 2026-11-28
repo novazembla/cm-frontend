@@ -5,6 +5,7 @@ import { cardsGroup, recordedTour, scrollCarouselTo } from "../content/helpers";
 import { codeBox } from "../embed/helpers";
 import { openSearchButton, shellReady, warm } from "../shell/helpers";
 import { SHOT_TIMEOUT, codeAndPreview, previewSteady, shoot } from "./helpers";
+import { must } from "../../support/must";
 
 // Visual baselines of the open interactive states (the controls that look different when they are open; desktop only, the owner's narrowing): the quick
 // search with its results, the calendar of the event filter, the map filter's sections, the search box of the select
@@ -108,7 +109,7 @@ test.describe("visual: map filter with every section open", { tag: ["@desktop"] 
         const heights: number[] = [];
         await expect
           .poll(async () => {
-            heights.push((await p.locator("form").first().boundingBox())!.height);
+            heights.push(must(await p.locator("form").first().boundingBox()).height);
             return heights.length >= 3 && heights.slice(-3).every((h) => h === heights.at(-1));
           })
           .toBe(true);
@@ -252,7 +253,7 @@ async function openAllSections(p: Page) {
   const heights: number[] = [];
   await expect
     .poll(async () => {
-      heights.push((await p.locator("form").first().boundingBox())!.height);
+      heights.push(must(await p.locator("form").first().boundingBox()).height);
       return heights.length >= 3 && heights.slice(-3).every((h) => h === heights.at(-1));
     })
     .toBe(true);
@@ -295,7 +296,7 @@ test.describe("visual: select creator, place search states", { tag: ["@desktop"]
         await p.keyboard.press("ArrowDown");
         await p.keyboard.press("ArrowDown");
         const second = await p.getByRole("option").nth(1).getAttribute("id");
-        await expect(p.getByRole("combobox")).toHaveAttribute("aria-activedescendant", second!);
+        await expect(p.getByRole("combobox")).toHaveAttribute("aria-activedescendant", must(second));
       },
     });
   });

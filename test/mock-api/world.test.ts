@@ -5,6 +5,7 @@ import http from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { must } from "../support/must";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // The mock API is started as the page tests start it (a child process), on a free loopback port of its own,
@@ -72,10 +73,10 @@ beforeAll(async () => {
     env: { PATH: process.env.PATH ?? "", CM_CLOCK_PIN: PIN, CM_WORLD_RECORDED_DIR: dir } as unknown as NodeJS.ProcessEnv,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  child.stderr!.on("data", (c) => (stderr += c));
+  must(child.stderr).on("data", (c) => (stderr += c));
   await new Promise<void>((ready, fail) => {
     child.once("exit", (code) => fail(new Error(`mock exited with ${code}: ${stderr}`)));
-    child.stdout!.on("data", (c) => String(c).includes("listening") && ready());
+    must(child.stdout).on("data", (c) => String(c).includes("listening") && ready());
   });
   expect((await call("GET", "/__scenario?name=world")).status).toBe(200);
 });

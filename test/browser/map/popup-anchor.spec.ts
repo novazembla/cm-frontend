@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { REST_ZOOM, SAME_A, closeDrawerBelow992, declineTracking, focusPin, geoPin, hoverOn, isTouch, legCenter, legs, openMap, popupOf, spiderfy, type Pt } from "./helpers";
+import { must } from "../../support/must";
 
 // Where the popup stands on the map: its tip is on the pin it belongs to, lifted by the map's popup offset
 // (`services/CultureMap.ts` POPUP_OFFSET_MOUSE and POPUP_OFFSET_TOUCH). Browser-only reason: the real map places the popup
@@ -18,7 +19,7 @@ async function tip(page: Page): Promise<Pt> {
   await expect(popupOf(page).locator(".title")).toBeVisible();
   await expect(popupOf(page)).toHaveClass(/maplibregl-popup-anchor-bottom/);
   // the popup fades in; its place does not change, but wait until it is in the DOM with its size
-  const box = (await popupOf(page).locator(".maplibregl-popup-content").boundingBox())!;
+  const box = must(await popupOf(page).locator(".maplibregl-popup-content").boundingBox());
   return { x: box.x + box.width / 2, y: box.y + box.height };
 }
 
@@ -74,8 +75,11 @@ test.describe("popup stays inside the map with touch", { tag: ["@mobile"] }, () 
   async function boxes(page: Page) {
     await expect(popupOf(page).locator(".title")).toBeVisible();
     return page.evaluate(() => {
-      const map = document.querySelector(".maplibregl-map")!.getBoundingClientRect();
-      const popup = document.querySelector(".maplibregl-popup-content")!.getBoundingClientRect();
+      const mapEl = document.querySelector(".maplibregl-map");
+      const popupEl = document.querySelector(".maplibregl-popup-content");
+      if (!mapEl || !popupEl) throw new Error("the map or the popup is missing");
+      const map = mapEl.getBoundingClientRect();
+      const popup = popupEl.getBoundingClientRect();
       return { map: { left: map.left, top: map.top, right: map.right, bottom: map.bottom }, popup: { left: popup.left, top: popup.top, right: popup.right, bottom: popup.bottom } };
     });
   }
@@ -96,7 +100,7 @@ test.describe("popup stays inside the map with touch", { tag: ["@mobile"] }, () 
     // the place where the touch offset pushes a popup out.
     const [lng, lat] = geoPin(SAME_A).geometry.coordinates;
     const at = await map.screenPoint(lng, lat);
-    const width = page.viewportSize()!.width;
+    const width = must(page.viewportSize()).width;
     const [[west], [east]] = await map.bounds();
     await map.jumpTo(lng - ((width - 15 - at.x) / width) * (east - west), lat, await map.zoom());
     await map.waitForMapReady();
@@ -112,7 +116,7 @@ test.describe("popup stays inside the map with touch", { tag: ["@mobile"] }, () 
     const [lng, lat] = geoPin(COMPLETE).geometry.coordinates;
     await map.jumpTo(lng, lat, REST_ZOOM);
     const at = await map.screenPoint(lng, lat);
-    const width = page.viewportSize()!.width;
+    const width = must(page.viewportSize()).width;
     const [[west], [east]] = await map.bounds();
     await map.jumpTo(lng - ((width - 45 - at.x) / width) * (east - west), lat, REST_ZOOM);
     const pin = await map.screenPoint(lng, lat);

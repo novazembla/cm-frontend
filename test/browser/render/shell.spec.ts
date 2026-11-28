@@ -4,6 +4,7 @@ import { BANDS, type BandName } from "../../support/viewport";
 import * as tokens from "../../../theme/tokens";
 import { declineTracking } from "../shell/helpers";
 import { expectRendered, type Landmark, type StyleCheck } from "./expect-rendered";
+import { must } from "../../support/must";
 
 // Render check of the app shell (D45): the map page, the 404 page and the 500 page, at the bands where their look
 // differs. The header has five looks (phone, tablet, wide tablet, desktop, desktop from 1360 px).
@@ -21,7 +22,7 @@ function responsive(values: unknown, width: number): string {
     const from = name === "base" ? 0 : px(theme.breakpoints[name]);
     if (width >= from && byName[name] !== undefined) found = byName[name];
   });
-  return found!;
+  return must(found);
 }
 
 // The header's height is set in components/app/Header.tsx (60 px, 80 px from the `xl` breakpoint of the theme).

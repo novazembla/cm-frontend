@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { must } from "../../support/must";
 
 /**
  * The render check (one load of a page at one band). jsdom tests the DOM tree, not the applied styling; this check
@@ -76,16 +77,16 @@ export async function expectRendered(page: Page, spec: RenderSpec) {
   });
 
   const res = await page.goto(spec.path);
-  expect(res!.status(), `status of ${spec.path}`).toBe(status);
+  expect(must(res).status(), `status of ${spec.path}`).toBe(status);
   await (spec.shell?.(page) ?? page.getByRole("banner")).waitFor({ state: "visible" }); // the shell is drawn after the fonts are ready
   await spec.ready?.(page);
 
-  const view = page.viewportSize()!;
+  const view = must(page.viewportSize());
   const boxes = new Map<string, { x: number; y: number; width: number; height: number }>();
   for (const l of spec.landmarks) {
     const el = l.locator(page).first();
     await expect(el, `landmark ${l.name} is visible`).toBeVisible();
-    const box = (await el.boundingBox())!;
+    const box = must(await el.boundingBox());
     expect(box.width, `landmark ${l.name} has a width`).toBeGreaterThan(0);
     expect(box.height, `landmark ${l.name} has a height`).toBeGreaterThan(0);
     expect(box.x, `landmark ${l.name} starts inside the viewport`).toBeGreaterThanOrEqual(-1);
@@ -101,8 +102,8 @@ export async function expectRendered(page: Page, spec: RenderSpec) {
   expect(overflow.scroll, "no horizontal overflow (scrollWidth <= innerWidth)").toBeLessThanOrEqual(overflow.inner);
 
   for (const [a, b] of spec.apart ?? []) {
-    const p = boxes.get(a)!;
-    const q = boxes.get(b)!;
+    const p = must(boxes.get(a));
+    const q = must(boxes.get(b));
     const overlap = p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
     expect(overlap, `${a} and ${b} do not overlap`).toBe(false);
   }

@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, PATHS, settled, shellReady } from "./helpers";
+import { must } from "../../support/must";
 
 // S10 404 and 500. Browser-only reasons: the real status of a server-rendered not-found page, the document title that
 // the browser ends up with (the title the page hands to the head is pinned in jsdom, see
@@ -25,7 +26,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
 
   test("S10-1 an unknown path answers 404 and shows the not-found page inside the shell", async ({ page }) => {
     const res = await page.goto(PATHS.notFoundDe);
-    expect(res!.status()).toBe(404);
+    expect(must(res).status()).toBe(404);
     await shellReady(page);
     await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
@@ -55,7 +56,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
   for (const path of ["/ort/does-not-exist", "/veranstaltung/does-not-exist", "/tour/does-not-exist", "/seite/does-not-exist"]) {
     test(`S10-3 an unknown slug at ${path} shows the not-found page`, async ({ page }) => {
       const res = await page.goto(path);
-      expect(res!.status()).toBe(404);
+      expect(must(res).status()).toBe(404);
       await shellReady(page);
       await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
     });
@@ -65,7 +66,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
   for (const path of ["/tour/does-not-exist/1", "/tour/tour-complete-de/99"]) {
     test(`S10-4 an unknown tour or a stop past the last one at ${path} shows the not-found page`, async ({ page }) => {
       const res = await page.goto(path);
-      expect(res!.status()).toBe(404);
+      expect(must(res).status()).toBe(404);
       await shellReady(page);
       await expect(page.getByRole("heading", { level: 1, name: ERR.notFound })).toBeVisible();
     });
@@ -73,7 +74,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
 
   test("S10-5 an unknown path in English answers 404 and shows the English not-found page", async ({ page }) => {
     const res = await page.goto(PATHS.notFoundEn);
-    expect(res!.status()).toBe(404);
+    expect(must(res).status()).toBe(404);
     await shellReady(page);
     await expect(page.getByRole("heading", { level: 1, name: ERR.notFoundEn })).toBeVisible();
   });
@@ -81,7 +82,7 @@ test.describe("error pages", { tag: ["@desktop"] }, () => {
   for (const path of ["/en/location/does-not-exist", "/en/event/does-not-exist", "/en/page/does-not-exist", "/en/tour/does-not-exist", "/en/tour/does-not-exist/1"]) {
     test(`S10-6 an unknown slug at ${path} shows the English not-found page`, async ({ page }) => {
       const res = await page.goto(path);
-      expect(res!.status()).toBe(404);
+      expect(must(res).status()).toBe(404);
       await shellReady(page);
       await expect(page.getByRole("heading", { level: 1, name: ERR.notFoundEn })).toBeVisible();
     });

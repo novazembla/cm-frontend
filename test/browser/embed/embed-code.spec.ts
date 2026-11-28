@@ -4,6 +4,7 @@ import { MapHelper } from "../fixtures/map";
 import { POINT_LAYER, WHERE_TOI_3, bringIntoView, focusPin, geoPin, holdMapData, hoverOn, popupOf, recordedEventPinIds, recordedIds, releaseMapData } from "../map/helpers";
 import { recordedTour, tourStops } from "../content/helpers";
 import { NEXT_ORIGIN, codeBox, declineTracking, iframeCode } from "./helpers";
+import { must } from "../../support/must";
 
 // X3 the code a creator generates, used the way a visitor uses it: the text of the code box (what the copy button copies,
 // read from the DOM) is put, unchanged but for its origin, into an otherwise empty page made with `setContent`. The host page
@@ -45,7 +46,7 @@ function watch(page: Page): Seen {
 async function generatedCode(page: Page, pathAndQuery: string): Promise<string> {
   const code = await codeBox(page).inputValue();
   expect(code).toBe(`<iframe src="${NEXT_ORIGIN}${pathAndQuery}"${IFRAME_TAIL}`);
-  const origin = new URL(/src="([^"]+)"/.exec(code)![1]).origin;
+  const origin = new URL(must(/src="([^"]+)"/.exec(code))[1]).origin;
   expect(origin, "origin of the code is the site's configured base URL").toBe(NEXT_ORIGIN);
   expect(new URL(NEXT_ORIGIN).hostname, "the code points at this machine").toBe("127.0.0.1");
   return code.replace(`src="${origin}`, `src="${NEXT_ORIGIN}`);
@@ -55,7 +56,7 @@ async function generatedCode(page: Page, pathAndQuery: string): Promise<string> 
 async function embedInHost(page: Page, code: string, src: string): Promise<Frame> {
   await page.setContent(`<!doctype html><html><body style="margin:0">${code}</body></html>`);
   await expect.poll(() => page.frames().some((f) => f.url() === src), { message: `waiting for the frame to load ${src}` }).toBe(true);
-  return page.frames().find((f) => f.url() === src)!;
+  return must(page.frames().find((f) => f.url() === src));
 }
 
 /** The frame may be framed, has the size of the code (full width of its host, 300 px high) and loaded although it is lazy. */
@@ -69,7 +70,10 @@ async function expectEmbedded(page: Page, seen: Seen, frame: Frame, src: string)
   expect(headers["content-security-policy"] ?? "", "frame-ancestors of the embed page").not.toMatch(/frame-ancestors/);
   await expect(page.locator("iframe")).toHaveAttribute("loading", "lazy");
 
-  const size = await page.locator("iframe").evaluate((el) => ({ width: el.clientWidth, height: el.clientHeight, host: el.parentElement!.clientWidth }));
+  const size = await page.locator("iframe").evaluate((el) => {
+    if (!el.parentElement) throw new Error("the iframe has no parent");
+    return { width: el.clientWidth, height: el.clientHeight, host: el.parentElement.clientWidth };
+  });
   expect(size.height).toBe(300);
   expect(size.width).toBe(size.host);
 }
@@ -220,7 +224,7 @@ test.describe("embed code in another page: the whole choice is in the frame", { 
 
   /** The numbers of the points that lie outside the iframe of the host page. */
   async function outsideFrame(page: Page, map: MapHelper, points: Record<string, [number, number]>) {
-    const box = (await page.locator("iframe").boundingBox())!;
+    const box = must(await page.locator("iframe").boundingBox());
     const outside: string[] = [];
     for (const [name, [lng, lat]] of Object.entries(points)) {
       const at = await map.screenPoint(lng, lat);

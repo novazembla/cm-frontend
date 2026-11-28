@@ -7,7 +7,7 @@ import EventsFilterPage from "~/pages/events/[filter]";
 
 // The map cannot be drawn in jsdom: the map object is a recorder.
 vi.mock("~/services/CultureMap", () => {
-  const noop = () => {};
+  const noop = () => undefined;
   return {
     CultureMap: class {
       setView = noop;

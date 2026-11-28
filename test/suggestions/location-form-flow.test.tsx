@@ -10,6 +10,7 @@ vi.mock("@apollo/client/react", async (orig) => ({
 }));
 
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
+import { must } from "../support/must";
 
 const Form = () => <ModuleComponentSuggestLocation />;
 
@@ -58,7 +59,7 @@ describe("location form with the recorded settings", () => {
   it("a second try after a write error sends again and shows the thank-you text", async () => {
     mutationSpy.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: Form, locale: "de" });
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Café Mitte" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Café Mitte" } });
     typeInto(/^Deutsche Kurzbeschreibung/, "Text");
     typeInto(/^Straße/, "Weg");
     typeInto(/^Hausnummer/, "1");

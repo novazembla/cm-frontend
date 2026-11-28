@@ -7,6 +7,7 @@ import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { useQuickSearchContext } from "~/provider";
 import { createEventRouter, ShellProviders } from "./helpers";
+import { must } from "../support/must";
 
 // The quick search form: the request it sends (after the 500 ms debounce), the answer it shows and where its
 // buttons lead. The way to open it per band, and the panel's looks, are page tests.
@@ -73,7 +74,7 @@ describe("QuickSearchForm request", () => {
   it("English: the search asks for locations, pages and tours, not for events", async () => {
     await show("en");
     await type("Lichtenberg");
-    expect(sent.at(-1)!.variables).toEqual({ search: "Lichtenberg", lang: "en", modules: ["location", "page", "tour"] });
+    expect(must(sent.at(-1)).variables).toEqual({ search: "Lichtenberg", lang: "en", modules: ["location", "page", "tour"] });
   });
 });
 
@@ -149,7 +150,7 @@ describe("QuickSearchForm open and close", () => {
 });
 
 describe("QuickSearchForm submit", () => {
-  const form = () => screen.getByRole("textbox", { name: "Search" }).closest("form")!;
+  const form = () => must(screen.getByRole("textbox", { name: "Search" }).closest("form"));
   const submit = async () => {
     fireEvent.submit(form());
     await settle(50);

@@ -1,6 +1,7 @@
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
 import { declineTracking, PATHS, shellReady, warm } from "./helpers";
+import { must } from "../../support/must";
 
 // S1 header, S2 toolbar, S8 footer. Texts are asserted in the pinned locale: English through /en, German by default.
 
@@ -52,7 +53,7 @@ test.describe("navigation width limit", { tag: ["@desktop", "@desktop-l"] }, () 
     await page.goto(PATHS.notFoundDe);
     await shellReady(page);
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Hauptnavigation" });
-    const box = (await nav.boundingBox())!;
+    const box = must(await nav.boundingBox());
     if (testInfo.project.name === "desktop") expect(box.width).toBeLessThanOrEqual(450);
     else expect(box.width).toBeGreaterThan(450);
   });
@@ -86,8 +87,8 @@ test.describe("bottom toolbar", { tag: ["@mobile"] }, () => {
     await page.goto(PATHS.toursEn);
     await shellReady(page);
     const toolbar = page.getByRole("navigation", { name: "toolbar" });
-    const viewport = page.viewportSize()!;
-    const box = (await toolbar.boundingBox())!;
+    const viewport = must(page.viewportSize());
+    const box = must(await toolbar.boundingBox());
     expect(Math.round(box.y + box.height)).toBe(viewport.height);
   });
 });
@@ -128,6 +129,6 @@ test.describe("footer clearance", { tag: ["@mobile"] }, () => {
     const [lastBox, toolbarBox] = await Promise.all([last.boundingBox(), toolbar.boundingBox()]);
     expect(lastBox, "the last footer link has a box").not.toBeNull();
     expect(toolbarBox, "the toolbar has a box").not.toBeNull();
-    expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(toolbarBox!.y);
+    expect(must(lastBox).y + must(lastBox).height).toBeLessThanOrEqual(must(toolbarBox).y);
   });
 });

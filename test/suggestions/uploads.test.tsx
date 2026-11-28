@@ -35,6 +35,7 @@ vi.mock("axios", () => {
 
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 const LocationForm = () => <ModuleComponentSuggestLocation />;
 const EventForm = () => <ModuleComponentSuggestEvent />;
@@ -144,7 +145,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
     const zone = document.querySelector(".dropzone") as HTMLElement;
-    const field = dropzoneInput().closest("[data-scope='field'][data-part='root']") ?? document.getElementById("heroImage")!;
+    const field = dropzoneInput().closest("[data-scope='field'][data-part='root']") ?? must(document.getElementById("heroImage"));
     const dragOver = async (type: string) => {
       const dataTransfer = { types: ["Files"], items: [{ kind: "file", type }], files: [] };
       await act(async () => {
@@ -279,7 +280,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
   it("sends the uploaded image id with alt and credits for both languages", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: LocationForm, locale });
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Ort" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
     typeInto(locale === "en" ? /^Description in English/ : /^Deutsche Kurzbeschreibung/, "Text");
     typeInto(locale === "en" ? /^Street/ : /^Straße/, "Weg");
     typeInto(locale === "en" ? /^House number/ : /^Hausnummer/, "1");
@@ -335,7 +336,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
 
 describe("submit while an upload is running", () => {
   const fillLocation = () => {
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Ort" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
     typeInto(/^Description in English/, "Text");
     typeInto(/^Street/, "Weg");
     typeInto(/^House number/, "1");
@@ -363,7 +364,7 @@ describe("submit while an upload is running", () => {
   it("does not send the event suggestion while an image upload is running", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "5" } } });
     await renderApp({ Component: EventForm, locale: "en" });
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Fest" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Fest" } });
     typeInto(/^Description/, "Text");
     fireEvent.click(screen.getByLabelText(/The event is free/));
     typeInto(/^Your name/, "Ada");

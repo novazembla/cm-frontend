@@ -113,8 +113,10 @@ test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@de
     const hidden = async () =>
       page.evaluate((list) => {
         const out: number[] = [];
+        const probe = window.cmMapProbe;
+        if (!probe) throw new Error("the map probe is missing");
         for (const { id, at } of list) {
-          const r = window.cmMapProbe!.screenPoint(at[0], at[1]);
+          const r = probe.screenPoint(at[0], at[1]);
           const inside = r.x >= 40 && r.y >= 40 && r.x <= innerWidth - 40 && r.y <= innerHeight - 40;
           if (!inside || !document.elementFromPoint(r.x, r.y)?.matches(".maplibregl-canvas")) out.push(id);
         }

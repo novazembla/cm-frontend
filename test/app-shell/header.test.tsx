@@ -4,6 +4,7 @@ import { Header } from "~/components/app/Header";
 import { renderApp, createTestRouter, type Locale } from "../support/renderApp";
 import { setViewport, type BandName } from "../support/viewport";
 import { ShellProviders, StateProbe } from "./helpers";
+import { must } from "../support/must";
 
 const Page = () => (
   <ShellProviders>
@@ -149,10 +150,10 @@ describe("Header labels", () => {
     await show("de", "tablet");
     const button = document.querySelector('button[aria-controls="menu"][aria-expanded="false"]');
     expect(button).not.toBeNull();
-    const label = button!.getAttribute("aria-label") ?? "";
+    const label = must(button).getAttribute("aria-label") ?? "";
     expect(label).not.toMatch(/schließen/);
     expect(label).toMatch(/öffnen|anzeigen/);
     const close = document.querySelector('button[aria-controls="menu"][aria-expanded="true"]');
-    expect(close!.getAttribute("aria-label")).toMatch(/schließen/);
+    expect(must(close).getAttribute("aria-label")).toMatch(/schließen/);
   });
 });

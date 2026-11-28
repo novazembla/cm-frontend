@@ -46,7 +46,7 @@ describe("Map start", () => {
   it("an answer that comes after the page is gone changes nothing and raises no error", async () => {
     init.mockClear();
     setViewport("desktop");
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const view = await renderApp({ Component: Page, locale: "en" });
     const onLoaded = init.mock.calls[0][1];
     view.unmount();

@@ -11,6 +11,7 @@ import {
 } from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
 import MapFilterPage from "~/pages/map/[filter]";
+import { must } from "../support/must";
 
 // The map cannot be drawn in jsdom: the map object is a recorder.
 const mapCalls = vi.hoisted(() => ({
@@ -67,7 +68,7 @@ const stub = (total = 3) => {
     }),
   });
 };
-const lastLocations = () => callsOf(calls, "locations").at(-1)!.variables;
+const lastLocations = () => must(callsOf(calls, "locations").at(-1)).variables;
 
 const render = (filter: string, locale: "de" | "en" = "de") =>
   renderApp({
@@ -158,7 +159,7 @@ describe("location filter: where sent to the API", () => {
     await waitFor(() =>
       expect(mapCalls.list).toContainEqual(["setFilteredViewData", [["loc-1", "loc-2"]]])
     );
-    expect(callsOf(calls, "locationsIds").at(-1)!.variables).toEqual({
+    expect(must(callsOf(calls, "locationsIds").at(-1)).variables).toEqual({
       where: { AND: [fullText("kunst"), REDUCED] },
     });
   });
@@ -180,7 +181,7 @@ describe("location filter: where sent to the API", () => {
 });
 
 const lastReplaced = () => {
-  const call = vi.mocked(window.history.replaceState).mock.calls.at(-1)!;
+  const call = must(vi.mocked(window.history.replaceState).mock.calls.at(-1));
   return { state: call[0] as { url: string; as: string }, url: String(call[2]) };
 };
 
@@ -226,7 +227,7 @@ describe("location filter: the URL follows the filter", () => {
     });
     await waitFor(() => expect(lastReplaced().url).toContain("s="));
     // Next.js decodes the path segment once and hands it to the page as `filter`
-    const segment = new URL(lastReplaced().url).pathname.split("/").pop()!;
+    const segment = must(new URL(lastReplaced().url).pathname.split("/").pop());
     expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
   });
 });

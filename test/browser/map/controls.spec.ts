@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { POINT_LAYER, bandOf, closeDrawerBelow992, declineTracking, geojsonFeatures, isTouch, openMap } from "./helpers";
+import { must } from "../../support/must";
 
 // M1 the map loads and its controls per band, M6 the zoom buttons. The flat style: no tiles, the app's own points.
 // Browser-only: the real map object and applied layout. The control column switches at 720 px (location button, phones only)
@@ -25,7 +26,7 @@ test.describe("map loads and controls", { tag: ["@desktop"] }, () => {
 
     // nothing is drawn from outside the map's limits: the point without coordinates sits at 0,0
     for (const f of [...singles, ...clusters]) {
-      expect(f.coordinates![0], "longitude").toBeGreaterThan(12);
+      expect(must(f.coordinates)[0], "longitude").toBeGreaterThan(12);
     }
   });
 

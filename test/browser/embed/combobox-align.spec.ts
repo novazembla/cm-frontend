@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking } from "./helpers";
+import { must } from "../../support/must";
 
 // The search box of the select creator is a combobox: typed text opens a list of results under the input. Browser-only
 // reason: where the list is drawn is layout. The list is meant to be a dropdown under the input: its left edge on the
@@ -21,8 +22,8 @@ test.describe("select creator: the result list of the search box", { tag: ["@des
     const menuBox = await list.boundingBox();
     expect(fieldBox, "the search input has a box").not.toBeNull();
     expect(menuBox, "the result list has a box").not.toBeNull();
-    const field = fieldBox!;
-    const menu = menuBox!;
+    const field = must(fieldBox);
+    const menu = must(menuBox);
     expect(Math.abs(menu.x - field.x), "left edge of the list against the input").toBeLessThanOrEqual(2);
     expect(menu.width, "width of the list against the input").toBeGreaterThanOrEqual(field.width - 2);
     const gap = menu.y - (field.y + field.height);

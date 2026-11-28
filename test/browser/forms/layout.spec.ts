@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { bandOf, declineTracking, openForm, type Form } from "./helpers";
+import { must } from "../../support/must";
 
 // F6 the two-column rows of the forms per band. A row is two columns from 768 px (the `md` break of the theme) and
 // one column below; nothing sticks out of the screen in either case. Browser-only reason: applied layout at a
@@ -14,7 +15,7 @@ test.describe("form layout per band", { tag: BANDS }, () => {
   test("F6-1 street and house number, post code and city share a row from 768 px and stack below", async ({ page }, info) => {
     const { width } = bandOf(info);
     await openForm(page, "location", "de");
-    const box = async (name: RegExp) => (await page.getByLabel(name).boundingBox())!;
+    const box = async (name: RegExp) => must(await page.getByLabel(name).boundingBox());
     for (const [a, b] of [
       [/^Straße/, /^Hausnummer/],
       [/^Postleitzahl/, /^Stadt/],
@@ -43,7 +44,7 @@ test.describe("form layout per band", { tag: BANDS }, () => {
     const row = page.locator("tbody tr").first();
     await expect(row.getByText("Datum", { exact: true }).first()).toBeAttached();
     for (const input of await row.locator("input").all()) {
-      const b = (await input.boundingBox())!;
+      const b = must(await input.boundingBox());
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(width);
     }

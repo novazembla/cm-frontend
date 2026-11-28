@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { closeDrawerBelow992, declineTracking, openMap } from "./helpers";
+import { must } from "../../support/must";
 
 // M7 the location button (touch phones only). Positions come from Playwright's geolocation emulation.
 // Browser-only: the geolocation API and permission, the real map. Phones (below 720 px, touch) are the one band with the button;
@@ -44,7 +45,7 @@ test.describe("location button", { tag: ["@mobile"] }, () => {
     await map.afterMove(() => locate(page).click());
     await expect(dot(page)).toHaveCount(1);
     const at = await map.screenPoint(INSIDE.longitude, INSIDE.latitude);
-    const box = (await dot(page).boundingBox())!;
+    const box = must(await dot(page).boundingBox());
     expect(Math.abs(box.x + box.width / 2 - at.x)).toBeLessThanOrEqual(4);
     expect(Math.abs(box.y + box.height / 2 - at.y)).toBeLessThanOrEqual(4);
     // the dot itself lies on the canvas, so "free" here means: inside the viewport and under nothing but the dot
@@ -79,7 +80,7 @@ test.describe("location button", { tag: ["@mobile"] }, () => {
     const here = await map.center();
     await map.jumpTo(here.lng - 0.004, here.lat + 0.002, await map.zoom());
     const away = await map.center();
-    const first = (await dot(page).boundingBox())!;
+    const first = must(await dot(page).boundingBox());
 
     await context.setGeolocation(NEARBY);
     await expect.poll(async () => (await dot(page).boundingBox())?.x).not.toBe(first.x); // the dot is drawn at the new position

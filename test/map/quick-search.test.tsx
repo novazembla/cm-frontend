@@ -4,6 +4,7 @@ import { createTestRouter, renderApp } from "../support/renderApp";
 import { QuickSearchContextProvider } from "~/provider";
 import { QuickSearchForm } from "~/components/app/QuickSearchForm";
 import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "./graphqlStub";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({ CultureMap: class {} }));
 
@@ -106,7 +107,7 @@ describe("quick search: when it asks the API", () => {
     await render();
     fakeTimers();
     type("ab");
-    fireEvent.submit(input().closest("form")!);
+    fireEvent.submit(must(input().closest("form")));
     await wait(1000);
     expect(searches()).toHaveLength(0);
   });
@@ -114,7 +115,7 @@ describe("quick search: when it asks the API", () => {
   it("submitting three characters searches at once, without waiting for the delay", async () => {
     await render();
     type("abc");
-    fireEvent.submit(input().closest("form")!);
+    fireEvent.submit(must(input().closest("form")));
     await waitFor(() => expect(searches().length).toBeGreaterThan(0));
     expect(searches()[0].variables.search).toBe("abc");
   });
@@ -204,8 +205,8 @@ describe("quick search: result and the pages it opens", () => {
     await wait(500);
     vi.useRealTimers();
     fireEvent.click(await screen.findByRole("button", { name: "Resultat in Kartenpunktsuche anzeigen" }));
-    const pushed = String(push.mock.calls.at(-1)![0]);
-    const segment = pushed.split("/").pop()!;
+    const pushed = String(must(push.mock.calls.at(-1))[0]);
+    const segment = must(pushed.split("/").pop());
     expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
   });
 });

@@ -6,6 +6,7 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { must } from "../support/must";
 import { FAILURE_SLUGS, failureKind } from "./failure-triggers.mjs";
 
 // The stateless failure triggers of the mock: a request whose variables carry a reserved slug always fails the same
@@ -87,10 +88,10 @@ describe("the mock answers", () => {
       env: { PATH: process.env.PATH ?? "", CM_WORLD_RECORDED_DIR: dir } as unknown as NodeJS.ProcessEnv,
       stdio: ["ignore", "pipe", "pipe"],
     });
-    child.stderr!.on("data", (c) => (stderr += c));
+    must(child.stderr).on("data", (c) => (stderr += c));
     await new Promise<void>((ready, fail) => {
       child.once("exit", (code) => fail(new Error(`mock exited with ${code}: ${stderr}`)));
-      child.stdout!.on("data", (c) => String(c).includes("listening") && ready());
+      must(child.stdout).on("data", (c) => String(c).includes("listening") && ready());
     });
   });
 

@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { CONSENT_COOKIE, PATHS, settledBox, shellReady } from "./helpers";
+import { must } from "../../support/must";
 
 // S5 consent banner, in German. No cookie is set here: a fresh browser context has none.
 const text = {
@@ -74,7 +75,7 @@ test.describe("consent banner: does not lock the page", { tag: ["@mobile"] }, ()
     await page.goto(PATHS.toursEn);
     const dialog = page.getByRole("region", { name: "Usage statistics" });
     await expect(dialog).toBeVisible();
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await page.mouse.move(view.width / 2, view.height / 2);
     await page.mouse.wheel(0, 400);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -85,7 +86,7 @@ const layout = (page: import("@playwright/test").Page) => async () => {
   await page.goto(text.de.path);
   const dialog = page.getByRole("region", { name: text.de.title });
   await expect(dialog).toBeVisible();
-  const view = page.viewportSize()!;
+  const view = must(page.viewportSize());
   const outer = await settledBox(dialog);
   expect(outer.y).toBeGreaterThanOrEqual(0);
   expect(outer.y + outer.height).toBeLessThanOrEqual(view.height + 1);

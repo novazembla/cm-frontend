@@ -27,6 +27,7 @@ import {
   spiderfy,
   type EventPin,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // Event pins on the map: the API's `/geojson` carries events with an own place, and the map draws them next to the locations.
 // Browser-only reason: the pins, the popup anchored on them, the camera and the spiderfy legs belong to the real map (WebGL).
@@ -45,8 +46,8 @@ test.describe("event pins on the map", { tag: ["@desktop"] }, () => {
     await focusEvent(page, map, EVENT_ALONE, false);
     const pin = (await map.uniqueFeatures(POINT_LAYER)).find((f) => f.properties.id === EVENT_ALONE.id);
     expect(pin, "the event is a single point of the point layer").toBeDefined();
-    expect(pin!.properties.color).toBe(EVENT_COLOR);
-    expect(pin!.properties.type).toBe("event");
+    expect(must(pin).properties.color).toBe(EVENT_COLOR);
+    expect(must(pin).properties.type).toBe("event");
     // the recorded locations are still drawn
     await map.jumpTo(...(geoPin(VENUE_ID).geometry.coordinates), REST_ZOOM);
     expect((await map.uniqueFeatures("clusters")).length).toBeGreaterThan(0);
@@ -68,9 +69,9 @@ test.describe("event pins on the map", { tag: ["@desktop"] }, () => {
     await expect(page).toHaveURL(new RegExp(`/veranstaltung/${EVENT_ALONE.slugDe}$`));
     await map.waitForMapReady();
     // the map pans so that the point stands where the drawer leaves room for it: left of the middle by the desktop offset
-    const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+    const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
     const now = await map.screenPoint(EVENT_ALONE.at[0], EVENT_ALONE.at[1]);
-    const expected = { x: box.x + box.width / 2 + (page.viewportSize()!.width - 725) / 2, y: box.y + box.height / 2 + 40 };
+    const expected = { x: box.x + box.width / 2 + (must(page.viewportSize()).width - 725) / 2, y: box.y + box.height / 2 + 40 };
     expect(Math.abs(now.x - expected.x), "across").toBeLessThanOrEqual(4);
     expect(Math.abs(now.y - expected.y), "up and down").toBeLessThanOrEqual(4);
   });

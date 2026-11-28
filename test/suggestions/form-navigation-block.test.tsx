@@ -11,6 +11,7 @@ vi.mock("@apollo/client/react", async (orig) => ({
 import { FormNavigationBlock } from "~/components/forms/FormNavigationBlock";
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 /** A router whose events can be emitted by the test. */
 const routerWithEvents = (locale: Locale) => {
@@ -22,7 +23,7 @@ const routerWithEvents = (locale: Locale) => {
     events: {
       on: (name: string, h: (...a: unknown[]) => void) => {
         if (!handlers.has(name)) handlers.set(name, new Set());
-        handlers.get(name)!.add(h);
+        must(handlers.get(name)).add(h);
       },
       off: (name: string, h: (...a: unknown[]) => void) => {
         handlers.get(name)?.delete(h);
@@ -62,7 +63,7 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
     await renderApp({ Component: () => <Block block={false} />, locale, router });
 
     expect(closeTab().defaultPrevented).toBe(false);
-    expect(() => handlers.get("routeChangeStart")!.forEach((h) => h())).not.toThrow();
+    expect(() => must(handlers.get("routeChangeStart")).forEach((h) => h())).not.toThrow();
     expect(confirm).not.toHaveBeenCalled();
   });
 
@@ -78,7 +79,7 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     await renderApp({ Component: () => <Block block={true} />, locale, router });
 
-    expect(() => handlers.get("routeChangeStart")!.forEach((h) => h())).not.toThrow();
+    expect(() => must(handlers.get("routeChangeStart")).forEach((h) => h())).not.toThrow();
     expect(confirm).toHaveBeenCalledWith(MESSAGE[locale]);
     expect(emit).not.toHaveBeenCalled();
   });
@@ -90,7 +91,7 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
 
     let thrown: unknown;
     try {
-      handlers.get("routeChangeStart")!.forEach((h) => h());
+      must(handlers.get("routeChangeStart")).forEach((h) => h());
     } catch (e) {
       thrown = e;
     }
@@ -101,10 +102,10 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
   it("removes its listeners when it unmounts", async () => {
     const { router, handlers } = routerWithEvents(locale);
     const view = await renderApp({ Component: () => <Block block={true} />, locale, router });
-    expect(handlers.get("routeChangeStart")!.size).toBe(1);
+    expect(must(handlers.get("routeChangeStart")).size).toBe(1);
 
     view.unmount();
-    expect(handlers.get("routeChangeStart")!.size).toBe(0);
+    expect(must(handlers.get("routeChangeStart")).size).toBe(0);
     expect(closeTab().defaultPrevented).toBe(false);
   });
 });
@@ -133,7 +134,7 @@ describe("FormNavigationBlock inside the forms", () => {
     });
     expect(closeTab().defaultPrevented).toBe(false);
 
-    fireEvent.change(document.querySelector('input[name="title"]')!, {
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
       target: { value: "Fest" },
     });
     await vi.waitFor(() => expect(closeTab().defaultPrevented).toBe(true));
@@ -147,7 +148,7 @@ describe("FormNavigationBlock inside the forms", () => {
       locale: "en",
       router,
     });
-    fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Ort" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
     typeInto(/^Description in English/, "Text");
     typeInto(/^Street/, "Weg");
     typeInto(/^House number/, "1");

@@ -39,6 +39,7 @@ import {
   type LngLat,
   type Pt,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // AO a group opens its legs by itself when the map rests at zoom 18, and what closes it again. Browser-only: the groups, their legs
 // (DOM markers) and the colour of their bubbles belong to the real map (WebGL); the gestures and the camera are real. A leg click is a
@@ -145,7 +146,7 @@ test.describe("groups open by themselves at 18", { tag: ["@desktop", "@mobile"] 
     await bringIntoView(page, map, SPIDER_PLACE, touch, 15);
     const group = (await freePlaced(page, map, "clusters")).find((c) => c.feature.properties.point_count === 12);
     expect(group, "the group of the twelve places").toBeDefined();
-    await press(page, group!.at, touch);
+    await press(page, must(group).at, touch);
     await expect(legs(page)).toHaveCount(12);
     await map.waitForMapReady();
 
@@ -188,9 +189,9 @@ test.describe("a leg click by mouse", { tag: ["@desktop"] }, () => {
     const bubble = await leaveByLeg(page, map);
 
     // the page puts the place at the desktop offset (left of the middle by the drawer's share), as for an event pin
-    const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+    const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
     const now = await map.screenPoint(SAME_AT[0], SAME_AT[1]);
-    expect(Math.abs(now.x - (box.x + box.width / 2 + (page.viewportSize()!.width - 725) / 2)), "across").toBeLessThanOrEqual(4);
+    expect(Math.abs(now.x - (box.x + box.width / 2 + (must(page.viewportSize()).width - 725) / 2)), "across").toBeLessThanOrEqual(4);
     expect(Math.abs(now.y - (box.y + box.height / 2 + 40)), "up and down").toBeLessThanOrEqual(4);
 
     // the group is drawn, closed and burgundy; the move of the page does not open it
@@ -220,7 +221,7 @@ test.describe("a leg click by mouse", { tag: ["@desktop"] }, () => {
   test("AO-7 an event's leg makes one move, and the page makes it", async ({ page, map, mock }) => {
     const pin = geojsonFeatures().find((f) => f.properties.slug?.de === "event-own-place-host-1-de");
     expect(pin, "the recorded event with an own place").toBeDefined();
-    const own = pin!.geometry.coordinates;
+    const own = must(pin).geometry.coordinates;
     const pageUrl = /\/veranstaltung\/event-own-place-host-1-de$/;
     // three places a few metres from the event: one group of four, whose point is not the event's
     await placesWorld(mock, groupOf(offsetByPx(own, 22, 0), 3));
@@ -239,7 +240,7 @@ test.describe("a leg click by mouse", { tag: ["@desktop"] }, () => {
     });
     await watchRoutes(page);
     const before = await map.screenPoint(own[0], own[1]);
-    const leg = await legCenter(page, pin!.properties.id);
+    const leg = await legCenter(page, must(pin).properties.id);
     await page.mouse.click(leg.x, leg.y);
     await expect.poll(async () => (await routesSeen(page)).length, { message: "the click starts the route change" }).toBe(1);
     await frames(page, 90);
@@ -253,9 +254,11 @@ test.describe("a leg click by mouse", { tag: ["@desktop"] }, () => {
         const w = window as unknown as { __path: { x: number; y: number }[]; __run: boolean };
         w.__path = [];
         w.__run = true;
+        const probe = window.cmMapProbe;
+        if (!probe) throw new Error("the map probe is missing");
         const tick = () => {
           if (!w.__run) return;
-          w.__path.push(window.cmMapProbe!.screenPoint(lng, lat));
+          w.__path.push(probe.screenPoint(lng, lat));
           requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -274,8 +277,8 @@ test.describe("a leg click by mouse", { tag: ["@desktop"] }, () => {
       }))
     );
 
-    const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
-    const end = { x: box.x + box.width / 2 + (page.viewportSize()!.width - 725) / 2, y: box.y + box.height / 2 + 40 };
+    const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
+    const end = { x: box.x + box.width / 2 + (must(page.viewportSize()).width - 725) / 2, y: box.y + box.height / 2 + 40 };
     const last = path[path.length - 1];
     expect(Math.abs(last.x - end.x), "across").toBeLessThanOrEqual(4);
     expect(Math.abs(last.y - end.y), "up and down").toBeLessThanOrEqual(4);

@@ -258,13 +258,14 @@ export async function closeDrawerBelow992(page: Page, info: TestInfo) {
   if (width >= 992) return;
   const drawer = drawerOf(page);
   await expect(drawer).toBeVisible();
-  const open = (await drawer.boundingBox())!.x;
+  const open = must(await drawer.boundingBox()).x;
   await page.touchscreen.tap(width - 8, 300);
-  await expect.poll(async () => (await drawer.boundingBox())!.x).toBeLessThan(open - 100);
+  await expect.poll(async () => must(await drawer.boundingBox()).x).toBeLessThan(open - 100);
 }
 
 export { areFree } from "../fixtures/bands";
 import { areFree } from "../fixtures/bands";
+import { must } from "../../support/must";
 
 /** The free canvas point nearest to the right half of the viewport. */
 export async function freeSpot(page: Page, inset = 90): Promise<Pt> {
@@ -278,7 +279,7 @@ export async function freeSpot(page: Page, inset = 90): Promise<Pt> {
     return candidates.find((p) => document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas")) ?? null;
   }, inset);
   expect(spot, "a free spot on the canvas").not.toBeNull();
-  return spot!;
+  return must(spot);
 }
 
 /** A free canvas spot at least `gap` px away from every drawn point and cluster (so a click there hits no feature). */
@@ -302,12 +303,12 @@ export async function emptySpot(page: Page, map: MapHelper, gap = 60, inset = 90
     [drawn, inset, gap] as const
   );
   expect(spot, "a spot on the canvas with no point near it").not.toBeNull();
-  return spot!;
+  return must(spot);
 }
 
 /** The longitude and latitude under a viewport point, from the probe's bounds (the map has no pitch or bearing). */
 export async function lngLatAt(page: Page, map: MapHelper, p: Pt): Promise<LngLat> {
-  const box = (await page.locator(".maplibregl-canvas").first().boundingBox())!;
+  const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
   const [[west, south], [east, north]] = await map.bounds();
   const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const unmerc = (y: number) => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
@@ -406,7 +407,7 @@ export async function bringIntoView(page: Page, map: MapHelper, c: LngLat, _touc
 export async function focusPin(page: Page, map: MapHelper, id: string, touch: boolean): Promise<Pt> {
   const c = geoPin(id).geometry.coordinates;
   for (const zoom of [17, REST_ZOOM]) {
-    const at = await bringIntoView(page, map, c, touch, zoom);
+    await bringIntoView(page, map, c, touch, zoom);
     const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
     const mine = drawn.find((p) => p.feature.properties.id === id);
     // alone on the screen: no other pin or cluster within 40 px, so a hover or a click can only mean this pin
@@ -438,8 +439,9 @@ export const popupOf = (page: Page) => page.locator(".maplibregl-popup");
 export async function watchRoutes(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as { __routes?: string[]; next: { router: { events: { on(e: string, f: (u: string) => void): void } } } };
-    w.__routes = [];
-    w.next.router.events.on("routeChangeStart", (url) => w.__routes!.push(url));
+    const routes: string[] = [];
+    w.__routes = routes;
+    w.next.router.events.on("routeChangeStart", (url) => routes.push(url));
   });
 }
 export const routesSeen = (page: Page) => page.evaluate(() => (window as unknown as { __routes: string[] }).__routes);
@@ -448,7 +450,7 @@ export const routesSeen = (page: Page) => page.evaluate(() => (window as unknown
 export async function resultCount(page: Page): Promise<number> {
   const line = page.getByText(/^\d+ (Orte?|locations?) (gefunden|found)$/);
   await expect(line).toBeVisible();
-  return Number((await line.innerText()).match(/^\d+/)![0]);
+  return Number(must((await line.innerText()).match(/^\d+/))[0]);
 }
 
 /** The sum of what the map draws in view: single points count one, a cluster its `point_count`. */
@@ -477,7 +479,7 @@ export const legPin = (page: Page, id: string) => page.locator(`.spider-leg-cont
 
 /** The middle of a leg's pin in the viewport. */
 export async function legCenter(page: Page, id: string): Promise<Pt> {
-  const box = (await legPin(page, id).boundingBox())!;
+  const box = must(await legPin(page, id).boundingBox());
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
@@ -490,14 +492,14 @@ export async function legCenter(page: Page, id: string): Promise<Pt> {
 export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = SAME_AT, count = 3, legCount = count) {
   await bringIntoView(page, map, at, touch, REST_ZOOM);
   const near = (await freePlaced(page, map, "clusters")).filter(
-    (c) => Math.abs(c.feature.coordinates![0] - at[0]) < 3e-5 && Math.abs(c.feature.coordinates![1] - at[1]) < 3e-5
+    (c) => Math.abs(must(c.feature.coordinates)[0] - at[0]) < 3e-5 && Math.abs(must(c.feature.coordinates)[1] - at[1]) < 3e-5
   );
   expect(near.length, "a cluster at the same-address pins").toBe(1);
   expect(near[0].feature.properties.point_count, "the points of that cluster").toBe(count);
   // the group opens by itself once the map rests, and the legs are drawn when its leaves come back from the data worker
   await expect(legs(page)).toHaveCount(legCount);
   await map.waitForMapReady();
-  return near[0].feature.coordinates!;
+  return must(near[0].feature.coordinates);
 }
 
 // ---- groups and their legs at the deepest zoom ---------------------------------------------------------------

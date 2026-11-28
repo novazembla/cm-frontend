@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
 import { declineTracking, PATHS, shellReady, warm } from "./helpers";
+import { must } from "../../support/must";
 
 // S3 mobile menu (below 1200). English pinned: /en/... and the English names.
 // Browser-only reasons: the menu's real width and the place of its button per band (three looks: the phone toolbar at
@@ -60,7 +61,7 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     const band = testInfo.project.name as BandName;
     const { width } = BANDS[band];
     await openMenuButton(page, band).click();
-    const box = (await panel(page).boundingBox())!;
+    const box = must(await panel(page).boundingBox());
     const share = width < 720 ? 1 : width < 992 ? 0.8 : 0.6666; // 100vw, 80vw, 66.66vw
     // a scrollbar of up to 20px may take part of the width
     expect(box.width).toBeGreaterThan(width * share - 20);
@@ -128,7 +129,7 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     await open.click();
     await expect(panel(page)).toBeVisible();
     await menuSettled(page);
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await page.mouse.move(view.width / 2, view.height / 2);
     await page.mouse.wheel(0, 400);
     // the wheel is a task of its own: one frame later the page would have moved

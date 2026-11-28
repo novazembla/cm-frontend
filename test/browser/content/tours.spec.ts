@@ -15,6 +15,7 @@ import {
   screenOf,
   tourStops,
 } from "./helpers";
+import { must } from "../../support/must";
 
 // T1 the tours list, T2 the tour page: the layout of the stop cards and the map. Browser-only reasons: layout and
 // overflow, real scrolling, and the real map. Below 720 px the stops are a carousel and its scroll highlights the stop
@@ -48,10 +49,10 @@ test.describe("tours list", { tag: WIDE }, () => {
     const cards = page.getByRole("article");
     await expect(cards.first()).toBeVisible();
     const [a, b, c] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox(), await cards.nth(2).boundingBox()];
-    expect(Math.abs(a!.x - b!.x)).toBeLessThan(2);
-    expect(Math.abs(b!.x - c!.x)).toBeLessThan(2);
-    expect(b!.y).toBeGreaterThan(a!.y);
-    expect(c!.y).toBeGreaterThan(b!.y);
+    expect(Math.abs(must(a).x - must(b).x)).toBeLessThan(2);
+    expect(Math.abs(must(b).x - must(c).x)).toBeLessThan(2);
+    expect(must(b).y).toBeGreaterThan(must(a).y);
+    expect(must(c).y).toBeGreaterThan(must(b).y);
   });
 });
 
@@ -80,7 +81,7 @@ test.describe("tour page below 720 px: the carousel drives the map", { tag: NARR
     await expect(cards).toHaveCount(2 + stops.length);
     let last = -Infinity;
     for (let i = 0; i < 2 + stops.length; i++) {
-      const box = (await cards.nth(i).boundingBox())!;
+      const box = must(await cards.nth(i).boundingBox());
       expect(box.x).toBeGreaterThan(last);
       last = box.x;
     }
@@ -129,7 +130,7 @@ test.describe("tour page from 720 px: the list and the page scroll drive the map
     await expect(cards).toHaveCount(2 + stops.length);
     let last = -Infinity;
     for (let i = 0; i < 2 + stops.length; i++) {
-      const box = (await cards.nth(i).boundingBox())!;
+      const box = must(await cards.nth(i).boundingBox());
       expect(box.y).toBeGreaterThan(last);
       last = box.y;
     }

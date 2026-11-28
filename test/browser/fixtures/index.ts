@@ -41,9 +41,11 @@ export const test = base.extend<Options & Fixtures>({
   mapStyle: ["flat", { option: true }],
   clock: ["flowing", { option: true }],
 
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from this pattern, and it needs none
   testKey: async ({}, use, testInfo) => {
     await use(`${testInfo.testId}-${testInfo.repeatEachIndex}-${testInfo.retry}`);
   },
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from this pattern, and it needs none
   serial: async ({}, use, testInfo) => {
     await use(testInfo.project.metadata?.serial === true);
   },

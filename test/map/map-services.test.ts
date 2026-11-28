@@ -68,7 +68,7 @@ vi.mock("maplibre-gl", () => {
       return this;
     }
   }
-  return { Popup, Marker, LngLatBounds, setWorkerUrl: () => {} };
+  return { Popup, Marker, LngLatBounds, setWorkerUrl: () => undefined };
 });
 
 vi.mock("~/services/MapSpiderfier", () => ({
@@ -79,7 +79,9 @@ vi.mock("~/services/MapSpiderfier", () => ({
     spiderfy() {
       return [];
     }
-    unspiderfy() {}
+    unspiderfy() {
+      // does nothing: a stand-in
+    }
   },
 }));
 
@@ -171,7 +173,7 @@ describe("cluster detail: opening and closing", () => {
       map: { getZoom: () => zoom.now },
       config: { colorDark: "#000", maxZoom: 18 },
       tHelper: { i18n: { language: "de" }, getMultilangValue: (v: any) => v?.de },
-      popup: { show: () => {}, hide: () => {} },
+      popup: { show: () => undefined, hide: () => undefined },
       isAtMaxZoom: (z: number) => z >= 18 - 1e-6,
       onMapPointNavigate,
       isAnimating: false,
@@ -237,7 +239,7 @@ describe("clustered view", () => {
     const map: any = {
       getSource: () => ({}),
       getLayer: () => undefined,
-      addLayer: () => {},
+      addLayer: () => undefined,
       queryRenderedFeatures: () => [],
       on(type: string, a: any, b?: any) {
         live.push(b ? { type, layer: a, fn: b } : { type, layer: "", fn: a });
@@ -252,10 +254,10 @@ describe("clustered view", () => {
     const cultureMap: any = {
       map,
       config: { lng: 13.5, lat: 52.5 },
-      removeLayers: () => {},
-      toggleLayersVisibility: () => {},
-      clusterDetail: { openIds: () => [], reset: () => {}, hideAll: () => {}, hideClickOpened: () => {} },
-      popup: { hide: () => {}, show: () => {} },
+      removeLayers: () => undefined,
+      toggleLayersVisibility: () => undefined,
+      clusterDetail: { openIds: () => [], reset: () => undefined, hideAll: () => undefined, hideClickOpened: () => undefined },
+      popup: { hide: () => undefined, show: () => undefined },
     };
     const view = new MapViewClustered(cultureMap);
     view.render();
@@ -278,8 +280,8 @@ describe("clustered view", () => {
       map,
       config: { lng: 13.5, lat: 52.5, maxZoom: 18, clusterRadius: 50 },
       geoJsonAllDataWithoutReducedVisibility: { type: "FeatureCollection", features: [] },
-      clusterDetail: { reset: () => {} },
-      toggleLayersVisibility: () => {},
+      clusterDetail: { reset: () => undefined },
+      toggleLayersVisibility: () => undefined,
     };
     new MapViewClustered(cultureMap).setData();
     const options = sources["clustered-locations"];
@@ -297,7 +299,9 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     const map = {
       loadedNow: true,
       on(type: string, fn: (e?: any) => void) {
-        (listeners[type] ??= new Set()).add(fn);
+        const set = listeners[type] ?? new Set();
+        listeners[type] = set;
+        set.add(fn);
       },
       off(type: string, fn: (e?: any) => void) {
         listeners[type]?.delete(originals.get(fn) ?? fn);

@@ -39,7 +39,7 @@ const polls = () => callsOf(calls, "imageStatus");
 
 beforeEach(async () => {
   await resetApolloCache();
-  vi.spyOn(console, "log").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => undefined);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
 });
 afterEach(() => {

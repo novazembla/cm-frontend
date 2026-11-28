@@ -9,17 +9,18 @@ vi.mock("@apollo/client/react", async (orig) => ({
 }));
 
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 const Form = () => <ModuleComponentSuggestEvent />;
 
 // Opening and closing the date picker of a date row (picking a day is pinned in event-dates-pick).
-const dateInput = () => document.querySelector<HTMLInputElement>("input[readonly]")!;
+const dateInput = () => must(document.querySelector<HTMLInputElement>("input[readonly]"));
 const days = () => screen.queryAllByRole("button", { name: /^Tag auswählen/ });
 const open = async () => {
   fireEvent.click(dateInput());
   await waitFor(() => expect(days().length).toBeGreaterThan(0));
   // the picker moves the focus into its calendar a moment after it has opened
-  await act(async () => {});
+  await act(async () => undefined);
 };
 
 beforeEach(() => {
@@ -66,7 +67,7 @@ describe("event dates: opening the date picker", () => {
     expect(dateInput().value).toBe("28/03/2030");
     fireEvent.click(dateInput());
     const day30 = await screen.findByRole("button", { name: /^Select day .*\b30\b/ });
-    await act(async () => {});
+    await act(async () => undefined);
     fireEvent.click(day30);
     await waitFor(() => expect(dateInput().value).toBe("30/03/2030"));
   });

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "../fixtures";
 import { MOB_DESK, PATHS, TEXT, card, declineTracking, openList, recordedEvent } from "./helpers";
+import { must } from "../../support/must";
 
 // The event page needs a browser for the folded list of dates (a height that changes with a click, and a start height
 // that depends on the band), the highlight on the real map, and the way from the list to an event and back. What the
@@ -20,7 +21,7 @@ test.describe("folded list of dates (a browser: the height of the folded block, 
       const [b, t] = [await button.boundingBox(), await block.boundingBox()];
       expect(b, "the button has a box").not.toBeNull();
       expect(t, "the block has a box").not.toBeNull();
-      return b!.y - t!.y;
+      return must(b).y - must(t).y;
     };
     const more = block.getByText(TEXT.showAll, { exact: true });
     const folded = await offset(more);
@@ -94,7 +95,7 @@ test.describe("export dates as .ics (a browser: focus, Escape and a real downloa
     const dialog = page.getByRole("dialog", { name: "Termin(e) in den Kalender exportieren" });
     await expect(dialog).toBeVisible();
     await expect
-      .poll(() => page.evaluate(() => document.querySelector("[role=dialog]")!.contains(document.activeElement)))
+      .poll(() => page.evaluate(() => document.querySelector("[role=dialog]")?.contains(document.activeElement) === true))
       .toBe(true);
 
     await page.keyboard.press("Escape");

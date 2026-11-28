@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { declineTracking, openSearchButton, PATHS, shellReady, warm } from "./helpers";
+import { must } from "../../support/must";
 
 // S6 quick search. Browser-only reasons: the overlay looks different per band (below 720 the toolbar button opens it and
 // turns into its close button, from 720 the panel has its own close button, from 992 the map's button opens it), and a
@@ -92,7 +93,7 @@ test.describe("quick search: scroll lock on the phone", { tag: ["@mobile"] }, ()
     const scrollable = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
     expect(scrollable, "the page is taller than the viewport").toBeGreaterThan(100);
     await openSearch(page, map);
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await page.mouse.move(view.width / 2, view.height / 2);
     await page.mouse.wheel(0, 400);
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));

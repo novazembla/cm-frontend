@@ -1,5 +1,6 @@
 import { expect, type APIRequestContext, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { NEXT_ORIGIN } from "../fixtures/ports";
+import { must } from "../../support/must";
 
 export const CONSENT_COOKIE = "cm-allow-tracking";
 
@@ -86,7 +87,8 @@ export async function resizeTo(page: Page, size: { width: number; height: number
  */
 export async function settledBox(locator: Locator) {
   let last = "";
-  let box: { x: number; y: number; width: number; height: number } | null = null;
+  type Box = { x: number; y: number; width: number; height: number };
+  let box: Box | null = null;
   await expect
     .poll(
       async () => {
@@ -99,7 +101,8 @@ export async function settledBox(locator: Locator) {
       { message: "waiting for the element to have a settled box" }
     )
     .toBe(true);
-  return box!;
+  // the poll callback sets `box`, which the compiler cannot see: name the type
+  return must<Box>(box);
 }
 
 // Waits until the client has taken the page over: all scripts loaded and run, the network quiet, React holding the

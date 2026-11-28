@@ -1,4 +1,5 @@
 import { PINNED_NOW, expect, test } from "../fixtures";
+import { must } from "../../support/must";
 
 // The server clock, proven where it reaches a response: the preview cookie. `/api/preview` signs `__next_preview_data`
 // with the server's `Date.now()`, so the token's `iat` is the server's time. The server clock starts at the pin
@@ -21,7 +22,7 @@ async function preview(page: import("@playwright/test").Page) {
     .map((h) => h.value)
     .find((v) => v.startsWith("__next_preview_data="));
   expect(cookie, "the preview data cookie").toBeDefined();
-  const jwt = cookie!.split(";")[0].slice("__next_preview_data=".length);
+  const jwt = must(cookie).split(";")[0].slice("__next_preview_data=".length);
   return JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8")) as Claims;
 }
 

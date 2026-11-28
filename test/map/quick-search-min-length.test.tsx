@@ -4,6 +4,7 @@ import { renderApp } from "../support/renderApp";
 import { QuickSearchContextProvider } from "~/provider";
 import { QuickSearchForm } from "~/components/app/QuickSearchForm";
 import { callsOf, resetApolloCache, stubGraphql } from "./graphqlStub";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({ CultureMap: class {} }));
 
@@ -31,7 +32,7 @@ describe.each([
     await renderApp({ Component: Harness, locale });
     const field = screen.getByPlaceholderText(placeholder) as HTMLInputElement;
     fireEvent.change(field, { target: { value: "ab" } });
-    fireEvent.submit(field.closest("form")!);
+    fireEvent.submit(must(field.closest("form")));
 
     await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"));
     expect(callsOf(calls, "quickSearch")).toHaveLength(0);
@@ -43,7 +44,7 @@ describe("quick search keyword of three letters", () => {
     stubGraphql({ quickSearch: () => ({ quickSearch: [] }) });
     await renderApp({ Component: Harness, locale: "de" });
     fireEvent.change(input(), { target: { value: "abc" } });
-    fireEvent.submit(input().closest("form")!);
+    fireEvent.submit(must(input().closest("form")));
 
     await waitFor(() => expect(input().value).toBe("abc"));
     expect(input().getAttribute("aria-invalid")).not.toBe("true");

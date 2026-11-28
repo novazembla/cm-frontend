@@ -5,6 +5,7 @@ import { UserTracking } from "~/components/app/UserTracking";
 import { appConfig } from "~/config";
 import { renderApp, type Locale } from "../support/renderApp";
 import { createEventRouter } from "./helpers";
+import { must } from "../support/must";
 
 const COOKIE = "cm-allow-tracking";
 const original = { umamiId: appConfig.umamiId, umamiUrl: appConfig.umamiUrl };
@@ -50,7 +51,7 @@ describe("UserTracking banner", () => {
     await show("en");
     const dialog = screen.getByRole("region", { name: "Usage statistics" });
     expect(dialog.getAttribute("aria-modal")).toBeNull();
-    expect(document.getElementById(dialog.getAttribute("aria-describedby")!)!.textContent).toMatch(
+    expect(must(document.getElementById(must(dialog.getAttribute("aria-describedby")))).textContent).toMatch(
       /anonymously record/
     );
   });
@@ -181,7 +182,8 @@ describe("UserTracking script", () => {
     (window as unknown as { umami: unknown }).umami = { trackView };
     await show("en", { asPath: "/map?x=1", defaultLocale: "de" });
     act(() => {
-      (scripts()[0] as HTMLScriptElement).onload!(new Event("load"));
+      const script = scripts()[0] as HTMLScriptElement;
+      must(script.onload).call(script, new Event("load"));
     });
     expect(trackView).toHaveBeenCalledWith("/en/map?x=1");
   });
@@ -193,7 +195,8 @@ describe("UserTracking script", () => {
     (window as unknown as { umami: unknown }).umami = { trackView };
     await show("de", { asPath: "/karte" });
     act(() => {
-      (scripts()[0] as HTMLScriptElement).onload!(new Event("load"));
+      const script = scripts()[0] as HTMLScriptElement;
+      must(script.onload).call(script, new Event("load"));
     });
     expect(trackView).toHaveBeenCalledWith("/karte");
   });

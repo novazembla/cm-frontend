@@ -3,6 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
+import { must } from "../support/must";
 
 // The filter panel offers a term only when a location carries it, except the event place term, which no location carries:
 // it is offered only while the map has an event with an own place. The map is a stand-in here; the recorded world's own
@@ -12,7 +13,7 @@ import KarteFilterPage from "~/pages/karte/[filter]";
 const feed = vi.hoisted(() => ({ answer: () => Promise.resolve(true) as Promise<boolean> }));
 
 vi.mock("~/services/CultureMap", () => {
-  const noop = () => {};
+  const noop = () => undefined;
   return {
     CultureMap: class {
       setView = noop;
@@ -80,7 +81,7 @@ describe("location filter: the event place term", () => {
   });
 
   it("is not offered while the feed has not answered, and appears when it does", async () => {
-    let answer: (has: boolean) => void = () => {};
+    let answer: (has: boolean) => void = () => undefined;
     feed.answer = () => new Promise<boolean>((resolve) => (answer = resolve));
     await render("");
     expect(await screen.findByText("Museum de")).toBeTruthy();
@@ -100,7 +101,7 @@ describe("location filter: the event place term", () => {
     feed.answer = () => Promise.resolve(false);
     await render("toi=11");
     await waitFor(() =>
-      expect(JSON.stringify(callsOf(calls, "locations").at(-1)!.variables.where)).toContain('"id":{"in":[11]}')
+      expect(JSON.stringify(must(callsOf(calls, "locations").at(-1)).variables.where)).toContain('"id":{"in":[11]}')
     );
     expect(screen.queryByText("Galerie de")).toBeNull();
   });

@@ -11,6 +11,7 @@ import {
   useQuickSearchContext,
 } from "~/provider";
 import { createTestRouter, type Locale } from "../support/renderApp";
+import { must } from "../support/must";
 
 type Handler = (...args: unknown[]) => void;
 
@@ -22,7 +23,7 @@ export function createEventRouter(
   const handlers = new Map<string, Set<Handler>>();
   const on = vi.fn((name: string, fn: Handler) => {
     if (!handlers.has(name)) handlers.set(name, new Set());
-    handlers.get(name)!.add(fn);
+    must(handlers.get(name)).add(fn);
   });
   const off = vi.fn((name: string, fn: Handler) => {
     handlers.get(name)?.delete(fn);
@@ -36,7 +37,7 @@ export function createEventRouter(
   const router = createTestRouter(locale, {
     push,
     back,
-    events: { on, off, emit: () => {} } as unknown as NextRouter["events"],
+    events: { on, off, emit: () => undefined } as unknown as NextRouter["events"],
     ...overrides,
   });
   return { router, push, back, on, off, emit, listeners: (name: string) => handlers.get(name)?.size ?? 0 };

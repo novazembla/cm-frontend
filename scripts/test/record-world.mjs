@@ -17,7 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, r
 import http from "node:http";
 import net from "node:net";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import { FRONTEND_ROOT, extractDocuments, validateAnswer } from "../../test/fixtures/world/documents.mjs";
 import { WORLD_DIR, fileOfKey } from "../../test/fixtures/world/files.mjs";
 import {
@@ -36,7 +36,7 @@ const DEFAULT_MAX_IMAGE_MB = 12;
 
 export function parseArgs(argv) {
   const args = { plan: false, check: false, attach: false, verbose: false, dateMode: "preload", anyWeekday: false, maxImageMb: DEFAULT_MAX_IMAGE_MB };
-  const valueOf = (i, flag) => {
+  const optionValue = (i, flag) => {
     if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) throw new Error(`${flag} needs a value`);
     return argv[i + 1];
   };
@@ -47,12 +47,12 @@ export function parseArgs(argv) {
     else if (a === "--attach") args.attach = true;
     else if (a === "--verbose") args.verbose = true;
     else if (a === "--any-weekday") args.anyWeekday = true;
-    else if (a === "--monorepo") args.monorepo = valueOf(i++, a);
-    else if (a === "--allow-commit") args.allowCommit = valueOf(i++, a);
-    else if (a === "--out") args.out = valueOf(i++, a);
-    else if (a === "--max-image-mb") args.maxImageMb = Number(valueOf(i++, a));
+    else if (a === "--monorepo") args.monorepo = optionValue(i++, a);
+    else if (a === "--allow-commit") args.allowCommit = optionValue(i++, a);
+    else if (a === "--out") args.out = optionValue(i++, a);
+    else if (a === "--max-image-mb") args.maxImageMb = Number(optionValue(i++, a));
     else if (a === "--date-mode") {
-      args.dateMode = valueOf(i++, a);
+      args.dateMode = optionValue(i++, a);
       if (!["preload", "shift"].includes(args.dateMode)) throw new Error("--date-mode is preload or shift");
     } else throw new Error(`unknown argument ${a}`);
   }
@@ -446,8 +446,8 @@ async function main(args) {
     };
 
     const finalise = (entry, payload) => {
-      let data = sortUnorderedImages(shiftValue(payload.data, shiftDays));
-      let errors = payload.errors;
+      const data = sortUnorderedImages(shiftValue(payload.data, shiftDays));
+      const errors = payload.errors;
       const csv = normalizeCsvSlugs({ data, errors }, csvMap);
       const images = rewriteImages(csv.value, { fileOf: (meta) => fileByUrl.get(originalUrlOf(meta)) });
       const problems = [...csv.problems, ...images.problems, ...findVolatile(images.value), ...findRealClockLeaks(images.value, realStart)];

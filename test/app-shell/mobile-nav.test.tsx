@@ -6,6 +6,7 @@ import { LoadingBar } from "~/components/app/LoadingBar";
 import { renderApp, type Locale } from "../support/renderApp";
 import { setViewport, type BandName } from "../support/viewport";
 import { createEventRouter, ShellProviders, StateProbe } from "./helpers";
+import { must } from "../support/must";
 
 const Page = () => (
   <ShellProviders>
@@ -86,7 +87,7 @@ describe("MobileNav on a phone", () => {
 
   it("the menu in German has the events link", async () => {
     await show("de", "mobile");
-    fireEvent.click(document.querySelector('button[aria-controls="menu"][aria-expanded="false"]')!);
+    fireEvent.click(must(document.querySelector('button[aria-controls="menu"][aria-expanded="false"]')));
     await panelOpen();
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
     expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toContain("Veranstaltungen");

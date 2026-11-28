@@ -3,6 +3,7 @@ import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations, type AppTranslationHelper } from "~/hooks/useAppTranslations";
 import { renderApp, type Locale } from "../support/renderApp";
+import { must } from "../support/must";
 
 type Json = Record<string, string>;
 
@@ -13,7 +14,7 @@ async function helpers(locale: Locale): Promise<AppTranslationHelper> {
     return null;
   };
   await renderApp({ Component: Probe, locale });
-  return helper!;
+  return must(helper);
 }
 
 async function wrapper(node: React.JSX.Element, locale: Locale) {

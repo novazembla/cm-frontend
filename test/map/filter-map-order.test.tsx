@@ -9,7 +9,7 @@ import KarteFilterPage from "~/pages/karte/[filter]";
 // so the last of them decides what the map draws.
 const asked = vi.hoisted(() => ({ list: [] as string[] }));
 vi.mock("~/services/CultureMap", () => {
-  const noop = () => {};
+  const noop = () => undefined;
   return {
     CultureMap: class {
       setView = () => asked.list.push("all");
@@ -62,7 +62,7 @@ describe("location filter: the map and the list", () => {
     release();
     await waitFor(() => expect(screen.getByText("2 Orte gefunden")).toBeTruthy());
     // the address effect runs once more when the list answer has set `isInitialLoad`; it runs after the list shows
-    await act(async () => {});
+    await act(async () => undefined);
     const data = asked.list.filter((job) => job === "all" || job.startsWith("filtered"));
     expect(data.at(-1)).toBe("filtered:loc-1,loc-2");
   });

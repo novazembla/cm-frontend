@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, openForm } from "./helpers";
+import { must } from "../../support/must";
 
 // The event suggestion form's text limits. Browser-only reason: real typing and pasting against a native
 // `maxLength` (jsdom does not enforce it on typed or pasted text) and the computed colour of the counter. The counter
@@ -87,7 +88,7 @@ test.describe("event suggestion form limits", { tag: ["@desktop"] }, () => {
     await field.blur();
     // the error text is the first element the field points to (the counter is the last)
     await expect(field).toHaveAttribute("aria-invalid", "true");
-    const errorId = (await field.getAttribute("aria-describedby"))!.split(" ")[0];
+    const errorId = must(await field.getAttribute("aria-describedby")).split(" ")[0];
     const error = page.locator(`[id="${errorId}"]`);
     await expect(error).toBeVisible();
     const errorColour = await error.evaluate((el) => getComputedStyle(el).color);

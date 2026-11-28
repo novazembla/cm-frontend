@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
@@ -24,6 +24,7 @@ import { tourQuery } from "~/components/modules/tourShared";
 import { pageQuery } from "~/components/modules/page";
 import { eventCreateMutationGQL } from "~/components/modules/suggest-event";
 import { locationCreateMutationGQL } from "~/components/modules/suggest-location";
+import { must } from "../../support/must";
 
 const nodeEnv = (extra: Record<string, string> = {}) => ({ PATH: process.env.PATH ?? "", ...extra }) as unknown as NodeJS.ProcessEnv;
 const recorder = resolve(__dirname, "../../../scripts/test/record-world.mjs");
@@ -54,7 +55,7 @@ describe("the world fixtures against the app's GraphQL documents", () => {
   });
 
   it("walks an answer against its document: a missing field and a missing __typename are reported", () => {
-    const doc = extractDocuments().documents.find((d) => d.key === "locationsIds")!;
+    const doc = must(extractDocuments().documents.find((d) => d.key === "locationsIds"));
     expect(validateAnswer(doc.ast, { locationIds: { __typename: "LocationIDsQueryResult", ids: [1] } })).toEqual([]);
     expect(validateAnswer(doc.ast, { locationIds: { ids: [1] } })).toEqual(["data.locationIds.__typename: missing"]);
     expect(validateAnswer(doc.ast, { locationIds: { __typename: "X" } })).toEqual(["data.locationIds.ids: missing"]);
@@ -308,7 +309,7 @@ describe("the record set and the recorder (offline)", () => {
       });
       try {
         const run = await new Promise<{ status: number | null; stderr: string }>((done) => {
-          const child = require("node:child_process").spawn(process.execPath, [recorder, "--monorepo", worktree], { env: nodeEnv() });
+          const child = spawn(process.execPath, [recorder, "--monorepo", worktree], { env: nodeEnv() });
           let stderr = "";
           child.stderr.on("data", (c: Buffer) => (stderr += c));
           child.on("close", (status: number | null) => done({ status, stderr }));

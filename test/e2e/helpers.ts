@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import type { MapHelper } from "../browser/fixtures/map";
 import { expect } from "./fixtures";
 import type { Lang } from "./seed";
+import { must } from "../support/must";
 
 export { type Lang, PREFIX, SEED } from "./seed";
 
@@ -36,7 +37,7 @@ export const locationCount = (page: Page) => page.getByText(/^\d+ (Orte?|locatio
 export async function resultCount(page: Page): Promise<number> {
   const line = locationCount(page);
   await expect(line).toBeVisible();
-  return Number((await line.innerText()).match(/^\d+/)![0]);
+  return Number(must((await line.innerText()).match(/^\d+/))[0]);
 }
 
 /**

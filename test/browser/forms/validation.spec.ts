@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { TEXT, declineTracking, openForm, titleInput } from "./helpers";
+import { must } from "../../support/must";
 
 // F1-3 a failed submit scrolls the first invalid field into view. Browser-only reason: a real scroll position (jsdom
 // only sees that `scrollIntoView` is called, test/suggestions/location-form.test.tsx). The messages themselves and
@@ -33,8 +34,8 @@ test.describe("failed submit", { tag: ["@desktop"] }, () => {
     const end = await page.evaluate(() => window.scrollY);
     expect(end, "the page moved up from the submit button").toBeLessThan(scrolled);
     expect(end, "the first invalid field is not at the top of the page").toBeGreaterThan(0);
-    const height = page.viewportSize()!.height;
-    const box = (await street.boundingBox())!;
+    const height = must(page.viewportSize()).height;
+    const box = must(await street.boundingBox());
     expect(Math.abs(box.y + box.height / 2 - height / 2), "the street field is in the middle of the screen").toBeLessThan(8);
   });
 });

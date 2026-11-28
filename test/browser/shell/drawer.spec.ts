@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
 import { declineTracking, PATHS, resizeTo, settledBox, shellReady, swipe, warm } from "./helpers";
+import { must } from "../../support/must";
 
 // S7 the drawer (content panel over the map). It is `.motionDragContainer`; it has no role, so it is found by its class.
 // Browser-only reasons: the real layout and the slide animation (the chevron slides the drawer out of the way from
@@ -10,7 +11,7 @@ const drawer = (page: Page) => page.locator(".motionDragContainer");
 const chevron = (page: Page, name: "Hide content" | "Show content") => page.getByRole("button", { name });
 
 /** The drawer's left edge in the viewport; negative when it is pushed out to the left. */
-const left = async (page: Page) => (await drawer(page).boundingBox())!.x;
+const left = async (page: Page) => must(await drawer(page).boundingBox()).x;
 
 async function ready(page: Page, path: string, map: { waitForCanvas(): Promise<void>; waitForIdle(): Promise<void> }) {
   await page.goto(path);
@@ -74,9 +75,9 @@ test.describe("drawer on the home page and resize", { tag: ["@tablet", "@tablet-
 
   test("a width change leaves the content where it was", async ({ page, map }) => {
     await ready(page, PATHS.homeEn, map);
-    const top = async () => (await drawer(page).boundingBox())!.y;
+    const top = async () => must(await drawer(page).boundingBox()).y;
     const before = await top();
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await resizeTo(page, { width: view.width + 40, height: view.height });
     await expect(drawer(page)).toBeVisible();
     expect(await top()).toBeCloseTo(before, 0);
@@ -91,7 +92,7 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
     const open = await left(page);
     await chevron(page, "Hide content").click();
     await expect.poll(() => left(page)).toBeLessThan(open - 200);
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await resizeTo(page, { width: view.width + 40, height: view.height });
     await expect(chevron(page, "Hide content")).toBeVisible();
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
@@ -116,7 +117,7 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
     const open = await left(page);
     await chevron(page, "Hide content").click();
     await expect.poll(() => left(page)).toBeLessThan(open - 200);
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await resizeTo(page, { width: view.width, height: view.height - 80 });
     await expect(chevron(page, "Show content")).toBeVisible();
     expect(await left(page)).toBeLessThan(open - 200);
@@ -136,7 +137,7 @@ test.describe("drawer after client-side navigation", { tag: ["@desktop"] }, () =
     const open = await left(page);
     await hide.click();
     await expect.poll(() => left(page)).toBeLessThan(open - 200);
-    const view = page.viewportSize()!;
+    const view = must(page.viewportSize());
     await resizeTo(page, { width: view.width + 40, height: view.height });
     await expect(hide).toBeVisible();
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);

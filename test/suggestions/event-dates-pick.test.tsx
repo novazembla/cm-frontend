@@ -9,11 +9,12 @@ vi.mock("@apollo/client/react", async (orig) => ({
 }));
 
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
+import { must } from "../support/must";
 
 const Form = () => <ModuleComponentSuggestEvent />;
 
 // Picking another day of a date row in the calendar (the pinned day is Thursday 28 March 2030, Berlin on winter time).
-const dateInput = () => document.querySelector<HTMLInputElement>("input[readonly]")!;
+const dateInput = () => must(document.querySelector<HTMLInputElement>("input[readonly]"));
 
 const day30 = () => screen.getByRole("button", { name: /^Tag auswählen .*\b30\b/ });
 
@@ -21,12 +22,12 @@ const pickThe30th = async () => {
   fireEvent.click(dateInput());
   await screen.findByRole("button", { name: /^Tag auswählen .*\b30\b/ });
   // the picker moves the focus into its calendar a moment after it has opened
-  await act(async () => {});
+  await act(async () => undefined);
   fireEvent.click(day30());
 };
 
 const fillAndSubmit = () => {
-  fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Sommerfest Süd" } });
+  fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Sommerfest Süd" } });
   typeInto(/^Beschreibung/, "Eins");
   fireEvent.click(screen.getByLabelText(/kostenfrei/));
   typeInto(/^Straße/, "Siegfriedstr.");

@@ -6,6 +6,7 @@ import { useMainContentContext } from "~/provider";
 import { renderApp } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { ShellProviders } from "./helpers";
+import { must } from "../support/must";
 
 // How the drawer reacts to the window size and to a page that asks for vertical content.
 function Controls() {
@@ -29,7 +30,7 @@ const Page = () => {
   );
 };
 
-const box = () => document.querySelector<HTMLElement>(".motionDragContainer")!;
+const box = () => must(document.querySelector<HTMLElement>(".motionDragContainer"));
 const drawerX = () => Number(box().style.transform.match(/translateX\((-?[\d.e+-]+)px\)/)?.[1]);
 
 beforeEach(() => {

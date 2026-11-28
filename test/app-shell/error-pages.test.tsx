@@ -15,6 +15,7 @@ import { createTestRouter, renderApp, type Locale } from "../support/renderApp";
 import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
 import { stubWorldClient } from "../pages/worldApollo";
+import { must } from "../support/must";
 
 // The error pages inside their layout: content in both languages, the skip link, and the title they hand to the
 // real `next/head` (with a head manager of the test). The title the browser ends up with is pinned in test/browser/shell/errors.spec.ts.
@@ -121,7 +122,7 @@ describe("the 500 page after the router hands its props to another route", () =>
     const { rerender } = await renderApp({ Component: Page500, locale: "de", pageProps: { errorStatus: 500 } });
     expect(await screen.findByRole("heading", { level: 1, name: tr("de", "error.internalServerError") })).toBeTruthy();
 
-    const SlugPage = ({ location }: { location?: { title: string } }) => <p>{location!.title}</p>;
+    const SlugPage = ({ location }: { location?: { title: string } }) => <p>{must(location).title}</p>;
     await rerenderApp(rerender, { Component: SlugPage, pageProps: { errorStatus: 500 } });
     expect(screen.getByRole("heading", { level: 1, name: tr("de", "error.internalServerError") })).toBeTruthy();
   });

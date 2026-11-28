@@ -26,6 +26,7 @@ export function unsafeFindings(root: Element): string[] {
     for (const attr of Array.from(el.attributes)) {
       if (/^on/i.test(attr.name)) found.push(`<${tag} ${attr.name}>`);
       // browsers drop tabs, line breaks and leading blanks before they read the scheme
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are exactly what is stripped
       const value = attr.value.replace(/[\u0000- ]/g, "").toLowerCase();
       if (["href", "src", "data", "action", "formaction", "xlink:href"].includes(attr.name) && UNSAFE_SCHEME.test(value)) {
         found.push(`<${tag} ${attr.name}="${attr.value}">`);

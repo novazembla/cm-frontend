@@ -13,6 +13,7 @@ import {
 } from "~/components/ui/FilterAccordion";
 import { SVG } from "~/components/ui/SVG";
 import { renderApp } from "../support/renderApp";
+import { must } from "../support/must";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -61,7 +62,7 @@ function Probe() {
     </output>
   );
 }
-const state = () => JSON.parse(screen.getByTestId("state").textContent!);
+const state = () => JSON.parse(must(screen.getByTestId("state").textContent));
 
 describe("form fields", () => {
   it("a radio group marks the field touched when the focus leaves it", async () => {

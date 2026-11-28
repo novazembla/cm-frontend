@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { MapHelper } from "../fixtures/map";
 import type { MockApi } from "../fixtures/mock-api";
 import { holdMapData, releaseMapData } from "../map/helpers";
+import { must } from "../../support/must";
 
 // Shared by the visual specs: the page is loaded, the map has settled, the fonts and images are in, then one screenshot
 // is compared with its baseline. Every spec sets `clock: "fixed"` and declines tracking, so no banner covers the page.
@@ -101,10 +102,10 @@ export async function shoot(page: Page, shot: Shot) {
     expect(box, "the element to shoot has a box").not.toBeNull();
     const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
     const m = shot.margin ?? CLIP_MARGIN;
-    const left = Math.max(0, Math.floor(box!.x) - m);
-    const top = Math.max(0, Math.floor(box!.y) - m);
-    const right = Math.min(size.w, Math.ceil(box!.x + box!.width) + m);
-    const bottom = Math.min(size.h, Math.ceil(box!.y + box!.height) + m);
+    const left = Math.max(0, Math.floor(must(box).x) - m);
+    const top = Math.max(0, Math.floor(must(box).y) - m);
+    const right = Math.min(size.w, Math.ceil(must(box).x + must(box).width) + m);
+    const bottom = Math.min(size.h, Math.ceil(must(box).y + must(box).height) + m);
     const clip = { x: left, y: top, width: right - left, height: bottom - top };
     await expect(page).toHaveScreenshot(`${shot.name}.png`, { ...options, fullPage: true, clip });
   }
@@ -113,7 +114,7 @@ export async function shoot(page: Page, shot: Shot) {
 
 /** Makes the viewport as tall as the document (at most `MAX_CONTENT_HEIGHT`), until the layout stops growing, and lets the map follow. */
 async function fitViewportToContent(page: Page, shot: Shot) {
-  const { width, height: first } = page.viewportSize()!;
+  const { width, height: first } = must(page.viewportSize());
   let height = first;
   for (let i = 0; i < 5; i++) {
     const wanted = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
@@ -164,7 +165,8 @@ async function cameraSteady(page: Page) {
     .poll(
       async () => {
         const now = await page.evaluate(() => {
-          const p = window.cmMapProbe!;
+          const p = window.cmMapProbe;
+          if (!p) throw new Error("the map probe is missing");
           return JSON.stringify([p.center(), p.zoom()]);
         });
         same = now === last ? same + 1 : 0;
