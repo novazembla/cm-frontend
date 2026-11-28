@@ -36,6 +36,7 @@ A location record per event with an own place was weighed against the current de
 1. **After the event (the owner asks the client):** the feed and the list hold events that have not ended only, so a one-night event vanishes from the embed the day after. Keep it until a set date?
 2. **Several categories combined:** an event in any of the chosen categories, or only in all of them? (Default assumption: any.)
 3. **An event without a venue and without an own place:** it is listed but has no point. Keep it in the list?
+4. **Styling of the event list:** rows as on the events page (`components/ui/ListedEvent.tsx`, used in `components/modules/events.tsx`), or cards like the highlighted events on the home page (`components/ui/CardEvent.tsx`, used in `pages/index.tsx` and on the location page)?
 
 ## Likely work
 - Monorepo: the feed filter (both cases above), contract rule and tests.
