@@ -44,6 +44,7 @@ Rules: `docs/known-bugs/README.md`.
   - `test/events/api-html-safety.test.tsx › event list card: free-text address [BUG] FE-5502 the address is drawn without script, handlers, frames, objects and unsafe link addresses`
 - **Security:** SEC-5502 – high – stored cross-site scripting in two fields that are shown on every event page and card. The event suggestion form sends the organiser exactly as typed (`organiser: newData?.organiser`, no escaping), so a visitor's text can end up in a field the site draws as HTML if the API stores it unchanged and an editor publishes the event. Editors in the admin app can write both fields directly. The API side (escaping on save, review before publishing) is not visible from this repo.
   - **Fix:** the same sanitiser as FE-5501.
+- **Planned:** backlog `planning/backlog/api-values-safe.md`.
 
 ## Accessibility
 

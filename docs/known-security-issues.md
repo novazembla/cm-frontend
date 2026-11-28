@@ -21,7 +21,7 @@ None.
 - **Bug entry:** FE-5501
 - **Attacker can:** stored cross-site scripting: whoever can write a description or a content page (editors in the admin app; a visitor too, if the API stores a suggestion's text as sent and an editor publishes it) runs script in the browser of every visitor who opens that page, and can read what the page can read, change the page, or send the visitor elsewhere. Suggestion forms send their description through `convertToHtml`, which wraps the text in `<p>` and escapes nothing. Whether the API cleans or escapes it is not visible from this repo.
 - **Test:** 1 failing `[BUG] FE-5501` test in `test/app-shell/api-html-safety.test.tsx` (1)
-- **Fix:** one sanitiser that runs on the server and in the browser (an allow-list of tags, attributes and link schemes), used by `MultiLangHtml` on the text after its `replace` (see FE-5503) and by every place named in the pattern row; needs a new dependency, so it is a later round.
+- **Fix:** the in-house sanitiser (`utils/sanitizeHtml.ts`, no new dependency) behind `SafeHtml` and `SafeHtmlMultiLang` (which replaces `MultiLangHtml`), used by every place named in the pattern row; the API text is cleaned first, then the site's own escaped markup (FE-5503's list, the missing-translation notice) is added.
 
 ### SEC-5502 An event's free-text address and organiser are drawn as HTML without any cleaning
 - **Bug entry:** FE-5502
@@ -33,7 +33,7 @@ None.
 - **Bug entry:** FE-5503
 - **Attacker can:** stored cross-site scripting on the content pages that list the institution types: whoever can edit the institution-type terms in the admin app (their names or colours) runs script in the browser of every visitor of those pages. Whether the API restricts names and colours is not visible from this repo.
 - **Test:** 1 failing `[BUG] FE-5503` test in `test/pages/api-html-safety.test.tsx` (1)
-- **Fix:** build the list as elements (or escape name and colour), and let the sanitiser of FE-5501 run on the text after the replacement.
+- **Fix:** build the list as elements (or escape name and colour), and put it into the page's text after the sanitiser of FE-5501 has cleaned that text.
 
 ---
 
