@@ -5,6 +5,7 @@ import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGra
 import KarteFilterPage from "~/pages/karte/[filter]";
 import MapFilterPage from "~/pages/map/[filter]";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 
@@ -55,9 +56,9 @@ describe("location filter: panels", () => {
     await render("de");
     fireEvent.click(panel("Einrichtungsart"));
     const museum = screen.getByRole("checkbox", { name: "Museum de" }) as HTMLInputElement;
-    fireEvent.click(museum.labels![0]);
+    fireEvent.click(must(museum.labels)[0]);
     await waitFor(() => expect(museum.checked).toBe(true));
-    fireEvent.click(museum.labels![0]);
+    fireEvent.click(must(museum.labels)[0]);
     await waitFor(() => expect(museum.checked).toBe(false));
   });
 

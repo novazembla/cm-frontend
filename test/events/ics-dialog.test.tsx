@@ -6,6 +6,7 @@ import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
 import { tr } from "../pages/locale";
+import { must } from "../support/must";
 
 // The export of an event's dates as a calendar file, seen from the event page: the button, the dialog with its table, the
 // two ways to export, and what is handed to the browser as a download. (The file's text is test/events/ics.test.ts; focus,
@@ -73,8 +74,8 @@ const exportButton = (dialog: HTMLElement, locale: "de" | "en", count: number) =
   within(dialog).getByRole("button", { name: tr(locale, count === 1 ? "event.ics.export_one" : "event.ics.export_other", { count }) });
 
 const lastFile = async () => {
-  const text = await blobs.at(-1)!.text();
-  return { text, events: text.split("BEGIN:VEVENT").length - 1, file: clicks.at(-1)! };
+  const text = await must(blobs.at(-1)).text();
+  return { text, events: text.split("BEGIN:VEVENT").length - 1, file: must(clicks.at(-1)) };
 };
 
 describe("event dates export: the button", () => {
@@ -260,7 +261,7 @@ describe("event dates export: the download", () => {
     const { text, events, file } = await lastFile();
     expect(events).toBe(3);
     expect(file.download).toBe("event-complete-de.ics");
-    expect(blobs.at(-1)!.type).toBe("text/calendar;charset=utf-8");
+    expect(must(blobs.at(-1)).type).toBe("text/calendar;charset=utf-8");
     // the second date was cleared
     expect(text).not.toContain("DTSTART:20300406T160000Z");
     expect(text).toContain("DTSTART:20300330T170000Z");

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
   callsOf,
@@ -11,10 +11,13 @@ import {
 } from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -41,7 +44,7 @@ const stub = (total = 3) => {
     }),
   });
 };
-const lastEvents = () => callsOf(calls, "events").at(-1)!.variables;
+const lastEvents = () => must(callsOf(calls, "events").at(-1)).variables;
 
 const render = (filter: string, locale: "de" | "en" = "de") =>
   renderApp({
@@ -51,7 +54,7 @@ const render = (filter: string, locale: "de" | "en" = "de") =>
   });
 
 const lastReplaced = () => {
-  const call = vi.mocked(window.history.replaceState).mock.calls.at(-1)!;
+  const call = must(vi.mocked(window.history.replaceState).mock.calls.at(-1));
   return { state: call[0] as { url: string; as: string }, url: String(call[2]) };
 };
 
@@ -191,7 +194,7 @@ describe("event filter: the URL follows the filter", () => {
     await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
     fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: "a&b" } });
     await waitFor(() => expect(lastReplaced().url).toContain("s="));
-    const segment = new URL(lastReplaced().url).pathname.split("/").pop()!;
+    const segment = must(new URL(lastReplaced().url).pathname.split("/").pop());
     expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
   });
 });

@@ -55,3 +55,12 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Guard:** the test waits for the block to let go (`waitFor` around the same assertion)
 - **Status:** guarded
 
+
+### FLAKE-8 A map popup timer fires after its jsdom test file ended
+- **Test:** `test/map/popup-navigate.test.ts` (the error is reported for the file, not for a test; every test passed)
+- **Error:** `TypeError: this.popup.getElement is not a function` at `services/MapPopup.ts › hide` (inside a `setTimeout`), reported by Vitest as an unhandled error, so the run exits 1
+- **First seen:** round `lint`, 2026-11-28, in a full jsdom run that took three times its usual time while a coverage build ran next to it
+- **Times seen:** 1
+- **Cause:** not checked: the popup's fade-out timer outlives the test that started it, and under load it fires after the test's stand-in popup (which has no `getElement`) took over or the file ended
+- **Guard:** none yet
+- **Status:** open

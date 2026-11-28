@@ -5,6 +5,7 @@ import CreateSelect from "~/pages/embed/create/select";
 import { world } from "../fixtures/world";
 import { callsOf, locationRow, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -72,9 +73,9 @@ describe("embed creator: select, the location search", () => {
     });
     await vi.waitFor(() => expect(screen.getByRole("option", { name: "Ort 7" })).toBeTruthy());
     fireEvent.click(screen.getByRole("option", { name: "Ort 7" }));
-    await act(async () => {});
+    await act(async () => undefined);
 
-    const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
+    const code = must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]'));
     expect(code.value).toContain('<iframe src="/embed/search/ids=7"');
     expect(document.querySelector("iframe")?.getAttribute("src")).toBe("/embed/search/ids=7");
     // the closed list leaves the DOM on the next animation frame (real time)

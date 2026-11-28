@@ -6,10 +6,13 @@ import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/gra
 import { world } from "../fixtures/world";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -35,7 +38,7 @@ let calls: GqlCall[];
 const stubRecorded = (locale: "de" | "en") => {
   calls = stubGraphql({ events: (v) => recordedPage(locale, v.pageIndex) });
 };
-const lastEvents = () => callsOf(calls, "events").at(-1)!.variables;
+const lastEvents = () => must(callsOf(calls, "events").at(-1)).variables;
 const settled = () => waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
 
 const render = (locale: "de" | "en", filter = "") =>
@@ -132,7 +135,7 @@ describe("event list: German", () => {
   });
 
   it("a failing request shows the error message, and neither a count nor a card", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.stubGlobal(
       "fetch",
       vi.fn(

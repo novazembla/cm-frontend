@@ -92,7 +92,7 @@ describe("event detail page", () => {
   it("a term that the settings do not know does not take the whole page down", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     event.terms = [{ ...event.terms[0], id: 9999 }, event.terms[1]];
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     let renderError: unknown;
     try {
       await render(event);

@@ -5,6 +5,7 @@ import CreateSelect from "~/pages/embed/create/select";
 import { world } from "../fixtures/world";
 import { callsOf, locationRow, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -46,7 +47,7 @@ const render = async (locale: "de" | "en" = "de") => {
 const field = (_name?: string) => document.querySelector("form input") as HTMLInputElement;
 
 // zag's machine handles an event in a microtask, so a click or key press shows its effect after one turn.
-const settle = () => act(async () => {});
+const settle = () => act(async () => undefined);
 
 // The text as the visible list shows it: the hidden announcement of the search box says it too, outside the list.
 const inList = (text: string) => {
@@ -78,7 +79,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await settle();
     fireEvent.keyDown(box, { key: "Enter" });
     await settle();
-    const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
+    const code = must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]'));
     expect(code.value).toContain('/embed/search/ids=7"');
     // the closed list leaves the DOM on the next animation frame (real time)
     await vi.waitFor(() => expect(screen.queryByText("Ort 8")).toBeNull());
@@ -117,7 +118,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2));
     fireEvent.click(screen.getByRole("option", { name: "Ort 8" }));
     await settle();
-    const code = document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!;
+    const code = must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]'));
     expect(code.value).toContain('/embed/search/ids=7,8"');
     expect(screen.getAllByRole("button", { name: "Ort von der Liste entfernen" })).toHaveLength(2);
   });

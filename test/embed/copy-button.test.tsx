@@ -7,6 +7,7 @@ import { LocationEmbedCodeSearch } from "~/components/modules/locationEmbedCodeS
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -19,7 +20,7 @@ const Tour = (props: any) => <CreateTour {...props} />;
 const Select = (props: any) => <CreateSelect {...props} />;
 
 let copied: string[];
-const code = () => document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!.value;
+const code = () => must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')).value;
 
 beforeEach(() => {
   mapCalls.length = 0;

@@ -11,6 +11,7 @@ import {
   locationPageUrl,
   type IcsEvent,
 } from "~/utils/ics";
+import { must } from "../support/must";
 
 // The builder of the calendar file: its text, its names and its time rules (RFC 5545, the subset the event page uses).
 
@@ -326,7 +327,7 @@ describe("calendar file: location and description", () => {
 
   it("the venue links of the English file use /en/location/", () => {
     const text = buildIcs(recorded("en"), complete.dates.slice(0, 1), { language: "en", siteUrl: SITE, now: NOW });
-    const description = line(text, "DESCRIPTION")!;
+    const description = must(line(text, "DESCRIPTION"));
     expect(description).toContain(`Lichtenberg Town Hall: ${SITE}/en/location/lichtenberg-town-hall/`);
     expect(description).toContain(`${SITE}/en/event/event-complete-en/`);
     expect(description).not.toContain("/ort/");
@@ -339,7 +340,7 @@ describe("calendar file: location and description", () => {
 
   it("a teaser longer than 300 characters is cut at a space and ends with an ellipsis", () => {
     const words = Array.from({ length: 120 }, (_, i) => `wort${i}`).join(" ");
-    const description = line(build({ metaDesc: words }, [timed]), "DESCRIPTION")!;
+    const description = must(line(build({ metaDesc: words }, [timed]), "DESCRIPTION"));
     const teaser = description.slice("DESCRIPTION:".length).split("\\n")[0];
     expect(teaser.length).toBeLessThanOrEqual(301);
     expect(teaser.endsWith("…")).toBe(true);
@@ -369,7 +370,7 @@ describe("calendar file: HTML to text", () => {
 
   it("two paragraphs without a meta text give a description without markers", () => {
     const text = build({ description: "<p>Erster Absatz.</p><p>Zweiter Absatz.</p><p>Dritter Absatz.</p>" }, [timed]);
-    const description = line(text, "DESCRIPTION")!;
+    const description = must(line(text, "DESCRIPTION"));
     expect(description).toContain("Erster Absatz.\\nZweiter Absatz.\\nDritter Absatz.");
     expect(description).not.toMatch(/PPPPPP|BBBRRR/);
   });

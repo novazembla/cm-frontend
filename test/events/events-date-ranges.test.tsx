@@ -10,10 +10,13 @@ import {
   type GqlCall,
 } from "../map/graphqlStub";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -41,9 +44,9 @@ async function windowFor(now: Date, filter: string) {
       .filter((and) => and?.[0]?.dates?.some?.AND)
       .at(-1);
   await waitFor(() => expect(range()).toBeDefined());
-  const [{ dates }] = range()!;
+  const [{ dates }] = must(range());
   const [gte, lt] = dates.some.AND.map((c: any) => Object.values<string>(c.date)[0]);
-  const lookAhead = callsOf(calls, "events").at(-1)!.variables.where.AND.at(-1).dates.some.date.lt;
+  const lookAhead = must(callsOf(calls, "events").at(-1)).variables.where.AND.at(-1).dates.some.date.lt;
   cleanup();
   vi.useRealTimers();
   return { gte, lt, lookAhead };
@@ -104,7 +107,7 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
       pageProps: { filter: "date=all", frontendSettings: settingsWithTaxonomies },
     });
     await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
-    expect(callsOf(calls, "events").at(-1)!.variables.where.AND).toHaveLength(1);
+    expect(must(callsOf(calls, "events").at(-1)).variables.where.AND).toHaveLength(1);
   });
 
   it.each([
@@ -182,12 +185,12 @@ describe("own date through the calendar", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("button").some((b) => b.textContent === "20")).toBe(true)
     );
-    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent === "20")!);
+    fireEvent.click(must(screen.getAllByRole("button").find((b) => b.textContent === "20")));
     await waitFor(() => {
-      const and = callsOf(calls, "events").at(-1)!.variables.where.AND;
+      const and = must(callsOf(calls, "events").at(-1)).variables.where.AND;
       expect(and[0].dates.some.AND[0].date.gte).toBe(local(2030, 3, 20));
     });
-    expect(callsOf(calls, "events").at(-1)!.variables.where.AND[0].dates.some.AND[1].date.lt).toBe(
+    expect(must(callsOf(calls, "events").at(-1)).variables.where.AND[0].dates.some.AND[1].date.lt).toBe(
       local(2030, 3, 21)
     );
   });

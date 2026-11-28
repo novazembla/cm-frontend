@@ -4,10 +4,13 @@ import { renderApp } from "../support/renderApp";
 import { callsOf, eventRow, resetApolloCache, settingsWithTaxonomies, stubGraphql, type GqlCall } from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -29,7 +32,7 @@ const render = async (filter: string, locale: "de" | "en" = "de") => {
 const calendar = () => screen.getByRole("grid");
 const dayButton = (day: number, label = /^Tag auswählen/) =>
   screen.queryAllByRole("button", { name: label }).find((b) => b.textContent === String(day)) ?? null;
-const lastReplaced = () => (vi.mocked(window.history.replaceState).mock.calls.at(-1)![0] as { as: string }).as;
+const lastReplaced = () => (must(vi.mocked(window.history.replaceState).mock.calls.at(-1))[0] as { as: string }).as;
 const borderOf = (el: HTMLElement) => getComputedStyle(el).borderColor;
 
 beforeEach(async () => {
@@ -60,12 +63,12 @@ describe("the calendar of the own date", () => {
     // No accessible state marks the picked day today; what a visitor sees is its border colour, which only the
     // picked day has among the days after today (today itself has its own).
     await render("date=ownDate&customDate=2030-03-30");
-    const plain = borderOf(dayButton(29)!);
-    expect(borderOf(dayButton(30)!)).not.toBe(plain);
-    expect(borderOf(dayButton(31)!)).toBe(plain);
-    fireEvent.click(dayButton(31)!);
-    await waitFor(() => expect(borderOf(dayButton(31)!)).not.toBe(plain));
-    expect(borderOf(dayButton(30)!)).toBe(plain);
+    const plain = borderOf(must(dayButton(29)));
+    expect(borderOf(must(dayButton(30)))).not.toBe(plain);
+    expect(borderOf(must(dayButton(31)))).toBe(plain);
+    fireEvent.click(must(dayButton(31)));
+    await waitFor(() => expect(borderOf(must(dayButton(31)))).not.toBe(plain));
+    expect(borderOf(must(dayButton(30)))).toBe(plain);
   });
 
   it("the month buttons turn the month in English, with English names", async () => {
@@ -81,17 +84,17 @@ describe("the calendar of the own date", () => {
 
   it("the arrow keys move the focus from day to day and Enter picks the day in focus", async () => {
     await render("date=ownDate&customDate=2030-03-30");
-    const day30 = dayButton(30)!;
+    const day30 = must(dayButton(30));
     day30.focus();
     fireEvent.keyDown(day30, { key: "ArrowRight" });
     await waitFor(() => expect(document.activeElement).toBe(dayButton(31)));
-    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    fireEvent.keyDown(must(document.activeElement), { key: "Enter" });
     await waitFor(() => expect(lastReplaced()).toBe("/veranstaltungen/date=ownDate&customDate=2030-03-31"));
   });
 
   it("Page Down shows the next month", async () => {
     await render("date=ownDate&customDate=2030-03-30");
-    const day30 = dayButton(30)!;
+    const day30 = must(dayButton(30));
     day30.focus();
     fireEvent.keyDown(day30, { key: "PageDown" });
     await waitFor(() => expect(screen.getByText("April 2030")).toBeTruthy());
@@ -99,7 +102,7 @@ describe("the calendar of the own date", () => {
 
   it("a day picked on the English page goes into the address like on the German one", async () => {
     await render("date=ownDate&customDate=2030-03-30", "en");
-    fireEvent.click(dayButton(31, /^Select day/)!);
+    fireEvent.click(must(dayButton(31, /^Select day/)));
     await waitFor(() => expect(lastReplaced()).toBe("/en/events/date=ownDate&customDate=2030-03-31"));
   });
 });

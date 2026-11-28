@@ -4,6 +4,7 @@ import { createTestRouter, renderApp } from "../support/renderApp";
 import CreateTour from "~/pages/embed/create/tour";
 import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
@@ -18,7 +19,7 @@ const tours = (world.answer("tours", {
   pageIndex: 0,
 }) as any).data.tours;
 
-const code = () => document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')!.value;
+const code = () => must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')).value;
 const previewSrc = () => document.querySelector("iframe")?.getAttribute("src");
 
 beforeEach(() => {

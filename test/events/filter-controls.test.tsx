@@ -4,10 +4,13 @@ import { renderApp } from "../support/renderApp";
 import { callsOf, eventRow, resetApolloCache, settingsWithTaxonomies, stubGraphql, type GqlCall } from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -80,9 +83,9 @@ describe("event filter: date range radios", () => {
     fireEvent.click(panel("Zeitraum"));
     const today = screen.getByRole("radio", { name: "Heute" }) as HTMLInputElement;
     const all = screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement;
-    fireEvent.click(today.labels![0]);
+    fireEvent.click(must(today.labels)[0]);
     expect([today.checked, all.checked]).toEqual([true, false]);
-    fireEvent.click(all.labels![0]);
+    fireEvent.click(must(all.labels)[0]);
     expect([today.checked, all.checked]).toEqual([false, true]);
   });
 });

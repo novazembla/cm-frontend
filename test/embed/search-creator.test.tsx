@@ -2,8 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import CreateSearch from "~/pages/embed/create/search";
-import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "../map/graphqlStub";
+import { locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "../map/graphqlStub";
 import { mapCalls } from "../pages/mapRecorder";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 
@@ -34,7 +35,7 @@ describe("embed creator: search", () => {
   it("starts with the whole map: the code and the preview share one address", async () => {
     await render();
     await waitFor(() => expect(codeBox()).not.toBeNull());
-    expect(codeBox()!.value).toBe(`<iframe src="/embed/search/"${IFRAME_TAIL}`);
+    expect(must(codeBox()).value).toBe(`<iframe src="/embed/search/"${IFRAME_TAIL}`);
     expect(previewSrc()).toBe("/embed/search/");
   });
 
@@ -44,7 +45,7 @@ describe("embed creator: search", () => {
     fireEvent.click(screen.getByRole("button", { name: "Einrichtungsart" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Museum de" }));
     await waitFor(() => expect(previewSrc()).toBe("/embed/search/toi=10"));
-    expect(codeBox()!.value).toBe(`<iframe src="/embed/search/toi=10"${IFRAME_TAIL}`);
+    expect(must(codeBox()).value).toBe(`<iframe src="/embed/search/toi=10"${IFRAME_TAIL}`);
   });
 
   it("switching off the grouping adds cluster=0, switching it on again takes it out", async () => {
@@ -53,8 +54,8 @@ describe("embed creator: search", () => {
     fireEvent.click(screen.getByRole("button", { name: "Weitere Einstellungen" }));
     const group = () => screen.getByRole("checkbox", { name: "Naheliegende Orte gruppieren" });
     fireEvent.click(await screen.findByRole("checkbox", { name: "Naheliegende Orte gruppieren" }));
-    await waitFor(() => expect(codeBox()!.value).toBe(`<iframe src="/embed/search/cluster=0"${IFRAME_TAIL}`));
+    await waitFor(() => expect(must(codeBox()).value).toBe(`<iframe src="/embed/search/cluster=0"${IFRAME_TAIL}`));
     fireEvent.click(group());
-    await waitFor(() => expect(codeBox()!.value).toBe(`<iframe src="/embed/search/"${IFRAME_TAIL}`));
+    await waitFor(() => expect(must(codeBox()).value).toBe(`<iframe src="/embed/search/"${IFRAME_TAIL}`));
   });
 });

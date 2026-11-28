@@ -5,7 +5,7 @@ import { createTestRouter } from "../support/renderApp";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => {},
+    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined,
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
@@ -85,7 +85,7 @@ describe("CultureMap.onMapPointNavigate: a point to fly to", () => {
 
   it("without a point the map does not pan", async () => {
     const { map, push } = await makeMap("de", false);
-    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => {});
+    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => undefined);
     map.onMapPointNavigate("/ort/ort-eins");
     expect(panTo).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/ort/ort-eins");
@@ -94,7 +94,7 @@ describe("CultureMap.onMapPointNavigate: a point to fly to", () => {
   it("the embed opens a window and does not pan", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const { map, push } = await makeMap("de", true);
-    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => {});
+    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => undefined);
     map.onMapPointNavigate("/veranstaltung/fest", [13.4, 52.5]);
     expect(open.mock.calls[0][0]).toBe(`${BASE}/veranstaltung/fest`);
     expect(panTo).not.toHaveBeenCalled();

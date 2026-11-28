@@ -11,10 +11,13 @@ import {
 } from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
+import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({
   CultureMap: class {
-    showCurrentView() {}
+    showCurrentView() {
+      // the real calendar re-renders its view; the stand-in has nothing to do
+    }
   },
 }));
 
@@ -27,7 +30,7 @@ const Events = (props: any) => <EventsFilterPage {...props} />;
 const Veranstaltungen = (props: any) => <VeranstaltungenFilterPage {...props} />;
 
 let calls: GqlCall[];
-const lastEvents = () => callsOf(calls, "events").at(-1)!.variables;
+const lastEvents = () => must(callsOf(calls, "events").at(-1)).variables;
 const clauses = (where: any) => where.AND as any[];
 const local = (y: number, m: number, d: number) => new Date(y, m - 1, d).toISOString();
 
@@ -41,7 +44,7 @@ const render = async (filter: string, locale: "de" | "en" = "de") => {
   await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
 };
 
-const lastReplaced = () => (vi.mocked(window.history.replaceState).mock.calls.at(-1)![0] as { as: string }).as;
+const lastReplaced = () => (must(vi.mocked(window.history.replaceState).mock.calls.at(-1))[0] as { as: string }).as;
 const panel = (name: string) => screen.getByRole("button", { name });
 const expanded = (name: string) => panel(name).getAttribute("aria-expanded");
 const openPanel = (name: string) => {
@@ -155,9 +158,9 @@ describe("own date and the calendar", () => {
     // 28 February is drawn as well (disabled), and comes first
     const twentyEights = screen.getAllByRole("button", { name: /^Tag auswählen/ }).filter((b) => b.textContent === "28");
     expect(twentyEights.map((b) => b.getAttribute("aria-disabled"))).toEqual(["true", null]);
-    expect(dayButton(31)!.getAttribute("aria-disabled")).toBeNull();
-    expect(dayButton(27)!.getAttribute("aria-disabled")).toBe("true");
-    expect(dayButton(1)!.getAttribute("aria-disabled")).toBe("true");
+    expect(must(dayButton(31)).getAttribute("aria-disabled")).toBeNull();
+    expect(must(dayButton(27)).getAttribute("aria-disabled")).toBe("true");
+    expect(must(dayButton(1)).getAttribute("aria-disabled")).toBe("true");
     // choosing "own date" alone filters nothing
     expect(clauses(lastEvents().where)).toHaveLength(1);
   });
@@ -167,7 +170,7 @@ describe("own date and the calendar", () => {
     openPanel("Zeitraum");
     fireEvent.click(screen.getByText("Eigenes Datum wählen"));
     await waitFor(() => expect(dayButton(30)).not.toBeNull());
-    fireEvent.click(dayButton(30)!);
+    fireEvent.click(must(dayButton(30)));
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(2));
     const [{ dates }] = clauses(lastEvents().where);
     expect(dates.some.AND.map((c: any) => Object.values(c.date)[0])).toEqual([local(2030, 3, 30), local(2030, 3, 31)]);
@@ -179,7 +182,7 @@ describe("own date and the calendar", () => {
     await render("date=ownDate&customDate=2030-03-30");
     fireEvent.click(screen.getByRole("button", { name: "Nächster Monat" }));
     await waitFor(() => expect(screen.getByText("April 2030")).toBeTruthy());
-    fireEvent.click(dayButton(4)!);
+    fireEvent.click(must(dayButton(4)));
     await waitFor(() => expect(lastReplaced()).toBe("/veranstaltungen/date=ownDate&customDate=2030-04-04"));
     const [{ dates }] = clauses(lastEvents().where);
     expect(dates.some.AND.map((c: any) => Object.values(c.date)[0])).toEqual([local(2030, 4, 4), local(2030, 4, 5)]);
@@ -206,7 +209,7 @@ describe("own date and the calendar", () => {
     expect(screen.getAllByRole("columnheader")[0].textContent).toMatch(/^Mon/);
     expect(dayButton(30, /^Select day/)).not.toBeNull();
     expect(screen.getByRole("button", { name: "Reset all filters" })).toBeTruthy();
-    fireEvent.click(dayButton(29, /^Select day/)!);
+    fireEvent.click(must(dayButton(29, /^Select day/)));
     await waitFor(() => expect(lastReplaced()).toBe("/en/events/date=ownDate&customDate=2030-03-29"));
   });
 });

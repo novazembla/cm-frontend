@@ -6,6 +6,7 @@ import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { world } from "../fixtures/world";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { tr } from "../pages/locale";
+import { must } from "../support/must";
 
 // What the event page shows for the recorded events: dates and times, the ticket line, the list of further dates, the
 // place cards and the highlight handed to the map, the organiser and the links. (The data functions, the canonical
@@ -66,7 +67,7 @@ describe("event page: dates and ticket line", () => {
   it("twelve upcoming dates: all are in the list, and 'Alle anzeigen' and 'Weniger anzeigen' switch", async () => {
     await render("event-12-dates-de");
     const block = screen.getByText("Weitere Termine").parentElement as HTMLElement;
-    expect(block.textContent!.match(DATE_DE)).toHaveLength(12);
+    expect(must(block.textContent).match(DATE_DE)).toHaveLength(12);
     fireEvent.click(within(block).getByText("Alle anzeigen"));
     fireEvent.click(within(block).getByText("Weniger anzeigen"));
     expect(within(block).getByText("Alle anzeigen")).toBeTruthy();
@@ -126,7 +127,7 @@ describe("event page: English twin", () => {
     expect(screen.getByText("Category", { exact: true })).toBeTruthy();
 
     const block = screen.getByText("Upcoming dates").parentElement as HTMLElement;
-    expect(block.textContent!.match(/\d{2}\/\d{2}\/\d{4}/g)).toHaveLength(event.dates.length);
+    expect(must(block.textContent).match(/\d{2}\/\d{2}\/\d{4}/g)).toHaveLength(event.dates.length);
     for (const l of event.locations) {
       const link = screen.getByRole("link", { name: l.title.en });
       expect(link.getAttribute("href")).toMatch(new RegExp(`^/en/location/${l.slug.en}/?$`));
