@@ -109,6 +109,7 @@ The rules are in runbook §10. In addition:
 - **A fix made after the step's review** (even a small one by the orchestrator) gets its own fresh reviewer with only that hunk before the handover.
 - **Map filter entries that depend on the feed:** the event place term is listed only after the map's base feed answers (`cultureMap.hasEventPins()`). A shot or test of the filter panel must wait for the feed, and every `CultureMap` mock that renders the filter must provide `hasEventPins`.
 - **Owner-approved shots:** copy the review folder's `-actual.png` files to their baseline paths, then run the affected specs once without update.
+- **A subagent that ends its turn while it waits stops for good:** a runner that started a long command in the background and ended its turn "waiting for the monitor" is not woken when the command finishes; its locks stay held. Brief long runs to wait in the foreground (a polling loop in Bash, timeout 600000), and if a runner goes quiet, check its run folder and the lock owners before waiting longer.
 
 ## 7. Briefs
 Contents: runbook §6. In practice:

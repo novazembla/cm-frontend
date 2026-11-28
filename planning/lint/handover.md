@@ -6,6 +6,24 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 
 The round ran overnight without the owner. The owner did not review the plan; the orchestrator took the defaults the owner accepted ("all your 1 to 4") and the owner's standing instructions (D1–D11).
 
+**Skipped tasks:** none. Every part of `planning/backlog/tooling.md` §1–§5 was done.
+
+**Decisions** (full text in `planning/lint/decisions.md` until the close):
+- D1 scope: tooling backlog §1–§5 (owner).
+- D2 strict lint: 0 errors and 0 warnings; exceptions by file and with a reason (owner).
+- D3 React Compiler checks on app code at warn; the compiler stays off in the build (owner, with an orchestrator default).
+- D4 one shared map in `MapContextProvider`, created outside render (orchestrator default, accepted).
+- D5 one commit per step on `fix/linting`, not pushed; the monorepo step on its own branch, not pushed (orchestrator default, accepted).
+- D6 Biome 2.6.8 → 2.6.9 (owner).
+- D7 fallow at 3.48.0, the monorepo's version (orchestrator).
+- D8 short step checks, one full gate at the end (owner).
+- D9 three attempts, then an Opus review of the failed attempts (owner).
+- D10 production bugs found on the way: fixed when local and safe, otherwise filed (owner).
+- D11 one test or lint run at a time on the machine (owner).
+- D12 the baseline's map failures counted as load failures; `test:build` only at the end (orchestrator).
+- D13 one extra full gate before the reformat (orchestrator, on the advisor's advice).
+- D14 the pre-commit hook added but not turned on (orchestrator).
+
 ## 1. Result in one table
 | | Baseline (`585b25e`, run `lint-wp0`) | Now (`8b11ddb`, run `lint-final`) |
 |---|---|---|
@@ -21,7 +39,7 @@ The round ran overnight without the owner. The owner did not review the plan; th
 
 Count check:
 - `[BUG]`: 7 − 0 turned normal + 0 new = 7.
-- passed: the baseline's 10 map failures were load failures (the same specs passed 41 of 41 alone, D12); the rest of the growth is new tests: the jsdom suite went from 1546 to 1619 (new tests in WP1, WP2, WP3/4, WP12), plus new page tests in the main pass. No test was deleted except two unused test helpers (WP9) and tests of deleted dead code (none existed).
+- passed: baseline 1546 (jsdom) + 454 (main) + 77 (dev) = 2077; + 10 main-pass map tests that failed under load at the baseline and pass now (D12; main 464) + 73 new jsdom tests (1546 → 1619, WP1, WP2, WP3/4, WP12) − 0 deleted = 2160.
 
 Commits after the last full run, and what was re-run for them: none. The final `verify:step` ran on `8b11ddb`, the last commit of the round.
 
@@ -82,7 +100,7 @@ Process slip: the reformat commit `d939e3d` was staged with `git add -u` instead
 The lockfile changed only in these packages and their platform packages. `npm ls`: `@biomejs/biome@2.6.9`, `fallow@3.48.0`, no prettier.
 
 ## 8. Rule decisions and contract
-- No contract change: no GraphQL document changed.
+- **Contract:** no GraphQL document changed in content. The monorepo's `record-frontend-documents.mjs --check` fails on `8b11ddb` (it passes on `staging`) for one metadata field only: the page document's `file` is now `components/modules/pageQuery.ts` (WP6 moved the query out of `components/modules/page.tsx`); name, operation, fields, variables and printed source are unchanged. The monorepo must re-record its fixture (`npm run fixtures:frontend:record`) when this branch merges; see Q4.
 - Code rules (`docs/architecture.md`): strict Biome lint with 0 warnings (D2), the React Compiler checks on app code at warn, the build option off (D3), Biome format replaces Prettier. The reasons for the `biome.json` overrides are in `docs/architecture.md`, because `biome.json` on 2.6.9 takes no comments.
 - **Visible change on first paint** (same on server and client, no hydration mismatch): place meta and colours, the content page's institution types, the list filters' accordion and reset state, and the suggestion forms' term boxes now render with the page instead of one effect later. The server HTML of these pages is therefore more complete than before.
 
@@ -124,7 +142,7 @@ The shared map in `MapContextProvider` needed no ignore: a module-level getter c
 
 ## 10. Deploy notes for the owner
 - `npm ci`: the lockfile changed (Biome, fallow, prettier removed).
-- `next.config.js` is now `next.config.mjs` (same config object, checked key by key). A deploy script that names the file must follow.
+- `next.config.js` is now `next.config.mjs` (same config object, checked key by key). The monorepo's deploy branch (`a0295a43`) does not name the file anywhere (grep for `next.config`), so it needs no follow-up.
 - The monorepo's frontend deploy: push `chore/frontend-deploy-npm-build` (`a0295a43`) and merge it into the monorepo's `staging`.
 - The pre-commit hook (`.githooks/pre-commit`, `biome check --staged`) is not active. Turn it on with `npm run prepare` (or `npm install`) when the other sessions are ready for it (D14).
 
@@ -149,11 +167,24 @@ The shared map in `MapContextProvider` needed no ignore: a module-level getter c
 - **Options:** (a) merge this branch first and reformat the others with `npm run format` before they rebase; (b) hold this branch until they merge.
 - **Recommendation:** (a); `.git-blame-ignore-revs` keeps `git blame` readable (`git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 
+### Q4 The monorepo's frontend document fixture
+- **Context:** the contract check differs in the page document's `file` field only (§8). The documents the site sends are unchanged.
+- **Options:** (a) the monorepo re-records its fixture in its next commit after this branch merges; (b) move the query back into `components/modules/page.tsx`, which goes against the "component modules export components only" rule.
+- **Recommendation:** (a).
+
 ## 13. Leads for the next round
 - Bring the monorepo to Biome 2.6.9 and both repos to fallow 3.50.
 - Turn the React Compiler on in the build (`reactCompiler` in `next.config.mjs`) once the remaining ignores are approved.
 - Cluster switch in `locations.tsx` (Q1).
 
+## Cleanup at the close (runbook §15)
+- the gate worktree `../frontend-lint-gate`;
+- `/tmp/cm-monorepo-deploy-npm-build`, once the owner has pushed `chore/frontend-deploy-npm-build`;
+- `work/lint*` and `work/tooling-lint-probe`;
+- mark `planning/backlog/tooling.md` §2–§5 as done (§1 already is), or remove the file;
+- move D11 into the standing process docs (already in runbook §12 and the agent definitions).
+
 ## 14. Not verified for this handover
-- All checks of runbook §4 step 7 ran on `8b11ddb`, the last commit. Nothing was committed after them except this handover.
+- Ran on `8b11ddb`, the last code commit (only the handover came after): `verify:step`, `check-bugs --final`, `security-view --check`, `test:build`, `test:e2e`, `test:visual` (131 shots, none differs, so no review page), `npm ls`, lint, fallow, the hygiene grep over `staging..HEAD` (empty), the silencing grep (every new ignore has a reason), and the contract check (§8). The test-change classification in §9 is per commit and per folder, from the step reviews; it is not a file-by-file list.
+- The screenshots are taken after hydration, so the first-paint change of §8 (more complete server HTML) is not covered by them. Only the browser checks below would show it.
 - No manual check in a browser. Pages to look at: the drawer and touch gestures on a phone; the quick search (typing, submit, panel open/close); the event and place lists' filters (accordion, reset, cluster switch); the tour pages and the embedded tour; the first paint of a place page and a content page.
