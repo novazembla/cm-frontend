@@ -28,16 +28,24 @@ async function show(locale: Locale) {
 
 const state = () => screen.getByRole("status").textContent;
 // the controls are faded out and inert here (no map), so the buttons are found with `hidden`
-const searchButtons = () => screen.getAllByRole("button", { hidden: true }).filter((b) => b.getAttribute("aria-controls") === "search");
-const reachable = () => searchButtons().filter((b) => b.getAttribute("aria-hidden") !== "true");
+const searchButtons = () =>
+  screen
+    .getAllByRole("button", { hidden: true })
+    .filter((b) => b.getAttribute("aria-controls") === "search");
+const reachable = () =>
+  searchButtons().filter((b) => b.getAttribute("aria-hidden") !== "true");
 
 describe("Map search button", () => {
   it("the reachable search button is labelled as opening the search while it is closed, as closing it while it is open", async () => {
     await show("en");
-    expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual(["Open search"]);
+    expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Open search",
+    ]);
     fireEvent.click(reachable()[0]);
     expect(state()).toBe("menu:closed search:open");
-    expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual(["Close search"]);
+    expect(reachable().map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Close search",
+    ]);
   });
 
   it("the map controls are not hidden from assistive technology while they hold focusable buttons", async () => {

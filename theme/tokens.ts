@@ -2,7 +2,9 @@
 
 export type BreakpointKey = "base" | "sm" | "md" | "lg" | "xl" | "2xl";
 export type Responsive = Partial<Record<BreakpointKey, string>>;
-export type StyleTokens = { [property: string]: string | Responsive | StyleTokens };
+export type StyleTokens = {
+  [property: string]: string | Responsive | StyleTokens;
+};
 
 export const breakpoints: Record<Exclude<BreakpointKey, "base">, string> = {
   // 16px default font size * ...em
@@ -211,8 +213,20 @@ export const globalSizes = {
     lineHeight: { base: "22px", md: "27px", xl: "27px" },
   },
   "h1.highlight,h2.highlight,h3.highlight,.highlight": {
-    fontSize: { base: "13px !important", md: "18px !important", xl: "18px !important" },
-    lineHeight: { base: "17px !important", md: "22px !important", xl: "22px !important" },
-    letterSpacing: { base: "1.8px !important", md: "1.8px !important", xl: "1.8px !important" },
+    fontSize: {
+      base: "13px !important",
+      md: "18px !important",
+      xl: "18px !important",
+    },
+    lineHeight: {
+      base: "17px !important",
+      md: "22px !important",
+      xl: "22px !important",
+    },
+    letterSpacing: {
+      base: "1.8px !important",
+      md: "1.8px !important",
+      xl: "1.8px !important",
+    },
   },
 } satisfies Record<string, StyleTokens>;

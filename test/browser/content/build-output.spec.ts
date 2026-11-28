@@ -8,21 +8,34 @@ import { expect, test } from "../fixtures";
 // CM_PAGE_SERVER_SKIP_BUILD=1 the config reuses the folder of an earlier build instead, which may belong to another commit.
 
 const ROOT = resolve(__dirname, "../../..");
-const BUILD = resolve(ROOT, process.env.CM_COVERAGE_DIST_DIR ?? ".next-pagetest");
+const BUILD = resolve(
+  ROOT,
+  process.env.CM_COVERAGE_DIST_DIR ?? ".next-pagetest"
+);
 
 function files(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]
+  );
 }
 
 test.describe("build output of the main pass", { tag: ["@desktop"] }, () => {
   // next.config.mjs names the build after the commit it was built from (generateBuildId). The test checks that the id is
   // a commit of this branch's history, not that it equals HEAD: other commits may land between the build and this test.
   test("the build id is a commit of the branch the build was made from", async () => {
-    test.skip(process.env.CM_PAGE_SERVER_SKIP_BUILD === "1", "the build was reused and may come from another branch");
+    test.skip(
+      process.env.CM_PAGE_SERVER_SKIP_BUILD === "1",
+      "the build was reused and may come from another branch"
+    );
     const id = readFileSync(join(BUILD, "BUILD_ID"), "utf8").trim();
     expect(id).toMatch(/^[0-9a-f]{40}$/);
     // exits non-zero (and throws) when the id is not an ancestor of HEAD, or not a commit at all
-    expect(() => execFileSync("git", ["merge-base", "--is-ancestor", id, "HEAD"], { cwd: ROOT, stdio: "ignore" })).not.toThrow();
+    expect(() =>
+      execFileSync("git", ["merge-base", "--is-ancestor", id, "HEAD"], {
+        cwd: ROOT,
+        stdio: "ignore",
+      })
+    ).not.toThrow();
   });
 
   test("the client scripts come with source maps that name their sources", async () => {
@@ -33,10 +46,16 @@ test.describe("build output of the main pass", { tag: ["@desktop"] }, () => {
     expect(maps.length).toBeGreaterThan(0);
     for (const map of maps) expect(statSync(map).size, map).toBeGreaterThan(0);
     // a page's own chunk maps back to the repo's files
-    const sources = maps.flatMap((m) => (JSON.parse(readFileSync(m, "utf8")).sources ?? []) as string[]);
-    expect(sources.some((s) => /components\/app\/Footer\.tsx$/.test(s))).toBe(true);
+    const sources = maps.flatMap(
+      (m) => (JSON.parse(readFileSync(m, "utf8")).sources ?? []) as string[]
+    );
+    expect(sources.some((s) => /components\/app\/Footer\.tsx$/.test(s))).toBe(
+      true
+    );
     // every script of the pages is linked to its map
-    const linked = scripts.filter((s) => /\/\/# sourceMappingURL=/.test(readFileSync(s, "utf8").slice(-300)));
+    const linked = scripts.filter((s) =>
+      /\/\/# sourceMappingURL=/.test(readFileSync(s, "utf8").slice(-300))
+    );
     expect(linked.length).toBeGreaterThan(0);
   });
 });

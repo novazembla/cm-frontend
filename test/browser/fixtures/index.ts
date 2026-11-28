@@ -1,6 +1,11 @@
 import { test as base, expect } from "@playwright/test";
 import { PINNED_NOW, type ClockMode } from "./clock";
-import { closePages, installGuard, serverGuardLog, type Guard } from "./network-guard";
+import {
+  closePages,
+  installGuard,
+  serverGuardLog,
+  type Guard,
+} from "./network-guard";
 import { MockApi, TEST_ID_HEADER } from "./mock-api";
 import { MOCK_ORIGIN } from "./ports";
 import { MapHelper } from "./map";
@@ -11,7 +16,13 @@ export type { MockRow, OverrideSpec } from "./mock-api";
 export { PINNED_NOW };
 
 /** The bands a page spec runs in unless it needs another one. */
-export const DEFAULT_BANDS = ["@mobile", "@mobile-landscape", "@phablet-landscape", "@tablet-landscape", "@desktop"];
+export const DEFAULT_BANDS = [
+  "@mobile",
+  "@mobile-landscape",
+  "@phablet-landscape",
+  "@tablet-landscape",
+  "@desktop",
+];
 
 export type ConsoleEntry = { type: string; text: string };
 
@@ -43,7 +54,9 @@ export const test = base.extend<Options & Fixtures>({
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from this pattern, and it needs none
   testKey: async ({}, use, testInfo) => {
-    await use(`${testInfo.testId}-${testInfo.repeatEachIndex}-${testInfo.retry}`);
+    await use(
+      `${testInfo.testId}-${testInfo.repeatEachIndex}-${testInfo.retry}`
+    );
   },
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the fixtures a fixture needs from this pattern, and it needs none
   serial: async ({}, use, testInfo) => {
@@ -60,9 +73,14 @@ export const test = base.extend<Options & Fixtures>({
       // the pages go first (the guard stays installed on the context), so a late request cannot slip past
       await closePages(context);
       const refused = server.newLines();
-      if (refused.length) throw new Error(`${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1} more)` : ""}`);
+      if (refused.length)
+        throw new Error(
+          `${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1} more)` : ""}`
+        );
       if (blocked.length) {
-        throw new Error(`network guard: blocked requests outside 127.0.0.1: ${blocked.join(", ")}`);
+        throw new Error(
+          `network guard: blocked requests outside 127.0.0.1: ${blocked.join(", ")}`
+        );
       }
     },
     { auto: true },
@@ -74,7 +92,9 @@ export const test = base.extend<Options & Fixtures>({
       // The browser's requests to the mock carry the id the mock keys its state by. Only to the mock: cm-map would
       // have to allow the header in a preflight. A serial test also sees the requests without an id.
       await context.route(`${MOCK_ORIGIN}/**`, (route) =>
-        route.fallback({ headers: { ...route.request().headers(), [TEST_ID_HEADER]: testKey } })
+        route.fallback({
+          headers: { ...route.request().headers(), [TEST_ID_HEADER]: testKey },
+        })
       );
       await mock.begin(scenario, mapStyle);
       let unmatched: Awaited<ReturnType<MockApi["takeUnmatched"]>> = [];
@@ -86,7 +106,9 @@ export const test = base.extend<Options & Fixtures>({
         await mock.end();
       }
       if (unmatched.length) {
-        const list = unmatched.map((r) => `${r.method} ${r.path} [${r.key}]`).join(", ");
+        const list = unmatched
+          .map((r) => `${r.method} ${r.path} [${r.key}]`)
+          .join(", ");
         throw new Error(`mock-api: unmatched requests: ${list}`);
       }
     },
@@ -107,9 +129,20 @@ export const test = base.extend<Options & Fixtures>({
       await context.addInitScript(() => {
         const realFetch = window.fetch.bind(window);
         window.fetch = (input, init) => {
-          const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-          const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
-          if (headers.get("purpose") === "prefetch" && new URL(url, window.location.href).pathname.includes("/_next/data/")) {
+          const url =
+            typeof input === "string"
+              ? input
+              : input instanceof URL
+                ? input.href
+                : input.url;
+          const headers = new Headers(
+            init?.headers ??
+              (input instanceof Request ? input.headers : undefined)
+          );
+          if (
+            headers.get("purpose") === "prefetch" &&
+            new URL(url, window.location.href).pathname.includes("/_next/data/")
+          ) {
             return Promise.reject(new TypeError("Failed to fetch"));
           }
           return realFetch(input, init);
@@ -117,7 +150,8 @@ export const test = base.extend<Options & Fixtures>({
       });
       if (clock !== "off") {
         await context.clock.install({ time: new Date(PINNED_NOW) });
-        if (clock === "fixed") await context.clock.setFixedTime(new Date(PINNED_NOW));
+        if (clock === "fixed")
+          await context.clock.setFixedTime(new Date(PINNED_NOW));
       }
       await use();
     },
@@ -128,9 +162,12 @@ export const test = base.extend<Options & Fixtures>({
     async ({ page }, use, testInfo) => {
       const entries: ConsoleEntry[] = [];
       page.on("console", (m) => {
-        if (m.type() === "error" || m.type() === "warning") entries.push({ type: m.type(), text: m.text() });
+        if (m.type() === "error" || m.type() === "warning")
+          entries.push({ type: m.type(), text: m.text() });
       });
-      page.on("pageerror", (e) => entries.push({ type: "pageerror", text: e.message }));
+      page.on("pageerror", (e) =>
+        entries.push({ type: "pageerror", text: e.message })
+      );
       await use({ messages: () => entries.slice() });
       if (testInfo.status !== testInfo.expectedStatus && entries.length) {
         await testInfo.attach("console", {

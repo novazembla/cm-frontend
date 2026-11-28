@@ -254,11 +254,15 @@ export class MapClusterDetail {
   /** A click on a group opens it again: the places of its legs are not remembered as closed any more. */
   liftClosedMark(clusterId: number, leafFeatures: any[]) {
     this.closedClusters.delete(clusterId);
-    leafFeatures.forEach((leaf) => this.closedPlaces.delete(leaf?.properties?.id));
+    leafFeatures.forEach((leaf) =>
+      this.closedPlaces.delete(leaf?.properties?.id)
+    );
   }
 
   private holdsClosedPlace(leafFeatures: any[]) {
-    return leafFeatures.some((leaf) => this.closedPlaces.has(leaf?.properties?.id));
+    return leafFeatures.some((leaf) =>
+      this.closedPlaces.has(leaf?.properties?.id)
+    );
   }
 
   private cancelAutoOpen() {
@@ -275,7 +279,10 @@ export class MapClusterDetail {
     if (this.cultureMap.isAtMaxZoom(zoom)) return;
     this.cancelAutoOpen();
     this.groups.forEach((group) => {
-      if (group.origin === "auto" || Math.abs(zoom - group.zoom) > ZOOM_EPSILON) {
+      if (
+        group.origin === "auto" ||
+        Math.abs(zoom - group.zoom) > ZOOM_EPSILON
+      ) {
         this.closeGroup(group);
       }
     });
@@ -318,7 +325,8 @@ export class MapClusterDetail {
       layers: [CLUSTER_LAYER],
     })) {
       const id = feature.properties?.cluster_id;
-      if (typeof id !== "number" || feature.geometry?.type !== "Point") continue;
+      if (typeof id !== "number" || feature.geometry?.type !== "Point")
+        continue;
       if (!visible.has(id)) {
         visible.set(id, (feature.geometry as any).coordinates.slice());
       }

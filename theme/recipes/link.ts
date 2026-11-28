@@ -13,13 +13,13 @@ export const linkRecipe = defineRecipe({
     outlineOffset: "2px",
     color: "inherit",
     _hover: {
-      textDecoration: "underline"
+      textDecoration: "underline",
     },
     _focusVisible: {
-      boxShadow: "outline"
+      boxShadow: "outline",
     },
     _focus: {
-      boxShadow: "none"
-    }
+      boxShadow: "none",
+    },
   },
 });

@@ -1,4 +1,8 @@
-import { createSystem, defaultBaseConfig, defineConfig } from "@chakra-ui/react";
+import {
+  createSystem,
+  defaultBaseConfig,
+  defineConfig,
+} from "@chakra-ui/react";
 import { foundations, transitionProperty } from "./foundations";
 import { globalCss } from "./global-css";
 import { recipes, slotRecipes } from "./recipes";
@@ -19,10 +23,9 @@ const toTokens = (tree: Tree): TokenTree =>
 
 /** Named styles (text styles, layer styles): the whole object is the value. */
 const toCompositions = (styles: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(styles).map(([name, value]) => [name, { value }])) as Record<
-    string,
-    { value: Record<string, unknown> }
-  >;
+  Object.fromEntries(
+    Object.entries(styles).map(([name, value]) => [name, { value }])
+  ) as Record<string, { value: Record<string, unknown> }>;
 
 // The site keeps the look Chakra UI 2 gave it, so the system starts from the base configuration (conditions and utilities
 // only): no colour, size, recipe or global style of Chakra UI 3 can reach the page. Every token below is a Chakra UI 2

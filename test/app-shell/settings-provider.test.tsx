@@ -47,7 +47,12 @@ describe("SettingsContextProvider (parseSettings)", () => {
         <Show />
       </SettingsContextProvider>
     );
-    expect(Object.keys(read(container).terms).sort()).toEqual(["10", "11", "12", "20"]);
+    expect(Object.keys(read(container).terms).sort()).toEqual([
+      "10",
+      "11",
+      "12",
+      "20",
+    ]);
   });
 
   it("lists the terms of typeOfInstitution that have reduced visibility", () => {
@@ -61,7 +66,9 @@ describe("SettingsContextProvider (parseSettings)", () => {
 
   it("keeps the other settings as they are", () => {
     const { container } = render(
-      <SettingsContextProvider frontendSettings={settings({ defaultMetaDesc: { de: "x" } })}>
+      <SettingsContextProvider
+        frontendSettings={settings({ defaultMetaDesc: { de: "x" } })}
+      >
         <Show />
       </SettingsContextProvider>
     );
@@ -70,21 +77,30 @@ describe("SettingsContextProvider (parseSettings)", () => {
 
   it("without taxonomies: empty taxonomies, terms and reduced-visibility list", () => {
     const { container } = render(
-      <SettingsContextProvider frontendSettings={{ taxMapping: { topic: "2" }, taxonomies: [] }}>
+      <SettingsContextProvider
+        frontendSettings={{ taxMapping: { topic: "2" }, taxonomies: [] }}
+      >
         <Show />
       </SettingsContextProvider>
     );
-    expect(read(container)).toMatchObject({ taxonomies: {}, terms: {}, reducedVisibilityTermIds: [] });
+    expect(read(container)).toMatchObject({
+      taxonomies: {},
+      terms: {},
+      reducedVisibilityTermIds: [],
+    });
   });
 
-  it.each([[undefined], [null], ["text"], [42]])("settings %p parse to null", (value) => {
-    const { container } = render(
-      <SettingsContextProvider frontendSettings={value}>
-        <Show />
-      </SettingsContextProvider>
-    );
-    expect(read(container)).toBeNull();
-  });
+  it.each([[undefined], [null], ["text"], [42]])(
+    "settings %p parse to null",
+    (value) => {
+      const { container } = render(
+        <SettingsContextProvider frontendSettings={value}>
+          <Show />
+        </SettingsContextProvider>
+      );
+      expect(read(container)).toBeNull();
+    }
+  );
 
   it("keeps the settings of the first render when the page props change", () => {
     const first = settings({ defaultMetaDesc: { de: "first" } });
@@ -105,7 +121,9 @@ describe("SettingsContextProvider (parseSettings)", () => {
   it("a taxonomy named in taxMapping that does not exist is left out, not kept as its raw id", () => {
     const { container } = render(
       <SettingsContextProvider
-        frontendSettings={settings({ taxMapping: { typeOfInstitution: "1", topic: "2", gone: "99" } })}
+        frontendSettings={settings({
+          taxMapping: { typeOfInstitution: "1", topic: "2", gone: "99" },
+        })}
       >
         <Show />
       </SettingsContextProvider>

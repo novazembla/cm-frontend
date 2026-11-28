@@ -5,7 +5,12 @@ import { localTimeZone, toCalendarDay, toLocalMidnight } from "./calendarDay";
 /** The settings of both calendars: the week starts on Monday, the days before today cannot be picked, the names are ours. */
 export const useCalendarRootProps = (): Pick<
   DatePickerRootProps,
-  "locale" | "startOfWeek" | "timeZone" | "outsideDaySelectable" | "isDateUnavailable" | "translations"
+  | "locale"
+  | "startOfWeek"
+  | "timeZone"
+  | "outsideDaySelectable"
+  | "isDateUnavailable"
+  | "translations"
 > => {
   const { i18n, t } = useTranslation();
   const language = i18n?.language ?? "de";
@@ -20,7 +25,10 @@ export const useCalendarRootProps = (): Pick<
     translations: {
       dayCell: (state) =>
         t("event.calendar.chooseDay", "Select day {{dayAndMonth}}", {
-          dayAndMonth: toLocalMidnight(state.value).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" }),
+          dayAndMonth: toLocalMidnight(state.value).toLocaleDateString(
+            language,
+            { day: "numeric", month: "long", year: "numeric" }
+          ),
         }),
     },
   };

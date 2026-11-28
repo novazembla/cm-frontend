@@ -5,18 +5,29 @@ import { expectRendered, type Landmark } from "./expect-rendered";
 // Render check of the map page with a filter in its address (D45). The bare /karte and /en/map are checked in shell.spec.ts;
 // here the filtered address (a second route of the same page) is drawn with the drawer's result list and the map.
 
-const main: Landmark = { name: "main content", locator: (p) => p.getByRole("main") };
-const map: Landmark = { name: "map", locator: (p) => p.locator(".maplibregl-canvas"), fit: "viewport" };
-
+const main: Landmark = {
+  name: "main content",
+  locator: (p) => p.getByRole("main"),
+};
+const map: Landmark = {
+  name: "map",
+  locator: (p) => p.locator(".maplibregl-canvas"),
+  fit: "viewport",
+};
 
 for (const [lang, path, tags] of [
   ["German", "/karte/toi=3", ["@mobile", "@desktop"]],
   ["English", "/en/map/toi=3", ["@desktop"]],
 ] as const) {
-  test.describe(`render check: filtered map page in ${lang}`, { tag: [...tags] }, () => {
+  test.describe(`render check: filtered map page in ${lang}`, {
+    tag: [...tags],
+  }, () => {
     test.beforeEach(async ({ context }) => declineTracking(context));
 
-    test(`${path} draws the drawer and the map`, async ({ page, map: mapHelper }) => {
+    test(`${path} draws the drawer and the map`, async ({
+      page,
+      map: mapHelper,
+    }) => {
       await expectRendered(page, {
         path,
         ready: async () => {

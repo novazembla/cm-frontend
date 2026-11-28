@@ -14,12 +14,16 @@ const inToolbar = (band: BandName) => BANDS[band].width < 720;
 
 /** The open button of the band: toolbar below 720, header from 720. */
 const openMenuButton = (page: Page, band: BandName) =>
-  (inToolbar(band) ? page.getByRole("navigation", { name: "toolbar" }) : page.getByRole("banner")).getByRole("button", {
+  (inToolbar(band)
+    ? page.getByRole("navigation", { name: "toolbar" })
+    : page.getByRole("banner")
+  ).getByRole("button", {
     name: "Open menu",
   });
 
 /** The menu panel's own navigation. */
-const panel = (page: Page) => page.getByRole("navigation", { name: "primary navigation" });
+const panel = (page: Page) =>
+  page.getByRole("navigation", { name: "primary navigation" });
 
 // The menu fades in (0.3 s) and its dismiss layer attaches after it opens; once the fade is done the listener is in
 // place, so a key press cannot land before it.
@@ -46,7 +50,9 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     await shellReady(page);
   });
 
-  test("S3-1 the menu is closed at first; the button opens it and shows the main navigation", async ({ page }, testInfo) => {
+  test("S3-1 the menu is closed at first; the button opens it and shows the main navigation", async ({
+    page,
+  }, testInfo) => {
     const band = testInfo.project.name as BandName;
     await expect(panel(page)).toHaveCount(0);
     const open = openMenuButton(page, band);
@@ -54,10 +60,17 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     await open.click();
     await expect(panel(page)).toBeVisible();
     // the entry without an English path is not in the menu either
-    await expect(panel(page).getByRole("link")).toHaveText(["Map", "Tours", "Suggest a location", "About the Map"]);
+    await expect(panel(page).getByRole("link")).toHaveText([
+      "Map",
+      "Tours",
+      "Suggest a location",
+      "About the Map",
+    ]);
   });
 
-  test("S3-2 the menu is as wide as its band says", async ({ page }, testInfo) => {
+  test("S3-2 the menu is as wide as its band says", async ({
+    page,
+  }, testInfo) => {
     const band = testInfo.project.name as BandName;
     const { width } = BANDS[band];
     await openMenuButton(page, band).click();
@@ -67,10 +80,11 @@ test.describe("mobile menu", { tag: MENU_BANDS }, () => {
     expect(box.width).toBeGreaterThan(width * share - 20);
     expect(box.width).toBeLessThanOrEqual(width * share + 1);
   });
-
 });
 
-test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"] }, () => {
+test.describe("mobile menu: keyboard, focus and scroll lock", {
+  tag: ["@mobile"],
+}, () => {
   test.beforeEach(async ({ context, page }) => {
     await declineTracking(context);
     await page.goto(PATHS.notFoundEn);
@@ -85,7 +99,10 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     await expect(panel(page)).toHaveCount(0);
   });
 
-  test("S3-5 a click on an entry navigates and closes the menu", async ({ page, request }, testInfo) => {
+  test("S3-5 a click on an entry navigates and closes the menu", async ({
+    page,
+    request,
+  }, testInfo) => {
     await warm(request, "/en/tours");
     await openMenuButton(page, testInfo.project.name as BandName).click();
     await panel(page).getByRole("link", { name: "Tours" }).click();
@@ -93,7 +110,9 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     await expect(panel(page)).toHaveCount(0);
   });
 
-  test("S3-6 focus stays inside the open menu when tabbing", async ({ page }, testInfo) => {
+  test("S3-6 focus stays inside the open menu when tabbing", async ({
+    page,
+  }, testInfo) => {
     await openMenuButton(page, testInfo.project.name as BandName).click();
     await expect(panel(page)).toBeVisible();
     // 4 links and the close button; more presses than that must wrap around inside the panel
@@ -107,8 +126,11 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     }
   });
 
-  test("S3-7 the page behind the open menu does not scroll, and scrolls again after closing", async ({ page }, testInfo) => {
-    const overflow = () => page.evaluate(() => getComputedStyle(document.body).overflow);
+  test("S3-7 the page behind the open menu does not scroll, and scrolls again after closing", async ({
+    page,
+  }, testInfo) => {
+    const overflow = () =>
+      page.evaluate(() => getComputedStyle(document.body).overflow);
     expect(await overflow()).not.toBe("hidden");
     await openMenuButton(page, testInfo.project.name as BandName).click();
     await expect(panel(page)).toBeVisible();
@@ -120,11 +142,17 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
 
   // The page behind the menu, seen by a visitor: a mouse wheel over the open menu moves the page not at all, and moves
   // it again after the menu is closed. A page that scrolls on the phone is needed.
-  test("S3-8 a mouse wheel over the open menu does not move the page behind it", async ({ page }, testInfo) => {
+  test("S3-8 a mouse wheel over the open menu does not move the page behind it", async ({
+    page,
+  }, testInfo) => {
     await page.goto(PATHS.toursEn);
     await shellReady(page);
-    const scrollable = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-    expect(scrollable, "the page is taller than the viewport").toBeGreaterThan(100);
+    const scrollable = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight
+    );
+    expect(scrollable, "the page is taller than the viewport").toBeGreaterThan(
+      100
+    );
     const open = openMenuButton(page, testInfo.project.name as BandName);
     await open.click();
     await expect(panel(page)).toBeVisible();
@@ -133,15 +161,24 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
     await page.mouse.move(view.width / 2, view.height / 2);
     await page.mouse.wheel(0, 400);
     // the wheel is a task of its own: one frame later the page would have moved
-    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+    );
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     await panel(page).getByRole("button", { name: "Close menu" }).click();
     await expect(panel(page)).toHaveCount(0);
     await page.mouse.wheel(0, 400);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
   });
 
-  test("S3-9 the first Tab after opening lands on an entry of the menu", async ({ page }, testInfo) => {
+  test("S3-9 the first Tab after opening lands on an entry of the menu", async ({
+    page,
+  }, testInfo) => {
     await openMenuButton(page, testInfo.project.name as BandName).click();
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press("Tab");
@@ -149,7 +186,9 @@ test.describe("mobile menu: keyboard, focus and scroll lock", { tag: ["@mobile"]
   });
 
   // Focus goes back to the button that opened the menu; a keyboard visitor is not left at the top of the page.
-  test("after Escape the focus is back on the button that opened the menu", async ({ page }, testInfo) => {
+  test("after Escape the focus is back on the button that opened the menu", async ({
+    page,
+  }, testInfo) => {
     const open = openMenuButton(page, testInfo.project.name as BandName);
     await open.click();
     await expect(panel(page)).toBeVisible();

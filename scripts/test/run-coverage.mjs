@@ -31,9 +31,19 @@ const fail = (message, code = 1) => {
 };
 
 const layer = opt("--layer");
-if (!["browser", "e2e", "total"].includes(layer ?? "")) fail("usage: run-coverage.mjs --layer browser|e2e|total [--run-id <id>] [--without browser|e2e] [--monorepo <dir>]", 2);
+if (!["browser", "e2e", "total"].includes(layer ?? ""))
+  fail(
+    "usage: run-coverage.mjs --layer browser|e2e|total [--run-id <id>] [--without browser|e2e] [--monorepo <dir>]",
+    2
+  );
 const rawRunId = opt("--run-id") ?? process.env.CM_TEST_RUN_ID ?? "coverage";
-if (rawRunId.trim() === "" || rawRunId === "." || rawRunId === ".." || /[\\/]/.test(rawRunId)) fail(`refusing run id ${JSON.stringify(rawRunId)}`, 2);
+if (
+  rawRunId.trim() === "" ||
+  rawRunId === "." ||
+  rawRunId === ".." ||
+  /[\\/]/.test(rawRunId)
+)
+  fail(`refusing run id ${JSON.stringify(rawRunId)}`, 2);
 // The same rule as `sanitize` in playwright.config.ts (which also receives this id; keep both in step). The e2e config
 // and run-e2e.mjs keep `+` as well, so an id without `+` is the same everywhere.
 const runIdOf = (id) => id.replace(/[^A-Za-z0-9._-]/g, "-");
@@ -42,7 +52,11 @@ const out = resolve(ROOT, "test-results", runId);
 const dirOf = (name) => resolve(out, name);
 
 const run = (command, args, env) =>
-  spawnSync(command, args, { cwd: ROOT, stdio: "inherit", env: { ...process.env, TZ: "Europe/Berlin", ...env } });
+  spawnSync(command, args, {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: { ...process.env, TZ: "Europe/Berlin", ...env },
+  });
 
 /** Playwright's JSON report: how many tests passed and failed (failures include [BUG] tests, which fail on purpose). */
 const testLine = (file) => {
@@ -54,7 +68,8 @@ const testLine = (file) => {
 const finish = (name, testReport) => {
   const summary = dirOf(`coverage-${name}`) + "/coverage-summary.json";
   if (testReport) console.log(`\n${name} tests: ${testLine(testReport)}`);
-  if (!existsSync(summary)) fail(`no report was written (${summary} is missing)`);
+  if (!existsSync(summary))
+    fail(`no report was written (${summary} is missing)`);
   console.log(`report: test-results/${runId}/coverage-${name}/`);
   process.exit(0);
 };
@@ -74,34 +89,60 @@ if (layer === "e2e") {
   // run-e2e.mjs empties the folder of its run id, so the e2e run has its own
   const e2eId = `${runId}-e2e-run`;
   const monorepo = opt("--monorepo");
-  run("node", [resolve(ROOT, "scripts/test/run-e2e.mjs"), "--mode", "source", "--run-id", e2eId, ...(monorepo ? ["--monorepo", monorepo] : [])], {
-    CM_COVERAGE: "1",
-    CM_COVERAGE_RUN_ID: runId,
-  });
+  run(
+    "node",
+    [
+      resolve(ROOT, "scripts/test/run-e2e.mjs"),
+      "--mode",
+      "source",
+      "--run-id",
+      e2eId,
+      ...(monorepo ? ["--monorepo", monorepo] : []),
+    ],
+    {
+      CM_COVERAGE: "1",
+      CM_COVERAGE_RUN_ID: runId,
+    }
+  );
   finish("e2e", resolve(ROOT, "test-results", e2eId, "e2e.json"));
 }
 
 // total
 const without = opt("--without");
 const parts = ["browser", "e2e"].filter((p) => p !== without);
-const missing = parts.map((p) => dirOf(`coverage-${p}`) + "/raw").filter((d) => !existsSync(d));
-if (missing.length) fail(`raw coverage data is missing: ${missing.join(", ")}. Run the layer first (test:coverage:browser, test:coverage:e2e), or pass --without.`);
+const missing = parts
+  .map((p) => dirOf(`coverage-${p}`) + "/raw")
+  .filter((d) => !existsSync(d));
+if (missing.length)
+  fail(
+    `raw coverage data is missing: ${missing.join(", ")}. Run the layer first (test:coverage:browser, test:coverage:e2e), or pass --without.`
+  );
 rmSync(dirOf("coverage-jsdom-raw"), { recursive: true, force: true });
 rmSync(dirOf("coverage-jsdom-vitest"), { recursive: true, force: true });
 rmSync(dirOf("coverage-total"), { recursive: true, force: true });
-const jsdom = run(resolve(ROOT, "node_modules/.bin/vitest"), ["run", "--coverage"], {
-  CM_TEST_RUN_ID: runId,
-  CM_COVERAGE_MCR: "1",
-  CM_COVERAGE_LAYER: "jsdom",
-  CM_COVERAGE_DIR: dirOf("coverage-jsdom-raw"),
-});
-console.log(`\njsdom tests: exit ${jsdom.status} ([BUG] tests fail on purpose)`);
+const jsdom = run(
+  resolve(ROOT, "node_modules/.bin/vitest"),
+  ["run", "--coverage"],
+  {
+    CM_TEST_RUN_ID: runId,
+    CM_COVERAGE_MCR: "1",
+    CM_COVERAGE_LAYER: "jsdom",
+    CM_COVERAGE_DIR: dirOf("coverage-jsdom-raw"),
+  }
+);
+console.log(
+  `\njsdom tests: exit ${jsdom.status} ([BUG] tests fail on purpose)`
+);
 const jsdomRaw = dirOf("coverage-jsdom-raw") + "/raw";
-if (!existsSync(jsdomRaw)) fail(`the jsdom run wrote no raw coverage data (${jsdomRaw})`);
+if (!existsSync(jsdomRaw))
+  fail(`the jsdom run wrote no raw coverage data (${jsdomRaw})`);
 
 process.env.CM_COVERAGE_LAYER = "total";
 process.env.CM_COVERAGE_DIR = dirOf("coverage-total");
-process.env.CM_COVERAGE_INPUT = [jsdomRaw, ...parts.map((p) => dirOf(`coverage-${p}`) + "/raw")].join(delimiter);
+process.env.CM_COVERAGE_INPUT = [
+  jsdomRaw,
+  ...parts.map((p) => dirOf(`coverage-${p}`) + "/raw"),
+].join(delimiter);
 const { CoverageReport } = await import("monocart-coverage-reports");
 const { mcrOptions } = await import("../../test/support/coverage-mcr.mjs");
 const report = new CoverageReport(mcrOptions());
@@ -114,14 +155,27 @@ const readSummary = (name) => {
   const file = dirOf(name) + "/coverage-summary.json";
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 };
-const layerSummaries = ["coverage-jsdom-raw", ...parts.map((p) => `coverage-${p}`)].map(readSummary);
+const layerSummaries = [
+  "coverage-jsdom-raw",
+  ...parts.map((p) => `coverage-${p}`),
+].map(readSummary);
 const totalSummary = readSummary("coverage-total");
 const inflated = Object.entries(totalSummary).filter(
-  ([file, m]) => file !== "total" && m.lines.total > Math.max(...layerSummaries.map((l) => l[file]?.lines?.total ?? 0))
+  ([file, m]) =>
+    file !== "total" &&
+    m.lines.total >
+      Math.max(...layerSummaries.map((l) => l[file]?.lines?.total ?? 0))
 );
 for (const [file, m] of inflated) {
-  const largest = Math.max(...layerSummaries.map((l) => l[file]?.lines?.total ?? 0));
-  console.warn(`warning: ${file}: ${m.lines.total} lines in the total, ${largest} in the largest layer`);
+  const largest = Math.max(
+    ...layerSummaries.map((l) => l[file]?.lines?.total ?? 0)
+  );
+  console.warn(
+    `warning: ${file}: ${m.lines.total} lines in the total, ${largest} in the largest layer`
+  );
 }
-if (inflated.length) console.warn(`warning: ${inflated.length} file(s) count more lines in the total than in any layer; read lines of the total with care`);
+if (inflated.length)
+  console.warn(
+    `warning: ${inflated.length} file(s) count more lines in the total than in any layer; read lines of the total with care`
+  );
 finish("total");

@@ -164,9 +164,7 @@ export const FieldAutocomplete = ({
 
   const flattenedErrors = flattenErrors(errors);
 
-  const labelElement = (
-    <FieldLabel mb="0.5">{label}</FieldLabel>
-  );
+  const labelElement = <FieldLabel mb="0.5">{label}</FieldLabel>;
 
   return (
     <Field.Root

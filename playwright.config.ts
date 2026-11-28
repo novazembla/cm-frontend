@@ -10,7 +10,8 @@ process.env.TZ = "Europe/Berlin";
 // The same rule as `runIdOf` in scripts/test/run-coverage.mjs (keep both in step).
 const sanitize = (id: string) => {
   const clean = id.replace(/[^A-Za-z0-9._-]/g, "-");
-  if (clean === "" || clean === "." || clean === "..") throw new Error(`CM_TEST_RUN_ID is not usable: "${id}"`);
+  if (clean === "" || clean === "." || clean === "..")
+    throw new Error(`CM_TEST_RUN_ID is not usable: "${id}"`);
   return clean;
 };
 
@@ -19,7 +20,12 @@ const visual = process.env.CM_VISUAL === "1";
 const root = resolve(__dirname);
 
 // The server-side network guard appends every refused connection to this file; the guard fixture reads it.
-process.env.CM_NET_GUARD_LOG = resolve(root, "test-results", runId, "net-guard-server.log");
+process.env.CM_NET_GUARD_LOG = resolve(
+  root,
+  "test-results",
+  runId,
+  "net-guard-server.log"
+);
 
 const touch = { hasTouch: true, isMobile: true, deviceScaleFactor: 1 };
 const mouse = { hasTouch: false, isMobile: false, deviceScaleFactor: 1 };
@@ -39,16 +45,31 @@ const mouse = { hasTouch: false, isMobile: false, deviceScaleFactor: 1 };
 const SERIAL_SERVER = "@serial-server";
 const visualPass = process.env.CM_VISUAL_PASS;
 if (visualPass !== undefined && !["parallel", "serial"].includes(visualPass)) {
-  throw new Error(`CM_VISUAL_PASS must be "parallel" or "serial", not "${visualPass}"`);
+  throw new Error(
+    `CM_VISUAL_PASS must be "parallel" or "serial", not "${visualPass}"`
+  );
 }
-if (visualPass !== undefined && !visual) throw new Error("CM_VISUAL_PASS needs CM_VISUAL=1");
-if (process.env.CM_PAGE_PASS !== undefined && !["main", "dev"].includes(process.env.CM_PAGE_PASS)) {
-  throw new Error(`CM_PAGE_PASS must be "main" or "dev", not "${process.env.CM_PAGE_PASS}"`);
+if (visualPass !== undefined && !visual)
+  throw new Error("CM_VISUAL_PASS needs CM_VISUAL=1");
+if (
+  process.env.CM_PAGE_PASS !== undefined &&
+  !["main", "dev"].includes(process.env.CM_PAGE_PASS)
+) {
+  throw new Error(
+    `CM_PAGE_PASS must be "main" or "dev", not "${process.env.CM_PAGE_PASS}"`
+  );
 }
-const pass = visual ? (visualPass === "parallel" ? "main" : "dev") : process.env.CM_PAGE_PASS === "dev" ? "dev" : "main";
+const pass = visual
+  ? visualPass === "parallel"
+    ? "main"
+    : "dev"
+  : process.env.CM_PAGE_PASS === "dev"
+    ? "dev"
+    : "main";
 // CM_COVERAGE=1 (npm run test:coverage:browser): the main pass on a coverage build (.next-pagecov); see docs/testing/README.md.
 const coverage = process.env.CM_COVERAGE === "1";
-if (coverage && pass !== "main") throw new Error("CM_COVERAGE=1 measures the main pass only");
+if (coverage && pass !== "main")
+  throw new Error("CM_COVERAGE=1 measures the main pass only");
 process.env.CM_PAGE_PASS = pass; // the workers and the global setup read it
 const prod = pass === "main";
 process.env.CM_PAGE_SERVER = prod ? "prod" : "dev";
@@ -65,7 +86,12 @@ const band = (name: BandName) => ({
       ? new RegExp(`^(?=.*${SERIAL_SERVER}(?![\\w-]))(?=.*@${name}(?![\\w-]))`)
       : new RegExp(`@${name}(?![\\w-])`),
   ...(visual
-    ? { testMatch: /\.visual\.spec\.ts$/, ...(visualPass === "parallel" ? { grepInvert: new RegExp(`${SERIAL_SERVER}(?![\\w-])`) } : {}) }
+    ? {
+        testMatch: /\.visual\.spec\.ts$/,
+        ...(visualPass === "parallel"
+          ? { grepInvert: new RegExp(`${SERIAL_SERVER}(?![\\w-])`) }
+          : {}),
+      }
     : prod
       ? { testMatch: /\.spec\.ts$/, testIgnore: [/\.visual\.spec\.ts$/, SMOKE] }
       : {
@@ -124,14 +150,19 @@ const emptyGuardLogCommand = `node -e "const fs=require('fs'),p=require('path'),
 
 const coverageProdCommand = `${emptyGuardLogCommand} && ${emptyDirsCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : `CM_COVERAGE_BUILD=1 NODE_V8_COVERAGE=${shellQuote(v8Build)} ${nextBin} build && `}CM_COVERAGE_PID_DIR=${shellQuote(v8Pids)} NODE_V8_COVERAGE=${shellQuote(v8Start)} ${nextBin} start -H 127.0.0.1 -p 4501`;
 
-const preloads = ["clock-preload.cjs", "net-guard-preload.cjs", ...(coverage ? ["coverage-preload.cjs"] : [])]
+const preloads = [
+  "clock-preload.cjs",
+  "net-guard-preload.cjs",
+  ...(coverage ? ["coverage-preload.cjs"] : []),
+]
   .map((f) => `--require ${resolve(root, "test/browser", f)}`)
   .join(" ");
 
 export default defineConfig({
   testDir: "test/browser",
   outputDir: `test-results/${runId}/playwright-artifacts-${pass}`,
-  snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}",
+  snapshotPathTemplate:
+    "{testDir}/__screenshots__/{platform}/{projectName}/{testFilePath}/{arg}{ext}",
   // The main pass runs in parallel; the dev pass with one worker (its tests switch scenarios). docs/testing/README.md.
   workers: prod ? 4 : 1,
   fullyParallel: prod,
@@ -140,12 +171,21 @@ export default defineConfig({
   // expect < test timeout: a [BUG] test fails by assertion, not by timeout
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"], ["json", { outputFile: `test-results/${runId}/playwright.json` }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: `test-results/${runId}/playwright.json` }],
+  ],
   globalSetup: coverage
-    ? ["./test/browser/fixtures/coverage-setup.ts", "./test/browser/fixtures/global-setup.ts"]
+    ? [
+        "./test/browser/fixtures/coverage-setup.ts",
+        "./test/browser/fixtures/global-setup.ts",
+      ]
     : "./test/browser/fixtures/global-setup.ts",
   globalTeardown: coverage
-    ? ["./test/browser/fixtures/coverage-teardown.ts", "./test/browser/fixtures/global-teardown.ts"]
+    ? [
+        "./test/browser/fixtures/coverage-teardown.ts",
+        "./test/browser/fixtures/global-teardown.ts",
+      ]
     : "./test/browser/fixtures/global-teardown.ts",
   use: {
     baseURL: NEXT_ORIGIN,
@@ -162,7 +202,8 @@ export default defineConfig({
   webServer: [
     {
       name: "mock-api",
-      command: "node test/mock-api/preflight.mjs && node test/mock-api/server.mjs",
+      command:
+        "node test/mock-api/preflight.mjs && node test/mock-api/server.mjs",
       url: `${MOCK_ORIGIN}/__health`,
       reuseExistingServer: false,
       timeout: 20_000,
@@ -176,7 +217,9 @@ export default defineConfig({
     prod
       ? {
           name: "next-prod",
-          command: coverage ? coverageProdCommand : `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
+          command: coverage
+            ? coverageProdCommand
+            : `${emptyGuardLogCommand} && ${process.env.CM_PAGE_SERVER_SKIP_BUILD === "1" ? "" : "node node_modules/next/dist/bin/next build && "}node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4501`,
           url: `${NEXT_ORIGIN}/favicon.ico`,
           reuseExistingServer: false,
           timeout: 900_000,
@@ -190,25 +233,28 @@ export default defineConfig({
             CM_CLOCK_PIN: PINNED_NOW,
             CLOCK_REAL_START: String(Date.now()),
             CM_NET_GUARD_LOG: process.env.CM_NET_GUARD_LOG,
-            NODE_OPTIONS: `${preloads} ${process.env.NODE_OPTIONS ?? ""}`.trim(),
+            NODE_OPTIONS:
+              `${preloads} ${process.env.NODE_OPTIONS ?? ""}`.trim(),
           },
         }
       : {
-      name: "next-dev",
-      command: "node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 4501",
-      url: `${NEXT_ORIGIN}/favicon.ico`,
-      reuseExistingServer: false,
-      timeout: 180_000,
-      gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
-      stderr: "pipe",
-      stdout: verbose ? "pipe" : "ignore",
-      env: {
-        ...appEnv,
-        CM_CLOCK_PIN: PINNED_NOW,
-        CLOCK_REAL_START: String(Date.now()),
-        CM_NET_GUARD_LOG: process.env.CM_NET_GUARD_LOG,
-        NODE_OPTIONS: `${preloads} ${process.env.NODE_OPTIONS ?? ""}`.trim(),
-      },
-    },
+          name: "next-dev",
+          command:
+            "node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 4501",
+          url: `${NEXT_ORIGIN}/favicon.ico`,
+          reuseExistingServer: false,
+          timeout: 180_000,
+          gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
+          stderr: "pipe",
+          stdout: verbose ? "pipe" : "ignore",
+          env: {
+            ...appEnv,
+            CM_CLOCK_PIN: PINNED_NOW,
+            CLOCK_REAL_START: String(Date.now()),
+            CM_NET_GUARD_LOG: process.env.CM_NET_GUARD_LOG,
+            NODE_OPTIONS:
+              `${preloads} ${process.env.NODE_OPTIONS ?? ""}`.trim(),
+          },
+        },
   ],
 });

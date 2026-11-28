@@ -86,7 +86,10 @@ export const SCOPES = {
   "ics-wp1": { ranges: block(35) },
   /* ---- round joint-1: WP0 = block(36), WP1 = block(37), WP2 = block(38) ---- */
   "joint-1-wp0": { ranges: block(36) },
-  "joint-1-wp1": { ids: ["FE-3601", "FE-3602", "FE-3603", "FE-3501"], ranges: block(37) },
+  "joint-1-wp1": {
+    ids: ["FE-3601", "FE-3602", "FE-3603", "FE-3501"],
+    ranges: block(37),
+  },
   "joint-1-wp2": { ranges: block(38) },
   /* ---- round event-place: WP0 = block(39) … WP4 = block(43); FE-110 and FE-1003 are fixed in WP1 ---- */
   "event-place-wp0": { ranges: block(39) },
@@ -98,13 +101,132 @@ export const SCOPES = {
   "bugs-1-wp0": { ranges: block(44) },
   "bugs-1-wp1": { ids: ["FE-709", "FE-1", "FE-710"], ranges: block(45) },
   "bugs-1-wp2": { ids: ["FE-1315"], ranges: block(46) },
-  "bugs-1-wp3": { ids: ["FE-1301", "FE-1302", "FE-1303", "FE-1304", "FE-1306", "FE-1307", "FE-1308", "FE-1309", "FE-1310", "FE-1311", "FE-402", "FE-701"], ranges: block(47) },
-  "bugs-1-wp4": { ids: ["FE-705", "FE-706", "FE-707", "FE-708", "FE-711", "FE-712", "FE-713", "FE-714", "FE-715", "FE-3502", "FE-716", "FE-718", "FE-703", "FE-704"], ranges: block(48) },
-  "bugs-1-wp5": { ids: ["FE-501", "FE-502", "FE-503", "FE-2903", "FE-905", "FE-1313", "FE-504", "FE-505", "FE-506", "FE-507", "FE-508", "FE-512", "FE-513", "FE-1002", "FE-509", "FE-510", "FE-511", "FE-909"], ranges: block(49) },
-  "bugs-1-wp6": { ids: ["FE-906", "FE-904", "FE-907", "FE-912", "FE-913", "FE-2911", "FE-901", "FE-902", "FE-903", "FE-1204"], ranges: block(50) },
-  "bugs-1-wp7": { ids: ["FE-719", "FE-1101", "FE-1102", "FE-1105", "FE-702", "FE-1103", "FE-1104", "FE-1106"], ranges: block(51) },
-  "bugs-1-wp8": { ids: ["FE-401", "FE-403", "FE-801", "FE-802", "FE-805", "FE-406", "FE-407", "FE-408", "FE-409", "FE-410", "FE-411", "FE-910", "FE-412", "FE-803", "FE-804", "FE-2301"], ranges: block(52) },
-  "bugs-1-wp9": { ids: ["FE-601", "FE-602", "FE-603", "FE-604", "FE-605", "FE-2401", "FE-606", "FE-608", "FE-2902", "FE-2001", "FE-717", "FE-1206", "FE-2901"], ranges: block(53) },
+  "bugs-1-wp3": {
+    ids: [
+      "FE-1301",
+      "FE-1302",
+      "FE-1303",
+      "FE-1304",
+      "FE-1306",
+      "FE-1307",
+      "FE-1308",
+      "FE-1309",
+      "FE-1310",
+      "FE-1311",
+      "FE-402",
+      "FE-701",
+    ],
+    ranges: block(47),
+  },
+  "bugs-1-wp4": {
+    ids: [
+      "FE-705",
+      "FE-706",
+      "FE-707",
+      "FE-708",
+      "FE-711",
+      "FE-712",
+      "FE-713",
+      "FE-714",
+      "FE-715",
+      "FE-3502",
+      "FE-716",
+      "FE-718",
+      "FE-703",
+      "FE-704",
+    ],
+    ranges: block(48),
+  },
+  "bugs-1-wp5": {
+    ids: [
+      "FE-501",
+      "FE-502",
+      "FE-503",
+      "FE-2903",
+      "FE-905",
+      "FE-1313",
+      "FE-504",
+      "FE-505",
+      "FE-506",
+      "FE-507",
+      "FE-508",
+      "FE-512",
+      "FE-513",
+      "FE-1002",
+      "FE-509",
+      "FE-510",
+      "FE-511",
+      "FE-909",
+    ],
+    ranges: block(49),
+  },
+  "bugs-1-wp6": {
+    ids: [
+      "FE-906",
+      "FE-904",
+      "FE-907",
+      "FE-912",
+      "FE-913",
+      "FE-2911",
+      "FE-901",
+      "FE-902",
+      "FE-903",
+      "FE-1204",
+    ],
+    ranges: block(50),
+  },
+  "bugs-1-wp7": {
+    ids: [
+      "FE-719",
+      "FE-1101",
+      "FE-1102",
+      "FE-1105",
+      "FE-702",
+      "FE-1103",
+      "FE-1104",
+      "FE-1106",
+    ],
+    ranges: block(51),
+  },
+  "bugs-1-wp8": {
+    ids: [
+      "FE-401",
+      "FE-403",
+      "FE-801",
+      "FE-802",
+      "FE-805",
+      "FE-406",
+      "FE-407",
+      "FE-408",
+      "FE-409",
+      "FE-410",
+      "FE-411",
+      "FE-910",
+      "FE-412",
+      "FE-803",
+      "FE-804",
+      "FE-2301",
+    ],
+    ranges: block(52),
+  },
+  "bugs-1-wp9": {
+    ids: [
+      "FE-601",
+      "FE-602",
+      "FE-603",
+      "FE-604",
+      "FE-605",
+      "FE-2401",
+      "FE-606",
+      "FE-608",
+      "FE-2902",
+      "FE-2001",
+      "FE-717",
+      "FE-1206",
+      "FE-2901",
+    ],
+    ranges: block(53),
+  },
   "bugs-1-wp10": { ranges: block(54) },
   "bugs-1-wp11": { ranges: block(55) },
   /* ---- round event-place, WP7 (accessibility with an own place) = block(56) ---- */
@@ -115,7 +237,10 @@ export const SCOPES = {
   "cluster-zoom-wp3": { ranges: block(59) },
   "cluster-zoom-wp4": { ranges: block(60) },
   "cluster-zoom-wp5": { ids: ["FE-906"], ranges: block(61) },
-  "cluster-zoom-wp6": { ids: ["FE-5501", "FE-5502", "FE-5503"], ranges: block(62) },
+  "cluster-zoom-wp6": {
+    ids: ["FE-5501", "FE-5502", "FE-5503"],
+    ranges: block(62),
+  },
   "cluster-zoom-wp7": { ranges: block(63) },
 
   /* ---- round lint: WPn uses block(64 + n) ---- */
@@ -139,7 +264,8 @@ export const wpScope = (wp) => `${CURRENT_ROUND}-${String(wp).toLowerCase()}`;
 
 const parseRange = (r) => {
   const m = /^([A-Z]+)-(\d+)\.\.(\d+)$/.exec(r);
-  if (!m) throw new Error(`bug-scopes: bad range "${r}" (expected e.g. FE-101..119)`);
+  if (!m)
+    throw new Error(`bug-scopes: bad range "${r}" (expected e.g. FE-101..119)`);
   return { prefix: m[1], from: Number(m[2]), to: Number(m[3]) };
 };
 
@@ -154,7 +280,14 @@ export function scopeMatcher(def) {
     if (exclude.has(id)) return false;
     if (ids.has(id)) return true;
     const m = /^([A-Z]+)-(\d+)$/.exec(id);
-    if (m && ranges.some((r) => r.prefix === m[1] && Number(m[2]) >= r.from && Number(m[2]) <= r.to)) return true;
+    if (
+      m &&
+      ranges.some(
+        (r) =>
+          r.prefix === m[1] && Number(m[2]) >= r.from && Number(m[2]) <= r.to
+      )
+    )
+      return true;
     if (patterns.some((re) => re.test(id))) return true;
     return entryModules.some((x) => modules.has(x));
   };
@@ -174,7 +307,8 @@ export function scopeTestPattern(names) {
     for (const r of (def.ranges ?? []).map(parseRange)) {
       for (let n = r.from; n <= r.to; n += 1) alts.push(`${r.prefix}\\-${n}`);
     }
-    for (const re of def.patterns ?? []) alts.push(re.source.replace(/^\^/, "").replace(/\$$/, ""));
+    for (const re of def.patterns ?? [])
+      alts.push(re.source.replace(/^\^/, "").replace(/\$$/, ""));
   }
   return alts.length ? `\\[BUG\\] (?:${alts.join("|")})(?![\\w-])` : null;
 }

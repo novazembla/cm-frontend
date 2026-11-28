@@ -2,9 +2,16 @@
 // which a browser may count as no longer being the click, and which the embed and share buttons' own tests do not wait for.)
 const copyWithSelection = (text: string) => {
   // selecting the text moves the focus and the selection: both go back to where they were
-  const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const focused =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   const selection = document.getSelection();
-  const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i)) : [];
+  const ranges = selection
+    ? Array.from({ length: selection.rangeCount }, (_, i) =>
+        selection.getRangeAt(i)
+      )
+    : [];
   const field = document.createElement("textarea");
   field.value = text;
   field.setAttribute("readonly", "");

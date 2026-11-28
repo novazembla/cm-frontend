@@ -16,8 +16,12 @@ describe("htmlToString, server branch", () => {
   });
 
   it("puts one space at every paragraph end and line break", () => {
-    expect(htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")).toBe("Lorem ipsums sit amed. Dolor emus temus.");
-    expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe("Zeile eins Zeile zwei");
+    expect(
+      htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")
+    ).toBe("Lorem ipsums sit amed. Dolor emus temus.");
+    expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe(
+      "Zeile eins Zeile zwei"
+    );
   });
 
   it("decodes entities the way the browser does", () => {
@@ -34,11 +38,18 @@ describe("htmlToTrimmedString, server branch", () => {
 
   it("cuts a longer text at the limit and keeps the word it ends in", () => {
     const text = `${"a".repeat(195)} abcdefghij klm`;
-    expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(`${"a".repeat(195)} abcdefghij`);
+    expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(
+      `${"a".repeat(195)} abcdefghij`
+    );
   });
 
   it("keeps a space between the paragraphs of the cut text", () => {
-    expect(htmlToTrimmedString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>", 200)).toBe("Lorem ipsums sit amed. Dolor emus temus.");
+    expect(
+      htmlToTrimmedString(
+        "<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>",
+        200
+      )
+    ).toBe("Lorem ipsums sit amed. Dolor emus temus.");
   });
 
   it("cuts a text with a line break before the limit at the limit", () => {
@@ -57,10 +68,14 @@ describe("htmlToString, server branch: blocks, breaks and entities", () => {
 
   it("treats a line break with attributes and table cells as breaks", () => {
     expect(htmlToString('d<BR class="x">e')).toBe("d e");
-    expect(htmlToString("<table><tr><td>a</td><td>b</td></tr></table>")).toBe("a b");
+    expect(htmlToString("<table><tr><td>a</td><td>b</td></tr></table>")).toBe(
+      "a b"
+    );
   });
 
   it("decodes the Latin-1 and the common typographic entities", () => {
-    expect(htmlToString("&oacute; &deg; &times; &rarr; 5&euro; &szlig;&ensp;x")).toBe("ó ° × → 5€ ß x");
+    expect(
+      htmlToString("&oacute; &deg; &times; &rarr; 5&euro; &szlig;&ensp;x")
+    ).toBe("ó ° × → 5€ ß x");
   });
 });

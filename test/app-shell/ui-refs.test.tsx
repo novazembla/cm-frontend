@@ -12,14 +12,19 @@ import { ActiveLink } from "~/components/ui/ActiveLink";
 describe("ui components: a ref reaches the DOM element", () => {
   it("Button: the button", async () => {
     const ref = createRef<HTMLButtonElement>();
-    await renderApp({ Component: () => <Button ref={ref}>Los</Button>, locale: "de" });
+    await renderApp({
+      Component: () => <Button ref={ref}>Los</Button>,
+      locale: "de",
+    });
     expect(ref.current).toBe(screen.getByRole("button", { name: "Los" }));
   });
 
   it("IconButton: the button, with its accessible name", async () => {
     const ref = createRef<HTMLButtonElement>();
     await renderApp({
-      Component: () => <IconButton ref={ref} aria-label="Schließen" icon={<svg />} />,
+      Component: () => (
+        <IconButton ref={ref} aria-label="Schließen" icon={<svg />} />
+      ),
       locale: "de",
     });
     expect(ref.current).toBe(screen.getByRole("button", { name: "Schließen" }));

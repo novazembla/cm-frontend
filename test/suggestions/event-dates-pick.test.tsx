@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { PINNED, installBrowserStubs, lastData, mutationSpy, type as typeInto } from "./helpers";
+import {
+  PINNED,
+  installBrowserStubs,
+  lastData,
+  mutationSpy,
+  type as typeInto,
+} from "./helpers";
 
 vi.mock("@apollo/client/react", async (orig) => ({
   ...(await orig<typeof import("@apollo/client/react")>()),
@@ -14,9 +20,11 @@ import { must } from "../support/must";
 const Form = () => <ModuleComponentSuggestEvent />;
 
 // Picking another day of a date row in the calendar (the pinned day is Thursday 28 March 2030, Berlin on winter time).
-const dateInput = () => must(document.querySelector<HTMLInputElement>("input[readonly]"));
+const dateInput = () =>
+  must(document.querySelector<HTMLInputElement>("input[readonly]"));
 
-const day30 = () => screen.getByRole("button", { name: /^Tag auswählen .*\b30\b/ });
+const day30 = () =>
+  screen.getByRole("button", { name: /^Tag auswählen .*\b30\b/ });
 
 const pickThe30th = async () => {
   fireEvent.click(dateInput());
@@ -27,7 +35,9 @@ const pickThe30th = async () => {
 };
 
 const fillAndSubmit = () => {
-  fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Sommerfest Süd" } });
+  fireEvent.change(must(document.querySelector('input[name="title"]')), {
+    target: { value: "Sommerfest Süd" },
+  });
   typeInto(/^Beschreibung/, "Eins");
   fireEvent.click(screen.getByLabelText(/kostenfrei/));
   typeInto(/^Straße/, "Siegfriedstr.");
@@ -57,7 +67,9 @@ describe("event dates: the calendar", () => {
     fillAndSubmit();
 
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().dates.create[0].date).toEqual(new Date("2030-03-29T23:00:00Z"));
+    expect(lastData().dates.create[0].date).toEqual(
+      new Date("2030-03-29T23:00:00Z")
+    );
   });
 
   it("after another day is picked, the begin and end are on that day", async () => {

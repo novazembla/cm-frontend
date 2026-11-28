@@ -16,15 +16,24 @@ function targetOf(args) {
     if (first.path) return { ipc: true };
     return { host: first.host ?? "localhost", port: first.port };
   }
-  if (typeof first === "number" || (typeof first === "string" && /^\d+$/.test(first))) {
-    return { host: typeof args[1] === "string" ? args[1] : "localhost", port: first };
+  if (
+    typeof first === "number" ||
+    (typeof first === "string" && /^\d+$/.test(first))
+  ) {
+    return {
+      host: typeof args[1] === "string" ? args[1] : "localhost",
+      port: first,
+    };
   }
   return { ipc: true }; // a path string
 }
 
 net.Socket.prototype.connect = function guardedConnect(...args) {
   const target = targetOf(args);
-  if (!target.ipc && !LOOPBACK.has(String(target.host).replace(/^\[|\]$/g, ""))) {
+  if (
+    !target.ipc &&
+    !LOOPBACK.has(String(target.host).replace(/^\[|\]$/g, ""))
+  ) {
     const message = `network guard (server): ${target.host}:${target.port}`;
     process.stderr.write(`${message}\n`);
     // The app may catch the error; the test run reads this file and fails the test anyway.
@@ -50,11 +59,18 @@ const VERSION_CHECK_URL = "https://registry.npmjs.org/-/package/next/dist-tags";
 const originalFetch = globalThis.fetch;
 if (typeof originalFetch === "function") {
   globalThis.fetch = function fetchWithVersionCheckAnswered(input, init) {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+    const url =
+      typeof input === "string"
+        ? input
+        : input instanceof URL
+          ? input.href
+          : input?.url;
     if (url === VERSION_CHECK_URL) {
       let installed = "0.0.0";
       try {
-        installed = require(require.resolve("next/package.json", { paths: [process.cwd()] })).version;
+        installed = require(
+          require.resolve("next/package.json", { paths: [process.cwd()] })
+        ).version;
       } catch {
         // the answer then says 0.0.0
       }

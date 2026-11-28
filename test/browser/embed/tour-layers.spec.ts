@@ -12,11 +12,23 @@ import { POINT_LAYER, declineTracking, geojsonFeatures } from "../map/helpers";
 const SLUG = "tour-complete-de";
 
 /** Loads `path` with the map's own data held until the page is up, then releases it, and tells whether the places layer is there. */
-async function placesLayerUnderTour(page: Page, map: MapHelper, mock: MockApi, path: string): Promise<boolean> {
-  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: geojsonFeatures() }, hold: true, times: 1 });
+async function placesLayerUnderTour(
+  page: Page,
+  map: MapHelper,
+  mock: MockApi,
+  path: string
+): Promise<boolean> {
+  await mock.override("GET /geojson", {
+    body: { type: "FeatureCollection", features: geojsonFeatures() },
+    hold: true,
+    times: 1,
+  });
   await page.goto(path);
   await map.waitForCanvas();
-  await mock.waitForRequest("GET /geojson", (row) => row.status === null || row.status === 200);
+  await mock.waitForRequest(
+    "GET /geojson",
+    (row) => row.status === null || row.status === 200
+  );
   await mock.release("GET /geojson");
   await map.waitForMapReady("tourStops");
   return map.hasLayer(POINT_LAYER);
@@ -25,9 +37,26 @@ async function placesLayerUnderTour(page: Page, map: MapHelper, mock: MockApi, p
 test.describe("layers under a tour", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("X4-1 the embedded tour draws the places layer under its stops exactly when the tour page does, the map being late", async ({ page, map, mock }) => {
-    const onTourPage = await placesLayerUnderTour(page, map, mock, `/tour/${SLUG}`);
-    const embedded = await placesLayerUnderTour(page, map, mock, `/embed/tour/${SLUG}`);
-    expect(embedded, "the places layer under the embedded tour, as on the tour page").toBe(onTourPage);
+  test("X4-1 the embedded tour draws the places layer under its stops exactly when the tour page does, the map being late", async ({
+    page,
+    map,
+    mock,
+  }) => {
+    const onTourPage = await placesLayerUnderTour(
+      page,
+      map,
+      mock,
+      `/tour/${SLUG}`
+    );
+    const embedded = await placesLayerUnderTour(
+      page,
+      map,
+      mock,
+      `/embed/tour/${SLUG}`
+    );
+    expect(
+      embedded,
+      "the places layer under the embedded tour, as on the tour page"
+    ).toBe(onTourPage);
   });
 });

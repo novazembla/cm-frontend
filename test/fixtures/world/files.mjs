@@ -7,7 +7,8 @@ export const WORLD_DIR = dirname(fileURLToPath(import.meta.url));
 
 /** The file name of an operation key: ":" is "__". */
 export const fileOfKey = (key) => `${key.replaceAll(":", "__")}.json`;
-export const keyOfFile = (name) => name.replace(/\.json$/, "").replaceAll("__", ":");
+export const keyOfFile = (name) =>
+  name.replace(/\.json$/, "").replaceAll("__", ":");
 
 export const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 
@@ -16,7 +17,12 @@ export function readRecorded(dir = join(WORLD_DIR, "recorded")) {
   const files = {};
   if (!existsSync(dir)) return files;
   for (const name of readdirSync(dir).sort()) {
-    if (!name.endsWith(".json") || name.startsWith("_") || name === "geojson.json") continue;
+    if (
+      !name.endsWith(".json") ||
+      name.startsWith("_") ||
+      name === "geojson.json"
+    )
+      continue;
     files[keyOfFile(name)] = readJson(join(dir, name));
   }
   return files;

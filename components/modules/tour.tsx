@@ -25,7 +25,12 @@ import {
   chakra,
   Grid,
 } from "@chakra-ui/react";
-import { htmlToTrimmedString, getSeoAppTitle, getSeoImage, getMetaDescriptionContent } from "~/utils";
+import {
+  htmlToTrimmedString,
+  getSeoAppTitle,
+  getSeoImage,
+  getMetaDescriptionContent,
+} from "~/utils";
 import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -39,7 +44,7 @@ import { PageTitle } from "../ui/PageTitle";
 
 const MOBILE_CARD_WIDTH = 275;
 
-export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
+export const ModuleComponentTour = ({ tour }: { tour: any }) => {
   const cultureMap = useMapContext();
   const router = useRouter();
   const { isMobile, isTablet, isDesktopAndUp } = useIsBreakPoint();
@@ -248,7 +253,6 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("DOMContentLoaded", triggerOnResize);
     };
-
   }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour component stays mounted
@@ -376,155 +380,316 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
           image: getSeoImage(tour?.heroImage),
         }}
       />
-        <Box
-          layerStyle="lightGray"
-          overflow="hidden"
-          css={{
-            "& article": {
-              mb: !isMobile ? "20px" : "0",
-              mr: !isMobile ? "0" : "20px",
-            },
-          }}
+      <Box
+        layerStyle="lightGray"
+        overflow="hidden"
+        css={{
+          "& article": {
+            mb: !isMobile ? "20px" : "0",
+            mr: !isMobile ? "0" : "20px",
+          },
+        }}
+        w="100%"
+        opacity={opacity}
+      >
+        <Grid
           w="100%"
-          opacity={opacity}
+          templateRows={{
+            base: "1fr",
+            md: "1fr auto",
+          }}
+          templateColumns="100%"
+          minH={{
+            md: "calc(100vh - 60px)",
+            xl: "calc(100vh - 80px)",
+          }}
         >
-          <Grid
-            w="100%"
-            templateRows={{
-              base: "1fr",
-              md: "1fr auto",
-            }}
-            templateColumns="100%"
-            minH={{
-              md: "calc(100vh - 60px)",
-              xl: "calc(100vh - 80px)",
-            }}
-          >
-            <Box>
-              <Box px="20px" pt="0.5em">
-                <PageTitle
-                  h1={isMobile}
-                  title={
-                    isMobile
-                      ? getMultilangValue(tour?.title)
-                      : t("tour.title.tour", "Tour")
-                  }
-                  type="short"
-                  center={isMobile}
-                  backlink
-                  url={i18n.language === "en" ? "/en/tours" : "/touren"}
-                />
-              </Box>
+          <Box>
+            <Box px="20px" pt="0.5em">
+              <PageTitle
+                h1={isMobile}
+                title={
+                  isMobile
+                    ? getMultilangValue(tour?.title)
+                    : t("tour.title.tour", "Tour")
+                }
+                type="short"
+                center={isMobile}
+                backlink
+                url={i18n.language === "en" ? "/en/tours" : "/touren"}
+              />
+            </Box>
 
-              <Box
+            <Box
+              w="100%"
+              pl={isMobile ? "0px" : "20px"}
+              pb="20px"
+              mb={isMobile ? "40px" : "0px"}
+            >
+              <Flex
+                overflowY={isMobile ? "auto" : "hidden"}
+                flexDirection={isMobile ? "row" : "column"}
+                className="cardsContainer"
+                css={{
+                  scrollSnapType: "x mandatory",
+                  scrollBehavior: "auto",
+                }}
                 w="100%"
-                pl={isMobile ? "0px" : "20px"}
-                pb="20px"
-                mb={isMobile ? "40px" : "0px"}
+                tabIndex={isMobile ? 0 : undefined}
+                role="group"
+                aria-labelledby="title"
+                ref={tourStopsCardsContainerRef}
+                pb={isMobile ? "20px" : undefined}
+                onScroll={
+                  isMobile
+                    ? (e: UIEvent<HTMLDivElement>) => {
+                        const scrollLeft = (e.target as any).scrollLeft;
+                        onVerticalScroll(scrollLeft);
+                      }
+                    : undefined
+                }
               >
-                <Flex
-                  overflowY={isMobile ? "auto" : "hidden"}
-                  flexDirection={isMobile ? "row" : "column"}
-                  className="cardsContainer"
-                  css={{
-                    scrollSnapType: "x mandatory",
-                    scrollBehavior: "auto",
-                  }}
-                  w="100%"
-                  tabIndex={isMobile ? 0 : undefined}
-                  role="group"
-                  aria-labelledby="title"
-                  ref={tourStopsCardsContainerRef}
-                  pb={isMobile ? "20px" : undefined}
-                  onScroll={
-                    isMobile
-                      ? (e: UIEvent<HTMLDivElement>) => {
-                          const scrollLeft = (e.target as any).scrollLeft;
-                          onVerticalScroll(scrollLeft);
-                        }
-                      : undefined
-                  }
+                <Box
+                  key={`ts-intro`}
+                  {...mobileCardWrapper}
+                  className="cardContainer"
+                >
+                  <LinkBox
+                    as="article"
+                    data-id="introduction"
+                    bg="#fff"
+                    borderRadius="lg"
+                    overflow="hidden"
+                    w="100%"
+                    maxW={isMobile && !fillContainer ? "275px" : "100%"}
+                    h={isMobile && fillContainer ? "100%" : undefined}
+                    className="svgHover"
+                  >
+                    {
+                      <Flex
+                        flexDirection="column"
+                        alignItems={isMobile ? "flex-end" : "flex-start"}
+                      >
+                        <Box w={isMobile ? "50%" : "100%"} pb="0px">
+                          <AspectRatio
+                            w="100%"
+                            ratio={isMobile ? 3 / 2 : 16 / 9}
+                          >
+                            <Box bg={color}>
+                              {tour?.heroImage && tour?.heroImage?.id && (
+                                <Box
+                                  w="100%"
+                                  h="100%"
+                                  css={
+                                    isMobile
+                                      ? {
+                                          mixBlendMode: "screen",
+
+                                          "& img, & picture": {
+                                            filter: " grayscale(1)",
+                                          },
+                                        }
+                                      : {}
+                                  }
+                                >
+                                  <ApiImage
+                                    id={tour?.heroImage?.id}
+                                    alt={getMultilangValue(tour?.heroImage.alt)}
+                                    meta={tour?.heroImage?.meta}
+                                    forceAspectRatioPB={
+                                      isMobile ? 66.66 : 56.25
+                                    }
+                                    status={tour?.heroImage?.status}
+                                    sizes="(min-width: 45rem) 700px, 100vw"
+                                    objectFit="cover"
+                                    cropPosition={tour?.heroImage?.cropPosition}
+                                  />
+                                </Box>
+                              )}
+                            </Box>
+                          </AspectRatio>
+                        </Box>
+                        {!isMobile && hasCredit(tour?.heroImage?.credits) && (
+                          <Text
+                            textStyle="finePrint"
+                            mt="0.5"
+                            px={{
+                              base: "20px",
+                              md: "30px",
+                              "2xl": "35px",
+                            }}
+                          >
+                            {t("text.photo.credits", "©")}{" "}
+                            <MultiLangValue json={tour?.heroImage?.credits} />
+                          </Text>
+                        )}
+                      </Flex>
+                    }
+
+                    <Box
+                      px={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                      pt={{
+                        base: "12px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                      pb={isMobile ? "12px" : "20px"}
+                    >
+                      {!isMobile && (
+                        <>
+                          <Flex
+                            textStyle="categoriesHighlight"
+                            color={color}
+                            h="35px"
+                            alignItems="flex-end"
+                          >
+                            {t("tour.title.aboutTheTour", "About the tour")}
+                          </Flex>
+                          <chakra.h1
+                            mb="0.3em !important"
+                            css={{
+                              "& a": {
+                                _hover: {
+                                  color: "#333 !important",
+                                },
+                              },
+                            }}
+                          >
+                            <LinkOverlay
+                              textStyle="headline"
+                              asChild
+                              textDecoration="none"
+                              minH={isMobile ? "50px" : undefined}
+                              className={`linkOverlay ${
+                                isMobile ? "clampTwoLines" : "clampFourLines"
+                              }`}
+                            >
+                              <NextLink
+                                href={`${
+                                  i18n.language === "en" ? "/en" : ""
+                                }/tour/${getMultilangValue(tour.slug)}/0`}
+                              >
+                                <MultiLangValue json={tour.title} />
+                              </NextLink>
+                            </LinkOverlay>
+                          </chakra.h1>
+                        </>
+                      )}
+                      {isMobile && (
+                        <LinkOverlay
+                          textStyle="headline"
+                          asChild
+                          textDecoration="none"
+                          className={`linkOverlay ${
+                            isMobile ? "clampTwoLines" : "clampFourLines"
+                          }`}
+                        >
+                          <NextLink
+                            href={`${
+                              i18n.language === "en" ? "/en" : ""
+                            }/tour/${getMultilangValue(tour.slug)}/0`}
+                          >
+                            <Flex
+                              textStyle="categoriesHighlight"
+                              color={color}
+                              h={!isMobile ? "35px" : undefined}
+                              alignItems="flex-end"
+                            >
+                              {t("tour.title.aboutTheTour", "About the tour")}
+                            </Flex>
+                          </NextLink>
+                        </LinkOverlay>
+                      )}
+                    </Box>
+
+                    <Box
+                      pt={{
+                        base: "0px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                      px={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                      pb={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                    >
+                      <Flex justifyContent="space-between" position="relative">
+                        <Box
+                          w={isMobile ? "100%" : "85%"}
+                          minH={isMobile ? "60px" : undefined}
+                        >
+                          {isMobile ? (
+                            <Box fontWeight="bold">
+                              <TrimmedTextWithBottomEdge
+                                text={teaser}
+                                edgeWidth={60}
+                                numLines={6}
+                              />
+                            </Box>
+                          ) : (
+                            <Box className="clampFourLines">{teaser}</Box>
+                          )}
+                        </Box>
+                        <Box
+                          alignSelf="flex-end"
+                          css={{
+                            ...(isMobile
+                              ? {
+                                  position: "absolute",
+                                  bottom: "-6px",
+                                  right: 0,
+                                }
+                              : {}),
+                          }}
+                        >
+                          <SVG
+                            type="arrow-right"
+                            width={isMobile ? 30 : 40}
+                            height={isMobile ? 17 : 22}
+                          />
+                        </Box>
+                      </Flex>
+                    </Box>
+                  </LinkBox>
+                </Box>
+                <Box
+                  key={`ts-facts`}
+                  {...mobileCardWrapper}
+                  className="cardContainer"
                 >
                   <Box
-                    key={`ts-intro`}
-                    {...mobileCardWrapper}
-                    className="cardContainer"
+                    as="article"
+                    data-id="facts"
+                    bg="#fff"
+                    borderRadius="lg"
+                    overflow="hidden"
+                    w="100%"
+                    maxW={isMobile && !fillContainer ? "275px" : "100%"}
+                    h={isMobile && fillContainer ? "100%" : undefined}
+                    className="svgHover"
                   >
-                    <LinkBox
-                      as="article"
-                      data-id="introduction"
-                      bg="#fff"
-                      borderRadius="lg"
-                      overflow="hidden"
-                      w="100%"
-                      maxW={isMobile && !fillContainer ? "275px" : "100%"}
-                      h={isMobile && fillContainer ? "100%" : undefined}
-                      className="svgHover"
+                    <Flex
+                      flexDirection={isMobile ? "column" : "row-reverse"}
+                      alignItems={isMobile ? "flex-end" : "flex-start"}
                     >
-                      {
-                        <Flex
-                          flexDirection="column"
-                          alignItems={isMobile ? "flex-end" : "flex-start"}
-                        >
-                          <Box w={isMobile ? "50%" : "100%"} pb="0px">
-                            <AspectRatio
-                              w="100%"
-                              ratio={isMobile ? 3 / 2 : 16 / 9}
-                            >
-                              <Box bg={color}>
-                                {tour?.heroImage && tour?.heroImage?.id && (
-                                  <Box
-                                    w="100%"
-                                    h="100%"
-                                    css={
-                                      isMobile
-                                        ? {
-                                            mixBlendMode: "screen",
-
-                                            "& img, & picture": {
-                                              filter: " grayscale(1)",
-                                            },
-                                          }
-                                        : {}
-                                    }
-                                  >
-                                    <ApiImage
-                                      id={tour?.heroImage?.id}
-                                      alt={getMultilangValue(
-                                        tour?.heroImage.alt
-                                      )}
-                                      meta={tour?.heroImage?.meta}
-                                      forceAspectRatioPB={
-                                        isMobile ? 66.66 : 56.25
-                                      }
-                                      status={tour?.heroImage?.status}
-                                      sizes="(min-width: 45rem) 700px, 100vw"
-                                      objectFit="cover"
-                                      cropPosition={
-                                        tour?.heroImage?.cropPosition
-                                      }
-                                    />
-                                  </Box>
-                                )}
-                              </Box>
-                            </AspectRatio>
-                          </Box>
-                          {!isMobile && hasCredit(tour?.heroImage?.credits) && (
-                            <Text
-                              textStyle="finePrint"
-                              mt="0.5"
-                              px={{
-                                base: "20px",
-                                md: "30px",
-                                "2xl": "35px",
-                              }}
-                            >
-                              {t('text.photo.credits', '©')} <MultiLangValue json={tour?.heroImage?.credits} />
-                            </Text>
-                          )}
-                        </Flex>
-                      }
-
+                      <Box
+                        w={isMobile ? "50%" : "33.33%"}
+                        pb={isMobile ? "0px" : "20px"}
+                      >
+                        <AspectRatio w="100%" ratio={3 / 2}>
+                          <Box bg={color}></Box>
+                        </AspectRatio>
+                      </Box>
                       <Box
                         px={{
                           base: "20px",
@@ -536,339 +701,168 @@ export const ModuleComponentTour = ({ tour }: { tour: any; }) => {
                           md: "30px",
                           "2xl": "35px",
                         }}
-                        pb={isMobile ? "12px" : "20px"}
-                      >
-                        {!isMobile && (
-                          <>
-                            <Flex
-                              textStyle="categoriesHighlight"
-                              color={color}
-                              h="35px"
-                              alignItems="flex-end"
-                            >
-                              {t("tour.title.aboutTheTour", "About the tour")}
-                            </Flex>
-                            <chakra.h1
-                              mb="0.3em !important"
-                              css={{
-                                "& a": {
-                                  _hover: {
-                                    color: "#333 !important",
-                                  },
-                                },
-                              }}
-                            >
-                            <LinkOverlay
-                              textStyle="headline"
-                              asChild
-                              textDecoration="none"
-                              minH={isMobile ? "50px" : undefined}
-                              className={`linkOverlay ${
-                                  isMobile
-                                    ? "clampTwoLines"
-                                    : "clampFourLines"
-                                }`}
-                            >
-                              <NextLink
-                                href={`${
-                                  i18n.language === "en" ? "/en" : ""
-                                }/tour/${getMultilangValue(tour.slug)}/0`}
-                              >
-                                <MultiLangValue json={tour.title} />
-                              </NextLink>
-                            </LinkOverlay>
-                            </chakra.h1>
-                          </>
-                        )}
-                        {isMobile && (
-                          <LinkOverlay
-                            textStyle="headline"
-                            asChild
-                            textDecoration="none"
-                            className={`linkOverlay ${
-                              isMobile ? "clampTwoLines" : "clampFourLines"
-                            }`}
-                          >
-                            <NextLink
-                              href={`${
-                              i18n.language === "en" ? "/en" : ""
-                            }/tour/${getMultilangValue(tour.slug)}/0`}
-                            >
-                            <Flex
-                              textStyle="categoriesHighlight"
-                              color={color}
-                              h={!isMobile ? "35px" : undefined}
-                              alignItems="flex-end"
-                            >
-                              {t("tour.title.aboutTheTour", "About the tour")}
-                            </Flex>
-                            </NextLink>
-                          </LinkOverlay>
-                        )}
-                      </Box>
-
-                      <Box
-                        pt={{
-                          base: "0px",
-                          md: "30px",
-                          "2xl": "35px",
-                        }}
-                        px={{
-                          base: "20px",
-                          md: "30px",
-                          "2xl": "35px",
-                        }}
-                        pb={{
-                          base: "20px",
-                          md: "30px",
-                          "2xl": "35px",
-                        }}
+                        pb={isMobile ? "0px" : "20px"}
+                        w={isMobile ? "100%" : "66.66%"}
                       >
                         <Flex
-                          justifyContent="space-between"
-                          position="relative"
+                          color={color}
+                          h="35px"
+                          alignItems="flex-end"
+                        ></Flex>
+                        <chakra.h2
+                          mb="0.3em !important"
+                          css={{
+                            "& a": {
+                              _hover: {
+                                color: "#333 !important",
+                              },
+                            },
+                          }}
                         >
+                          {t("tour.detail.facts", "About the tour")}
+                        </chakra.h2>
+                      </Box>
+                    </Flex>
+
+                    <Box
+                      px={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                      pb={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                    >
+                      {tour?.tourStops?.length > 0 && (
+                        <Flex alignItems="center" mb="0.25em">
                           <Box
-                            w={isMobile ? "100%" : "85%"}
-                            minH={isMobile ? "60px" : undefined}
+                            textStyle="categories"
+                            color="cm.accentDark"
+                            textTransform="uppercase"
+                            w="100px"
+                            flexShrink={0}
                           >
-                            {isMobile ? (
-                              <Box fontWeight="bold">
-                                <TrimmedTextWithBottomEdge
-                                  text={teaser}
-                                  edgeWidth={60}
-                                  numLines={6}
-                                />
-                              </Box>
-                            ) : (
-                              <Box className="clampFourLines">{teaser}</Box>
-                            )}
+                            {t("tour.detail.label.stops", "Stops")}
                           </Box>
+                          <Box textStyle="card">{tour?.tourStops?.length}</Box>
+                        </Flex>
+                      )}
+                      {!isMobile && tour?.tourStops?.length > 0 && (
+                        <Flex alignItems="center" mb="0.25em">
                           <Box
-                            alignSelf="flex-end"
-                            css={{
-                              ...(isMobile
-                                ? {
-                                    position: "absolute",
-                                    bottom: "-6px",
-                                    right: 0,
-                                  }
-                                : {}),
-                            }}
+                            textStyle="categories"
+                            color="cm.accentDark"
+                            textTransform="uppercase"
+                            w="100px"
+                            flexShrink={0}
                           >
-                            <SVG
-                              type="arrow-right"
-                              width={isMobile ? 30 : 40}
-                              height={isMobile ? 17 : 22}
+                            {t("tour.detail.label.start", "Start")}
+                          </Box>
+                          <Box textStyle="card">
+                            <MultiLangValue json={tour?.tourStops[0].title} />
+                          </Box>
+                        </Flex>
+                      )}
+                      {!isMobile && tour?.tourStops?.length > 1 && (
+                        <Flex alignItems="center" mb="0.25em">
+                          <Box
+                            textStyle="categories"
+                            color="cm.accentDark"
+                            textTransform="uppercase"
+                            w="100px"
+                            flexShrink={0}
+                          >
+                            {t("tour.detail.label.stop", "Stop")}
+                          </Box>
+                          <Box textStyle="card">
+                            <MultiLangValue
+                              json={
+                                tour?.tourStops[tour?.tourStops.length - 1]
+                                  .title
+                              }
                             />
                           </Box>
                         </Flex>
-                      </Box>
-                    </LinkBox>
-                  </Box>
-                  <Box
-                    key={`ts-facts`}
-                    {...mobileCardWrapper}
-                    className="cardContainer"
-                  >
-                    <Box
-                      as="article"
-                      data-id="facts"
-                      bg="#fff"
-                      borderRadius="lg"
-                      overflow="hidden"
-                      w="100%"
-                      maxW={isMobile && !fillContainer ? "275px" : "100%"}
-                      h={isMobile && fillContainer ? "100%" : undefined}
-                      className="svgHover"
-                    >
-                      <Flex
-                        flexDirection={isMobile ? "column" : "row-reverse"}
-                        alignItems={isMobile ? "flex-end" : "flex-start"}
-                      >
-                        <Box
-                          w={isMobile ? "50%" : "33.33%"}
-                          pb={isMobile ? "0px" : "20px"}
-                        >
-                          <AspectRatio w="100%" ratio={3 / 2}>
-                            <Box bg={color}></Box>
-                          </AspectRatio>
-                        </Box>
-                        <Box
-                          px={{
-                            base: "20px",
-                            md: "30px",
-                            "2xl": "35px",
-                          }}
-                          pt={{
-                            base: "12px",
-                            md: "30px",
-                            "2xl": "35px",
-                          }}
-                          pb={isMobile ? "0px" : "20px"}
-                          w={isMobile ? "100%" : "66.66%"}
-                        >
-                          <Flex
-                            color={color}
-                            h="35px"
-                            alignItems="flex-end"
-                          ></Flex>
-                          <chakra.h2
-                            mb="0.3em !important"
-                            css={{
-                              "& a": {
-                                _hover: {
-                                  color: "#333 !important",
-                                },
-                              },
-                            }}
+                      )}
+                      {tour?.distance && (
+                        <Flex alignItems="center" mb="0.25em">
+                          <Box
+                            textStyle="categories"
+                            color="cm.accentDark"
+                            textTransform="uppercase"
+                            w="100px"
+                            flexShrink={0}
                           >
-                            {t("tour.detail.facts", "About the tour")}
-                          </chakra.h2>
-                        </Box>
-                      </Flex>
-
-                      <Box
-                        px={{
-                          base: "20px",
-                          md: "30px",
-                          "2xl": "35px",
-                        }}
-                        pb={{
-                          base: "20px",
-                          md: "30px",
-                          "2xl": "35px",
-                        }}
-                      >
-                        {tour?.tourStops?.length > 0 && (
-                          <Flex alignItems="center" mb="0.25em">
-                            <Box
-                              textStyle="categories"
-                              color="cm.accentDark"
-                              textTransform="uppercase"
-                              w="100px"
-                              flexShrink={0}
-                            >
-                              {t("tour.detail.label.stops", "Stops")}
-                            </Box>
-                            <Box textStyle="card">
-                              {tour?.tourStops?.length}
-                            </Box>
-                          </Flex>
-                        )}
-                        {!isMobile && tour?.tourStops?.length > 0 && (
-                          <Flex alignItems="center" mb="0.25em">
-                            <Box
-                              textStyle="categories"
-                              color="cm.accentDark"
-                              textTransform="uppercase"
-                              w="100px"
-                              flexShrink={0}
-                            >
-                              {t("tour.detail.label.start", "Start")}
-                            </Box>
-                            <Box textStyle="card">
-                              <MultiLangValue json={tour?.tourStops[0].title} />
-                            </Box>
-                          </Flex>
-                        )}
-                        {!isMobile && tour?.tourStops?.length > 1 && (
-                          <Flex alignItems="center" mb="0.25em">
-                            <Box
-                              textStyle="categories"
-                              color="cm.accentDark"
-                              textTransform="uppercase"
-                              w="100px"
-                              flexShrink={0}
-                            >
-                              {t("tour.detail.label.stop", "Stop")}
-                            </Box>
-                            <Box textStyle="card">
-                              <MultiLangValue
-                                json={
-                                  tour?.tourStops[tour?.tourStops.length - 1]
-                                    .title
-                                }
-                              />
-                            </Box>
-                          </Flex>
-                        )}
-                        {tour?.distance && (
-                          <Flex alignItems="center" mb="0.25em">
-                            <Box
-                              textStyle="categories"
-                              color="cm.accentDark"
-                              textTransform="uppercase"
-                              w="100px"
-                              flexShrink={0}
-                            >
-                              {t("tour.detail.label.distance", "Distance")}
-                            </Box>
-                            <Box textStyle="card">
-                              <MultiLangValue json={tour?.distance} />
-                            </Box>
-                          </Flex>
-                        )}
-                        {tour?.duration && (
-                          <Flex alignItems="center" mb="0.25em">
-                            <Box
-                              textStyle="categories"
-                              color="cm.accentDark"
-                              textTransform="uppercase"
-                              w="100px"
-                              flexShrink={0}
-                            >
-                              {t("tour.detail.label.duration", "Duration")}
-                            </Box>
-                            <Box textStyle="card">
-                              <MultiLangValue json={tour?.duration} />
-                            </Box>
-                          </Flex>
-                        )}
-                      </Box>
+                            {t("tour.detail.label.distance", "Distance")}
+                          </Box>
+                          <Box textStyle="card">
+                            <MultiLangValue json={tour?.distance} />
+                          </Box>
+                        </Flex>
+                      )}
+                      {tour?.duration && (
+                        <Flex alignItems="center" mb="0.25em">
+                          <Box
+                            textStyle="categories"
+                            color="cm.accentDark"
+                            textTransform="uppercase"
+                            w="100px"
+                            flexShrink={0}
+                          >
+                            {t("tour.detail.label.duration", "Duration")}
+                          </Box>
+                          <Box textStyle="card">
+                            <MultiLangValue json={tour?.duration} />
+                          </Box>
+                        </Flex>
+                      )}
                     </Box>
                   </Box>
-                  {tour?.tourStops?.length > 0 &&
-                    tour?.tourStops.map((tourStop: any) => (
-                      <Box
-                        key={`ts-${tourStop.number}`}
-                        {...mobileCardWrapper}
-                        className="cardContainer"
-                        onClick={(e) => {
-                          let container;
-                          let parent: any = (e.target as any).parentNode;
-                          let count = 20;
-                          while (!container) {
-                            if (!parent) break;
-                            if (parent.classList.contains("cardContainer")) {
-                              container = parent;
-                              break;
-                            }
-                            parent = parent?.parentNode;
-                            count -= 1;
-                            if (count === 0) break;
+                </Box>
+                {tour?.tourStops?.length > 0 &&
+                  tour?.tourStops.map((tourStop: any) => (
+                    <Box
+                      key={`ts-${tourStop.number}`}
+                      {...mobileCardWrapper}
+                      className="cardContainer"
+                      onClick={(e) => {
+                        let container;
+                        let parent: any = (e.target as any).parentNode;
+                        let count = 20;
+                        while (!container) {
+                          if (!parent) break;
+                          if (parent.classList.contains("cardContainer")) {
+                            container = parent;
+                            break;
                           }
+                          parent = parent?.parentNode;
+                          count -= 1;
+                          if (count === 0) break;
+                        }
 
-                          if (container) {
-                            scrollState.set(
-                              "vertical",
-                              router.asPath.replace(/[^a-z]/g, ""),
-                              container.offsetLeft
-                            );
-                          }
-                        }}
-                      >
-                        <CardTourStop tourStop={tourStop} tour={tour} />
-                      </Box>
-                    ))}
-                </Flex>
-              </Box>
+                        if (container) {
+                          scrollState.set(
+                            "vertical",
+                            router.asPath.replace(/[^a-z]/g, ""),
+                            container.offsetLeft
+                          );
+                        }
+                      }}
+                    >
+                      <CardTourStop tourStop={tourStop} tour={tour} />
+                    </Box>
+                  ))}
+              </Flex>
             </Box>
-            <Box ref={footerRef}>
-              <Footer noBackground />
-            </Box>
-          </Grid>
-        </Box>
+          </Box>
+          <Box ref={footerRef}>
+            <Footer noBackground />
+          </Box>
+        </Grid>
+      </Box>
     </MainContent>
   );
 };
@@ -879,7 +873,6 @@ export const ModuleTourGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleTourGetStaticProps: GetStaticProps = async (context) => {
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
   const data = await queryForBuild({

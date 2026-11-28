@@ -48,23 +48,37 @@ const fail = (message, code = 1) => {
 };
 
 const mode = opt("--mode");
-if (mode !== "source" && mode !== "url") fail("usage: run-e2e.mjs --mode source|url [--run-id <id>] [--monorepo <dir>] [--allow-commit <sha>] [-- <playwright args>]", 2);
+if (mode !== "source" && mode !== "url")
+  fail(
+    "usage: run-e2e.mjs --mode source|url [--run-id <id>] [--monorepo <dir>] [--allow-commit <sha>] [-- <playwright args>]",
+    2
+  );
 
 const rawRunId = opt("--run-id") ?? process.env.CM_TEST_RUN_ID ?? "e2e";
-if (rawRunId.trim() === "" || rawRunId === "." || rawRunId === ".." || /[\\/]/.test(rawRunId)) {
-  fail(`refusing run id ${JSON.stringify(rawRunId)}: it must be a plain name (not empty, ".", "..", and without "/" or "\\")`, 2);
+if (
+  rawRunId.trim() === "" ||
+  rawRunId === "." ||
+  rawRunId === ".." ||
+  /[\\/]/.test(rawRunId)
+) {
+  fail(
+    `refusing run id ${JSON.stringify(rawRunId)}: it must be a plain name (not empty, ".", "..", and without "/" or "\\")`,
+    2
+  );
 }
 const runId = rawRunId.replace(/[^\w.+-]/g, "_");
 
 // the report folder is emptied before any check, so check-bugs never reads the report of an earlier run
 const resultsRoot = resolve(REPO_ROOT, "test-results");
 const outDir = resolve(resultsRoot, runId);
-if (!outDir.startsWith(`${resultsRoot}${sep}`)) fail(`refusing to delete ${outDir}: it is not inside ${resultsRoot}`, 2);
+if (!outDir.startsWith(`${resultsRoot}${sep}`))
+  fail(`refusing to delete ${outDir}: it is not inside ${resultsRoot}`, 2);
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const configFile = resolve(REPO_ROOT, "test/e2e/playwright.config.ts");
-if (!existsSync(configFile)) fail("no e2e config (test/e2e/playwright.config.ts does not exist).");
+if (!existsSync(configFile))
+  fail("no e2e config (test/e2e/playwright.config.ts does not exist).");
 
 const portBusy = (port) =>
   new Promise((done) => {
@@ -85,26 +99,43 @@ const get = (url, timeout = 3000) =>
   });
 
 // ---- checks that hold in both modes ----
-if (await portBusy(NEXT_PORT)) fail(`port ${NEXT_PORT} (Next.js of the e2e tests) is in use. Stop the process that holds it: lsof -iTCP:${NEXT_PORT} -sTCP:LISTEN`);
+if (await portBusy(NEXT_PORT))
+  fail(
+    `port ${NEXT_PORT} (Next.js of the e2e tests) is in use. Stop the process that holds it: lsof -iTCP:${NEXT_PORT} -sTCP:LISTEN`
+  );
 if ((await get(`http://127.0.0.1:${MAP_PORT}/culturemap.json`)) !== 200) {
-  fail(`the map container from cm-map does not answer on 127.0.0.1:${MAP_PORT}; run \`docker compose up -d\` in cm-map (Docker must run).`);
+  fail(
+    `the map container from cm-map does not answer on 127.0.0.1:${MAP_PORT}; run \`docker compose up -d\` in cm-map (Docker must run).`
+  );
 }
 
 // `next dev` keeps <distDir>/dev/lock open (`next build`: <distDir>/lock). The e2e tests build into .next-e2e
 // (NEXT_DIST_DIR), a coverage run (CM_COVERAGE=1, production build) into .next-e2ecov; only an older next.config.js
 // without that setting makes them share .next/ with the page tests.
 const nextConfig = readFileSync(resolve(REPO_ROOT, "next.config.mjs"), "utf8");
-const e2eDistDir = process.env.CM_COVERAGE === "1" ? ".next-e2ecov" : ".next-e2e";
+const e2eDistDir =
+  process.env.CM_COVERAGE === "1" ? ".next-e2ecov" : ".next-e2e";
 const distDir = nextConfig.includes("NEXT_DIST_DIR") ? e2eDistDir : ".next";
 const holders = nextHolders(REPO_ROOT, distDir);
-if (holders.length) fail(`another process (pid ${holders.join(", ")}) has a lock in ${distDir}: a Next.js process of this repo is running (page tests or \`npm run dev\`). Stop it first.`);
+if (holders.length)
+  fail(
+    `another process (pid ${holders.join(", ")}) has a lock in ${distDir}: a Next.js process of this repo is running (page tests or \`npm run dev\`). Stop it first.`
+  );
 
-const env = { ...process.env, TZ: "Europe/Berlin", CM_TEST_RUN_ID: runId, CM_E2E_MODE: mode };
+const env = {
+  ...process.env,
+  TZ: "Europe/Berlin",
+  CM_TEST_RUN_ID: runId,
+  CM_E2E_MODE: mode,
+};
 
 if (mode === "url") {
   // ---- mode url: 127.0.0.1 only, no default ----
   const raw = process.env.E2E_API_URL;
-  if (!raw) fail("E2E_API_URL is not set. Set it to the address of an API that runs on this machine, e.g. http://127.0.0.1:<port>.");
+  if (!raw)
+    fail(
+      "E2E_API_URL is not set. Set it to the address of an API that runs on this machine, e.g. http://127.0.0.1:<port>."
+    );
   let api;
   try {
     api = new URL(raw);
@@ -112,26 +143,47 @@ if (mode === "url") {
     fail(`E2E_API_URL is not a URL: ${JSON.stringify(raw)}`);
   }
   // not localhost or [::1]: the API's CORS allows the origin http://127.0.0.1:4502 only
-  if (api.protocol !== "http:" || api.hostname !== "127.0.0.1" || api.port === "") {
-    fail(`E2E_API_URL must be http://127.0.0.1:<port>, not ${raw}. The e2e tests run at http://127.0.0.1:${NEXT_PORT}, and the API must allow that origin (CORS).`);
+  if (
+    api.protocol !== "http:" ||
+    api.hostname !== "127.0.0.1" ||
+    api.port === ""
+  ) {
+    fail(
+      `E2E_API_URL must be http://127.0.0.1:<port>, not ${raw}. The e2e tests run at http://127.0.0.1:${NEXT_PORT}, and the API must allow that origin (CORS).`
+    );
   }
-  if ((await get(api)) === 0) fail(`the API at ${api.origin} does not answer. Start it, or fix E2E_API_URL.`);
+  if ((await get(api)) === 0)
+    fail(
+      `the API at ${api.origin} does not answer. Start it, or fix E2E_API_URL.`
+    );
   env.CM_E2E_API_URL = api.origin;
 } else {
   // ---- mode source: the monorepo's entry point, started by Playwright ----
   const monorepo = resolveMonorepo({ monorepo: opt("--monorepo") });
-  if (!existsSync(join(monorepo, "package.json"))) fail(`${monorepo} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR.`);
+  if (!existsSync(join(monorepo, "package.json")))
+    fail(
+      `${monorepo} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR.`
+    );
   let scripts = {};
   try {
-    scripts = JSON.parse(readFileSync(join(monorepo, "package.json"), "utf8")).scripts ?? {};
+    scripts =
+      JSON.parse(readFileSync(join(monorepo, "package.json"), "utf8"))
+        .scripts ?? {};
   } catch {
     fail(`${join(monorepo, "package.json")} is not readable.`);
   }
-  if (!scripts["e2e:serve-api"]) fail(`the monorepo at ${monorepo} has no script "e2e:serve-api"; it is not on a commit that serves the API for the frontend.`);
-  if (!existsSync(join(monorepo, "node_modules"))) fail(`the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`);
+  if (!scripts["e2e:serve-api"])
+    fail(
+      `the monorepo at ${monorepo} has no script "e2e:serve-api"; it is not on a commit that serves the API for the frontend.`
+    );
+  if (!existsSync(join(monorepo, "node_modules")))
+    fail(
+      `the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`
+    );
   const git = (...a) => {
     const run = spawnSync("git", ["-C", monorepo, ...a], { encoding: "utf8" });
-    if (run.status !== 0) fail(`git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`);
+    if (run.status !== 0)
+      fail(`git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`);
     return run.stdout.trim();
   };
   const head = git("rev-parse", "HEAD");
@@ -139,11 +191,19 @@ if (mode === "url") {
   const allowed = opt("--allow-commit");
   console.log(`monorepo ${monorepo}\n  HEAD    ${head}\n  staging ${staging}`);
   if (head !== staging && head !== allowed) {
-    fail("the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>.");
+    fail(
+      "the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>."
+    );
   }
-  if (spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status !== 0) fail("Docker does not answer (`docker info` failed); start Docker.");
+  if (
+    spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 })
+      .status !== 0
+  )
+    fail("Docker does not answer (`docker info` failed); start Docker.");
   if (await portBusy(SOURCE_API_PORT)) {
-    fail(`port ${SOURCE_API_PORT} (the monorepo's e2e API) is in use, maybe by another session. Stop the process that holds it: lsof -iTCP:${SOURCE_API_PORT} -sTCP:LISTEN`);
+    fail(
+      `port ${SOURCE_API_PORT} (the monorepo's e2e API) is in use, maybe by another session. Stop the process that holds it: lsof -iTCP:${SOURCE_API_PORT} -sTCP:LISTEN`
+    );
   }
   env.CM_E2E_API_URL = `http://127.0.0.1:${SOURCE_API_PORT}`;
   env.CM_E2E_MONOREPO_DIR = monorepo;
@@ -154,7 +214,11 @@ const t0 = Date.now();
 const r = spawnSync(
   resolve(REPO_ROOT, "node_modules/.bin/playwright"),
   ["test", "--config", configFile, "--reporter=list,json", ...passArgs],
-  { cwd: REPO_ROOT, stdio: "inherit", env: { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: json } }
+  {
+    cwd: REPO_ROOT,
+    stdio: "inherit",
+    env: { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: json },
+  }
 );
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 
@@ -178,10 +242,13 @@ try {
   // reported above
 }
 if (!problem && tests.length === 0 && !runErrors) problem = "no test ran";
-if (!problem && r.status !== 0 && !failed.length && !runErrors) problem = `playwright exited ${r.status} without a failed test`;
+if (!problem && r.status !== 0 && !failed.length && !runErrors)
+  problem = `playwright exited ${r.status} without a failed test`;
 
 console.log(`\n================ test:e2e summary (${runId}) ================`);
-console.log(`  playwright exit ${r.status}  ${secs} s  passed ${tests.filter((t) => t.status === "passed").length}  [BUG] failing ${failedBug.length}  other ${other.length + runErrors}  skipped ${tests.filter((t) => t.status === "skipped").length}`);
+console.log(
+  `  playwright exit ${r.status}  ${secs} s  passed ${tests.filter((t) => t.status === "passed").length}  [BUG] failing ${failedBug.length}  other ${other.length + runErrors}  skipped ${tests.filter((t) => t.status === "skipped").length}`
+);
 for (const t of other) console.log(`    ✗ ${t.file} › ${t.title}`);
 if (problem) console.log(`  ! ${problem}`);
 const ok = !problem && other.length === 0 && runErrors === 0;

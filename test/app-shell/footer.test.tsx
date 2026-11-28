@@ -21,19 +21,35 @@ async function showFooter(locale: Locale) {
 describe("Footer navigation", () => {
   it("German: lists the main and the footer entries that have a German path", async () => {
     await showFooter("de");
-    const nav = within(screen.getByRole("contentinfo")).getByRole("navigation", { name: "Weitere Inhalte" });
+    const nav = within(screen.getByRole("contentinfo")).getByRole(
+      "navigation",
+      { name: "Weitere Inhalte" }
+    );
     const links = within(nav).getAllByRole("link");
     // the five main entries come first, then the footer entries of config/index.ts: compared by path, not by name
     expect(links[0].getAttribute("href")).toBe("/karte");
-    expect(within(nav).getByRole("link", { name: "Veranstaltungen" }).getAttribute("href")).toBe("/veranstaltungen");
-    expect(within(nav).getByRole("link", { name: "Impressum" }).getAttribute("href")).toBe("/seite/impressum");
+    expect(
+      within(nav)
+        .getByRole("link", { name: "Veranstaltungen" })
+        .getAttribute("href")
+    ).toBe("/veranstaltungen");
+    expect(
+      within(nav).getByRole("link", { name: "Impressum" }).getAttribute("href")
+    ).toBe("/seite/impressum");
   });
 
   it("English: hides the entries that have no English path", async () => {
     await showFooter("en");
-    const nav = within(screen.getByRole("contentinfo")).getByRole("navigation", { name: "secondary navigation" });
-    expect(within(nav).getByRole("link", { name: "Imprint" }).getAttribute("href")).toBe("/page/imprint");
-    expect(within(nav).queryByRole("link", { name: /Veranstaltungen|Events/ })).toBeNull();
+    const nav = within(screen.getByRole("contentinfo")).getByRole(
+      "navigation",
+      { name: "secondary navigation" }
+    );
+    expect(
+      within(nav).getByRole("link", { name: "Imprint" }).getAttribute("href")
+    ).toBe("/page/imprint");
+    expect(
+      within(nav).queryByRole("link", { name: /Veranstaltungen|Events/ })
+    ).toBeNull();
   });
 });
 
@@ -41,10 +57,15 @@ describe("Header logo", () => {
   it.each([
     ["de", /KULTURKARTE\s+Lichtenberg/, /\/$/],
     ["en", /CULTURE MAP\s+Lichtenberg/, /\/en$/],
-  ] as const)("%s: the logo links to the home page of the language", async (locale, name, href) => {
-    setViewport("desktop");
-    await renderApp({ Component: HeaderPage, locale });
-    const logo = within(screen.getByRole("banner")).getByRole("link", { name });
-    expect(logo.getAttribute("href")).toMatch(href);
-  });
+  ] as const)(
+    "%s: the logo links to the home page of the language",
+    async (locale, name, href) => {
+      setViewport("desktop");
+      await renderApp({ Component: HeaderPage, locale });
+      const logo = within(screen.getByRole("banner")).getByRole("link", {
+        name,
+      });
+      expect(logo.getAttribute("href")).toMatch(href);
+    }
+  );
 });

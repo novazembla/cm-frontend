@@ -29,9 +29,11 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   // router replaces it by the route of the address and hands the 500 page's props (marked with errorStatus) to that
   // route's component, which has no data and throws. So the component of the first render is kept for as long as the
   // props carry the mark.
-  const isErrorProps = (pageProps as { errorStatus?: number } | undefined)?.errorStatus === 500;
+  const isErrorProps =
+    (pageProps as { errorStatus?: number } | undefined)?.errorStatus === 500;
   const [errorPage] = useState(() => (isErrorProps ? Component : null));
-  const Page: NextPageWithLayout = errorPage && isErrorProps ? errorPage : Component;
+  const Page: NextPageWithLayout =
+    errorPage && isErrorProps ? errorPage : Component;
   const getLayout = Page.getLayout || ((page) => page);
 
   // Panels open and close with a CSS animation and stay in place until it has ended (theme/recipes/motion.ts). Where the

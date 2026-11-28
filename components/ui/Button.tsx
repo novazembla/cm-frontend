@@ -1,10 +1,18 @@
 import React from "react";
-import { chakra, useChakraContext, useRecipe, type ButtonProps } from "@chakra-ui/react";
+import {
+  chakra,
+  useChakraContext,
+  useRecipe,
+  type ButtonProps,
+} from "@chakra-ui/react";
 
 // The button of the theme. In Chakra UI 2 a state style on the call site (`_hover`, `_focus`, `_active`, ...) replaced the
 // theme's style of the same state as a whole; Chakra UI 3 lays the two over each other, so what the theme draws for a state
 // would show through. The theme's styles of the states a call site sets itself are left out here, which is what it looked like.
-export function Button({ ref, ...props }: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) {
+export function Button({
+  ref,
+  ...props
+}: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) {
   const system = useChakraContext();
   const recipe = useRecipe({ key: "button" });
   const [variantProps, rest] = recipe.splitVariantProps(props);
@@ -13,7 +21,8 @@ export function Button({ ref, ...props }: ButtonProps & { ref?: React.Ref<HTMLBu
   for (const key of Object.keys(others)) {
     if (!key.startsWith("_")) continue;
     // the recipe's styles name a state by its selector, not by `_hover`
-    for (const selector of [system.conditions.resolve(key)].flat()) delete styles[selector];
+    for (const selector of [system.conditions.resolve(key)].flat())
+      delete styles[selector];
   }
   return (
     <chakra.button

@@ -5,7 +5,6 @@ import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { hasCredit } from "~/utils/hasCredit";
 
-
 export const Images = ({ images }: { images: any }) => {
   const { getMultilangValue, t } = useAppTranslations();
 
@@ -18,12 +17,12 @@ export const Images = ({ images }: { images: any }) => {
       px={{
         base: "20px",
         md: "30px",
-        "2xl": "35px"
+        "2xl": "35px",
       }}
       pb={{
         base: "20px",
         md: "30px",
-        "2xl": "35px"
+        "2xl": "35px",
       }}
     >
       {images.map((image: any, index: number) => {
@@ -52,7 +51,7 @@ export const Images = ({ images }: { images: any }) => {
 
             {hasCredit(image.credits) && (
               <Text textStyle="finePrint" mt="0.5">
-                {t('text.photo.credits', '©')}{" "}
+                {t("text.photo.credits", "©")}{" "}
                 <MultiLangValue json={image.credits} />
               </Text>
             )}

@@ -3,9 +3,18 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const preload = resolve(__dirname, "../../../scripts/test/record-clock-preload.cjs");
+const preload = resolve(
+  __dirname,
+  "../../../scripts/test/record-clock-preload.cjs"
+);
 const PIN = "2030-03-28T10:37:00+01:00";
-const env = (extra: Record<string, string> = {}) => ({ PATH: process.env.PATH ?? "", NODE_ENV: "test", TZ: "Europe/Berlin", ...extra }) as unknown as NodeJS.ProcessEnv;
+const env = (extra: Record<string, string> = {}) =>
+  ({
+    PATH: process.env.PATH ?? "",
+    NODE_ENV: "test",
+    TZ: "Europe/Berlin",
+    ...extra,
+  }) as unknown as NodeJS.ProcessEnv;
 
 describe("record-clock-preload (the recording API's clock)", () => {
   it("starts new Date() and Date.now() at the pin and lets both run on", () => {
@@ -27,7 +36,10 @@ describe("record-clock-preload (the recording API's clock)", () => {
         day: first.toDateString(),
       }));
     `;
-    const run = spawnSync(process.execPath, ["-e", script], { encoding: "utf8", env: env({ CM_CLOCK_PIN: PIN }) });
+    const run = spawnSync(process.execPath, ["-e", script], {
+      encoding: "utf8",
+      env: env({ CM_CLOCK_PIN: PIN }),
+    });
     expect(run.status).toBe(0);
     const seen = JSON.parse(run.stdout);
     const pin = Date.parse(PIN);
@@ -56,7 +68,10 @@ describe("record-clock-preload (the recording API's clock)", () => {
       });
       process.stdout.write(JSON.stringify({ parent, child: Number(run.stdout), status: run.status }));
     `;
-    const run = spawnSync(process.execPath, ["-e", script], { encoding: "utf8", env: env({ CM_CLOCK_PIN: PIN }) });
+    const run = spawnSync(process.execPath, ["-e", script], {
+      encoding: "utf8",
+      env: env({ CM_CLOCK_PIN: PIN }),
+    });
     expect(run.status).toBe(0);
     const seen = JSON.parse(run.stdout);
     expect(seen.status).toBe(0);
@@ -66,11 +81,19 @@ describe("record-clock-preload (the recording API's clock)", () => {
   });
 
   it("refuses to load without a pin, or with a pin that is not a date", () => {
-    const missing = spawnSync(process.execPath, ["-e", `require(${JSON.stringify(preload)})`], { encoding: "utf8", env: env() });
+    const missing = spawnSync(
+      process.execPath,
+      ["-e", `require(${JSON.stringify(preload)})`],
+      { encoding: "utf8", env: env() }
+    );
     expect(missing.status).not.toBe(0);
     expect(missing.stderr).toContain("CM_CLOCK_PIN is not set");
 
-    const bad = spawnSync(process.execPath, ["-e", `require(${JSON.stringify(preload)})`], { encoding: "utf8", env: env({ CM_CLOCK_PIN: "soon" }) });
+    const bad = spawnSync(
+      process.execPath,
+      ["-e", `require(${JSON.stringify(preload)})`],
+      { encoding: "utf8", env: env({ CM_CLOCK_PIN: "soon" }) }
+    );
     expect(bad.status).not.toBe(0);
     expect(bad.stderr).toContain("is not a date");
   });

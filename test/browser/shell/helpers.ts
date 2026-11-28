@@ -1,4 +1,10 @@
-import { expect, type APIRequestContext, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 import { must } from "../../support/must";
 
@@ -24,7 +30,9 @@ export const PATHS = {
 
 /** Stores "no tracking" so the consent banner does not cover the page; only the consent spec goes without. */
 export async function declineTracking(context: BrowserContext) {
-  await context.addCookies([{ name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN }]);
+  await context.addCookies([
+    { name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN },
+  ]);
 }
 
 /** The shell is drawn after the fonts are ready: the header is the first sign that it stands. */
@@ -37,19 +45,34 @@ export async function shellReady(page: Page) {
  * or the map's own button column (992 and up). Found by its state, not by its name: the names are a subject
  * of their own cases.
  */
-export const openSearchButton = (page: Page) => page.locator('button[aria-controls="search"][aria-expanded="false"]');
+export const openSearchButton = (page: Page) =>
+  page.locator('button[aria-controls="search"][aria-expanded="false"]');
 
 /** Real touch swipe through the DevTools protocol (Playwright has only `tap` for touch). */
-export async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, steps = 8) {
+export async function swipe(
+  page: Page,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  steps = 8
+) {
   const cdp = await page.context().newCDPSession(page);
   try {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [from],
+    });
     for (let i = 1; i <= steps; i++) {
       const x = from.x + ((to.x - from.x) * i) / steps;
       const y = from.y + ((to.y - from.y) * i) / steps;
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y }],
+      });
     }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
   } finally {
     await cdp.detach();
   }
@@ -61,8 +84,12 @@ export async function swipe(page: Page, from: { x: number; y: number }, to: { x:
  */
 export async function warm(request: APIRequestContext, ...paths: string[]) {
   for (const path of paths) {
-    const res = await request.get(`${NEXT_ORIGIN}${path}`, { timeout: 120_000, maxRedirects: 0 });
-    if (res.status() >= 500) throw new Error(`warm-up of ${path} answered ${res.status()}`);
+    const res = await request.get(`${NEXT_ORIGIN}${path}`, {
+      timeout: 120_000,
+      maxRedirects: 0,
+    });
+    if (res.status() >= 500)
+      throw new Error(`warm-up of ${path} answered ${res.status()}`);
   }
 }
 
@@ -70,14 +97,20 @@ export async function warm(request: APIRequestContext, ...paths: string[]) {
  * Resizes the window and waits until the page has seen the `resize` event and the debounced handlers
  * (350 ms in the app) have run, on the page's own clock.
  */
-export async function resizeTo(page: Page, size: { width: number; height: number }) {
+export async function resizeTo(
+  page: Page,
+  size: { width: number; height: number }
+) {
   await page.evaluate(() => {
-    (window as unknown as { __resized: Promise<void> }).__resized = new Promise((resolve) =>
-      window.addEventListener("resize", () => resolve(), { once: true })
+    (window as unknown as { __resized: Promise<void> }).__resized = new Promise(
+      (resolve) =>
+        window.addEventListener("resize", () => resolve(), { once: true })
     );
   });
   await page.setViewportSize(size);
-  await page.evaluate(() => (window as unknown as { __resized: Promise<void> }).__resized);
+  await page.evaluate(
+    () => (window as unknown as { __resized: Promise<void> }).__resized
+  );
   await page.clock.runFor(500);
 }
 
@@ -112,12 +145,16 @@ export async function settled(page: Page) {
   await page.waitForLoadState("networkidle");
   await page.waitForFunction(() => {
     const root = document.getElementById("__next");
-    return !!root && Object.keys(root).some((k) => k.startsWith("__reactContainer"));
+    return (
+      !!root && Object.keys(root).some((k) => k.startsWith("__reactContainer"))
+    );
   });
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))),
-      ),
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve, 0))
+        )
+      )
   );
 }

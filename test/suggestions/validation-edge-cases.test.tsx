@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
-import { PINNED, errorOf, installBrowserStubs, lastData, mutationSpy, type as typeInto } from "./helpers";
+import {
+  PINNED,
+  errorOf,
+  installBrowserStubs,
+  lastData,
+  mutationSpy,
+  type as typeInto,
+} from "./helpers";
 
 vi.mock("@apollo/client/react", async (orig) => ({
   ...(await orig<typeof import("@apollo/client/react")>()),
@@ -79,10 +86,16 @@ const EV = {
   },
 } as const;
 
-const titleInput = () => document.querySelector('input[name="title"]') as HTMLElement;
+const titleInput = () =>
+  document.querySelector('input[name="title"]') as HTMLElement;
 const by = (label: RegExp) => screen.getByLabelText(label);
 
-const fillLocation = (l: Locale, overrides: Partial<Record<"postCode" | "email" | "email1" | "website", string>> = {}) => {
+const fillLocation = (
+  l: Locale,
+  overrides: Partial<
+    Record<"postCode" | "email" | "email1" | "website", string>
+  > = {}
+) => {
   const m = LOC[l];
   fireEvent.change(titleInput(), { target: { value: "Café Mitte" } });
   typeInto(m.description, "Eine Zeile");
@@ -95,7 +108,10 @@ const fillLocation = (l: Locale, overrides: Partial<Record<"postCode" | "email" 
   if (overrides.website !== undefined) typeInto(m.website, overrides.website);
   fireEvent.click(by(m.tAndC));
 };
-const fillEvent = (l: Locale, overrides: Partial<Record<"email" | "website" | "facebook", string>> = {}) => {
+const fillEvent = (
+  l: Locale,
+  overrides: Partial<Record<"email" | "website" | "facebook", string>> = {}
+) => {
   const m = EV[l];
   fireEvent.change(titleInput(), { target: { value: "Sommerfest" } });
   typeInto(m.description, "Text");
@@ -106,14 +122,18 @@ const fillEvent = (l: Locale, overrides: Partial<Record<"email" | "website" | "f
   typeInto(m.name, "Ada Example");
   typeInto(m.email, overrides.email ?? "ada@example.com");
   if (overrides.website !== undefined) typeInto(m.website, overrides.website);
-  if (overrides.facebook !== undefined) typeInto(m.facebook, overrides.facebook);
+  if (overrides.facebook !== undefined)
+    typeInto(m.facebook, overrides.facebook);
   fireEvent.click(by(m.tAndC));
 };
-const submit = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+const submit = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
 
 beforeEach(() => {
   installBrowserStubs();
-  mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" }, eventSuggestion: { id: "9" } } });
+  mutationSpy.mockResolvedValue({
+    data: { suggestion: { id: "5" }, eventSuggestion: { id: "9" } },
+  });
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(PINNED);
 });
@@ -125,14 +145,19 @@ describe("location form: post code", () => {
   it.each([
     ["de", ""],
     ["en", ""],
-  ] as const)("(%s) an empty post code is refused with the post code message and nothing is sent", async (l, value) => {
-    await renderApp({ Component: LocationForm, locale: l });
-    fillLocation(l, { postCode: value });
-    submit(LOC[l].submit);
+  ] as const)(
+    "(%s) an empty post code is refused with the post code message and nothing is sent",
+    async (l, value) => {
+      await renderApp({ Component: LocationForm, locale: l });
+      fillLocation(l, { postCode: value });
+      submit(LOC[l].submit);
 
-    await waitFor(() => expect(errorOf(by(LOC[l].postCode))).toBe(LOC[l].postcodeMessage));
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
+      await waitFor(() =>
+        expect(errorOf(by(LOC[l].postCode))).toBe(LOC[l].postcodeMessage)
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
+    }
+  );
 
   it("a five-digit post code goes to the API as the same text", async () => {
     await renderApp({ Component: LocationForm, locale: "de" });
@@ -143,14 +168,17 @@ describe("location form: post code", () => {
     expect(lastData().address.postCode).toBe("10365");
   });
 
-  it.each(["0123", "12 345"])("the value %j is accepted, and the post code is sent as a text", async (value) => {
-    await renderApp({ Component: LocationForm, locale: "de" });
-    fillLocation("de", { postCode: value });
-    submit(LOC.de.submit);
+  it.each(["0123", "12 345"])(
+    "the value %j is accepted, and the post code is sent as a text",
+    async (value) => {
+      await renderApp({ Component: LocationForm, locale: "de" });
+      fillLocation("de", { postCode: value });
+      submit(LOC.de.submit);
 
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(typeof lastData().address.postCode).toBe("string");
-  });
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(typeof lastData().address.postCode).toBe("string");
+    }
+  );
 
   it("the blank inside a post code is dropped before it is sent", async () => {
     await renderApp({ Component: LocationForm, locale: "de" });
@@ -208,10 +236,15 @@ describe("suggestion forms: optional email and URL fields", () => {
 describe("suggestion forms: the verdict on email addresses", () => {
   it("an address with a plus tag is accepted in both forms", async () => {
     await renderApp({ Component: LocationForm, locale: "de" });
-    fillLocation("de", { email: "ada+tag@example.com", email1: "info+tag@example.com" });
+    fillLocation("de", {
+      email: "ada+tag@example.com",
+      email1: "info+tag@example.com",
+    });
     submit(LOC.de.submit);
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().meta.suggestionSubmittersEmail).toBe("ada+tag@example.com");
+    expect(lastData().meta.suggestionSubmittersEmail).toBe(
+      "ada+tag@example.com"
+    );
     expect(lastData().contactInfo.email1).toBe("info+tag@example.com");
   });
 
@@ -220,10 +253,17 @@ describe("suggestion forms: the verdict on email addresses", () => {
     fillEvent("de", { email: "ada+tag@example.com" });
     submit(EV.de.submit);
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().meta.suggestionSubmittersEmail).toBe("ada+tag@example.com");
+    expect(lastData().meta.suggestionSubmittersEmail).toBe(
+      "ada+tag@example.com"
+    );
   });
 
-  it.each([".ada@example.com", "ada.@example.com", "a..b@example.com", "ada@localhost"])(
+  it.each([
+    ".ada@example.com",
+    "ada.@example.com",
+    "a..b@example.com",
+    "ada@localhost",
+  ])(
     "the location form accepts %s as typed, in both address fields",
     async (address) => {
       await renderApp({ Component: LocationForm, locale: "de" });
@@ -232,21 +272,31 @@ describe("suggestion forms: the verdict on email addresses", () => {
       await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
       expect(lastData().meta.suggestionSubmittersEmail).toBe(address);
       expect(lastData().contactInfo.email1).toBe(address);
-    },
+    }
   );
 
-  it.each([".ada@example.com", "ada.@example.com", "a..b@example.com", "ada@localhost"])(
-    "the event form accepts %s as typed",
-    async (address) => {
-      await renderApp({ Component: EventForm, locale: "de" });
-      fillEvent("de", { email: address });
-      submit(EV.de.submit);
-      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-      expect(lastData().meta.suggestionSubmittersEmail).toBe(address);
-    },
-  );
+  it.each([
+    ".ada@example.com",
+    "ada.@example.com",
+    "a..b@example.com",
+    "ada@localhost",
+  ])("the event form accepts %s as typed", async (address) => {
+    await renderApp({ Component: EventForm, locale: "de" });
+    fillEvent("de", { email: address });
+    submit(EV.de.submit);
+    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+    expect(lastData().meta.suggestionSubmittersEmail).toBe(address);
+  });
 
-  it.each(["abc", "ada@", "@example.com", "a b@example.com", "ada@exa mple.com", "äda@example.com", "ada@exa_mple.com"])(
+  it.each([
+    "abc",
+    "ada@",
+    "@example.com",
+    "a b@example.com",
+    "ada@exa mple.com",
+    "äda@example.com",
+    "ada@exa_mple.com",
+  ])(
     "the location form refuses %s in both address fields, in both languages",
     async (address) => {
       for (const l of ["de", "en"] as const) {
@@ -254,26 +304,35 @@ describe("suggestion forms: the verdict on email addresses", () => {
         const view = await renderApp({ Component: LocationForm, locale: l });
         fillLocation(l, { email: address, email1: address });
         submit(LOC[l].submit);
-        await waitFor(() => expect(errorOf(by(LOC[l].email))).toBe(LOC[l].emailMessage));
+        await waitFor(() =>
+          expect(errorOf(by(LOC[l].email))).toBe(LOC[l].emailMessage)
+        );
         expect(errorOf(by(LOC[l].email1))).toBe(LOC[l].emailMessage);
         expect(mutationSpy).not.toHaveBeenCalled();
         view.unmount();
       }
-    },
+    }
   );
 
-  it.each(["abc", "ada@", "@example.com", "a b@example.com", "ada@exa mple.com", "äda@example.com", "ada@exa_mple.com"])(
-    "the event form refuses %s, in both languages",
-    async (address) => {
-      for (const l of ["de", "en"] as const) {
-        mutationSpy.mockClear();
-        const view = await renderApp({ Component: EventForm, locale: l });
-        fillEvent(l, { email: address });
-        submit(EV[l].submit);
-        await waitFor(() => expect(errorOf(by(EV[l].email))).toBe(EV[l].emailMessage));
-        expect(mutationSpy).not.toHaveBeenCalled();
-        view.unmount();
-      }
-    },
-  );
+  it.each([
+    "abc",
+    "ada@",
+    "@example.com",
+    "a b@example.com",
+    "ada@exa mple.com",
+    "äda@example.com",
+    "ada@exa_mple.com",
+  ])("the event form refuses %s, in both languages", async (address) => {
+    for (const l of ["de", "en"] as const) {
+      mutationSpy.mockClear();
+      const view = await renderApp({ Component: EventForm, locale: l });
+      fillEvent(l, { email: address });
+      submit(EV[l].submit);
+      await waitFor(() =>
+        expect(errorOf(by(EV[l].email))).toBe(EV[l].emailMessage)
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
+      view.unmount();
+    }
+  });
 });

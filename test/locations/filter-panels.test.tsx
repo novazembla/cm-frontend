@@ -1,13 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "../map/graphqlStub";
+import {
+  callsOf,
+  locationRow,
+  resetApolloCache,
+  settingsWithTaxonomies,
+  stubGraphql,
+} from "../map/graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
 import MapFilterPage from "~/pages/map/[filter]";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
 
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
 
 // The panels of the location filter as controls: a panel opens and closes with its button and aria-expanded follows;
 // a box of a panel toggles through its label. (Which panels start open for an address is pinned in test/map.)
@@ -17,15 +26,25 @@ const Map = (props: any) => <MapFilterPage {...props} />;
 
 const render = async (locale: "de" | "en") => {
   const calls = stubGraphql({
-    locations: () => ({ locations: { __typename: "LocationList", totalCount: 1, locations: [locationRow(1)] } }),
-    locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [1] } }),
+    locations: () => ({
+      locations: {
+        __typename: "LocationList",
+        totalCount: 1,
+        locations: [locationRow(1)],
+      },
+    }),
+    locationsIds: () => ({
+      locationIds: { __typename: "LocationIds", ids: [1] },
+    }),
   });
   await renderApp({
     Component: locale === "de" ? Karte : Map,
     locale,
     pageProps: { filter: "", frontendSettings: settingsWithTaxonomies },
   });
-  await waitFor(() => expect(callsOf(calls, "locations").length).toBeGreaterThan(1));
+  await waitFor(() =>
+    expect(callsOf(calls, "locations").length).toBeGreaterThan(1)
+  );
 };
 
 const panel = (name: string) => screen.getByRole("button", { name });
@@ -43,19 +62,27 @@ beforeEach(async () => {
 describe("location filter: panels", () => {
   it("a panel opens and closes with its button, aria-expanded follows, the other panels stay as they were", async () => {
     await render("de");
-    expect([expanded("Einrichtungsart"), expanded("Angebote für")]).toEqual(["false", "false"]);
+    expect([expanded("Einrichtungsart"), expanded("Angebote für")]).toEqual([
+      "false",
+      "false",
+    ]);
     fireEvent.click(panel("Einrichtungsart"));
     expect(expanded("Einrichtungsart")).toBe("true");
     expect(screen.getByRole("checkbox", { name: "Museum de" })).toBeTruthy();
     fireEvent.click(panel("Angebote für"));
     fireEvent.click(panel("Einrichtungsart"));
-    expect([expanded("Einrichtungsart"), expanded("Angebote für")]).toEqual(["false", "true"]);
+    expect([expanded("Einrichtungsart"), expanded("Angebote für")]).toEqual([
+      "false",
+      "true",
+    ]);
   });
 
   it("a box of an open panel toggles through its label", async () => {
     await render("de");
     fireEvent.click(panel("Einrichtungsart"));
-    const museum = screen.getByRole("checkbox", { name: "Museum de" }) as HTMLInputElement;
+    const museum = screen.getByRole("checkbox", {
+      name: "Museum de",
+    }) as HTMLInputElement;
     fireEvent.click(must(museum.labels)[0]);
     await waitFor(() => expect(museum.checked).toBe(true));
     fireEvent.click(must(museum.labels)[0]);

@@ -37,10 +37,22 @@ export function createEventRouter(
   const router = createTestRouter(locale, {
     push,
     back,
-    events: { on, off, emit: () => undefined } as unknown as NextRouter["events"],
+    events: {
+      on,
+      off,
+      emit: () => undefined,
+    } as unknown as NextRouter["events"],
     ...overrides,
   });
-  return { router, push, back, on, off, emit, listeners: (name: string) => handlers.get(name)?.size ?? 0 };
+  return {
+    router,
+    push,
+    back,
+    on,
+    off,
+    emit,
+    listeners: (name: string) => handlers.get(name)?.size ?? 0,
+  };
 }
 
 /** The providers that `LayoutFull` puts around the shell components. */

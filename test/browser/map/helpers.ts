@@ -3,7 +3,11 @@ import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect } from "../fixtures";
-import { POINT_LAYER, type MapHelper, type RenderedFeature } from "../fixtures/map";
+import {
+  POINT_LAYER,
+  type MapHelper,
+  type RenderedFeature,
+} from "../fixtures/map";
 import type { MockApi } from "../fixtures/mock-api";
 import { BANDS, type BandName } from "../../support/viewport";
 import { swipe } from "../shell/helpers";
@@ -19,7 +23,12 @@ import type { Pt } from "../fixtures/bands";
 export type LngLat = [number, number];
 
 /** The map's limits: `config/index.ts` › `bounds` (the map's `maxBounds`). */
-export const LIMITS = { west: 12.583801, south: 52.154557, east: 14.117298, north: 52.869959 };
+export const LIMITS = {
+  west: 12.583801,
+  south: 52.154557,
+  east: 14.117298,
+  north: 52.869959,
+};
 /** The deepest zoom of the map: `config/index.ts` › `maxZoom`. The map stops there, and the groups of places end there. */
 export const REST_ZOOM = 18;
 
@@ -41,21 +50,28 @@ type Geo = {
   };
 };
 
-export const geojsonFeatures = (): Geo[] => JSON.parse(readFileSync(join(RECORDED, "geojson.json"), "utf8")).features;
+export const geojsonFeatures = (): Geo[] =>
+  JSON.parse(readFileSync(join(RECORDED, "geojson.json"), "utf8")).features;
 
 const GEOJSON = "GET /geojson";
 
 /** Holds the answer of the map's own data for the next `times` requests; returns how many requests came before. */
 export async function holdMapData(mock: MockApi, times = 1): Promise<number> {
   const seen = (await mock.requests({ key: GEOJSON })).length;
-  await mock.override(GEOJSON, { body: { type: "FeatureCollection", features: geojsonFeatures() }, hold: true, times });
+  await mock.override(GEOJSON, {
+    body: { type: "FeatureCollection", features: geojsonFeatures() },
+    hold: true,
+    times,
+  });
   return seen;
 }
 
 /** Waits until `times` requests for the map's own data came in after `seen`, then lets them through. */
 export async function releaseMapData(mock: MockApi, seen: number, times = 1) {
   await expect
-    .poll(async () => (await mock.requests({ key: GEOJSON })).length, { message: "waiting for the maps to ask for their data" })
+    .poll(async () => (await mock.requests({ key: GEOJSON })).length, {
+      message: "waiting for the maps to ask for their data",
+    })
     .toBeGreaterThanOrEqual(seen + times);
   await mock.release(GEOJSON);
 }
@@ -67,7 +83,8 @@ const SPIDER_COUNT = 12;
 const SPIDER_FIRST_ID = 90001;
 
 /** The ids of the places `spiderWorld` adds (`loc-` and a number above the recorded ones; their titles carry the position). */
-export const spiderIds = (count = SPIDER_COUNT) => Array.from({ length: count }, (_v, i) => `loc-${SPIDER_FIRST_ID + i}`);
+export const spiderIds = (count = SPIDER_COUNT) =>
+  Array.from({ length: count }, (_v, i) => `loc-${SPIDER_FIRST_ID + i}`);
 
 /**
  * Makes the map's own data hold `SPIDER_COUNT` more places at one address (`SPIDER_PLACE`), for the spiral layout, which starts at
@@ -79,11 +96,27 @@ export async function spiderWorld(mock: MockApi, count = SPIDER_COUNT) {
   const added = spiderIds(count).map((id, i) => ({
     type: "Feature",
     geometry: { coordinates: SPIDER_PLACE, type: "Point" },
-    properties: { ...known[i % known.length].properties, id, title: { de: `Spider ${i + 1}`, en: `Spider ${i + 1}` } },
+    properties: {
+      ...known[i % known.length].properties,
+      id,
+      title: { de: `Spider ${i + 1}`, en: `Spider ${i + 1}` },
+    },
   }));
-  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: [...geojsonFeatures(), ...added] } });
+  await mock.override("GET /geojson", {
+    body: {
+      type: "FeatureCollection",
+      features: [...geojsonFeatures(), ...added],
+    },
+  });
   // The map draws the places the list's ids name, so the ids answer holds the recorded places and the added ones.
-  await mock.override("locationsIds", { data: { locationIds: { ids: locationNumbers(added), __typename: "LocationIDsQueryResult" } } });
+  await mock.override("locationsIds", {
+    data: {
+      locationIds: {
+        ids: locationNumbers(added),
+        __typename: "LocationIDsQueryResult",
+      },
+    },
+  });
 }
 
 /** The numbers of the `loc-<n>` ids of the recorded points and of `extra` points. */
@@ -100,8 +133,17 @@ const locationNumbers = (extra: { properties: { id: string } }[]): number[] =>
 export async function withoutWebGL(context: BrowserContext) {
   await context.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
-      if (kind === "webgl" || kind === "webgl2" || kind === "experimental-webgl") return null;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      kind: string,
+      ...rest: unknown[]
+    ) {
+      if (
+        kind === "webgl" ||
+        kind === "webgl2" ||
+        kind === "experimental-webgl"
+      )
+        return null;
       return (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
     } as typeof real;
   });
@@ -118,7 +160,15 @@ export const geoPin = (id: string): Geo => {
 /** The colour of the event pins the hand-written features carry: no recorded pin has it. */
 export const EVENT_COLOR = "#FF6600";
 
-export type EventPin = { id: string; at: LngLat; slugDe: string; slugEn: string; first: string; last: string; dateText: string };
+export type EventPin = {
+  id: string;
+  at: LngLat;
+  slugDe: string;
+  slugEn: string;
+  first: string;
+  last: string;
+  dateText: string;
+};
 
 /**
  * An event with an own place that stands alone far from the recorded points, at the place `spiderWorld` uses. Its slugs are those of
@@ -164,12 +214,19 @@ const eventFeature = (e: EventPin, title: string) => ({
   },
 });
 
-export const EVENT_TITLE = { [EVENT_ALONE.id]: "Event Einzeln", [EVENT_AT_VENUE.id]: "Event am Ort" };
+export const EVENT_TITLE = {
+  [EVENT_ALONE.id]: "Event Einzeln",
+  [EVENT_AT_VENUE.id]: "Event am Ort",
+};
 
 /** The map's own data as the API sends it with event pins: the recorded features and the events, in the API's shape. */
-export const eventPinFeatures = (events: EventPin[] = [EVENT_ALONE, EVENT_AT_VENUE]) => [
+export const eventPinFeatures = (
+  events: EventPin[] = [EVENT_ALONE, EVENT_AT_VENUE]
+) => [
   ...geojsonFeatures(),
-  ...events.map((e) => eventFeature(e, EVENT_TITLE[e.id as keyof typeof EVENT_TITLE] ?? e.id)),
+  ...events.map((e) =>
+    eventFeature(e, EVENT_TITLE[e.id as keyof typeof EVENT_TITLE] ?? e.id)
+  ),
 ];
 
 /**
@@ -177,22 +234,38 @@ export const eventPinFeatures = (events: EventPin[] = [EVENT_ALONE, EVENT_AT_VEN
  * Call it before the page is opened. With `times`, the override answers that many requests and the next `eventPinWorld` or the
  * recorded data answers after them.
  */
-export async function eventPinWorld(mock: MockApi, events?: EventPin[], times?: number) {
-  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: eventPinFeatures(events) }, times });
+export async function eventPinWorld(
+  mock: MockApi,
+  events?: EventPin[],
+  times?: number
+) {
+  await mock.override("GET /geojson", {
+    body: { type: "FeatureCollection", features: eventPinFeatures(events) },
+    times,
+  });
 }
 
 const stable = (v: unknown): string =>
   JSON.stringify(v, (_k, x) =>
     x && typeof x === "object" && !Array.isArray(x)
-      ? Object.fromEntries(Object.entries(x as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : 1)))
+      ? Object.fromEntries(
+          Object.entries(x as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : 1
+          )
+        )
       : x
   );
 
 /** The ids the recorded `locationsIds` answer holds for these `where` variables. */
 export function recordedIds(where: unknown): number[] {
-  const file = JSON.parse(readFileSync(join(RECORDED, "locationsIds.json"), "utf8"));
-  const entry = file.entries.find((e: { variables: unknown }) => stable(e.variables) === stable({ where }));
-  if (!entry) throw new Error(`locationsIds is not recorded for where ${stable(where)}`);
+  const file = JSON.parse(
+    readFileSync(join(RECORDED, "locationsIds.json"), "utf8")
+  );
+  const entry = file.entries.find(
+    (e: { variables: unknown }) => stable(e.variables) === stable({ where })
+  );
+  if (!entry)
+    throw new Error(`locationsIds is not recorded for where ${stable(where)}`);
   return entry.data.locationIds.ids;
 }
 
@@ -207,8 +280,13 @@ export const recordedEventPinIds = (): string[] =>
 
 /** The id of a term in the recorded settings, by its German name (the ids move when the seed gains a term). */
 export function recordedTermId(nameDe: string): number {
-  const settings = JSON.parse(readFileSync(join(RECORDED, "frontendSettings.json"), "utf8")).entries[0].data.frontendSettings;
-  const terms: { id: number; name: { de: string } }[] = settings.taxonomies.flatMap((tax: { terms: { id: number; name: { de: string } }[] }) => tax.terms);
+  const settings = JSON.parse(
+    readFileSync(join(RECORDED, "frontendSettings.json"), "utf8")
+  ).entries[0].data.frontendSettings;
+  const terms: { id: number; name: { de: string } }[] =
+    settings.taxonomies.flatMap(
+      (tax: { terms: { id: number; name: { de: string } }[] }) => tax.terms
+    );
   const term = terms.find((t) => t.name.de === nameDe);
   if (!term) throw new Error(`the recorded settings have no term ${nameDe}`);
   return term.id;
@@ -219,18 +297,26 @@ export function recordedTermId(nameDe: string): number {
  * pins to the right in the picture by that many degrees (the filter drawer covers the left part of a wide screen).
  */
 export async function lookAtEventPins(map: MapHelper, zoom = 11, shiftLng = 0) {
-  const points = recordedEventPinIds().map((id) => geoPin(id).geometry.coordinates);
-  const mid = (i: number) => (Math.min(...points.map((p) => p[i])) + Math.max(...points.map((p) => p[i]))) / 2;
+  const points = recordedEventPinIds().map(
+    (id) => geoPin(id).geometry.coordinates
+  );
+  const mid = (i: number) =>
+    (Math.min(...points.map((p) => p[i])) +
+      Math.max(...points.map((p) => p[i]))) /
+    2;
   await map.jumpTo(mid(0) - shiftLng, mid(1), zoom);
 }
 
 /** `where` of the location filter with institution term 3 ("Erinnerungsorte") and nothing else. */
-export const WHERE_TOI_3 = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
+export const WHERE_TOI_3 = {
+  AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }],
+};
 
 // ---- band ----------------------------------------------------------------------------------------------------
 
 /** The band of the running project; the visual projects are named `visual-<band>`. */
-export const bandOf = (info: TestInfo) => BANDS[info.project.name.replace(/^visual-/, "") as BandName];
+export const bandOf = (info: TestInfo) =>
+  BANDS[info.project.name.replace(/^visual-/, "") as BandName];
 export const isTouch = (info: TestInfo) => bandOf(info).touch;
 
 // ---- opening and clearing ------------------------------------------------------------------------------------
@@ -243,7 +329,12 @@ export const START = { lng: 13.493659, lat: 52.52559, zoom: 13 };
  * map, so the centre is the middle of the canvas (under the drawer on a wide screen: `putAt` moves a point to where it can be reached).
  * "fitted": the test looks at what the page's own fit to the bounds did, so it keeps that camera.
  */
-export async function openMap(page: Page, map: MapHelper, path = "/karte", camera: "start" | "fitted" = "start") {
+export async function openMap(
+  page: Page,
+  map: MapHelper,
+  path = "/karte",
+  camera: "start" | "fitted" = "start"
+) {
   await page.goto(path);
   await map.waitForCanvas();
   await map.waitForMapReady();
@@ -260,7 +351,9 @@ export async function closeDrawerBelow992(page: Page, info: TestInfo) {
   await expect(drawer).toBeVisible();
   const open = must(await drawer.boundingBox()).x;
   await page.touchscreen.tap(width - 8, 300);
-  await expect.poll(async () => must(await drawer.boundingBox()).x).toBeLessThan(open - 100);
+  await expect
+    .poll(async () => must(await drawer.boundingBox()).x)
+    .toBeLessThan(open - 100);
 }
 
 export { areFree } from "../fixtures/bands";
@@ -274,28 +367,51 @@ export async function freeSpot(page: Page, inset = 90): Promise<Pt> {
     const cx = innerWidth * 0.75;
     const cy = innerHeight / 2;
     const candidates: { x: number; y: number }[] = [];
-    for (let y = edge; y <= innerHeight - edge; y += 30) for (let x = edge; x <= innerWidth - edge; x += 30) candidates.push({ x, y });
-    candidates.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-    return candidates.find((p) => document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas")) ?? null;
+    for (let y = edge; y <= innerHeight - edge; y += 30)
+      for (let x = edge; x <= innerWidth - edge; x += 30)
+        candidates.push({ x, y });
+    candidates.sort(
+      (a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)
+    );
+    return (
+      candidates.find((p) =>
+        document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas")
+      ) ?? null
+    );
   }, inset);
   expect(spot, "a free spot on the canvas").not.toBeNull();
   return must(spot);
 }
 
 /** A free canvas spot at least `gap` px away from every drawn point and cluster (so a click there hits no feature). */
-export async function emptySpot(page: Page, map: MapHelper, gap = 60, inset = 90): Promise<Pt> {
-  const drawn = [...(await placed(map, "clusters")), ...(await placed(map, POINT_LAYER))].map((p) => p.at);
+export async function emptySpot(
+  page: Page,
+  map: MapHelper,
+  gap = 60,
+  inset = 90
+): Promise<Pt> {
+  const drawn = [
+    ...(await placed(map, "clusters")),
+    ...(await placed(map, POINT_LAYER)),
+  ].map((p) => p.at);
   const spot = await page.evaluate(
     ([avoid, edge, far]) => {
       const cx = innerWidth / 2;
       const cy = innerHeight / 2;
       const candidates: { x: number; y: number }[] = [];
-      for (let y = edge; y <= innerHeight - edge; y += 20) for (let x = edge; x <= innerWidth - edge; x += 20) candidates.push({ x, y });
-      candidates.sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+      for (let y = edge; y <= innerHeight - edge; y += 20)
+        for (let x = edge; x <= innerWidth - edge; x += 20)
+          candidates.push({ x, y });
+      candidates.sort(
+        (a, b) =>
+          Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy)
+      );
       return (
         candidates.find(
           (p) =>
-            document.elementFromPoint(p.x, p.y)?.matches(".maplibregl-canvas") &&
+            document
+              .elementFromPoint(p.x, p.y)
+              ?.matches(".maplibregl-canvas") &&
             avoid.every((q) => Math.hypot(q.x - p.x, q.y - p.y) >= far)
         ) ?? null
       );
@@ -307,14 +423,25 @@ export async function emptySpot(page: Page, map: MapHelper, gap = 60, inset = 90
 }
 
 /** The longitude and latitude under a viewport point, from the probe's bounds (the map has no pitch or bearing). */
-export async function lngLatAt(page: Page, map: MapHelper, p: Pt): Promise<LngLat> {
-  const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
+export async function lngLatAt(
+  page: Page,
+  map: MapHelper,
+  p: Pt
+): Promise<LngLat> {
+  const box = must(
+    await page.locator(".maplibregl-canvas").first().boundingBox()
+  );
   const [[west, south], [east, north]] = await map.bounds();
-  const merc = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-  const unmerc = (y: number) => ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
+  const merc = (lat: number) =>
+    Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const unmerc = (y: number) =>
+    ((2 * Math.atan(Math.exp(y)) - Math.PI / 2) * 180) / Math.PI;
   const fx = (p.x - box.x) / box.width;
   const fy = (p.y - box.y) / box.height;
-  return [west + (east - west) * fx, unmerc(merc(north) + (merc(south) - merc(north)) * fy)];
+  return [
+    west + (east - west) * fx,
+    unmerc(merc(north) + (merc(south) - merc(north)) * fy),
+  ];
 }
 
 // ---- real input ----------------------------------------------------------------------------------------------
@@ -335,25 +462,45 @@ export async function dragBy(page: Page, from: Pt, delta: Pt, touch: boolean) {
 }
 
 /** Two fingers around `center`, from `fromGap` to `toGap` px apart (touch events through the DevTools protocol). */
-export async function pinch(page: Page, center: Pt, fromGap: number, toGap: number, steps = 10) {
+export async function pinch(
+  page: Page,
+  center: Pt,
+  fromGap: number,
+  toGap: number,
+  steps = 10
+) {
   const cdp = await page.context().newCDPSession(page);
   const at = (gap: number) => [
     { x: center.x - gap / 2, y: center.y },
     { x: center.x + gap / 2, y: center.y },
   ];
   try {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(fromGap) });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: at(fromGap),
+    });
     for (let i = 1; i <= steps; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(fromGap + ((toGap - fromGap) * i) / steps) });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: at(fromGap + ((toGap - fromGap) * i) / steps),
+      });
     }
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
   } finally {
     await cdp.detach();
   }
 }
 
 /** One zoom-in step anchored at `at`: a pinch on touch, the mouse wheel otherwise. Waits for the next idle. */
-export async function zoomInAt(page: Page, map: MapHelper, at: Pt, touch: boolean) {
+export async function zoomInAt(
+  page: Page,
+  map: MapHelper,
+  at: Pt,
+  touch: boolean
+) {
   await map.afterMove(async () => {
     if (touch) await pinch(page, at, 60, 180);
     else {
@@ -367,18 +514,37 @@ export async function zoomInAt(page: Page, map: MapHelper, at: Pt, touch: boolea
 
 export type Placed = { feature: RenderedFeature; at: Pt };
 
-export async function placed(map: MapHelper, layerId: string): Promise<Placed[]> {
+export async function placed(
+  map: MapHelper,
+  layerId: string
+): Promise<Placed[]> {
   const out: Placed[] = [];
   for (const feature of await map.uniqueFeatures(layerId)) {
-    if (feature.coordinates) out.push({ feature, at: await map.screenPoint(feature.coordinates[0], feature.coordinates[1]) });
+    if (feature.coordinates)
+      out.push({
+        feature,
+        at: await map.screenPoint(
+          feature.coordinates[0],
+          feature.coordinates[1]
+        ),
+      });
   }
   return out;
 }
 
 /** Of the rendered features of a layer, those on free canvas. */
-export async function freePlaced(page: Page, map: MapHelper, layerId: string, inset = 90): Promise<Placed[]> {
+export async function freePlaced(
+  page: Page,
+  map: MapHelper,
+  layerId: string,
+  inset = 90
+): Promise<Placed[]> {
   const all = await placed(map, layerId);
-  const free = await areFree(page, all.map((p) => p.at), inset);
+  const free = await areFree(
+    page,
+    all.map((p) => p.at),
+    inset
+  );
   return all.filter((_p, i) => free[i]);
 }
 
@@ -387,16 +553,28 @@ export async function freePlaced(page: Page, map: MapHelper, layerId: string, in
  * and returns where it is on the screen. The map is set with `jumpTo`, no dragging: first with the point in the
  * middle, then moved by the distance to the nearest free spot.
  */
-export async function bringIntoView(page: Page, map: MapHelper, c: LngLat, _touch: boolean, zoom?: number): Promise<Pt> {
+export async function bringIntoView(
+  page: Page,
+  map: MapHelper,
+  c: LngLat,
+  _touch: boolean,
+  zoom?: number
+): Promise<Pt> {
   const z = zoom ?? (await map.zoom());
   await map.jumpTo(c[0], c[1], z);
   const at = await map.screenPoint(c[0], c[1]);
   if ((await areFree(page, [at]))[0]) return at;
   const target = await freeSpot(page);
-  const [lng, lat] = await lngLatAt(page, map, { x: at.x - (target.x - at.x), y: at.y - (target.y - at.y) });
+  const [lng, lat] = await lngLatAt(page, map, {
+    x: at.x - (target.x - at.x),
+    y: at.y - (target.y - at.y),
+  });
   await map.jumpTo(lng, lat, z);
   const now = await map.screenPoint(c[0], c[1]);
-  expect((await areFree(page, [now]))[0], `the point ${c.join(",")} is on free canvas`).toBe(true);
+  expect(
+    (await areFree(page, [now]))[0],
+    `the point ${c.join(",")} is on free canvas`
+  ).toBe(true);
   return now;
 }
 
@@ -404,25 +582,55 @@ export async function bringIntoView(page: Page, map: MapHelper, c: LngLat, _touc
  * Brings the recorded point to free canvas, zoomed in until it is drawn as a single point of the point layer
  * (17, then 18, the deepest zoom). Returns the point's place on the screen.
  */
-export async function focusPin(page: Page, map: MapHelper, id: string, touch: boolean): Promise<Pt> {
+export async function focusPin(
+  page: Page,
+  map: MapHelper,
+  id: string,
+  touch: boolean
+): Promise<Pt> {
   const c = geoPin(id).geometry.coordinates;
   for (const zoom of [17, REST_ZOOM]) {
     await bringIntoView(page, map, c, touch, zoom);
-    const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
+    const drawn = [
+      ...(await placed(map, POINT_LAYER)),
+      ...(await placed(map, "clusters")),
+    ];
     const mine = drawn.find((p) => p.feature.properties.id === id);
     // alone on the screen: no other pin or cluster within 40 px, so a hover or a click can only mean this pin
-    if (mine && drawn.every((p) => p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40)) return mine.at;
+    if (
+      mine &&
+      drawn.every(
+        (p) =>
+          p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40
+      )
+    )
+      return mine.at;
   }
   throw new Error(`${id} is not drawn alone at zoom ${REST_ZOOM}`);
 }
 
 /** Brings the event to free canvas, zoomed in until it is the only thing drawn near it; returns where it is on the screen. */
-export async function focusEvent(page: Page, map: MapHelper, event: EventPin, touch: boolean): Promise<Pt> {
+export async function focusEvent(
+  page: Page,
+  map: MapHelper,
+  event: EventPin,
+  touch: boolean
+): Promise<Pt> {
   for (const zoom of [17, REST_ZOOM]) {
     await bringIntoView(page, map, event.at, touch, zoom);
-    const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
+    const drawn = [
+      ...(await placed(map, POINT_LAYER)),
+      ...(await placed(map, "clusters")),
+    ];
     const mine = drawn.find((p) => p.feature.properties.id === event.id);
-    if (mine && drawn.every((p) => p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40)) return mine.at;
+    if (
+      mine &&
+      drawn.every(
+        (p) =>
+          p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40
+      )
+    )
+      return mine.at;
   }
   throw new Error(`${event.id} is not drawn alone at zoom ${REST_ZOOM}`);
 }
@@ -438,13 +646,19 @@ export const popupOf = (page: Page) => page.locator(".maplibregl-popup");
 /** Number of `routeChangeStart` events of the Next.js router since `watchRoutes`. */
 export async function watchRoutes(page: Page) {
   await page.evaluate(() => {
-    const w = window as unknown as { __routes?: string[]; next: { router: { events: { on(e: string, f: (u: string) => void): void } } } };
+    const w = window as unknown as {
+      __routes?: string[];
+      next: {
+        router: { events: { on(e: string, f: (u: string) => void): void } };
+      };
+    };
     const routes: string[] = [];
     w.__routes = routes;
     w.next.router.events.on("routeChangeStart", (url) => routes.push(url));
   });
 }
-export const routesSeen = (page: Page) => page.evaluate(() => (window as unknown as { __routes: string[] }).__routes);
+export const routesSeen = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __routes: string[] }).__routes);
 
 /** "97 Orte gefunden" / "1 Ort gefunden" / "12 locations found": the number in the result line of the list. */
 export async function resultCount(page: Page): Promise<number> {
@@ -456,7 +670,10 @@ export async function resultCount(page: Page): Promise<number> {
 /** The sum of what the map draws in view: single points count one, a cluster its `point_count`. */
 export async function drawnTotal(map: MapHelper): Promise<number> {
   const singles = (await map.uniqueFeatures(POINT_LAYER)).length;
-  const clusters = (await map.uniqueFeatures("clusters")).reduce((n, f) => n + Number(f.properties.point_count ?? 0), 0);
+  const clusters = (await map.uniqueFeatures("clusters")).reduce(
+    (n, f) => n + Number(f.properties.point_count ?? 0),
+    0
+  );
   return singles + clusters;
 }
 
@@ -466,7 +683,8 @@ export async function drawnTotal(map: MapHelper): Promise<number> {
 // the ids follow the seed's insertion order, so they are looked up by the seed title
 const pinIdOf = (title: string): string => {
   const found = geojsonFeatures().find((f) => f.properties.title?.de === title);
-  if (!found) throw new Error(`the recorded geojson has no point titled ${title}`);
+  if (!found)
+    throw new Error(`the recorded geojson has no point titled ${title}`);
   return found.properties.id;
 };
 export const SAME_A = pinIdOf("Location: same address A (DE)");
@@ -475,7 +693,8 @@ export const SAME_NEXT = pinIdOf("Location: next to another (DE)");
 export const SAME_AT: LngLat = geoPin(SAME_A).geometry.coordinates;
 
 export const legs = (page: Page) => page.locator(".spider-leg-container");
-export const legPin = (page: Page, id: string) => page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
+export const legPin = (page: Page, id: string) =>
+  page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
 
 /** The middle of a leg's pin in the viewport. */
 export async function legCenter(page: Page, id: string): Promise<Pt> {
@@ -489,13 +708,25 @@ export async function legCenter(page: Page, id: string): Promise<Pt> {
  * legs); `at` names another one. `count` is the points of that cluster and `legCount` the legs that open (by default the same).
  * Returns the coordinates of the bubble the legs surround.
  */
-export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = SAME_AT, count = 3, legCount = count) {
+export async function spiderfy(
+  page: Page,
+  map: MapHelper,
+  touch: boolean,
+  at: LngLat = SAME_AT,
+  count = 3,
+  legCount = count
+) {
   await bringIntoView(page, map, at, touch, REST_ZOOM);
   const near = (await freePlaced(page, map, "clusters")).filter(
-    (c) => Math.abs(must(c.feature.coordinates)[0] - at[0]) < 3e-5 && Math.abs(must(c.feature.coordinates)[1] - at[1]) < 3e-5
+    (c) =>
+      Math.abs(must(c.feature.coordinates)[0] - at[0]) < 3e-5 &&
+      Math.abs(must(c.feature.coordinates)[1] - at[1]) < 3e-5
   );
   expect(near.length, "a cluster at the same-address pins").toBe(1);
-  expect(near[0].feature.properties.point_count, "the points of that cluster").toBe(count);
+  expect(
+    near[0].feature.properties.point_count,
+    "the points of that cluster"
+  ).toBe(count);
   // the group opens by itself once the map rests, and the legs are drawn when its leaves come back from the data worker
   await expect(legs(page)).toHaveCount(legCount);
   await map.waitForMapReady();
@@ -510,32 +741,52 @@ export const frames = (page: Page, n = 30) =>
     (count) =>
       new Promise<void>((resolve) => {
         let left = count;
-        const tick = () => (--left <= 0 ? resolve() : requestAnimationFrame(tick));
+        const tick = () =>
+          --left <= 0 ? resolve() : requestAnimationFrame(tick);
         requestAnimationFrame(tick);
       }),
     n
   );
 
 /** The ids of the groups drawn on the screen, and of those drawn as open (the layer of the open groups' bubbles). */
-export const drawnGroupIds = async (map: MapHelper) => (await map.uniqueFeatures("clusters")).map((f) => Number(f.properties.cluster_id)).sort((a, b) => a - b);
-export const openGroupIds = async (map: MapHelper) => (await map.uniqueFeatures("clusters-open")).map((f) => Number(f.properties.cluster_id)).sort((a, b) => a - b);
+export const drawnGroupIds = async (map: MapHelper) =>
+  (await map.uniqueFeatures("clusters"))
+    .map((f) => Number(f.properties.cluster_id))
+    .sort((a, b) => a - b);
+export const openGroupIds = async (map: MapHelper) =>
+  (await map.uniqueFeatures("clusters-open"))
+    .map((f) => Number(f.properties.cluster_id))
+    .sort((a, b) => a - b);
 
 /** Metres a pixel covers at `zoom` and `lat` (512 px tiles). */
-const metresPerPx = (lat: number, zoom: number) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+const metresPerPx = (lat: number, zoom: number) =>
+  (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
 
 /** The point `dx` px to the right and `dy` px down of `from` on a screen at `zoom`. */
-export function offsetByPx(from: LngLat, dx: number, dy: number, zoom = REST_ZOOM): LngLat {
+export function offsetByPx(
+  from: LngLat,
+  dx: number,
+  dy: number,
+  zoom = REST_ZOOM
+): LngLat {
   const mpp = metresPerPx(from[1], zoom);
-  return [from[0] + (dx * mpp) / (111320 * Math.cos((from[1] * Math.PI) / 180)), from[1] - (dy * mpp) / 110574];
+  return [
+    from[0] + (dx * mpp) / (111320 * Math.cos((from[1] * Math.PI) / 180)),
+    from[1] - (dy * mpp) / 110574,
+  ];
 }
 
 /** The number of the first place `placesWorld` adds, above the recorded ids and those of `spiderWorld`. */
 const PLACES_FIRST_ID = 91001;
 
-export type PlaceSpec = { at: LngLat; /** the recorded place whose colour, slug and kind the new place carries (its page is the one a click opens) */ like?: string };
+export type PlaceSpec = {
+  at: LngLat /** the recorded place whose colour, slug and kind the new place carries (its page is the one a click opens) */;
+  like?: string;
+};
 
 /** The ids of the places `placesWorld` adds, in order. */
-export const placeIds = (count: number) => Array.from({ length: count }, (_v, i) => `loc-${PLACES_FIRST_ID + i}`);
+export const placeIds = (count: number) =>
+  Array.from({ length: count }, (_v, i) => `loc-${PLACES_FIRST_ID + i}`);
 
 /**
  * Makes the map's own data hold the given places (`placeIds` names them in order) next to the recorded ones: for several groups
@@ -544,39 +795,77 @@ export const placeIds = (count: number) => Array.from({ length: count }, (_v, i)
  * the new ones; `listed` false leaves the new ones out, and a list of location numbers names exactly those (as a filter does). Only the
  * test that asks for it sees them. Call it before the page is opened.
  */
-export async function placesWorld(mock: MockApi, places: PlaceSpec[], listed: boolean | number[] = true) {
-  const known = geojsonFeatures().filter((f) => f.geometry.coordinates[0] > 1 && f.properties.type !== "event");
+export async function placesWorld(
+  mock: MockApi,
+  places: PlaceSpec[],
+  listed: boolean | number[] = true
+) {
+  const known = geojsonFeatures().filter(
+    (f) => f.geometry.coordinates[0] > 1 && f.properties.type !== "event"
+  );
   const ids = placeIds(places.length);
   const added = places.map((place, i) => ({
     type: "Feature",
     geometry: { coordinates: place.at, type: "Point" },
-    properties: { ...(place.like ? geoPin(place.like) : known[i % known.length]).properties, id: ids[i], title: { de: `Platz ${i + 1}`, en: `Place ${i + 1}` } },
+    properties: {
+      ...(place.like ? geoPin(place.like) : known[i % known.length]).properties,
+      id: ids[i],
+      title: { de: `Platz ${i + 1}`, en: `Place ${i + 1}` },
+    },
   }));
-  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: [...geojsonFeatures(), ...added] } });
-  const named = Array.isArray(listed) ? listed : locationNumbers(listed ? added : []);
-  await mock.override("locationsIds", { data: { locationIds: { ids: named, __typename: "LocationIDsQueryResult" } } });
+  await mock.override("GET /geojson", {
+    body: {
+      type: "FeatureCollection",
+      features: [...geojsonFeatures(), ...added],
+    },
+  });
+  const named = Array.isArray(listed)
+    ? listed
+    : locationNumbers(listed ? added : []);
+  await mock.override("locationsIds", {
+    data: { locationIds: { ids: named, __typename: "LocationIDsQueryResult" } },
+  });
   return ids;
 }
 
 /** `count` places at one point. */
-export const groupOf = (at: LngLat, count: number, like?: string): PlaceSpec[] => Array.from({ length: count }, () => ({ at, like }));
+export const groupOf = (
+  at: LngLat,
+  count: number,
+  like?: string
+): PlaceSpec[] => Array.from({ length: count }, () => ({ at, like }));
 
 /**
  * Puts the camera so that the point `c` stands at `target` on the screen at `zoom` (a jump, no animation). Returns where it is.
  */
-export async function putAt(page: Page, map: MapHelper, c: LngLat, zoom: number, target: Pt): Promise<Pt> {
+export async function putAt(
+  page: Page,
+  map: MapHelper,
+  c: LngLat,
+  zoom: number,
+  target: Pt
+): Promise<Pt> {
   await map.jumpTo(c[0], c[1], zoom);
   const at = await map.screenPoint(c[0], c[1]);
-  const [lng, lat] = await lngLatAt(page, map, { x: at.x - (target.x - at.x), y: at.y - (target.y - at.y) });
+  const [lng, lat] = await lngLatAt(page, map, {
+    x: at.x - (target.x - at.x),
+    y: at.y - (target.y - at.y),
+  });
   await map.jumpTo(lng, lat, zoom);
   return map.screenPoint(c[0], c[1]);
 }
 
 /** The colour of the screen pixel at `p` (CSS pixels): the middle of the pixel's square on a screen with a higher density. */
-export async function pixelAt(page: Page, p: Pt): Promise<[number, number, number]> {
-  const png = await page.screenshot({ clip: { x: Math.round(p.x), y: Math.round(p.y), width: 1, height: 1 } });
+export async function pixelAt(
+  page: Page,
+  p: Pt
+): Promise<[number, number, number]> {
+  const png = await page.screenshot({
+    clip: { x: Math.round(p.x), y: Math.round(p.y), width: 1, height: 1 },
+  });
   const { width, height, bytesPerPixel, data } = decodePng(png);
-  const at = (Math.floor(height / 2) * width + Math.floor(width / 2)) * bytesPerPixel;
+  const at =
+    (Math.floor(height / 2) * width + Math.floor(width / 2)) * bytesPerPixel;
   return [data[at], data[at + 1], data[at + 2]];
 }
 
@@ -597,7 +886,8 @@ function decodePng(png: Buffer) {
     } else if (type === "IDAT") parts.push(body);
     pos += 12 + length;
   }
-  if (colorType !== 2 && colorType !== 6) throw new Error(`a screenshot with colour type ${colorType} is not read`);
+  if (colorType !== 2 && colorType !== 6)
+    throw new Error(`a screenshot with colour type ${colorType} is not read`);
   const bytesPerPixel = colorType === 6 ? 4 : 3;
   const raw = inflateSync(Buffer.concat(parts));
   const stride = width * bytesPerPixel;
@@ -606,9 +896,13 @@ function decodePng(png: Buffer) {
     const filter = raw[y * (stride + 1)];
     for (let x = 0; x < stride; x++) {
       const value = raw[y * (stride + 1) + 1 + x];
-      const left = x >= bytesPerPixel ? data[y * stride + x - bytesPerPixel] : 0;
+      const left =
+        x >= bytesPerPixel ? data[y * stride + x - bytesPerPixel] : 0;
       const up = y > 0 ? data[(y - 1) * stride + x] : 0;
-      const upLeft = y > 0 && x >= bytesPerPixel ? data[(y - 1) * stride + x - bytesPerPixel] : 0;
+      const upLeft =
+        y > 0 && x >= bytesPerPixel
+          ? data[(y - 1) * stride + x - bytesPerPixel]
+          : 0;
       let predicted = 0;
       if (filter === 1) predicted = left;
       else if (filter === 2) predicted = up;

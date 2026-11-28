@@ -12,7 +12,9 @@ export type AppTranslationHelper = {
 };
 
 const isBlankText = (text: unknown) =>
-  text === undefined || text === null || (typeof text === "string" && text.trim() === "");
+  text === undefined ||
+  text === null ||
+  (typeof text === "string" && text.trim() === "");
 
 /**
  * The text of a multi-language value: the page language first, then the default

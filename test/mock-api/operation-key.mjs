@@ -19,7 +19,8 @@ function strip(source) {
       out += " ";
     } else if (c === '"') {
       i++;
-      while (i < source.length && source[i] !== '"') i += source[i] === "\\" ? 2 : 1;
+      while (i < source.length && source[i] !== '"')
+        i += source[i] === "\\" ? 2 : 1;
       i++;
       out += " ";
     } else {
@@ -84,9 +85,12 @@ function parseOperation(query) {
 export function operationKey(body) {
   const query = typeof body?.query === "string" ? body.query : "";
   const { header, fields } = parseOperation(query);
-  const name = body?.operationName || /^\s*(?:query|mutation|subscription)\s+([A-Za-z_]\w*)/.exec(header)?.[1];
+  const name =
+    body?.operationName ||
+    /^\s*(?:query|mutation|subscription)\s+([A-Za-z_]\w*)/.exec(header)?.[1];
   if (name) {
-    if (name === "locations" && !/\$pageIndex\s*:/.test(header)) return "locations:embedSearch";
+    if (name === "locations" && !/\$pageIndex\s*:/.test(header))
+      return "locations:embedSearch";
     return name;
   }
   return fields.join("+") || "unknown";

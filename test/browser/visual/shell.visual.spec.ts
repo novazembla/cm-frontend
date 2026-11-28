@@ -7,7 +7,13 @@ import { must } from "../../support/must";
 // Visual baselines of the app shell (D45): the map page at the five header looks, the 404 and the 500 page at phone and
 // desktop; English once for the map page. Two shots with the real map style, the canvas hidden.
 
-const SHELL_BANDS = ["@mobile", "@tablet", "@tablet-landscape", "@desktop", "@desktop-l"];
+const SHELL_BANDS = [
+  "@mobile",
+  "@tablet",
+  "@tablet-landscape",
+  "@desktop",
+  "@desktop-l",
+];
 
 test.use({ clock: "fixed" });
 test.beforeEach(async ({ context }) => {
@@ -16,17 +22,27 @@ test.beforeEach(async ({ context }) => {
 });
 
 test.describe("visual: map page", { tag: SHELL_BANDS }, () => {
-  test("/karte", async ({ page, map }) => shoot(page, { path: "/karte", name: "karte", map }));
+  test("/karte", async ({ page, map }) =>
+    shoot(page, { path: "/karte", name: "karte", map }));
 });
 
 test.describe("visual: map page in English", { tag: ["@desktop"] }, () => {
-  test("/en/map", async ({ page, map }) => shoot(page, { path: "/en/map", name: "map-en", map }));
+  test("/en/map", async ({ page, map }) =>
+    shoot(page, { path: "/en/map", name: "map-en", map }));
 });
 
-test.describe("visual: map page with the real map style", { tag: ["@mobile", "@desktop"] }, () => {
+test.describe("visual: map page with the real map style", {
+  tag: ["@mobile", "@desktop"],
+}, () => {
   test.use({ mapStyle: "real" });
   // the tiles come from the cm-map container; the canvas is hidden, so the shot shows the drawer, the header and the buttons
-  test("/karte with tiles, canvas hidden", async ({ page, map }) => shoot(page, { path: "/karte", name: "karte-real-style", map, hideCanvas: true }));
+  test("/karte with tiles, canvas hidden", async ({ page, map }) =>
+    shoot(page, {
+      path: "/karte",
+      name: "karte-real-style",
+      map,
+      hideCanvas: true,
+    }));
 });
 
 for (const [name, path, status] of [
@@ -34,7 +50,9 @@ for (const [name, path, status] of [
   ["500 page", "/500", "500"],
 ] as const) {
   test.describe(`visual: ${name}`, { tag: ["@mobile", "@desktop"] }, () => {
-    test(path, async ({ page, map }) => shoot(page, { path, name: status, map, layer: null, fullPage: true }));
+    test(path, async ({ page, map }) =>
+      shoot(page, { path, name: status, map, layer: null, fullPage: true })
+    );
   });
 }
 
@@ -48,10 +66,15 @@ const drawerLeft = async (p: Page) => must(await drawer(p).boundingBox()).x;
 async function drawerStill(p: Page) {
   const seen: number[] = [];
   await expect
-    .poll(async () => {
-      seen.push(await drawerLeft(p));
-      return seen.length >= 3 && seen.slice(-3).every((x) => x === seen.at(-1));
-    }, { message: "waiting for the drawer to stand still" })
+    .poll(
+      async () => {
+        seen.push(await drawerLeft(p));
+        return (
+          seen.length >= 3 && seen.slice(-3).every((x) => x === seen.at(-1))
+        );
+      },
+      { message: "waiting for the drawer to stand still" }
+    )
     .toBe(true);
 }
 
@@ -61,7 +84,9 @@ async function drawerReady(p: Page) {
   await p.clock.runFor(500);
 }
 
-test.describe("visual: drawer closed by a swipe", { tag: ["@mobile", "@tablet"] }, () => {
+test.describe("visual: drawer closed by a swipe", {
+  tag: ["@mobile", "@tablet"],
+}, () => {
   test.use({ clock: "flowing" });
 
   test("/en/map: swipe to the left", async ({ page, map }) =>
@@ -79,7 +104,9 @@ test.describe("visual: drawer closed by a swipe", { tag: ["@mobile", "@tablet"] 
     }));
 });
 
-test.describe("visual: drawer closed by the chevron", { tag: ["@tablet-landscape", "@desktop"] }, () => {
+test.describe("visual: drawer closed by the chevron", {
+  tag: ["@tablet-landscape", "@desktop"],
+}, () => {
   test.use({ clock: "flowing" });
 
   test("/karte: the chevron hides the content", async ({ page, map }) =>
@@ -91,7 +118,9 @@ test.describe("visual: drawer closed by the chevron", { tag: ["@tablet-landscape
         await drawerReady(p);
         const open = await drawerLeft(p);
         await p.getByRole("button", { name: "Hauptinhalt ausblenden" }).click();
-        await expect(p.getByRole("button", { name: "Hauptinhalt einblenden" })).toBeVisible();
+        await expect(
+          p.getByRole("button", { name: "Hauptinhalt einblenden" })
+        ).toBeVisible();
         await expect.poll(() => drawerLeft(p)).toBeLessThan(open - 200);
         await drawerStill(p);
       },
@@ -108,7 +137,10 @@ test.describe("visual: phone menu open", { tag: ["@mobile"] }, () => {
       name: "phone-menu-open",
       map,
       ready: async (p) => {
-        await p.getByRole("navigation", { name: "toolbar" }).getByRole("button", { name: "Open menu" }).click();
+        await p
+          .getByRole("navigation", { name: "toolbar" })
+          .getByRole("button", { name: "Open menu" })
+          .click();
         const panel = p.getByRole("navigation", { name: "primary navigation" });
         await expect(panel).toBeVisible();
         await expect
@@ -128,7 +160,9 @@ test.describe("visual: phone menu open", { tag: ["@mobile"] }, () => {
 });
 
 // The consent banner on purpose: a fresh visitor has no stored choice, so the cookie the other shots set is removed first.
-test.describe("visual: consent banner", { tag: ["@mobile", "@desktop"] }, () => {
+test.describe("visual: consent banner", {
+  tag: ["@mobile", "@desktop"],
+}, () => {
   test("/karte: the banner over the page", async ({ page, map, context }) => {
     await context.clearCookies();
     await shoot(page, {
@@ -137,7 +171,9 @@ test.describe("visual: consent banner", { tag: ["@mobile", "@desktop"] }, () => 
       map,
       ready: async (p) => {
         await shellReady(p);
-        await expect(p.getByRole("region", { name: "Nutzungsverlauf" })).toBeVisible();
+        await expect(
+          p.getByRole("region", { name: "Nutzungsverlauf" })
+        ).toBeVisible();
       },
     });
   });

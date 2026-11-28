@@ -16,49 +16,53 @@ console.log(
 );
 
 export default {
-    async generateBuildId() {
-      return execSync(lastCommitCommand).toString().trim();
-    },
-    distDir: process.env.NEXT_DIST_DIR || ".next",
-    i18n,
-    // Off: in development Next writes an AGENTS.md into the project root when it detects a coding agent.
-    agentRules: false,
-    productionBrowserSourceMaps: true,
-    experimental: {
-      scrollRestoration: true,
-      optimizePackageImports: ["@chakra-ui/react"],
-      // Off: Next asks the npm registry for security advisories during every build. Test builds must not reach the
-      // network, and deploy builds made no such request before.
-      agentUpgrade: false,
-      ...(coverageBuild
-        ? { serverSourceMaps: true, serverMinification: false, turbopackMinify: false }
-        : {}),
-    },
-
-    async rewrites() {
-      return [ 
-        {
-          source: '/sitemap.xml',
-          destination: '/api/sitemap/sitemap_index.xml',
-        },
-        {
-          source: '/:file(sitemap(?:[-_].+)?\\.xml)',
-          destination: '/api/sitemap/:file',
-        },
-        {
-          source: '/sitemap/:file(sitemap(?:[-_].+)?\\.xml)',
-          destination: '/api/sitemap/:file',
+  async generateBuildId() {
+    return execSync(lastCommitCommand).toString().trim();
+  },
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  i18n,
+  // Off: in development Next writes an AGENTS.md into the project root when it detects a coding agent.
+  agentRules: false,
+  productionBrowserSourceMaps: true,
+  experimental: {
+    scrollRestoration: true,
+    optimizePackageImports: ["@chakra-ui/react"],
+    // Off: Next asks the npm registry for security advisories during every build. Test builds must not reach the
+    // network, and deploy builds made no such request before.
+    agentUpgrade: false,
+    ...(coverageBuild
+      ? {
+          serverSourceMaps: true,
+          serverMinification: false,
+          turbopackMinify: false,
         }
-      ]
-    },
+      : {}),
+  },
 
-    async headers() {
-      return [
-        {
-          // matching all API routes
-          source: "/:path*",
-          headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-        },
-      ];
-    },
+  async rewrites() {
+    return [
+      {
+        source: "/sitemap.xml",
+        destination: "/api/sitemap/sitemap_index.xml",
+      },
+      {
+        source: "/:file(sitemap(?:[-_].+)?\\.xml)",
+        destination: "/api/sitemap/:file",
+      },
+      {
+        source: "/sitemap/:file(sitemap(?:[-_].+)?\\.xml)",
+        destination: "/api/sitemap/:file",
+      },
+    ];
+  },
+
+  async headers() {
+    return [
+      {
+        // matching all API routes
+        source: "/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+    ];
+  },
 };

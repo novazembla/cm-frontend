@@ -13,7 +13,8 @@ export const iframeCode = (src: string) =>
   `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
 
 /** The embed code box of a creator page (the only textarea of the page). */
-export const codeBox = (page: Page) => page.locator('textarea[spellcheck="false"]');
+export const codeBox = (page: Page) =>
+  page.locator('textarea[spellcheck="false"]');
 
 /** The preview frame of a creator page. */
 export const previewFrame = (page: Page) => page.locator("iframe");
@@ -38,9 +39,17 @@ export async function clickPin(page: Page, at: Pt, info: TestInfo) {
 }
 
 /** Focuses a recorded pin of the point layer and clicks it; resolves with the tab it opened. */
-export async function openPinInNewTab(page: Page, map: MapHelper, id: string, info: TestInfo) {
+export async function openPinInNewTab(
+  page: Page,
+  map: MapHelper,
+  id: string,
+  info: TestInfo
+) {
   const at = await focusPin(page, map, id, isTouch(info));
-  const [popup] = await Promise.all([page.waitForEvent("popup"), clickPin(page, at, info)]);
+  const [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    clickPin(page, at, info),
+  ]);
   return { popup, at };
 }
 
@@ -48,7 +57,11 @@ export async function openPinInNewTab(page: Page, map: MapHelper, id: string, in
 export function countPlaceNavigations(context: BrowserContext) {
   const seen: string[] = [];
   context.on("request", (r) => {
-    if (r.isNavigationRequest() && new URL(r.url()).pathname.startsWith("/ort/")) seen.push(r.url());
+    if (
+      r.isNavigationRequest() &&
+      new URL(r.url()).pathname.startsWith("/ort/")
+    )
+      seen.push(r.url());
   });
   return seen;
 }

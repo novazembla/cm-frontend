@@ -16,7 +16,6 @@ export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleLocationGetStaticPaths(context);
 };
 
-
 export const getStaticProps: GetStaticProps = async (context) => {
   const {
     // params,

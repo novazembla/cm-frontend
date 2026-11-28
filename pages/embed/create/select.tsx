@@ -2,7 +2,7 @@ import { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
 import { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
-import { ModuleComponentLocationEmbedCode} from "~/components/modules/locationEmbedCodeSelect";
+import { ModuleComponentLocationEmbedCode } from "~/components/modules/locationEmbedCodeSelect";
 
 const Locations = ({ ...props }) => {
   return <ModuleComponentLocationEmbedCode {...props} />;

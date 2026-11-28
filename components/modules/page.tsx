@@ -7,12 +7,7 @@ import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { queryForBuild } from "~/services";
 import { hasCredit } from "~/utils/hasCredit";
-import {
-  Box,
-  Text,
-  Grid,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Text, Grid, VStack } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
@@ -51,8 +46,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
         .sort((t1: any, t2: any) => {
           if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
             return -1;
-          if (getMultilangValue(t1.name) > getMultilangValue(t2.name))
-            return 1;
+          if (getMultilangValue(t1.name) > getMultilangValue(t2.name)) return 1;
           return 0;
         })
         .map((type: any) => {
@@ -125,7 +119,10 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
               )}
               {page.intro && (
                 <Box textStyle="larger" mb="3em" fontWeight="bold">
-                  <SafeHtmlMultiLang json={page.intro} addMissingTranslationInfo />
+                  <SafeHtmlMultiLang
+                    json={page.intro}
+                    addMissingTranslationInfo
+                  />
                 </Box>
               )}
 
@@ -190,7 +187,6 @@ export const ModulePageGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModulePageGetStaticProps: GetStaticProps = async (context) => {
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
   const data = await queryForBuild({

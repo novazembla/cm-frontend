@@ -19,12 +19,12 @@ export const textareaRecipe = defineRecipe({
     transitionDuration: "normal",
     _disabled: {
       opacity: 0.4,
-      cursor: "not-allowed"
+      cursor: "not-allowed",
     },
     paddingY: "2",
     minHeight: "20",
     lineHeight: "short",
-    verticalAlign: "top"
+    verticalAlign: "top",
   },
   variants: {
     variant: {
@@ -33,34 +33,34 @@ export const textareaRecipe = defineRecipe({
         borderColor: "cm.accentLight",
         bg: "#fff",
         _hover: {
-          borderColor: "cm.accentLight"
+          borderColor: "cm.accentLight",
         },
         _readOnly: {
           boxShadow: "none !important",
-          userSelect: "all"
+          userSelect: "all",
         },
         _invalid: {
           borderColor: "#E53E3E",
           boxShadow: "0 0 0 1px #E53E3E",
           _focus: {
             borderColor: "#fff",
-            boxShadow: "0 0 3px 3px #E42B20"
+            boxShadow: "0 0 3px 3px #E42B20",
           },
           _hover: {
             borderColor: "#fff",
-            boxShadow: "0px 0 3px 3px #E42B20"
-          }
+            boxShadow: "0px 0 3px 3px #E42B20",
+          },
         },
         _focusVisible: {
           zIndex: 1,
           borderColor: "#3182ce",
-          boxShadow: "0 0 0 1px #3182ce"
+          boxShadow: "0 0 0 1px #3182ce",
         },
         borderRadius: "4px",
         _focus: {
           borderColor: "#fff",
-          boxShadow: "0 0 3px 3px #E42B20"
-        }
+          boxShadow: "0 0 3px 3px #E42B20",
+        },
       },
     },
   },

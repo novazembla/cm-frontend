@@ -7,8 +7,22 @@ import { fileURLToPath } from "node:url";
 import { Kind, parse, print, visit } from "graphql";
 import { operationKey } from "../../mock-api/operation-key.mjs";
 
-export const FRONTEND_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-export const SOURCE_DIRS = ["components", "pages", "hooks", "graphql", "services", "provider", "utils", "config"];
+export const FRONTEND_ROOT = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+  ".."
+);
+export const SOURCE_DIRS = [
+  "components",
+  "pages",
+  "hooks",
+  "graphql",
+  "services",
+  "provider",
+  "utils",
+  "config",
+];
 const SHARED_CONSTS_FILES = ["graphql/settings.ts"];
 
 export const sha256 = (text) => createHash("sha256").update(text).digest("hex");
@@ -26,7 +40,11 @@ function sourceFiles(root) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) {
         if (name !== "node_modules" && name !== "__tests__") walk(full);
-      } else if (/\.tsx?$/.test(name) && !/\.(test|spec)\.tsx?$/.test(name) && !name.endsWith(".d.ts")) {
+      } else if (
+        /\.tsx?$/.test(name) &&
+        !/\.(test|spec)\.tsx?$/.test(name) &&
+        !name.endsWith(".d.ts")
+      ) {
         out.push(full);
       }
     }
@@ -35,7 +53,18 @@ function sourceFiles(root) {
   return out;
 }
 
-const COUNT_SKIP_DIRS = new Set(["node_modules", ".next", "test", "work", "scripts", "test-results", "docs", "planning", "coverage", "out"]);
+const COUNT_SKIP_DIRS = new Set([
+  "node_modules",
+  ".next",
+  "test",
+  "work",
+  "scripts",
+  "test-results",
+  "docs",
+  "planning",
+  "coverage",
+  "out",
+]);
 
 /**
  * An independent count of every `gql` use in the repo (tagged and call form), over every source extension and every
@@ -54,9 +83,20 @@ export function countGqlUses(root = FRONTEND_ROOT) {
     for (const name of names.sort()) {
       const full = join(dir, name);
       if (statSync(full).isDirectory()) {
-        if (!name.startsWith(".") && !COUNT_SKIP_DIRS.has(name) && name !== "__tests__") walk(full);
-      } else if (/\.(ts|tsx|js|jsx|mjs)$/.test(name) && !/\.(test|spec)\./.test(name) && !name.endsWith(".d.ts")) {
-        const count = [...readFileSync(full, "utf8").matchAll(/\bgql\s*(`|\()/g)].length;
+        if (
+          !name.startsWith(".") &&
+          !COUNT_SKIP_DIRS.has(name) &&
+          name !== "__tests__"
+        )
+          walk(full);
+      } else if (
+        /\.(ts|tsx|js|jsx|mjs)$/.test(name) &&
+        !/\.(test|spec)\./.test(name) &&
+        !name.endsWith(".d.ts")
+      ) {
+        const count = [
+          ...readFileSync(full, "utf8").matchAll(/\bgql\s*(`|\()/g),
+        ].length;
         if (count) out.push({ file: relative(root, full), count });
       }
     }
@@ -68,7 +108,10 @@ export function countGqlUses(root = FRONTEND_ROOT) {
 /** `const NAME = \`...\`` without interpolation: the strings a gql template may interpolate. */
 function stringConsts(text) {
   const consts = {};
-  for (const m of text.matchAll(/(?:export\s+)?const\s+(\w+)\s*=\s*`([^`$]*)`\s*;/g)) consts[m[1]] = m[2];
+  for (const m of text.matchAll(
+    /(?:export\s+)?const\s+(\w+)\s*=\s*`([^`$]*)`\s*;/g
+  ))
+    consts[m[1]] = m[2];
   return consts;
 }
 
@@ -94,12 +137,18 @@ function templateEnd(text, start) {
 
 /** Adds `__typename` to every selection set below the operation root, as Apollo's addTypenameToDocument does. */
 export function addTypename(doc) {
-  const typenameField = { kind: Kind.FIELD, name: { kind: Kind.NAME, value: "__typename" } };
+  const typenameField = {
+    kind: Kind.FIELD,
+    name: { kind: Kind.NAME, value: "__typename" },
+  };
   return visit(doc, {
     SelectionSet: {
       enter(node, _key, parent) {
-        if (parent && parent.kind === Kind.OPERATION_DEFINITION) return undefined;
-        const skip = node.selections.some((s) => s.kind === Kind.FIELD && s.name.value.startsWith("__"));
+        if (parent && parent.kind === Kind.OPERATION_DEFINITION)
+          return undefined;
+        const skip = node.selections.some(
+          (s) => s.kind === Kind.FIELD && s.name.value.startsWith("__")
+        );
         if (skip) return undefined;
         return { ...node, selections: [...node.selections, typenameField] };
       },
@@ -117,7 +166,8 @@ export function extractDocuments(root = FRONTEND_ROOT) {
   const documents = [];
   let occurrences = 0;
   const shared = {};
-  for (const f of SHARED_CONSTS_FILES) Object.assign(shared, stringConsts(readFileSync(join(root, f), "utf8")));
+  for (const f of SHARED_CONSTS_FILES)
+    Object.assign(shared, stringConsts(readFileSync(join(root, f), "utf8")));
 
   for (const file of sourceFiles(root)) {
     const text = readFileSync(file, "utf8");
@@ -130,14 +180,22 @@ export function extractDocuments(root = FRONTEND_ROOT) {
         const close = templateEnd(text, open);
         const raw = text.slice(open + 1, close);
         const source = raw.replace(/\$\{\s*(\w+)\s*\}/g, (_all, name) => {
-          if (!(name in consts)) throw new Error(`unresolved interpolation \${${name}}`);
+          if (!(name in consts))
+            throw new Error(`unresolved interpolation \${${name}}`);
           return consts[name];
         });
         if (source.includes("${")) throw new Error("unresolved interpolation");
-        const name = /(?:const|let)\s+(\w+)\s*=\s*$/.exec(text.slice(0, m.index))?.[1] ?? "(anonymous)";
+        const name =
+          /(?:const|let)\s+(\w+)\s*=\s*$/.exec(text.slice(0, m.index))?.[1] ??
+          "(anonymous)";
         const ast = parse(source);
-        const ops = ast.definitions.filter((d) => d.kind === Kind.OPERATION_DEFINITION);
-        if (ops.length > 1) throw new Error(`a template holds ${ops.length} operations; the world keys one operation per document`);
+        const ops = ast.definitions.filter(
+          (d) => d.kind === Kind.OPERATION_DEFINITION
+        );
+        if (ops.length > 1)
+          throw new Error(
+            `a template holds ${ops.length} operations; the world keys one operation per document`
+          );
         const op = ops[0];
         const withTypename = addTypename(ast);
         const printed = print(withTypename);
@@ -158,15 +216,20 @@ export function extractDocuments(root = FRONTEND_ROOT) {
       }
     }
   }
-  if (occurrences !== documents.length + errors.length) errors.push("gql occurrence count does not add up");
+  if (occurrences !== documents.length + errors.length)
+    errors.push("gql occurrence count does not add up");
   const independent = countGqlUses(root);
   const independentTotal = independent.reduce((n, f) => n + f.count, 0);
   if (independentTotal !== documents.length + errors.length) {
     const extracted = new Set(sourceFiles(root).map((f) => relative(root, f)));
-    const stray = independent.filter((f) => !extracted.has(f.file)).map((f) => `${f.file} (${f.count})`);
+    const stray = independent
+      .filter((f) => !extracted.has(f.file))
+      .map((f) => `${f.file} (${f.count})`);
     errors.push(
       `an independent count finds ${independentTotal} gql uses in the repo, the extraction ${documents.length + errors.length}` +
-        (stray.length ? `; files the extraction does not read: ${stray.join(", ")}` : "")
+        (stray.length
+          ? `; files the extraction does not read: ${stray.join(", ")}`
+          : "")
     );
   }
   return { occurrences, documents, errors };
@@ -178,7 +241,9 @@ export function extractDocuments(root = FRONTEND_ROOT) {
  */
 export function validateAnswer(documentAst, data) {
   const problems = [];
-  const op = documentAst.definitions.find((d) => d.kind === Kind.OPERATION_DEFINITION);
+  const op = documentAst.definitions.find(
+    (d) => d.kind === Kind.OPERATION_DEFINITION
+  );
   const walk = (selectionSet, value, path) => {
     if (Array.isArray(value)) {
       value.forEach((v, i) => walk(selectionSet, v, `${path}[${i}]`));
@@ -201,7 +266,8 @@ export function validateAnswer(documentAst, data) {
       }
       const child = value[responseKey];
       if (sel.name.value === "__typename") {
-        if (typeof child !== "string" || !child) problems.push(`${path}.__typename: not a string`);
+        if (typeof child !== "string" || !child)
+          problems.push(`${path}.__typename: not a string`);
       } else if (sel.selectionSet) {
         walk(sel.selectionSet, child, `${path}.${responseKey}`);
       }

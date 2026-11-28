@@ -6,7 +6,10 @@ import { h1, SEED, type Lang } from "./helpers";
 const LANGS: Lang[] = ["de", "en"];
 
 for (const lang of LANGS) {
-  test(`R6-1 ${lang}: the seed's content page shows its title and its text`, async ({ page, map }) => {
+  test(`R6-1 ${lang}: the seed's content page shows its title and its text`, async ({
+    page,
+    map,
+  }) => {
     const content = SEED.page.published;
     await page.goto(content.path[lang]);
     await map.waitForCanvas();

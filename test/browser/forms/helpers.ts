@@ -11,14 +11,19 @@ export type Form = "location" | "event";
 
 export const PATH: Record<Form, Record<Lang, string>> = {
   location: { de: "/ort-vorschlagen", en: "/en/suggest-a-location" },
-  event: { de: "/veranstaltung-vorschlagen", en: "/en/veranstaltung-vorschlagen" }, // the event form has no English route name
+  event: {
+    de: "/veranstaltung-vorschlagen",
+    en: "/en/veranstaltung-vorschlagen",
+  }, // the event form has no English route name
 };
 
 export const TEXT = {
   de: {
     submit: "Vorschlag abschicken",
-    unsaved: "Offenbar haben Sie Änderungen nicht gespeichert. Verlassen ohne zu speichern?",
-    prompt: "Hier ein Bild hinziehen und fallen lassen oder klicken Sie um eine Bilddatei auszuwählen.",
+    unsaved:
+      "Offenbar haben Sie Änderungen nicht gespeichert. Verlassen ohne zu speichern?",
+    prompt:
+      "Hier ein Bild hinziehen und fallen lassen oder klicken Sie um eine Bilddatei auszuwählen.",
     processing: "Bild wird auf dem Server verarbeitet",
   },
   en: {
@@ -55,11 +60,17 @@ export async function turnOn(page: Page, label: RegExp) {
 /** The form is there once its submit button is (the layout draws its children after the fonts are ready). */
 export async function openForm(page: Page, form: Form, lang: Lang) {
   await page.goto(PATH[form][lang]);
-  await expect(page.getByRole("button", { name: TEXT[lang].submit, exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: TEXT[lang].submit, exact: true })
+  ).toBeVisible();
 }
 
 /** A generated file the upload field accepts: `bytes` long, PNG by type. */
-export const imageFile = (bytes = 120 * 1024, name = "mural.png", mimeType = "image/png") => ({
+export const imageFile = (
+  bytes = 120 * 1024,
+  name = "mural.png",
+  mimeType = "image/png"
+) => ({
   name,
   mimeType,
   buffer: Buffer.alloc(bytes, 7),

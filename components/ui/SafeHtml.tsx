@@ -17,7 +17,12 @@ type SafeHtmlProps = Omit<BoxProps, "children" | "dangerouslySetInnerHTML"> & {
  * The one place that draws HTML from the API. The text is cleaned first (utils/sanitizeHtml.ts), so every piece of API
  * HTML is safe in the same way. Internal links go through the router; external ones open in a new tab through their own target.
  */
-export const SafeHtml = ({ html, prefix, replace, ...boxProps }: SafeHtmlProps) => {
+export const SafeHtml = ({
+  html,
+  prefix,
+  replace,
+  ...boxProps
+}: SafeHtmlProps) => {
   const { i18n } = useAppTranslations();
   const router = useRouter();
 
@@ -47,7 +52,10 @@ export const SafeHtml = ({ html, prefix, replace, ...boxProps }: SafeHtmlProps) 
   let cleaned = sanitizeHtml(html);
   if (replace?.length) {
     // a function, so that "$" in a value is not read as a replacement pattern
-    cleaned = replace.reduce((v, r) => v.replaceAll(r.key, () => r.value), cleaned);
+    cleaned = replace.reduce(
+      (v, r) => v.replaceAll(r.key, () => r.value),
+      cleaned
+    );
   }
 
   return (

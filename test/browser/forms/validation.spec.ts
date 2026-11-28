@@ -10,12 +10,19 @@ import { must } from "../../support/must";
 test.describe("failed submit", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("F1-3 the page scrolls from the submit button to the first invalid field and centres it", async ({ page }) => {
+  test("F1-3 the page scrolls from the submit button to the first invalid field and centres it", async ({
+    page,
+  }) => {
     await openForm(page, "location", "de");
     await titleInput(page).fill("Mural hall");
-    await page.getByLabel(/^Deutsche Kurzbeschreibung/).fill("Eine Halle mit Wandbildern");
+    await page
+      .getByLabel(/^Deutsche Kurzbeschreibung/)
+      .fill("Eine Halle mit Wandbildern");
     const street = page.getByLabel(/^Straße/);
-    const submit = page.getByRole("button", { name: TEXT.de.submit, exact: true });
+    const submit = page.getByRole("button", {
+      name: TEXT.de.submit,
+      exact: true,
+    });
     await submit.scrollIntoViewIfNeeded();
     const scrolled = await page.evaluate(() => window.scrollY);
     await submit.click();
@@ -23,19 +30,30 @@ test.describe("failed submit", { tag: ["@desktop"] }, () => {
     // the smooth scroll has ended when the position is the same on two reads
     let last = -1;
     await expect
-      .poll(async () => {
-        const now = await page.evaluate(() => window.scrollY);
-        const stable = now === last;
-        last = now;
-        return stable;
-      }, { message: "the scroll position settles" })
+      .poll(
+        async () => {
+          const now = await page.evaluate(() => window.scrollY);
+          const stable = now === last;
+          last = now;
+          return stable;
+        },
+        { message: "the scroll position settles" }
+      )
       .toBe(true);
 
     const end = await page.evaluate(() => window.scrollY);
-    expect(end, "the page moved up from the submit button").toBeLessThan(scrolled);
-    expect(end, "the first invalid field is not at the top of the page").toBeGreaterThan(0);
+    expect(end, "the page moved up from the submit button").toBeLessThan(
+      scrolled
+    );
+    expect(
+      end,
+      "the first invalid field is not at the top of the page"
+    ).toBeGreaterThan(0);
     const height = must(page.viewportSize()).height;
     const box = must(await street.boundingBox());
-    expect(Math.abs(box.y + box.height / 2 - height / 2), "the street field is in the middle of the screen").toBeLessThan(8);
+    expect(
+      Math.abs(box.y + box.height / 2 - height / 2),
+      "the street field is in the middle of the screen"
+    ).toBeLessThan(8);
   });
 });

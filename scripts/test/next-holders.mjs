@@ -8,14 +8,20 @@ import { join } from "node:path";
 
 export function nextHolders(repoRoot, distDir) {
   const holders = new Set();
-  for (const lock of [join(repoRoot, distDir, "dev", "lock"), join(repoRoot, distDir, "lock")]) {
+  for (const lock of [
+    join(repoRoot, distDir, "dev", "lock"),
+    join(repoRoot, distDir, "lock"),
+  ]) {
     if (!existsSync(lock)) continue;
     try {
       // -F pc: one "p<pid>" line, then one "c<command>" line per process
       let pid = "";
-      for (const line of execFileSync("lsof", ["-F", "pc", lock], { encoding: "utf8" }).split("\n")) {
+      for (const line of execFileSync("lsof", ["-F", "pc", lock], {
+        encoding: "utf8",
+      }).split("\n")) {
         if (line.startsWith("p")) pid = line.slice(1);
-        else if (line.startsWith("c") && /^(node|next)/.test(line.slice(1))) holders.add(pid);
+        else if (line.startsWith("c") && /^(node|next)/.test(line.slice(1)))
+          holders.add(pid);
       }
     } catch {
       // lsof exits 1 when nothing holds the file open

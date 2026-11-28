@@ -20,7 +20,9 @@ describe.each([
   ["veranstaltungen", veranstaltungenFilter, veranstaltungenIndex],
 ])("event list route twin %s", (_name, filterPage, indexPage) => {
   it("hands the filter segment to the page unchanged", async () => {
-    const result: any = await filterPage.getStaticProps(ctx("de", "date=weekend&tet=50"));
+    const result: any = await filterPage.getStaticProps(
+      ctx("de", "date=weekend&tet=50")
+    );
     expect(result.props.filter).toBe("date=weekend&tet=50");
     expect(result.props.frontendSettings).toEqual(frontendSettings);
     expect(result.revalidate).toBe(300);

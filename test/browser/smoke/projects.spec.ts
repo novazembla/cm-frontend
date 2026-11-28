@@ -8,14 +8,18 @@ const ALL_BANDS = (Object.keys(BANDS) as BandName[]).map((b) => `@${b}`);
 test.use({ scenario: "smoke" });
 
 test.describe("projects", { tag: ALL_BANDS }, () => {
-  test("the project's viewport and input match its band", async ({ page }, testInfo) => {
+  test("the project's viewport and input match its band", async ({
+    page,
+  }, testInfo) => {
     const name = testInfo.project.name as BandName;
     const band = BANDS[name];
     expect(testInfo.tags).toContain(`@${name}`);
 
     // the project's own grep selects exactly its own band tag: @mobile is not @mobile-landscape, @desktop is not @desktop-l
     const greps = ([] as RegExp[]).concat(testInfo.project.grep ?? []);
-    expect(ALL_BANDS.filter((tag) => greps.some((g) => g.test(tag)))).toEqual([`@${name}`]);
+    expect(ALL_BANDS.filter((tag) => greps.some((g) => g.test(tag)))).toEqual([
+      `@${name}`,
+    ]);
 
     // a mobile viewport needs the viewport meta, as every real page has it
     await page.setContent(

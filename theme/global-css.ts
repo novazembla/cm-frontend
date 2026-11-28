@@ -8,8 +8,10 @@ import { globalSizes } from "./tokens";
 // There is no cascade layer and no library reset any more (theme/system.ts), so later rules win by position and specificity,
 // exactly as before.
 
-const RED_FILTER = "invert(18%) sepia(82%) saturate(4434%) hue-rotate(355deg) brightness(96%) contrast(85%)";
-const DARK_FILTER = "invert(13%) sepia(17%) saturate(7488%) hue-rotate(306deg) brightness(99%) contrast(106%)";
+const RED_FILTER =
+  "invert(18%) sepia(82%) saturate(4434%) hue-rotate(355deg) brightness(96%) contrast(85%)";
+const DARK_FILTER =
+  "invert(13%) sepia(17%) saturate(7488%) hue-rotate(306deg) brightness(99%) contrast(106%)";
 
 const clampLines = (lines: string) => ({
   overflow: "hidden",
@@ -81,12 +83,14 @@ export const globalCss = {
     flexDirection: "row",
     width: "100%",
   },
-  ".popup .row.row-space-between, .popup .row-space-between.row-space-between": {
-    justifyContent: "space-between",
-  },
-  ".popup .row.row-space-between .arrow, .popup .row-space-between.row-space-between .arrow": {
-    marginBottom: "5px",
-  },
+  ".popup .row.row-space-between, .popup .row-space-between.row-space-between":
+    {
+      justifyContent: "space-between",
+    },
+  ".popup .row.row-space-between .arrow, .popup .row-space-between.row-space-between .arrow":
+    {
+      marginBottom: "5px",
+    },
   ".popup.mouse": { height: "70px" },
   ".popup.mouse .row, .popup.mouse .row-space-between": { display: "none" },
   ".popup .arrow": {
@@ -102,7 +106,8 @@ export const globalCss = {
     backgroundRepeat: "no-repeat",
     backgroundSize: "contain",
     filter: RED_FILTER,
-    backgroundImage: 'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDI3IDE0Ij4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjc1IDEuMDU2KSI+Cgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMC4xLDUuOWgyNS40Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMjAuNSIgeTE9Ii0wLjEiIHgyPSIyNS41IiB5Mj0iNS45Ii8+Cgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjAuNSwxMS45bDUtNiIvPgo8L2c+Cjwvc3ZnPgo=")',
+    backgroundImage:
+      'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDI3IDE0Ij4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjc1IDEuMDU2KSI+Cgk8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMC4xLDUuOWgyNS40Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMjAuNSIgeTE9Ii0wLjEiIHgyPSIyNS41IiB5Mj0iNS45Ii8+Cgk8cGF0aCBjbGFzcz0ic3QxIiBkPSJNMjAuNSwxMS45bDUtNiIvPgo8L2c+Cjwvc3ZnPgo=")',
   },
   ".popup .arrow:hover": { filter: DARK_FILTER },
   ".popup .close": {
@@ -119,11 +124,23 @@ export const globalCss = {
     backgroundPosition: "center center",
     backgroundRepeat: "no-repeat",
     backgroundSize: "175%",
-    backgroundImage: 'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDU1IDU1IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyBpZD0iWCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNjEgMS4wNjEpIj4KCTxsaW5lIGNsYXNzPSJzdDEiIHgxPSIzNS4yIiB5MT0iMTcuOSIgeDI9IjE3LjUiIHkyPSIzNS42Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMzUuMiIgeTE9IjM1LjYiIHgyPSIxNy41IiB5Mj0iMTcuOSIvPgo8L2c+Cjwvc3ZnPgo=")',
+    backgroundImage:
+      'url("data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeD0iMHB4IiB5PSIwcHgiCgkgdmlld0JveD0iMCAwIDU1IDU1IiB4bWw6c3BhY2U9InByZXNlcnZlIj4KPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KCS5zdDB7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO30KCS5zdDF7ZmlsbDpub25lO3N0cm9rZTojMDAwMDAwO3N0cm9rZS13aWR0aDoxLjU7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7fQo8L3N0eWxlPgo8ZyBpZD0iWCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4wNjEgMS4wNjEpIj4KCTxsaW5lIGNsYXNzPSJzdDEiIHgxPSIzNS4yIiB5MT0iMTcuOSIgeDI9IjE3LjUiIHkyPSIzNS42Ii8+Cgk8bGluZSBjbGFzcz0ic3QxIiB4MT0iMzUuMiIgeTE9IjM1LjYiIHgyPSIxNy41IiB5Mj0iMTcuOSIvPgo8L2c+Cjwvc3ZnPgo=")',
     filter: RED_FILTER,
   },
-  ".aspect": { position: "relative", width: "100%", height: "0", paddingBottom: "66%" },
-  ".aspect .ratio": { position: "absolute", height: "100%", width: "100%", top: "0", left: "0" },
+  ".aspect": {
+    position: "relative",
+    width: "100%",
+    height: "0",
+    paddingBottom: "66%",
+  },
+  ".aspect .ratio": {
+    position: "absolute",
+    height: "100%",
+    width: "100%",
+    top: "0",
+    left: "0",
+  },
   ".aspect .ratio div, .aspect .ratio img, .aspect .ratio picture": {
     display: "block",
     width: "100%",
@@ -205,7 +222,10 @@ export const globalCss = {
   ".cardContainer": {
     scrollSnapAlign: "start",
     paddingLeft: "20px",
-    "@media screen and (min-width: 45em)": { paddingLeft: "0px", paddingRight: "20px" },
+    "@media screen and (min-width: 45em)": {
+      paddingLeft: "0px",
+      paddingRight: "20px",
+    },
   },
 
   // 1. the library's CSS reset
@@ -284,31 +304,51 @@ export const globalCss = {
   },
   progress: { verticalAlign: "baseline" },
   textarea: { overflow: "auto", resize: "vertical" },
-  ':where([type="checkbox"], [type="radio"])': { boxSizing: "border-box", padding: "0" },
-  'input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button': {
+  ':where([type="checkbox"], [type="radio"])': {
+    boxSizing: "border-box",
+    padding: "0",
+  },
+  'input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button':
+    {
+      WebkitAppearance: "none !important",
+    },
+  'input[type="number"]': { MozAppearance: "textfield" },
+  'input[type="search"]': {
+    WebkitAppearance: "textfield",
+    outlineOffset: "-2px",
+  },
+  'input[type="search"]::-webkit-search-decoration': {
     WebkitAppearance: "none !important",
   },
-  'input[type="number"]': { MozAppearance: "textfield" },
-  'input[type="search"]': { WebkitAppearance: "textfield", outlineOffset: "-2px" },
-  'input[type="search"]::-webkit-search-decoration': { WebkitAppearance: "none !important" },
-  "::-webkit-file-upload-button": { WebkitAppearance: "button", font: "inherit" },
+  "::-webkit-file-upload-button": {
+    WebkitAppearance: "button",
+    font: "inherit",
+  },
   details: { display: "block" },
   summary: { display: "list-item" },
   template: { display: "none" },
   "[hidden]": { display: "none !important" },
-  ":where(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre)": { margin: "0" },
+  ":where(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre)": {
+    margin: "0",
+  },
   button: { background: "transparent", padding: "0" },
   ":where(ol, ul)": { margin: "0", padding: "0" },
   ':where(button, [role="button"])': { cursor: "pointer" },
   "button::-moz-focus-inner": { border: "0 !important" },
   table: { borderCollapse: "collapse" },
-  ":where(h1, h2, h3, h4, h5, h6)": { fontSize: "inherit", fontWeight: "inherit" },
-  ":where(img, svg, video, canvas, audio, iframe, embed, object)": { display: "block" },
-  ":where(img, video)": { maxWidth: "100%", height: "auto" },
-  "[data-js-focus-visible] :focus:not([data-focus-visible-added]):not([data-focus-visible-disabled])": {
-    outline: "none",
-    boxShadow: "none",
+  ":where(h1, h2, h3, h4, h5, h6)": {
+    fontSize: "inherit",
+    fontWeight: "inherit",
   },
+  ":where(img, svg, video, canvas, audio, iframe, embed, object)": {
+    display: "block",
+  },
+  ":where(img, video)": { maxWidth: "100%", height: "auto" },
+  "[data-js-focus-visible] :focus:not([data-focus-visible-added]):not([data-focus-visible-disabled])":
+    {
+      outline: "none",
+      boxShadow: "none",
+    },
   "select::-ms-expand": { display: "none" },
   ":root, :host": { "--chakra-vh": "100vh" },
   "@supports (height: -webkit-fill-available)": {

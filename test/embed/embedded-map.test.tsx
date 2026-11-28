@@ -4,13 +4,20 @@ import { createTestRouter, renderApp } from "../support/renderApp";
 import SearchFilter from "~/pages/embed/search/[filter]";
 import SearchIndex from "~/pages/embed/search/index";
 import { world } from "../fixtures/world";
-import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import {
+  callsOf,
+  resetApolloCache,
+  stubGraphql,
+  type GqlCall,
+} from "../map/graphqlStub";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 
 // The recorder, with an answer for the event pins: the feed's ids are what `feed.ids` holds.
 const feed = vi.hoisted(() => ({ ids: [] as string[] }));
 vi.mock("~/services/CultureMap", async () => {
-  const { cultureMapModule, mapCalls: recorded } = await import("../pages/mapRecorder");
+  const { cultureMapModule, mapCalls: recorded } = await import(
+    "../pages/mapRecorder"
+  );
   const Recorder = cultureMapModule.CultureMap;
   return {
     CultureMap: class {
@@ -46,17 +53,25 @@ const render = (filter: string) =>
 
 /** The `where` sent for the id lookup, once the page has asked. */
 const askedWhere = async () => {
-  await waitFor(() => expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+  await waitFor(() =>
+    expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0)
+  );
   return callsOf(calls, "locationsIds")[0].variables.where;
 };
 const termsIn = (ids: number[]) => ({ terms: { some: { id: { in: ids } } } });
-const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" } });
+const fullText = (s: string) => ({
+  fullText: { contains: s, mode: "insensitive" },
+});
 
 beforeEach(async () => {
   mapCalls.length = 0;
   feed.ids = [];
   await resetApolloCache();
-  calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [3, 5] } }) });
+  calls = stubGraphql({
+    locationsIds: () => ({
+      locationIds: { __typename: "LocationIds", ids: [3, 5] },
+    }),
+  });
 });
 
 describe("embedded map: the filter segment", () => {
@@ -107,7 +122,9 @@ describe("embedded map: the filter segment", () => {
 
   it("terms of the three taxonomies match any of them by default", async () => {
     await render("toi=1,2&too=17&ta=12");
-    expect(await askedWhere()).toEqual({ AND: [{ OR: [termsIn([1, 2, 17, 12])] }] });
+    expect(await askedWhere()).toEqual({
+      AND: [{ OR: [termsIn([1, 2, 17, 12])] }],
+    });
   });
 
   it("and=1 asks for every term, one condition each", async () => {
@@ -130,19 +147,29 @@ describe("embedded map: the filter segment", () => {
   });
 
   it("an answer without ids shows an empty map", async () => {
-    calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }) });
+    calls = stubGraphql({
+      locationsIds: () => ({
+        locationIds: { __typename: "LocationIds", ids: [] },
+      }),
+    });
     await render("s=zzzzzz");
     await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
   });
 
   it("an empty ids list asks the API for no location: no request, or an id list that is empty", async () => {
-    calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [] } }) });
+    calls = stubGraphql({
+      locationsIds: () => ({
+        locationIds: { __typename: "LocationIds", ids: [] },
+      }),
+    });
     await render("ids=");
     const where = await askedWhereOrNone();
     if (where !== null) expect(where).toEqual({ AND: [{ id: { in: [] } }] });
     // either way the map shows no place: not the whole map
     await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
-    expect(callsTo("setCurrentViewData").filter(([data]) => data === undefined)).toEqual([]);
+    expect(
+      callsTo("setCurrentViewData").filter(([data]) => data === undefined)
+    ).toEqual([]);
   });
 
   it("the accessibility filter of the search is applied (tacc)", async () => {
@@ -156,7 +183,11 @@ describe("embedded map: event pins", () => {
   it("a filtered embed adds the event ids of the feed to the locations", async () => {
     feed.ids = ["evt-7"];
     await render("s=kunst&toi=1,2&and=1");
-    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5", "evt-7"]]]));
+    await waitFor(() =>
+      expect(callsTo("setFilteredViewData")).toEqual([
+        [["loc-3", "loc-5", "evt-7"]],
+      ])
+    );
     expect(callsTo("loadEventPinIds")).toEqual([
       [{ s: "kunst", terms: [1, 2], and: true, hideReducedVisibility: false }],
     ]);
@@ -165,7 +196,9 @@ describe("embedded map: event pins", () => {
   it("hand-picked locations (ids) add no events and the feed is not asked", async () => {
     feed.ids = ["evt-7"];
     await render("ids=3,5");
-    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5"]]]));
+    await waitFor(() =>
+      expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5"]]])
+    );
     expect(callsTo("loadEventPinIds")).toEqual([]);
   });
 
@@ -184,6 +217,11 @@ describe("embedded map: event pins", () => {
 });
 
 async function askedWhereOrNone() {
-  await waitFor(() => expect(callsTo("renderCurrentView").length + callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+  await waitFor(() =>
+    expect(
+      callsTo("renderCurrentView").length +
+        callsOf(calls, "locationsIds").length
+    ).toBeGreaterThan(0)
+  );
   return callsOf(calls, "locationsIds")[0]?.variables.where ?? null;
 }

@@ -14,7 +14,10 @@ const idleCount = (page: Page) =>
   });
 
 test.describe("map probe", { tag: ["@mobile", "@desktop"] }, () => {
-  test("the map reaches idle, and the probe answers about zoom, position and layers", async ({ page, map }) => {
+  test("the map reaches idle, and the probe answers about zoom, position and layers", async ({
+    page,
+    map,
+  }) => {
     await page.goto("/karte");
     await map.waitForCanvas();
     await map.waitForIdle();
@@ -22,7 +25,9 @@ test.describe("map probe", { tag: ["@mobile", "@desktop"] }, () => {
 
     // Page overlays cover the middle of the map, so the offset is checked at the corners of the view:
     // the north-west and south-east corners of the bounds are the canvas's own corners on the page.
-    const box = must(await page.locator(".maplibregl-canvas").first().boundingBox());
+    const box = must(
+      await page.locator(".maplibregl-canvas").first().boundingBox()
+    );
     const [[w, s], [e, n]] = await map.bounds();
     expect(w).toBeLessThan(e);
     expect(s).toBeLessThan(n);
@@ -51,7 +56,10 @@ test.describe("map probe, mouse", { tag: ["@desktop"] }, () => {
   // The smoke map starts at its highest allowed zoom, so the input zooms out. Page overlays can cover
   // parts of the map, so the input goes to a point where the canvas itself is the topmost element. On
   // the mobile bands a filter panel covers the whole map and a pinch cannot be sent: they only run the test above.
-  test("a mouse wheel zoom moves the map and the probe reports the next idle", async ({ page, map }) => {
+  test("a mouse wheel zoom moves the map and the probe reports the next idle", async ({
+    page,
+    map,
+  }) => {
     await page.goto("/karte");
     await map.waitForCanvas();
     await map.waitForMapReady();
@@ -64,7 +72,8 @@ test.describe("map probe, mouse", { tag: ["@desktop"] }, () => {
     const free = await page.evaluate(() => {
       for (let y = 40; y < innerHeight; y += 40) {
         for (let x = 40; x < innerWidth; x += 40) {
-          if (document.elementFromPoint(x, y)?.matches(".maplibregl-canvas")) return { x, y };
+          if (document.elementFromPoint(x, y)?.matches(".maplibregl-canvas"))
+            return { x, y };
         }
       }
       return null;

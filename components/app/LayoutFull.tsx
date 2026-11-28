@@ -77,31 +77,30 @@ const LayoutFull = ({ children }: AppProps) => {
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResize);
     };
-    
   }, [onResize]);
 
   // One element for as long as the texts stay: next/head moves a head that renders again behind the others, and the
   // last title wins, so a layout that renders again (fonts, breakpoints) would put its title over the page's own.
   const defaultSeo = useMemo(
     () => (
-    <NextHeadSeo
-      title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
-        "logo.culturemap2",
-        "Lichtenberg"
-      )}`}
-      maxDescriptionCharacters={300}
-      og={{
-        image: `${config.baseUrl}/img/social-media.png`,
-        type: "article",
-        siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
+      <NextHeadSeo
+        title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
           "logo.culturemap2",
           "Lichtenberg"
-        )}`,
-      }}
-      twitter={{
-        card: "summary",
-      }}
-    />
+        )}`}
+        maxDescriptionCharacters={300}
+        og={{
+          image: `${config.baseUrl}/img/social-media.png`,
+          type: "article",
+          siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
+            "logo.culturemap2",
+            "Lichtenberg"
+          )}`,
+        }}
+        twitter={{
+          card: "summary",
+        }}
+      />
     ),
     [t, config.baseUrl]
   );
@@ -152,9 +151,7 @@ const LayoutFull = ({ children }: AppProps) => {
               {t("header.skipToContent", "Skip to content")}
             </chakra.a>
             <LoadingBar color="cm.accentLight" />
-            {(isMobile || isTablet) && (
-              <MobileNav />
-            )}
+            {(isMobile || isTablet) && <MobileNav />}
             {fontsLoaded && <Header />}
 
             <Map layout="full" />

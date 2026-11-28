@@ -10,10 +10,18 @@ const long = "abcdefghij".repeat(30);
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(function (this: HTMLElement) {
-    const length = ((this as unknown as { innerText?: string }).innerText ?? this.textContent ?? "").length;
-    return Array.from({ length: Math.ceil(length / 50) }, () => ({ width: 10 })) as unknown as DOMRectList;
-  });
+  vi.spyOn(HTMLElement.prototype, "getClientRects").mockImplementation(
+    function (this: HTMLElement) {
+      const length = (
+        (this as unknown as { innerText?: string }).innerText ??
+        this.textContent ??
+        ""
+      ).length;
+      return Array.from({ length: Math.ceil(length / 50) }, () => ({
+        width: 10,
+      })) as unknown as DOMRectList;
+    }
+  );
   vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
 });
 afterEach(() => {
@@ -21,11 +29,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const settle = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+const settle = (ms: number) =>
+  act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const shown = () => document.body.textContent ?? "";
 
 async function show(text: string, numLines?: number) {
-  return renderApp({ Component: () => <TrimmedTextWithBottomEdge text={text} numLines={numLines} />, locale: "de" });
+  return renderApp({
+    Component: () => (
+      <TrimmedTextWithBottomEdge text={text} numLines={numLines} />
+    ),
+    locale: "de",
+  });
 }
 
 describe("TrimmedTextWithBottomEdge", () => {
@@ -73,7 +87,9 @@ describe("TrimmedTextWithBottomEdge", () => {
     const longView = await show(long);
     expect(on.mock.calls.filter(([name]) => name === "resize")).toHaveLength(1);
     longView.unmount();
-    expect(off.mock.calls.filter(([name]) => name === "resize")).toHaveLength(1);
+    expect(off.mock.calls.filter(([name]) => name === "resize")).toHaveLength(
+      1
+    );
   });
 
   it("a resize measures the text the component shows now, not the one it had at the start", async () => {

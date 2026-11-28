@@ -3,7 +3,16 @@ import { defineSlotRecipe } from "@chakra-ui/react";
 // The Chakra UI 2 table (size `md`) as it rendered: the base, and the `simple` look. The variant `plain` has no styles of its own.
 export const tableSlotRecipe = defineSlotRecipe({
   className: "chakra-table",
-  slots: ["root", "header", "body", "row", "columnHeader", "cell", "footer", "caption"],
+  slots: [
+    "root",
+    "header",
+    "body",
+    "row",
+    "columnHeader",
+    "cell",
+    "footer",
+    "caption",
+  ],
   base: {
     root: {
       fontVariantNumeric: "lining-nums tabular-nums",

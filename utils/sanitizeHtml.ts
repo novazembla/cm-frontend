@@ -7,7 +7,24 @@ import { decodeEntities } from "./htmlHelpers";
 // Kept: p, br, b, strong, i, em, ul, ol, li, blockquote, the headings h2 to h6 and a (with an http, https, mailto or tel address,
 // or a path on the site). The page has its own h1, so an h1 of the editors is not kept. Every other tag is removed and its text stays; script, style, frames, objects and the like are removed with their content. All other attributes go.
 
-const KEPT_TAGS = new Set(["p", "br", "b", "strong", "i", "em", "ul", "ol", "li", "blockquote", "h2", "h3", "h4", "h5", "h6", "a"]);
+const KEPT_TAGS = new Set([
+  "p",
+  "br",
+  "b",
+  "strong",
+  "i",
+  "em",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "a",
+]);
 const VOID_TAGS = new Set(["br"]);
 // Elements whose content is code or markup, not text for the reader.
 const DROPPED_WITH_CONTENT = new Set([
@@ -37,11 +54,21 @@ const LINK_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 
 // Escapes text that is not HTML (a name, a colour) so that it can be put into markup the site builds itself.
 export const escapeHtml = (text: string) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
-const escapeText = (text: string) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeText = (text: string) =>
+  text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttribute = (value: string) =>
-  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 
 // The address of a link (an absolute address with an allowed scheme, or a path on the site), or null. Browsers ignore tabs and line breaks inside an address and trim control characters
 // at its ends, so those are removed first and the checked value is the one that is written.
@@ -53,7 +80,8 @@ const safeLinkTarget = (raw: string): string | null => {
     .replace(/ /g, "%20");
   if (!value) return null;
   // a path on the site: one slash first, not "//" (another host) and not "/\" (read as "//" by browsers)
-  if (value[0] === "/") return value[1] === "/" || value[1] === "\\" ? null : value;
+  if (value[0] === "/")
+    return value[1] === "/" || value[1] === "\\" ? null : value;
   try {
     return LINK_PROTOCOLS.includes(new URL(value).protocol) ? value : null;
   } catch {
@@ -61,7 +89,8 @@ const safeLinkTarget = (raw: string): string | null => {
   }
 };
 
-const isSpace = (ch: string) => ch === " " || ch === "\n" || ch === "\t" || ch === "\f" || ch === "\r";
+const isSpace = (ch: string) =>
+  ch === " " || ch === "\n" || ch === "\t" || ch === "\f" || ch === "\r";
 
 const TOO_LONG = "too long";
 type TOO_LONG = typeof TOO_LONG;
@@ -71,7 +100,11 @@ type Tag = { name: string; closing: boolean; href: string | null; end: number };
 
 // Reads the tag that starts at `start` (a "<"). Quoted attribute values may hold ">". Returns null when it is not a
 // tag or has no end, so the "<" is then text.
-const readTag = (html: string, start: number, ends: Ends): Tag | TOO_LONG | null => {
+const readTag = (
+  html: string,
+  start: number,
+  ends: Ends
+): Tag | TOO_LONG | null => {
   // no ">" after the start: no tag can end here, and neither can any later one
   if (start > ends.lastGt) return null;
   const head = /^<(\/?)([A-Za-z][^\s/>]*)/.exec(html.slice(start, start + 200));
@@ -84,15 +117,29 @@ const readTag = (html: string, start: number, ends: Ends): Tag | TOO_LONG | null
   while (i < limit) {
     const ch = html[i];
     if (ch === ">") {
-      return { name: head[2].toLowerCase(), closing: head[1] === "/", href, end: i + 1 };
+      return {
+        name: head[2].toLowerCase(),
+        closing: head[1] === "/",
+        href,
+        end: i + 1,
+      };
     }
-    if ((isSpace(ch) || ch === "/")) {
+    if (isSpace(ch) || ch === "/") {
       i++;
       continue;
     }
     // an attribute: name, then optionally "=" and a quoted or bare value
     const nameStart = i;
-    while (i < limit && !(isSpace(html[i]) || html[i] === "/" || html[i] === ">" || html[i] === "=")) i++;
+    while (
+      i < limit &&
+      !(
+        isSpace(html[i]) ||
+        html[i] === "/" ||
+        html[i] === ">" ||
+        html[i] === "="
+      )
+    )
+      i++;
     // a stray "=" at the start of a name is part of the name, as in browsers
     if (i === nameStart) i++;
     const attrName = html.slice(nameStart, i).toLowerCase();
@@ -104,7 +151,8 @@ const readTag = (html: string, start: number, ends: Ends): Tag | TOO_LONG | null
       while (j < limit && isSpace(html[j])) j++;
       const quote = html[j];
       if (quote === '"' || quote === "'") {
-        if (j > (quote === '"' ? ends.lastDouble : ends.lastSingle)) return null;
+        if (j > (quote === '"' ? ends.lastDouble : ends.lastSingle))
+          return null;
         const close = html.indexOf(quote, j + 1);
         if (close === -1) return null;
         if (close >= limit) return TOO_LONG;
@@ -138,7 +186,11 @@ export const sanitizeHtml = (input: unknown): string => {
 
   // No NUL characters and one kind of line break, so the server and the browser read the same text.
   const html = input.split("\0").join("").replace(/\r\n?/g, "\n");
-  const ends: Ends = { lastGt: html.lastIndexOf(">"), lastDouble: html.lastIndexOf('"'), lastSingle: html.lastIndexOf("'") };
+  const ends: Ends = {
+    lastGt: html.lastIndexOf(">"),
+    lastDouble: html.lastIndexOf('"'),
+    lastSingle: html.lastIndexOf("'"),
+  };
 
   let out = "";
   const open: string[] = [];
@@ -232,9 +284,9 @@ export const sanitizeHtml = (input: unknown): string => {
 
 // True when the cleaned HTML shows nothing: no text and no break (an empty paragraph, a lone line break, spaces).
 export const isBlankHtml = (cleaned: string): boolean =>
-  decodeEntities(cleaned.replace(/<[^>]*>/g, ""))
-    .replace(/[\s ​]+/g, "")
+  decodeEntities(cleaned.replace(/<[^>]*>/g, "")).replace(/[\s ​]+/g, "")
     .length === 0;
 
 // Text without any tag is old plain text: the page shows it with its line breaks as they are.
-export const looksLikeHtml = (text: string): boolean => /<\/?[A-Za-z!?]/.test(text);
+export const looksLikeHtml = (text: string): boolean =>
+  /<\/?[A-Za-z!?]/.test(text);

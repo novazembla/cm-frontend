@@ -26,7 +26,11 @@ if (typeof window !== "undefined") {
   const noop = () => undefined;
   const define = (target: object, name: string, value: unknown) => {
     if (typeof (target as Record<string, unknown>)[name] === "function") return;
-    Object.defineProperty(target, name, { value, writable: true, configurable: true });
+    Object.defineProperty(target, name, {
+      value,
+      writable: true,
+      configurable: true,
+    });
   };
   class ObserverStub {
     observe = noop;
@@ -41,11 +45,23 @@ if (typeof window !== "undefined") {
   define(Element.prototype, "scrollTo", noop);
   // the date picker's dismiss layer builds selectors from element ids; jsdom has no CSS.escape. This one escapes what a
   // selector cannot hold as it is (the ids in use are letters, digits, colons and dashes).
-  if (typeof (globalThis as { CSS?: { escape?: unknown } }).CSS?.escape !== "function") {
-    const escape = (value: unknown) => String(value).replace(/[^\w-]/g, (char) => `\\${char}`);
+  if (
+    typeof (globalThis as { CSS?: { escape?: unknown } }).CSS?.escape !==
+    "function"
+  ) {
+    const escape = (value: unknown) =>
+      String(value).replace(/[^\w-]/g, (char) => `\\${char}`);
     const css = (globalThis as { CSS?: object }).CSS ?? {};
-    Object.defineProperty(css, "escape", { value: escape, writable: true, configurable: true });
-    Object.defineProperty(globalThis, "CSS", { value: css, writable: true, configurable: true });
+    Object.defineProperty(css, "escape", {
+      value: escape,
+      writable: true,
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, "CSS", {
+      value: css,
+      writable: true,
+      configurable: true,
+    });
   }
 }
 

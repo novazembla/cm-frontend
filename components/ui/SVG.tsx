@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, chakra } from "@chakra-ui/react";
-import Image from 'next/image';
+import Image from "next/image";
 
 import ArrowSVG from "~/assets/svg/v2/arrow_right.svg";
 import ArrowUpSVG from "~/assets/svg/v2/arrow_up.svg";
@@ -126,13 +126,13 @@ export const SVG = ({
     case "large_chevron":
       Component = LargeChrevronSVG;
       break;
-    
+
     case "s_energie":
       Component = SenatEnergie;
       break;
-
   }
-  const Img = <Image
+  const Img = (
+    <Image
       className={className}
       alt={alt ?? ""}
       src={Component}
@@ -146,18 +146,23 @@ export const SVG = ({
       fill={fill}
       loading={loading}
     ></Image>
-  
-  return wrapped ? <Box css={
-                      {
-                        "position": "relative",
-                        "width": `${width}px`,
-                        "height": `${height}px`,
-                        "flexGrow": 0,
-                        "flexShrink": 0
-                      }
-                    }>
-                      {Img}
-                    </Box> : Img;
+  );
+
+  return wrapped ? (
+    <Box
+      css={{
+        position: "relative",
+        width: `${width}px`,
+        height: `${height}px`,
+        flexGrow: 0,
+        flexShrink: 0,
+      }}
+    >
+      {Img}
+    </Box>
+  ) : (
+    Img
+  );
 };
 
 // Inline chevrons, drawn like the chevrons of the Chakra icon set: one 24 px path, as large as the font and in the text colour

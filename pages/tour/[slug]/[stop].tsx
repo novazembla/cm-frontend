@@ -44,7 +44,6 @@ export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleTourGetStaticPaths(context);
 };
 
-
 export const getStaticProps: GetStaticProps = async (context) => {
   const {
     // params,

@@ -1,12 +1,14 @@
-import {
-  ChangeEventHandler,
-  ChangeEvent,
-  useRef,
-  useEffect,
-} from "react";
+import { ChangeEventHandler, ChangeEvent, useRef, useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { Box, chakra, Field, FieldContext, Textarea, VisuallyHidden } from "@chakra-ui/react";
+import {
+  Box,
+  chakra,
+  Field,
+  FieldContext,
+  Textarea,
+  VisuallyHidden,
+} from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
@@ -55,7 +57,7 @@ export const FieldTextArea = ({
 }) => {
   const { t } = useAppTranslations();
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
-  
+
   const {
     formState: { errors },
     register,
@@ -102,7 +104,6 @@ export const FieldTextArea = ({
         ) + "px";
     }
   };
-
 
   const { ref, onBlur, onChange } = register(id, { required: isRequired });
 

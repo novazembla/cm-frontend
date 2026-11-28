@@ -14,7 +14,10 @@ const HOUR = 3600;
 type Claims = { iat: number; exp: number };
 
 async function preview(page: import("@playwright/test").Page) {
-  const res = await page.request.get(`/api/preview?secret=${SECRET}&slug=/&token=any-token`, { maxRedirects: 0 });
+  const res = await page.request.get(
+    `/api/preview?secret=${SECRET}&slug=/&token=any-token`,
+    { maxRedirects: 0 }
+  );
   expect(res.status()).toBe(307);
   const cookie = res
     .headersArray()
@@ -23,11 +26,15 @@ async function preview(page: import("@playwright/test").Page) {
     .find((v) => v.startsWith("__next_preview_data="));
   expect(cookie, "the preview data cookie").toBeDefined();
   const jwt = must(cookie).split(";")[0].slice("__next_preview_data=".length);
-  return JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8")) as Claims;
+  return JSON.parse(
+    Buffer.from(jwt.split(".")[1], "base64url").toString("utf8")
+  ) as Claims;
 }
 
 test.describe("server clock", { tag: ["@desktop"] }, () => {
-  test("T-1 the preview cookie is signed at the pinned time and valid for fifteen minutes", async ({ page }) => {
+  test("T-1 the preview cookie is signed at the pinned time and valid for fifteen minutes", async ({
+    page,
+  }) => {
     const claims = await preview(page);
     expect(claims.iat).toBeGreaterThanOrEqual(PIN);
     // a real clock would be in 2026; the server's age since the start of the run stays far below a day

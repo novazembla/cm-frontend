@@ -9,13 +9,19 @@ export function itSendsPreviewHeaderOnlyOnPreviewReads(
   run: (extra: Record<string, unknown>) => Promise<ClientCall[]>
 ) {
   it("a preview read with an access token sends it as a bearer header", async () => {
-    const calls = await run({ preview: true, previewData: { accessToken: "tok-1" } });
+    const calls = await run({
+      preview: true,
+      previewData: { accessToken: "tok-1" },
+    });
     expect(calls).toHaveLength(1);
     expect(headersOf(calls[0])).toEqual({ authorization: "Bearer tok-1" });
   });
 
   it("a normal read sends no header, even when preview data is around", async () => {
-    const calls = await run({ preview: false, previewData: { accessToken: "tok-1" } });
+    const calls = await run({
+      preview: false,
+      previewData: { accessToken: "tok-1" },
+    });
     expect(headersOf(calls[0])).toBeUndefined();
   });
 

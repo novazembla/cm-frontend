@@ -48,12 +48,13 @@ export const CardTourStop = ({
     200
   );
 
-  const image = (tourStop?.heroImage && tourStop?.heroImage.id) ? 
-      tourStop?.heroImage : 
-      (tourStop?.location?.heroImage && tourStop?.location?.heroImage.id) 
+  const image =
+    tourStop?.heroImage && tourStop?.heroImage.id
+      ? tourStop?.heroImage
+      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
         ? tourStop?.location?.heroImage
         : null;
-  
+
   return (
     <LinkBox
       as="article"
@@ -140,7 +141,7 @@ export const CardTourStop = ({
           pt={{
             base: "10px",
             md: "30px",
-            "2xl": "35px"
+            "2xl": "35px",
           }}
           pb={isMobile ? "0px" : "20px"}
           w={isMobile ? "100%" : "66.66%"}
@@ -176,10 +177,10 @@ export const CardTourStop = ({
             >
               <NextLink
                 href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
+                  i18n.language === "en" ? "/en" : ""
+                }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
               >
-              <MultiLangValue json={tourStop.title} />
+                <MultiLangValue json={tourStop.title} />
               </NextLink>
             </LinkOverlay>
           </chakra.h2>
@@ -223,17 +224,19 @@ export const CardTourStop = ({
                     bottom: "-6px",
                     right: 0,
                     w: 17,
-                    h: 22
+                    h: 22,
                   }
                 : {
-                  w: 30,
-                  h: 40
-                }),
+                    w: 30,
+                    h: 40,
+                  }),
             }}
           >
             <SVG
               type="arrow-right"
-              wrapped width={isMobile ? 30 : 40} height={isMobile ? 17 : 22}
+              wrapped
+              width={isMobile ? 30 : 40}
+              height={isMobile ? 17 : 22}
               fill
             />
           </Box>

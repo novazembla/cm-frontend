@@ -23,11 +23,19 @@ vi.mock("~/services/CultureMap", () => ({
 
 // The route pages without their map layout.
 const Events = (props: any) => <EventsFilterPage {...props} />;
-const Veranstaltungen = (props: any) => <VeranstaltungenFilterPage {...props} />;
+const Veranstaltungen = (props: any) => (
+  <VeranstaltungenFilterPage {...props} />
+);
 
-const ORDER_DE = [{ firstEventDate: "asc" }, { title_de: "asc" }, { id: "asc" }];
+const ORDER_DE = [
+  { firstEventDate: "asc" },
+  { title_de: "asc" },
+  { id: "asc" },
+];
 const termsIn = (ids: number[]) => ({ terms: { some: { id: { in: ids } } } });
-const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" } });
+const fullText = (s: string) => ({
+  fullText: { contains: s, mode: "insensitive" },
+});
 
 let calls: GqlCall[];
 const stub = (total = 3) => {
@@ -55,7 +63,10 @@ const render = (filter: string, locale: "de" | "en" = "de") =>
 
 const lastReplaced = () => {
   const call = must(vi.mocked(window.history.replaceState).mock.calls.at(-1));
-  return { state: call[0] as { url: string; as: string }, url: String(call[2]) };
+  return {
+    state: call[0] as { url: string; as: string },
+    url: String(call[2]),
+  };
 };
 
 beforeEach(async () => {
@@ -79,7 +90,9 @@ describe("event filter: where sent to the API", () => {
     pin();
     stub();
     await render("");
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+    );
     expect(callsOf(calls, "events")[0].variables).toEqual({
       where: { dates: { some: { date: { lt: expect.any(String) } } } },
       orderBy: ORDER_DE,
@@ -92,9 +105,7 @@ describe("event filter: where sent to the API", () => {
     pin();
     stub();
     await render("tet=50,51&tacc=40&s=jazz");
-    await waitFor(() =>
-      expect(clauses(lastEvents().where)).toHaveLength(4)
-    );
+    await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(4));
     const [types, access, text, window_] = clauses(lastEvents().where);
     expect(types).toEqual(termsIn([50, 51]));
     expect(access).toEqual(termsIn([40]));
@@ -116,7 +127,9 @@ describe("event filter: where sent to the API", () => {
     pin();
     stub();
     await render("s=ab");
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+    );
     expect(clauses(lastEvents().where)).toHaveLength(1);
   });
 
@@ -124,7 +137,9 @@ describe("event filter: where sent to the API", () => {
     pin();
     stub();
     await render("", "en");
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(0)
+    );
     expect(callsOf(calls, "events")[0].variables.orderBy).toEqual([
       { firstEventDate: "asc" },
       { title_en: "asc" },
@@ -146,8 +161,12 @@ describe("event filter: where sent to the API", () => {
     pin();
     stub();
     await render("");
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
-    fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: " jazz " } });
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+    );
+    fireEvent.change(screen.getByPlaceholderText("Stichwort"), {
+      target: { value: " jazz " },
+    });
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(2));
     expect(clauses(lastEvents().where)[0]).toEqual(fullText("jazz"));
   });
@@ -175,7 +194,9 @@ describe("event filter: the URL follows the filter", () => {
     pin();
     stub();
     await render("date=7days", "en");
-    await waitFor(() => expect(lastReplaced().state.as).toBe("/en/events/date=7days"));
+    await waitFor(() =>
+      expect(lastReplaced().state.as).toBe("/en/events/date=7days")
+    );
   });
 
   it("an own date is part of the address only with the 'ownDate' range", async () => {
@@ -183,7 +204,9 @@ describe("event filter: the URL follows the filter", () => {
     stub();
     await render("date=ownDate&customDate=2030-04-05");
     await waitFor(() =>
-      expect(lastReplaced().state.as).toBe("/veranstaltungen/date=ownDate&customDate=2030-04-05")
+      expect(lastReplaced().state.as).toBe(
+        "/veranstaltungen/date=ownDate&customDate=2030-04-05"
+      )
     );
   });
 
@@ -191,11 +214,17 @@ describe("event filter: the URL follows the filter", () => {
     pin();
     stub();
     await render("");
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
-    fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: "a&b" } });
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+    );
+    fireEvent.change(screen.getByPlaceholderText("Stichwort"), {
+      target: { value: "a&b" },
+    });
     await waitFor(() => expect(lastReplaced().url).toContain("s="));
     const segment = must(new URL(lastReplaced().url).pathname.split("/").pop());
-    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
+    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe(
+      "a&b"
+    );
   });
 });
 
@@ -205,14 +234,27 @@ describe("event filter: reset", () => {
     stub();
     await render("s=jazz&date=weekend&tet=50");
     const reset = screen.getByRole("button", { name: "Filter zurücksetzen" });
-    await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((reset as HTMLButtonElement).disabled).toBe(false)
+    );
     fireEvent.click(reset);
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(1));
     expect(lookAhead(lastEvents().where)).toHaveProperty("dates.some.date.lt");
-    expect((screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value).toBe("");
+    expect(
+      (screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value
+    ).toBe("");
     // the boxes' and radios' own flags follow the state a moment later
-    await waitFor(() => expect(document.querySelectorAll("input[name=eventType]:checked")).toHaveLength(0));
-    await waitFor(() => expect((screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement).checked).toBe(true));
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll("input[name=eventType]:checked")
+      ).toHaveLength(0)
+    );
+    await waitFor(() =>
+      expect(
+        (screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement)
+          .checked
+      ).toBe(true)
+    );
   });
 
   it("clears the accessibility filter as well", async () => {
@@ -220,11 +262,17 @@ describe("event filter: reset", () => {
     stub();
     await render("tacc=40&s=jazz");
     const reset = screen.getByRole("button", { name: "Filter zurücksetzen" });
-    await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((reset as HTMLButtonElement).disabled).toBe(false)
+    );
     fireEvent.click(reset);
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(1));
     // the boxes' own flags follow the state a moment later
-    await waitFor(() => expect(document.querySelectorAll("input[name=accessibility]:checked")).toHaveLength(0));
+    await waitFor(() =>
+      expect(
+        document.querySelectorAll("input[name=accessibility]:checked")
+      ).toHaveLength(0)
+    );
   });
 });
 
@@ -245,7 +293,9 @@ describe("event filter: accordion", () => {
     pin();
     stub();
     await render("tacc=40");
-    await waitFor(() => expect(expanded("Informationen zur Barrierefreiheit")).toBe("true"));
+    await waitFor(() =>
+      expect(expanded("Informationen zur Barrierefreiheit")).toBe("true")
+    );
   });
 });
 
@@ -255,13 +305,23 @@ describe("event list: load more", () => {
     stub(120);
     await render("");
     await waitFor(() => expect(screen.getAllByRole("article").length).toBe(50));
-    fireEvent.click(screen.getByRole("button", { name: "Weitere Veranstaltungen anzeigen" }));
-    await waitFor(() => expect(screen.getAllByRole("article").length).toBe(100));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Weitere Veranstaltungen anzeigen" })
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("article").length).toBe(100)
+    );
     expect(lastEvents().pageIndex).toBe(1);
     expect(lastEvents().pageSize).toBe(50);
-    fireEvent.click(screen.getByRole("button", { name: "Weitere Veranstaltungen anzeigen" }));
-    await waitFor(() => expect(screen.getAllByRole("article").length).toBe(120));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Weitere Veranstaltungen anzeigen" })
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("article").length).toBe(120)
+    );
     expect(lastEvents().pageIndex).toBe(2);
-    expect(screen.queryByRole("button", { name: "Weitere Veranstaltungen anzeigen" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Weitere Veranstaltungen anzeigen" })
+    ).toBeNull();
   });
 });

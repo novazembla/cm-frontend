@@ -98,9 +98,7 @@ describe("coverage-report", () => {
   it("globs: * stays inside a folder, ** crosses folders, {a,b} lists alternatives; a comma inside braces does not split the list", () => {
     expect(globToRegExp("utils/*.ts").test("utils/a.ts")).toBe(true);
     expect(globToRegExp("utils/*.ts").test("utils/sub/a.ts")).toBe(false);
-    expect(globToRegExp("utils/**/seo.ts").test("utils/sub/seo.ts")).toBe(
-      true
-    );
+    expect(globToRegExp("utils/**/seo.ts").test("utils/sub/seo.ts")).toBe(true);
     expect(globToRegExp("utils/**/seo.ts").test("utils/seo.ts")).toBe(true);
     expect(globToRegExp("a/{b,c}.ts").test("a/c.ts")).toBe(true);
     expect(globToRegExp("a/{b,c}.ts").test("a/d.ts")).toBe(false);

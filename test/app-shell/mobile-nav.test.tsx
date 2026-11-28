@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { Header } from "~/components/app/Header";
 import { MobileNav } from "~/components/app/MobileNav";
 import { LoadingBar } from "~/components/app/LoadingBar";
@@ -52,7 +58,10 @@ describe("MobileNav on a phone", () => {
       await show("en", band);
       const toolbar = screen.getByRole("navigation", { name: "toolbar" });
       expect(
-        within(toolbar).getAllByRole("button").map((b) => b.getAttribute("aria-label")).sort()
+        within(toolbar)
+          .getAllByRole("button")
+          .map((b) => b.getAttribute("aria-label"))
+          .sort()
       ).toEqual(["Open menu", "Open search", "Suggest a new location"]);
     }
   );
@@ -60,12 +69,18 @@ describe("MobileNav on a phone", () => {
   it("the toolbar is labelled in German", async () => {
     await show("de", "mobile");
     const toolbar = screen.getByRole("navigation", { name: "Werkzeuge" });
-    expect(within(toolbar).getByRole("button", { name: "Kulturellen Ort vorschlagen" })).toBeTruthy();
+    expect(
+      within(toolbar).getByRole("button", {
+        name: "Kulturellen Ort vorschlagen",
+      })
+    ).toBeTruthy();
   });
 
   it("the menu is closed at first: no menu navigation", async () => {
     await show("en", "mobile");
-    expect(screen.queryByRole("navigation", { name: "primary navigation" })).toBeNull();
+    expect(
+      screen.queryByRole("navigation", { name: "primary navigation" })
+    ).toBeNull();
     expect(state()).toBe("menu:closed search:closed");
   });
 
@@ -74,12 +89,11 @@ describe("MobileNav on a phone", () => {
     await openMenu();
     expect(state()).toBe("menu:open search:closed");
     const nav = screen.getByRole("navigation", { name: "primary navigation" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Map",
-      "Tours",
-      "Suggest a location",
-      "About the Map",
-    ]);
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent)
+    ).toEqual(["Map", "Tours", "Suggest a location", "About the Map"]);
     const panel = nav.closest('div[style*="position: fixed"]') as HTMLElement;
     expect(panel.style.width).toBe("100vw");
     expect(within(nav).queryByText("Menu")).toBeNull();
@@ -87,10 +101,20 @@ describe("MobileNav on a phone", () => {
 
   it("the menu in German has the events link", async () => {
     await show("de", "mobile");
-    fireEvent.click(must(document.querySelector('button[aria-controls="menu"][aria-expanded="false"]')));
+    fireEvent.click(
+      must(
+        document.querySelector(
+          'button[aria-controls="menu"][aria-expanded="false"]'
+        )
+      )
+    );
     await panelOpen();
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toContain("Veranstaltungen");
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent)
+    ).toContain("Veranstaltungen");
   });
 
   it("the close button inside the menu closes it", async () => {
@@ -105,7 +129,9 @@ describe("MobileNav on a phone", () => {
     await show("en", "mobile");
     await openMenu();
     const toolbar = screen.getByRole("navigation", { name: "toolbar" });
-    fireEvent.click(within(toolbar).getByRole("button", { name: "Close menu" }));
+    fireEvent.click(
+      within(toolbar).getByRole("button", { name: "Close menu" })
+    );
     expect(state()).toBe("menu:closed search:closed");
   });
 
@@ -166,25 +192,34 @@ describe("MobileNav on a phone", () => {
   it.each([
     ["de", "Kulturellen Ort vorschlagen", "/ort-vorschlagen"],
     ["en", "Suggest a new location", "/suggest-a-location"],
-  ] as const)("%s: the suggest button goes to %s", async (locale, name, path) => {
-    const { push } = await show(locale, "mobile");
-    fireEvent.click(screen.getByRole("button", { name }));
-    expect(push).toHaveBeenCalledWith(path);
-  });
+  ] as const)(
+    "%s: the suggest button goes to %s",
+    async (locale, name, path) => {
+      const { push } = await show(locale, "mobile");
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(push).toHaveBeenCalledWith(path);
+    }
+  );
 
   it("the open menu holds the focus (focus trap) and is a labelled navigation", async () => {
     await show("en", "mobile");
     await openMenu();
     // jsdom has no layout, so the trap finds no tabbable entry and holds the focus on the panel itself
     const panel = await panelOpen();
-    expect(within(panel).getByRole("navigation", { name: "primary navigation" })).toBeTruthy();
-    await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+    expect(
+      within(panel).getByRole("navigation", { name: "primary navigation" })
+    ).toBeTruthy();
+    await waitFor(() =>
+      expect(panel.contains(document.activeElement)).toBe(true)
+    );
   });
 
   it("the open menu locks the scrolling of the page", async () => {
     await show("en", "mobile");
     await openMenu();
-    await waitFor(() => expect(getComputedStyle(document.body).overflow).toBe("hidden"));
+    await waitFor(() =>
+      expect(getComputedStyle(document.body).overflow).toBe("hidden")
+    );
   });
 
   it("the open menu has a unique id", async () => {
@@ -199,24 +234,35 @@ describe("MobileNav on a tablet", () => {
     ["phablet-landscape", "80vw"],
     ["tablet", "80vw"],
     ["tablet-landscape", "66.66vw"],
-  ])("%s: no toolbar; the opened menu is %s wide and has a title", async (band, width) => {
-    await show("en", band, PageWithHeader);
-    expect(screen.queryByRole("navigation", { name: "toolbar" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    await panelOpen();
-    expect(state()).toBe("menu:open search:closed");
-    const nav = screen.getByRole("navigation", { name: "primary navigation" });
-    expect(within(nav).getByText("Menu")).toBeTruthy();
-    expect((nav.closest('div[style*="position: fixed"]') as HTMLElement).style.width).toBe(width);
-  });
+  ])(
+    "%s: no toolbar; the opened menu is %s wide and has a title",
+    async (band, width) => {
+      await show("en", band, PageWithHeader);
+      expect(screen.queryByRole("navigation", { name: "toolbar" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+      await panelOpen();
+      expect(state()).toBe("menu:open search:closed");
+      const nav = screen.getByRole("navigation", {
+        name: "primary navigation",
+      });
+      expect(within(nav).getByText("Menu")).toBeTruthy();
+      expect(
+        (nav.closest('div[style*="position: fixed"]') as HTMLElement).style
+          .width
+      ).toBe(width);
+    }
+  );
 });
 
 describe("MobileNav on a desktop", () => {
-  it.each<BandName>(["desktop", "desktop-l", "wide"])("%s: no toolbar and no menu", async (band) => {
-    await show("en", band);
-    expect(screen.queryByRole("navigation")).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
-  });
+  it.each<BandName>(["desktop", "desktop-l", "wide"])(
+    "%s: no toolbar and no menu",
+    async (band) => {
+      await show("en", band);
+      expect(screen.queryByRole("navigation")).toBeNull();
+      expect(screen.queryByRole("button")).toBeNull();
+    }
+  );
 });
 
 describe("MobileNav when the window changes", () => {
@@ -231,10 +277,17 @@ describe("MobileNav when the window changes", () => {
 describe("menu button icon", () => {
   // The burger icon is in view as soon as the page draws, and on a phone it can be the largest thing painted first:
   // a lazy image there delays that paint, and next/image warns about it on `next dev`.
-  it.each(["mobile", "tablet"] as const)("loads at once, not lazily (%s)", async (band) => {
-    await show("en", band, PageWithHeader);
-    const icons = screen.getAllByRole("button", { name: "Open menu", hidden: true }).flatMap((b) => [...b.querySelectorAll("img")]);
-    expect(icons.length).toBeGreaterThan(0);
-    expect(icons.map((img) => img.getAttribute("loading"))).toEqual(icons.map(() => "eager"));
-  });
+  it.each(["mobile", "tablet"] as const)(
+    "loads at once, not lazily (%s)",
+    async (band) => {
+      await show("en", band, PageWithHeader);
+      const icons = screen
+        .getAllByRole("button", { name: "Open menu", hidden: true })
+        .flatMap((b) => [...b.querySelectorAll("img")]);
+      expect(icons.length).toBeGreaterThan(0);
+      expect(icons.map((img) => img.getAttribute("loading"))).toEqual(
+        icons.map(() => "eager")
+      );
+    }
+  );
 });

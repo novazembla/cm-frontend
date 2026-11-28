@@ -1,6 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { areFree, below720, declineTracking, featureId, idsIn, openWithMap, recordedLocation, screenOf } from "./helpers";
+import {
+  areFree,
+  below720,
+  declineTracking,
+  featureId,
+  idsIn,
+  openWithMap,
+  recordedLocation,
+  screenOf,
+} from "./helpers";
 
 // L1 the location page. Browser-only reasons: the image that really loads, and the real map (the highlight, and the
 // place that is brought clear of the drawer). What the page shows (address, contact, links, events, share icons) is in
@@ -10,7 +19,11 @@ const HIGHLIGHTS = "highlights";
 const PATH = "/ort/location-complete-de";
 const complete = recordedLocation("location-complete-de");
 
-async function open(page: Page, map: Parameters<typeof openWithMap>[1], path: string) {
+async function open(
+  page: Page,
+  map: Parameters<typeof openWithMap>[1],
+  path: string
+) {
   await openWithMap(page, map, path, HIGHLIGHTS);
 }
 
@@ -21,14 +34,25 @@ test.describe("location page: the image", { tag: ["@desktop"] }, () => {
     await open(page, map, PATH);
     const hero = page.getByRole("main").getByRole("img").first();
     await expect(hero).toBeVisible();
-    await expect.poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await expect
+      .poll(() =>
+        hero.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+        )
+      )
+      .toBe(true);
   });
 });
 
-test.describe("location page: the map", { tag: ["@mobile", "@desktop"] }, () => {
+test.describe("location page: the map", {
+  tag: ["@mobile", "@desktop"],
+}, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("L1-5 the map highlights the location in view", async ({ page, map }, info) => {
+  test("L1-5 the map highlights the location in view", async ({
+    page,
+    map,
+  }, info) => {
     await open(page, map, PATH);
     const spot = { id: complete.id, lng: complete.lng, lat: complete.lat };
     await expect.poll(() => idsIn(map, HIGHLIGHTS)).toEqual([featureId(spot)]);

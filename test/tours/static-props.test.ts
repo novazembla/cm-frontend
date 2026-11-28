@@ -11,8 +11,11 @@ import { itSendsPreviewHeaderOnlyOnPreviewReads } from "../pages/previewMatrix";
 
 afterEach(() => vi.restoreAllMocks());
 
-const ctx = (locale: string, params: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
-  ({ locale, params, ...extra }) as never;
+const ctx = (
+  locale: string,
+  params: Record<string, unknown>,
+  extra: Record<string, unknown> = {}
+) => ({ locale, params, ...extra }) as never;
 
 describe.each([
   ["tour (page)", tour, 3600],
@@ -20,8 +23,12 @@ describe.each([
 ] as const)("tour route %s", (_name, page, revalidate) => {
   it("hands the tour and the settings to the page", async () => {
     const calls = stubWorldClient();
-    const result: any = await page.getStaticProps(ctx("de", { slug: "tour-complete-de" }));
-    expect(calls.map((c) => c.variables)).toEqual([{ slug: "tour-complete-de" }]);
+    const result: any = await page.getStaticProps(
+      ctx("de", { slug: "tour-complete-de" })
+    );
+    expect(calls.map((c) => c.variables)).toEqual([
+      { slug: "tour-complete-de" },
+    ]);
     expect(result.props.tour.slug.de).toBe("tour-complete-de");
     expect(result.props.frontendSettings).toEqual(world.settings);
     expect(result.revalidate).toBe(revalidate);
@@ -37,7 +44,10 @@ describe.each([
   });
 
   it("renders every tour on demand: no paths at build time, blocking fallback", async () => {
-    expect(await page.getStaticPaths({} as never)).toEqual({ paths: [], fallback: "blocking" });
+    expect(await page.getStaticPaths({} as never)).toEqual({
+      paths: [],
+      fallback: "blocking",
+    });
   });
 
   describe("preview header", () => {
@@ -51,7 +61,9 @@ describe.each([
 
 describe("tour stop route: the stop number", () => {
   const get = (slug: string, stop: unknown, locale = "de") =>
-    tourStop.getStaticProps(ctx(locale, stop === undefined ? { slug } : { slug, stop })) as Promise<any>;
+    tourStop.getStaticProps(
+      ctx(locale, stop === undefined ? { slug } : { slug, stop })
+    ) as Promise<any>;
 
   it("stop 0 is the introduction: the tour without a stop", async () => {
     stubWorldClient();
@@ -84,11 +96,14 @@ describe("tour stop route: the stop number", () => {
     expect(result.props.tour).toBeUndefined();
   });
 
-  it.each([["-1"], ["abc"], [""], [undefined]])("the stop %j is not found", async (stop) => {
-    stubWorldClient();
-    const result = await get("tour-complete-de", stop);
-    expect(result.notFound).toBe(true);
-  });
+  it.each([["-1"], ["abc"], [""], [undefined]])(
+    "the stop %j is not found",
+    async (stop) => {
+      stubWorldClient();
+      const result = await get("tour-complete-de", stop);
+      expect(result.notFound).toBe(true);
+    }
+  );
 
   it("a stop given as a list takes its first entry", async () => {
     stubWorldClient();
@@ -112,13 +127,18 @@ describe("tour stop route: the stop number", () => {
   });
 
   it("renders every stop page on demand: no paths at build time, blocking fallback", async () => {
-    expect(await tourStop.getStaticPaths({} as never)).toEqual({ paths: [], fallback: "blocking" });
+    expect(await tourStop.getStaticPaths({} as never)).toEqual({
+      paths: [],
+      fallback: "blocking",
+    });
   });
 
   describe("preview header", () => {
     itSendsPreviewHeaderOnlyOnPreviewReads(async (extra) => {
       const calls = stubWorldClient();
-      await tourStop.getStaticProps(ctx("de", { slug: "tour-complete-de", stop: "1" }, extra));
+      await tourStop.getStaticProps(
+        ctx("de", { slug: "tour-complete-de", stop: "1" }, extra)
+      );
       return calls;
     });
   });
@@ -129,7 +149,8 @@ describe.each([
   ["tours", tours],
   ["embed/create/tour", embedCreateTour],
 ] as const)("tour list route %s", (_name, page) => {
-  const get = () => page.getStaticProps({ locale: "de" } as never) as Promise<any>;
+  const get = () =>
+    page.getStaticProps({ locale: "de" } as never) as Promise<any>;
 
   it("hands the tours, their count and the settings to the page", async () => {
     const calls = stubWorldClient();

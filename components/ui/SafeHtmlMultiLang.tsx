@@ -25,7 +25,11 @@ export const SafeHtmlMultiLang = ({
   if (!picked) return null;
 
   let prefix: string | undefined;
-  if (addMissingTranslationInfo && typeof json === "object" && isEmptyHtml(json[i18n.language])) {
+  if (
+    addMissingTranslationInfo &&
+    typeof json === "object" &&
+    isEmptyHtml(json[i18n.language])
+  ) {
     const notice = t(
       "translation.comingSoon",
       "Please bear with us. We are working on the English translation."

@@ -224,7 +224,9 @@ export const ModuleComponentSuggestLocation = () => {
   // The terms the visitor may pick from: the settings' own, without the event place term.
   const activeTermsOf = (taxonomy: string): any[] => {
     const terms = settings?.taxonomies?.[taxonomy]?.terms;
-    return terms ? withoutEventPlaceTerm(settings?.eventPlaceTermId, terms) : [];
+    return terms
+      ? withoutEventPlaceTerm(settings?.eventPlaceTermId, terms)
+      : [];
   };
   const activeTermsToI = activeTermsOf("typeOfInstitution");
   const activeTermsToO = activeTermsOf("typeOfOrganisation");

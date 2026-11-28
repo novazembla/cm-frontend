@@ -41,7 +41,6 @@ export const QuickSearchItem = ({
 
   return (
     <Box mt="2">
-     
       <chakra.a
         asChild
         textDecoration="none !important"
@@ -61,14 +60,14 @@ export const QuickSearchItem = ({
           href={`/${path}/${getMultilangValue(item.slug)}`}
           locale={i18n.language}
         >
-        <chakra.span display="block" pr="2">
-          <chakra.span className="clampTwoLines" fontWeight="bold">
-            <MultiLangValue json={item.title} />
+          <chakra.span display="block" pr="2">
+            <chakra.span className="clampTwoLines" fontWeight="bold">
+              <MultiLangValue json={item.title} />
+            </chakra.span>
           </chakra.span>
-        </chakra.span>
-        <chakra.span display="block">
-          <SVG type="chevron_right" width={20} height={20} />
-        </chakra.span>
+          <chakra.span display="block">
+            <SVG type="chevron_right" width={20} height={20} />
+          </chakra.span>
         </NextLink>
       </chakra.a>
     </Box>

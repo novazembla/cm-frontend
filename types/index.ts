@@ -12,7 +12,7 @@ export interface AppConfig {
   maxZoom: number;
   boundingBoxZoom: number;
   clusterRadius: number;
-  bounds: [[number, number], [number, number]],
+  bounds: [[number, number], [number, number]];
   zoom: number;
   contactEmail: string;
   apiUrl: string;

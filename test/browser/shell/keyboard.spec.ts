@@ -10,7 +10,9 @@ test.describe("skip link and keyboard path", { tag: ["@desktop"] }, () => {
     await shellReady(page);
   });
 
-  test("S9-1 the first Tab stop is the skip link, and it becomes visible", async ({ page }) => {
+  test("S9-1 the first Tab stop is the skip link, and it becomes visible", async ({
+    page,
+  }) => {
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toHaveCSS("opacity", "0");
     await page.keyboard.press("Tab");
@@ -25,12 +27,28 @@ test.describe("skip link and keyboard path", { tag: ["@desktop"] }, () => {
     await expect(page.getByRole("main")).toBeVisible();
   });
 
-  test("S9-4 after the skip link the path runs through the logo, the navigation and the language link", async ({ page }) => {
+  test("S9-4 after the skip link the path runs through the logo, the navigation and the language link", async ({
+    page,
+  }) => {
     const names: string[] = [];
     for (let i = 0; i < 7; i++) {
       await page.keyboard.press("Tab");
-      names.push(await page.evaluate(() => (document.activeElement?.textContent ?? "").replace(/\s+/g, " ").trim()));
+      names.push(
+        await page.evaluate(() =>
+          (document.activeElement?.textContent ?? "")
+            .replace(/\s+/g, " ")
+            .trim()
+        )
+      );
     }
-    expect(names).toEqual(["Skip to content", "CULTURE MAP Lichtenberg", "Map", "Tours", "Suggest a location", "About the Map", "de"]);
+    expect(names).toEqual([
+      "Skip to content",
+      "CULTURE MAP Lichtenberg",
+      "Map",
+      "Tours",
+      "Suggest a location",
+      "About the Map",
+      "de",
+    ]);
   });
 });

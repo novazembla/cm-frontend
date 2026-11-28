@@ -10,19 +10,28 @@ export const SEED = {
   location: {
     complete: {
       title: { de: "Location: complete (DE)", en: "Location: complete (EN)" },
-      path: { de: "/ort/location-complete-de", en: "/en/location/location-complete-en" },
+      path: {
+        de: "/ort/location-complete-de",
+        en: "/en/location/location-complete-en",
+      },
     },
     /** A draft: public only through preview. */
     draft: {
       title: { de: "Location: draft (DE)", en: "Location: draft (EN)" },
-      path: { de: "/ort/location-draft-de", en: "/en/location/location-draft-en" },
+      path: {
+        de: "/ort/location-draft-de",
+        en: "/en/location/location-draft-en",
+      },
     },
   },
   event: {
     /** The seed's event of the run day. */
     today: {
       title: { de: "Event: today (DE)", en: "Event: today (EN)" },
-      path: { de: "/veranstaltung/event-today-de", en: "/en/event/event-today-en" },
+      path: {
+        de: "/veranstaltung/event-today-de",
+        en: "/en/event/event-today-en",
+      },
     },
   },
   tour: {
@@ -36,9 +45,15 @@ export const SEED = {
   page: {
     published: {
       title: { de: "Page: published (DE)", en: "Page: published (EN)" },
-      path: { de: "/seite/page-published-de", en: "/en/page/page-published-en" },
+      path: {
+        de: "/seite/page-published-de",
+        en: "/en/page/page-published-en",
+      },
       /** The sentence of its body. */
-      text: { de: "Diese Seite zeigt: published.", en: "This page shows: published." },
+      text: {
+        de: "Diese Seite zeigt: published.",
+        en: "This page shows: published.",
+      },
     },
   },
 } as const;

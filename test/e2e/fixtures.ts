@@ -20,13 +20,21 @@ export const test = base.extend<Fixtures>({
     async ({ context }, use) => {
       const server = serverGuardLog();
       const blocked = await installGuard(context);
-      await context.addCookies([{ name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN }]);
+      await context.addCookies([
+        { name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN },
+      ]);
       await use();
       // the pages go first (the guard stays installed on the context), so a late request cannot slip past
       await closePages(context);
       const refused = server.newLines();
-      if (refused.length) throw new Error(`${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1} more)` : ""}`);
-      if (blocked.length) throw new Error(`network guard: blocked requests outside 127.0.0.1: ${blocked.join(", ")}`);
+      if (refused.length)
+        throw new Error(
+          `${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1} more)` : ""}`
+        );
+      if (blocked.length)
+        throw new Error(
+          `network guard: blocked requests outside 127.0.0.1: ${blocked.join(", ")}`
+        );
     },
     { auto: true },
   ],

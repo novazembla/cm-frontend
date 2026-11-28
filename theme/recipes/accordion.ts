@@ -6,7 +6,14 @@ import { panelMotion } from "./motion";
 // The content opens and closes with the timings of Chakra UI 2 (theme/recipes/motion.ts).
 export const accordionSlotRecipe = defineSlotRecipe({
   className: "chakra-accordion",
-  slots: ["root", "item", "itemTrigger", "itemContent", "itemBody", "itemIndicator"],
+  slots: [
+    "root",
+    "item",
+    "itemTrigger",
+    "itemContent",
+    "itemBody",
+    "itemIndicator",
+  ],
   base: {
     root: {},
     item: {

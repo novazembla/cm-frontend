@@ -22,7 +22,7 @@ export const Header = (/* props */) => {
 
   const { isDesktopAndUp, isTablet, isTabletWide } = useIsBreakPoint();
 
-  const { t, getMultilangValue , i18n} = useAppTranslations();
+  const { t, getMultilangValue, i18n } = useAppTranslations();
 
   const config = useConfigContext();
 
@@ -103,7 +103,7 @@ export const Header = (/* props */) => {
               justifyContent="flex-end"
               textAlign="right"
               role="navigation"
-              aria-label={t('navigation.primary', "main navigation")}
+              aria-label={t("navigation.primary", "main navigation")}
               pl={{
                 base: "2em",
                 xl: "0%",
@@ -159,7 +159,7 @@ export const Header = (/* props */) => {
               {!isTabletWide && (
                 <Box position="relative" w="40px" h="40px" pr="3em">
                   <Box
-                    opacity={isQuickSearchOpen ? 1 : 0 }
+                    opacity={isQuickSearchOpen ? 1 : 0}
                     transition="opacity 0.3s"
                   >
                     <Box
@@ -175,7 +175,15 @@ export const Header = (/* props */) => {
                           "menu.button.closeSearch",
                           "Close search"
                         )}
-                        icon={<SVG wrapped width={80} height={80} type="cross" fill />}
+                        icon={
+                          <SVG
+                            wrapped
+                            width={80}
+                            height={80}
+                            type="cross"
+                            fill
+                          />
+                        }
                         position="relative"
                         borderRadius="0"
                         p="0"
@@ -211,7 +219,7 @@ export const Header = (/* props */) => {
                     </Box>
                   </Box>
                   <Box
-                    opacity={isQuickSearchOpen ? 0 : 1 }
+                    opacity={isQuickSearchOpen ? 0 : 1}
                     transition="opacity 0.3s"
                   >
                     <Box
@@ -224,7 +232,15 @@ export const Header = (/* props */) => {
                     >
                       <IconButton
                         aria-label={t("menu.button.openSearch", "Open search")}
-                        icon={<SVG wrapped width={64} height={62} type="search" fill />}
+                        icon={
+                          <SVG
+                            wrapped
+                            width={64}
+                            height={62}
+                            type="search"
+                            fill
+                          />
+                        }
                         position="relative"
                         borderRadius="0"
                         p="0"
@@ -265,10 +281,7 @@ export const Header = (/* props */) => {
                 </Box>
               )}
               <Box position="relative" w="40px" h="40px" pr="3em">
-                <Box
-                  opacity={isMenuOpen ? 1 : 0 }
-                  transition="opacity 0.3s"
-                >
+                <Box opacity={isMenuOpen ? 1 : 0} transition="opacity 0.3s">
                   <Box
                     position="absolute"
                     top="0"
@@ -279,7 +292,9 @@ export const Header = (/* props */) => {
                   >
                     <IconButton
                       aria-label={t("menu.button.closeMenu", "Close menu")}
-                      icon={<SVG wrapped width={80} height={80} type="cross" fill />}
+                      icon={
+                        <SVG wrapped width={80} height={80} type="cross" fill />
+                      }
                       position="relative"
                       borderRadius="0"
                       p="0"
@@ -313,10 +328,7 @@ export const Header = (/* props */) => {
                     />
                   </Box>
                 </Box>
-                <Box
-                  opacity={isMenuOpen ? 0 : 1 }
-                  transition="opacity 0.3s"
-                >
+                <Box opacity={isMenuOpen ? 0 : 1} transition="opacity 0.3s">
                   <Box
                     position="absolute"
                     top="0"
@@ -327,7 +339,16 @@ export const Header = (/* props */) => {
                   >
                     <IconButton
                       aria-label={t("menu.button.openMenu", "Open menu")}
-                      icon={<SVG wrapped width={30} height={30} type="menu-tablet" fill loading="eager" />                      }
+                      icon={
+                        <SVG
+                          wrapped
+                          width={30}
+                          height={30}
+                          type="menu-tablet"
+                          fill
+                          loading="eager"
+                        />
+                      }
                       position="relative"
                       borderRadius="0"
                       p="0"
@@ -362,7 +383,6 @@ export const Header = (/* props */) => {
                         boxShadow: "none",
                       }}
                     />
-                    
                   </Box>
                 </Box>
               </Box>

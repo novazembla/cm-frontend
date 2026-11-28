@@ -105,11 +105,11 @@ export const SuggestEventDates = () => {
                   md: "none",
                 }}
                 _last={{
-                  border:"none",
+                  border: "none",
 
                   "& > td": {
-                    border:"none"
-                  }
+                    border: "none",
+                  },
                 }}
               >
                 <Table.Cell
@@ -164,7 +164,11 @@ export const SuggestEventDates = () => {
                             // begin and end move to the picked day, with their times
                             for (const part of ["begin", "end"] as const) {
                               const time = getValues(`dates[${index}].${part}`);
-                              if (isValidDate(time)) setValue(`dates[${index}].${part}`, withDayOf(time, day));
+                              if (isValidDate(time))
+                                setValue(
+                                  `dates[${index}].${part}`,
+                                  withDayOf(time, day)
+                                );
                             }
                           }}
                           value={date}

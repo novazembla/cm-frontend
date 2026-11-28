@@ -12,10 +12,17 @@ import { setViewport } from "../support/viewport";
 import { ShellProviders } from "../app-shell/helpers";
 import { must } from "../support/must";
 
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
-vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
+vi.mock(
+  "next-head-seo",
+  async () => (await import("../pages/seoRecorder")).seoModule
+);
 
-const locationOf = (slug: string) => (world.answer("frontendSettings+location", { slug }) as any).data.location;
+const locationOf = (slug: string) =>
+  (world.answer("frontendSettings+location", { slug }) as any).data.location;
 const complete = locationOf("location-complete-de");
 const clone = (value: any) => structuredClone(value);
 
@@ -48,12 +55,20 @@ describe.each([
 ] as const)("location detail on the %s route", (_route, locale) => {
   it("shows the title, the address, the contact and the links", async () => {
     await render(locationOf(`location-complete-${locale}`), locale);
-    expect(screen.getByRole("heading", { level: 1, name: complete.title[locale] })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 1, name: complete.title[locale] })
+    ).toBeTruthy();
     expect(screen.getByText(/Frankfurter Allee/)).toBeTruthy();
     expect(screen.getByText(/10365/)).toBeTruthy();
-    const mail = screen.getByRole("link", { name: "kontakt@complete.example.org" });
-    expect(mail.getAttribute("href")).toBe("mailto:kontakt@complete.example.org");
-    const web = screen.getByRole("link", { name: "https://complete.example.org" });
+    const mail = screen.getByRole("link", {
+      name: "kontakt@complete.example.org",
+    });
+    expect(mail.getAttribute("href")).toBe(
+      "mailto:kontakt@complete.example.org"
+    );
+    const web = screen.getByRole("link", {
+      name: "https://complete.example.org",
+    });
     expect(web.getAttribute("href")).toBe("https://complete.example.org");
     expect(web.getAttribute("target")).toBe("_blank");
   });
@@ -61,27 +76,41 @@ describe.each([
   it("groups the terms by taxonomy under their labels", async () => {
     await render(locationOf(`location-complete-${locale}`), locale);
     const names = (ids: number[]) =>
-      complete.terms.filter((t: any) => ids.includes(t.id)).map((t: any) => t.name[locale]).join(", ");
+      complete.terms
+        .filter((t: any) => ids.includes(t.id))
+        .map((t: any) => t.name[locale])
+        .join(", ");
     for (const [label, ids] of [
-      ["taxonomy.label.typeOfInstitution", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+      [
+        "taxonomy.label.typeOfInstitution",
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      ],
       ["taxonomy.label.targetAudience", [13, 14, 15, 16, 17]],
       ["taxonomy.label.typeOfOrganisation", [18, 19, 20]],
     ] as const) {
       const heading = screen.getByText(tr(locale, label));
-      expect(within(must(heading.parentElement)).getByText(names([...ids]))).toBeTruthy();
+      expect(
+        within(must(heading.parentElement)).getByText(names([...ids]))
+      ).toBeTruthy();
     }
   });
 
   it("shows the accessibility terms as icons", async () => {
     await render(locationOf(`location-complete-${locale}`), locale);
-    const icons = screen.getAllByRole("img").filter((i) => i.getAttribute("src")?.startsWith("/accessibility/"));
+    const icons = screen
+      .getAllByRole("img")
+      .filter((i) => i.getAttribute("src")?.startsWith("/accessibility/"));
     expect(icons.length).toBe(9);
   });
 
   it("the back link goes to the map of its language", async () => {
     await render(locationOf(`location-complete-${locale}`), locale);
-    const back = screen.getAllByRole("link").find((a) => /\/(karte|en\/map)$/.test(a.getAttribute("href") ?? ""));
-    expect(back?.getAttribute("href")).toBe(locale === "de" ? "/karte" : "/en/map");
+    const back = screen
+      .getAllByRole("link")
+      .find((a) => /\/(karte|en\/map)$/.test(a.getAttribute("href") ?? ""));
+    expect(back?.getAttribute("href")).toBe(
+      locale === "de" ? "/karte" : "/en/map"
+    );
   });
 });
 
@@ -89,8 +118,12 @@ describe("location detail: sparse data", () => {
   it("a location with no address, contact, links or terms shows its title and no empty blocks", async () => {
     const minimal = locationOf("location-minimal-de");
     await render(minimal);
-    expect(screen.getByRole("heading", { level: 1, name: minimal.title.de })).toBeTruthy();
-    expect(screen.queryByText(tr("de", "taxonomy.label.typeOfInstitution"))).toBeNull();
+    expect(
+      screen.getByRole("heading", { level: 1, name: minimal.title.de })
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(tr("de", "taxonomy.label.typeOfInstitution"))
+    ).toBeNull();
     expect(screen.queryByText(tr("de", "location.label.agency"))).toBeNull();
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
   });
@@ -113,20 +146,32 @@ describe("location detail: the map", () => {
     expect(callsTo("showCurrentView").length).toBeGreaterThan(0);
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
     expect(highlights).toHaveLength(1);
-    expect(highlights[0]).toMatchObject({ id: complete.id, lat: complete.lat, lng: complete.lng, slug: complete.slug });
-    expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([complete.lng, complete.lat]);
+    expect(highlights[0]).toMatchObject({
+      id: complete.id,
+      lat: complete.lat,
+      lng: complete.lng,
+      slug: complete.slug,
+    });
+    expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([
+      complete.lng,
+      complete.lat,
+    ]);
   });
 
   it("the highlight carries the colour the settings give the location's first primary term", async () => {
     const settings = clone(world.settings);
     const termId = complete.primaryTerms[0].id;
     for (const taxonomy of settings.taxonomies)
-      for (const term of taxonomy.terms) if (term.id === termId) term.color = "#123456";
+      for (const term of taxonomy.terms)
+        if (term.id === termId) term.color = "#123456";
     await renderApp({
       Component: Ort,
       locale: "de",
       pageProps: { frontendSettings: settings, location: complete },
-      router: createTestRouter("de", { query: { slug: complete.slug.de }, asPath: `/ort/${complete.slug.de}` }),
+      router: createTestRouter("de", {
+        query: { slug: complete.slug.de },
+        asPath: `/ort/${complete.slug.de}`,
+      }),
     });
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
     expect(highlights[0].color).toBe("#123456");
@@ -142,7 +187,12 @@ describe("location detail: the map", () => {
 });
 
 describe("location detail: events held at the location", () => {
-  const event = (id: number, begin: string, end: string, title = `Event ${id}`) => ({
+  const event = (
+    id: number,
+    begin: string,
+    end: string,
+    title = `Event ${id}`
+  ) => ({
     __typename: "Event",
     id,
     slug: { de: `event-${id}`, en: `event-${id}` },
@@ -208,7 +258,11 @@ describe("location detail: events held at the location", () => {
   });
 
   it("an event that has begun long ago and is still running is shown", async () => {
-    await render(withEvents([event(1, "2029-12-01T10:00:00+01:00", "2030-05-01T10:00:00+02:00")]));
+    await render(
+      withEvents([
+        event(1, "2029-12-01T10:00:00+01:00", "2030-05-01T10:00:00+02:00"),
+      ])
+    );
     expect(shown()).toEqual(["Event 1"]);
   });
 
@@ -247,13 +301,19 @@ describe("location detail: terms of the location and the settings", () => {
   });
 
   it("a single known term is shown under its taxonomy", async () => {
-    const location = { ...clone(complete), terms: [term(1, 1, "Begegnungsstätten")] };
+    const location = {
+      ...clone(complete),
+      terms: [term(1, 1, "Begegnungsstätten")],
+    };
     await render(location);
     expect(screen.getByText("Begegnungsstätten")).toBeTruthy();
   });
 
   it("a term that the settings do not know does not take the whole page down", async () => {
-    const location = { ...clone(complete), terms: [term(9999, 1, "Neu angelegt"), term(1, 1, "Begegnungsstätten")] };
+    const location = {
+      ...clone(complete),
+      terms: [term(9999, 1, "Neu angelegt"), term(1, 1, "Begegnungsstätten")],
+    };
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     let renderError: unknown;
     try {
@@ -261,7 +321,9 @@ describe("location detail: terms of the location and the settings", () => {
     } catch (error) {
       renderError = error;
     }
-    expect(renderError instanceof Error ? renderError.message : renderError).toBeUndefined();
+    expect(
+      renderError instanceof Error ? renderError.message : renderError
+    ).toBeUndefined();
     expect(screen.queryByText("Begegnungsstätten")).not.toBeNull();
   });
 });
@@ -269,7 +331,8 @@ describe("location detail: terms of the location and the settings", () => {
 describe("location detail: HTML built from the address, contact and links", () => {
   it("markup in the address is shown as text and never becomes an element", async () => {
     const location = clone(complete);
-    location.address.street1 = '<img src="x" alt="injected-image" onerror="window.__pwned = 1">';
+    location.address.street1 =
+      '<img src="x" alt="injected-image" onerror="window.__pwned = 1">';
     location.contactInfo.phone1 = '<b id="injected-bold">0800</b>';
     await render(location);
     expect(document.querySelector('img[alt="injected-image"]')).toBeNull();
@@ -279,7 +342,9 @@ describe("location detail: HTML built from the address, contact and links", () =
 
   it("external links give no referrer (rel carries a valid noreferrer)", async () => {
     await render(complete);
-    const web = screen.getByRole("link", { name: "https://complete.example.org" });
+    const web = screen.getByRole("link", {
+      name: "https://complete.example.org",
+    });
     expect(web.getAttribute("rel")?.split(/\s+/)).toContain("noreferrer");
   });
 });
@@ -292,14 +357,17 @@ describe("location detail: link schemes", () => {
       location.socialMedia.website = value;
       await render(location);
       expect(screen.queryByRole("link", { name: value })).toBeNull();
-      expect(document.querySelector('a[href^="javascript:"], a[href^="data:"]')).toBeNull();
+      expect(
+        document.querySelector('a[href^="javascript:"], a[href^="data:"]')
+      ).toBeNull();
       expect(screen.getByText(value, { exact: false })).toBeTruthy();
     }
   );
 
   it("a quote in a link value cannot break out of the attribute", async () => {
     const location = clone(complete);
-    location.socialMedia.website = 'https://x.example/"onmouseover="window.__pwned=1';
+    location.socialMedia.website =
+      'https://x.example/"onmouseover="window.__pwned=1';
     await render(location);
     expect(document.querySelector("[onmouseover]")).toBeNull();
   });
@@ -309,10 +377,14 @@ describe("location detail: link schemes", () => {
     location.socialMedia.website = "mailto:info@complete.example.org";
     location.socialMedia.facebook = "tel:+4930123456";
     await render(location);
-    expect(screen.getByRole("link", { name: "mailto:info@complete.example.org" }).getAttribute("href")).toBe(
-      "mailto:info@complete.example.org"
-    );
-    expect(screen.getByRole("link", { name: "tel:+4930123456" }).getAttribute("href")).toBe("tel:+4930123456");
+    expect(
+      screen
+        .getByRole("link", { name: "mailto:info@complete.example.org" })
+        .getAttribute("href")
+    ).toBe("mailto:info@complete.example.org");
+    expect(
+      screen.getByRole("link", { name: "tel:+4930123456" }).getAttribute("href")
+    ).toBe("tel:+4930123456");
   });
 });
 
@@ -326,17 +398,23 @@ describe("location detail: the photo credit", () => {
     const location = { ...clone(complete), images: [] };
     location.heroImage.credits = null;
     await render(location);
-    expect(screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))).toBeNull();
+    expect(
+      screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))
+    ).toBeNull();
   });
 
   // docs/rules/site.md: the credit is the sign and the name, no colon
   it("a gallery image's credit is the credit sign and the name, without a colon", async () => {
     const location = clone(complete);
     location.heroImage.credits = null;
-    location.images = [{ ...location.images[0], credits: { de: "Galerie-Autorin" } }];
+    location.images = [
+      { ...location.images[0], credits: { de: "Galerie-Autorin" } },
+    ];
     await render(location);
     const line = must(screen.getByText(/Galerie-Autorin/).closest("p"));
-    expect(line.textContent).toBe(`${tr("de", "text.photo.credits")} Galerie-Autorin`);
+    expect(line.textContent).toBe(
+      `${tr("de", "text.photo.credits")} Galerie-Autorin`
+    );
   });
 });
 
@@ -344,7 +422,10 @@ describe("location detail: the social media links", () => {
   // the recorded venue may or may not carry a bluesky link yet: the test brings its own, next to the stored twitter one
   const withBluesky = () => {
     const location = clone(complete);
-    location.socialMedia = { ...location.socialMedia, bluesky: "https://bsky.app/profile/complete.example.org" };
+    location.socialMedia = {
+      ...location.socialMedia,
+      bluesky: "https://bsky.app/profile/complete.example.org",
+    };
     return location;
   };
 
@@ -354,7 +435,10 @@ describe("location detail: the social media links", () => {
       const location = withBluesky();
       const locale = route === "ort" ? "de" : "en";
       await render(location, locale);
-      const { twitter, ...shown } = location.socialMedia as Record<string, string>;
+      const { twitter, ...shown } = location.socialMedia as Record<
+        string,
+        string
+      >;
       expect(twitter).toBeTruthy();
       const entries = Object.entries(shown).filter(([, value]) => !!value);
       expect(entries.map(([key]) => key)).toContain("bluesky");
@@ -371,7 +455,9 @@ describe("location detail: the social media links", () => {
   it("the bluesky link stands where the twitter link stood: after instagram, before youtube", async () => {
     const location = withBluesky();
     await render(location);
-    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    const hrefs = screen
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
     const at = (key: string) => hrefs.indexOf(location.socialMedia[key]);
     expect(at("instagram")).toBeGreaterThan(-1);
     expect(at("bluesky")).toBe(at("instagram") + 1);
@@ -383,7 +469,13 @@ describe("location detail: the social media links", () => {
     delete location.socialMedia.bluesky;
     await render(location);
     // the share buttons link to bsky.app too, to its compose page, never to a profile
-    expect(screen.queryAllByRole("link").filter((link) => link.getAttribute("href")?.includes("bsky.app/profile"))).toHaveLength(0);
+    expect(
+      screen
+        .queryAllByRole("link")
+        .filter((link) =>
+          link.getAttribute("href")?.includes("bsky.app/profile")
+        )
+    ).toHaveLength(0);
   });
 });
 
@@ -402,9 +494,14 @@ describe("language switch on the location detail page", () => {
       ),
       locale: "de",
       pageProps: { frontendSettings: world.settings, location },
-      router: createTestRouter("de", { query: { slug: "x-de" }, asPath: "/ort/x-de" }),
+      router: createTestRouter("de", {
+        query: { slug: "x-de" },
+        asPath: "/ort/x-de",
+      }),
     });
-    const link = within(screen.getByRole("banner")).getByRole("link", { name: /^en$/i });
+    const link = within(screen.getByRole("banner")).getByRole("link", {
+      name: /^en$/i,
+    });
     expect(link.getAttribute("href")).toMatch(/\/location\/x-en$/);
   });
 });

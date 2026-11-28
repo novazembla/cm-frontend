@@ -1,6 +1,11 @@
 import { expect, test } from "../fixtures";
 import { declineTracking } from "../shell/helpers";
-import { drawnTotal, lookAtEventPins, recordedEventPinIds, recordedTermId } from "../map/helpers";
+import {
+  drawnTotal,
+  lookAtEventPins,
+  recordedEventPinIds,
+  recordedTermId,
+} from "../map/helpers";
 import { SHOT_TIMEOUT, codeAndPreview, previewSteady, shoot } from "./helpers";
 
 // Visual baselines of the embed pages (D45): the three creators (full layout, code box and preview filled; the preview
@@ -33,7 +38,8 @@ for (const [name, path] of [
           await expect(p.locator('textarea[spellcheck="false"]')).toBeVisible();
           await previewSteady(p);
         },
-      }));
+      })
+    );
   });
 }
 
@@ -51,13 +57,16 @@ for (const [name, path] of [
         lateMap: path.includes("/tour/") ? { mock, requests: 1 } : undefined,
         layer: path.includes("/tour/") ? "tourStops" : undefined,
         shell: (p) => p.getByRole("link", { name: /KULTURKARTE/ }).first(),
-      }));
+      })
+    );
   });
 }
 
 // The embedded search map filtered by the "Veranstaltungsort" term, as the search creator writes the address: the five own-place event
 // pins and no location, in a fixed view. The shot waits for the filtered state.
-test.describe("visual: embedded-map filtered by the event place term", { tag: ["@desktop"] }, () => {
+test.describe("visual: embedded-map filtered by the event place term", {
+  tag: ["@desktop"],
+}, () => {
   test("/embed/search/toi=<event place term>", async ({ page, map }) =>
     shoot(page, {
       path: `/embed/search/toi=${recordedTermId("Veranstaltungsort")}`,

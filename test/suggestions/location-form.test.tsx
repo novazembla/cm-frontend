@@ -98,7 +98,9 @@ const submit = (locale: Locale) =>
   );
 
 const fillRequired = (locale: Locale) => {
-  fireEvent.change(field(locale, "title"), { target: { value: "Café Mitte & Co" } });
+  fireEvent.change(field(locale, "title"), {
+    target: { value: "Café Mitte & Co" },
+  });
   typeInto(label(locale, "description"), "Line one\n\nLine two\nline three");
   typeInto(label(locale, "street"), "Siegfriedstr.");
   typeInto(label(locale, "houseNumber"), "11");
@@ -117,10 +119,30 @@ const taxonomySettings = {
     accessibility: 4,
   },
   taxonomies: [
-    { id: 1, name: { de: "Art", en: "Kind" }, slug: "k", terms: [{ id: 11, name: { de: "Museum", en: "Museum" } }] },
-    { id: 2, name: { de: "Z", en: "Audience" }, slug: "a", terms: [{ id: 21, name: { de: "Kinder", en: "Kids" } }] },
-    { id: 3, name: { de: "O", en: "Org" }, slug: "o", terms: [{ id: 31, name: { de: "Verein", en: "Club" } }] },
-    { id: 4, name: { de: "B", en: "Access" }, slug: "b", terms: [{ id: 41, name: { de: "Rampe", en: "Ramp" } }] },
+    {
+      id: 1,
+      name: { de: "Art", en: "Kind" },
+      slug: "k",
+      terms: [{ id: 11, name: { de: "Museum", en: "Museum" } }],
+    },
+    {
+      id: 2,
+      name: { de: "Z", en: "Audience" },
+      slug: "a",
+      terms: [{ id: 21, name: { de: "Kinder", en: "Kids" } }],
+    },
+    {
+      id: 3,
+      name: { de: "O", en: "Org" },
+      slug: "o",
+      terms: [{ id: 31, name: { de: "Verein", en: "Club" } }],
+    },
+    {
+      id: 4,
+      name: { de: "B", en: "Access" },
+      slug: "b",
+      terms: [{ id: 41, name: { de: "Rampe", en: "Ramp" } }],
+    },
   ],
 };
 
@@ -134,101 +156,136 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe.each(["de", "en"] as const)("location form validation (%s)", (locale) => {
-  const m = MESSAGES[locale];
+describe.each(["de", "en"] as const)(
+  "location form validation (%s)",
+  (locale) => {
+    const m = MESSAGES[locale];
 
-  it("shows the required messages of an empty submit under each field", async () => {
-    await renderApp({ Component: Form, locale });
-    submit(locale);
+    it("shows the required messages of an empty submit under each field", async () => {
+      await renderApp({ Component: Form, locale });
+      submit(locale);
 
-    await waitFor(() =>
-      expect(errorOf(field(locale, "title"))).toBe(m.required)
-    );
-    for (const key of ["title", "description", "street", "houseNumber", "name"]) {
-      expect(errorOf(field(locale, key)), key).toBe(m.required);
-    }
-    expect(errorOf(field(locale, "postCode"))).toBe(m.postcode);
-    expect(errorOf(field(locale, "email"))).toBe(m.required);
-    expect(errorOf(field(locale, "tAndC"))).toBe(m.tAndC);
-    // optional fields and the pre-filled city stay quiet
-    for (const key of ["descriptionOther", "city", "phone", "email1", "website", "comments"]) {
-      expect(errorOf(field(locale, key)), key).toBe("");
-    }
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
+      await waitFor(() =>
+        expect(errorOf(field(locale, "title"))).toBe(m.required)
+      );
+      for (const key of [
+        "title",
+        "description",
+        "street",
+        "houseNumber",
+        "name",
+      ]) {
+        expect(errorOf(field(locale, key)), key).toBe(m.required);
+      }
+      expect(errorOf(field(locale, "postCode"))).toBe(m.postcode);
+      expect(errorOf(field(locale, "email"))).toBe(m.required);
+      expect(errorOf(field(locale, "tAndC"))).toBe(m.tAndC);
+      // optional fields and the pre-filled city stay quiet
+      for (const key of [
+        "descriptionOther",
+        "city",
+        "phone",
+        "email1",
+        "website",
+        "comments",
+      ]) {
+        expect(errorOf(field(locale, key)), key).toBe("");
+      }
+      expect(mutationSpy).not.toHaveBeenCalled();
+    });
 
-  it("shows format messages for email and URL fields, not the required message", async () => {
-    await renderApp({ Component: Form, locale });
-    typeInto(label(locale, "email1"), "not-an-email");
-    typeInto(label(locale, "website"), "not a url");
-    typeInto(label(locale, "email"), "also-not");
-    typeInto(label(locale, "postCode"), "12a45");
-    submit(locale);
+    it("shows format messages for email and URL fields, not the required message", async () => {
+      await renderApp({ Component: Form, locale });
+      typeInto(label(locale, "email1"), "not-an-email");
+      typeInto(label(locale, "website"), "not a url");
+      typeInto(label(locale, "email"), "also-not");
+      typeInto(label(locale, "postCode"), "12a45");
+      submit(locale);
 
-    await waitFor(() =>
-      expect(errorOf(field(locale, "website"))).toBe(m.url)
-    );
-    expect(errorOf(field(locale, "email1"))).toBe(m.email);
-    expect(errorOf(field(locale, "email"))).toBe(m.email);
-    expect(errorOf(field(locale, "postCode"))).toBe(m.postcode);
-  });
+      await waitFor(() =>
+        expect(errorOf(field(locale, "website"))).toBe(m.url)
+      );
+      expect(errorOf(field(locale, "email1"))).toBe(m.email);
+      expect(errorOf(field(locale, "email"))).toBe(m.email);
+      expect(errorOf(field(locale, "postCode"))).toBe(m.postcode);
+    });
 
-  it("scrolls the first invalid field into view after a failed submit", async () => {
-    await renderApp({ Component: Form, locale });
-    submit(locale);
+    it("scrolls the first invalid field into view after a failed submit", async () => {
+      await renderApp({ Component: Form, locale });
+      submit(locale);
 
-    await waitFor(() => expect(scrollSpy).toHaveBeenCalled());
-    const target = scrollSpy.mock.contexts[
-      scrollSpy.mock.contexts.length - 1
-    ] as HTMLElement;
-    expect(target).toBe(field(locale, "title"));
-  });
+      await waitFor(() => expect(scrollSpy).toHaveBeenCalled());
+      const target = scrollSpy.mock.contexts[
+        scrollSpy.mock.contexts.length - 1
+      ] as HTMLElement;
+      expect(target).toBe(field(locale, "title"));
+    });
 
-  it("clears the message of a field once it is corrected", async () => {
-    await renderApp({ Component: Form, locale });
-    submit(locale);
-    await waitFor(() =>
-      expect(errorOf(field(locale, "title"))).toBe(m.required)
-    );
+    it("clears the message of a field once it is corrected", async () => {
+      await renderApp({ Component: Form, locale });
+      submit(locale);
+      await waitFor(() =>
+        expect(errorOf(field(locale, "title"))).toBe(m.required)
+      );
 
-    fireEvent.change(field(locale, "title"), { target: { value: "Café" } });
-    await waitFor(() => expect(errorOf(field(locale, "title"))).toBe(""));
-  });
-});
+      fireEvent.change(field(locale, "title"), { target: { value: "Café" } });
+      await waitFor(() => expect(errorOf(field(locale, "title"))).toBe(""));
+    });
+  }
+);
 
-describe.each(["de", "en"] as const)("location form: the Bluesky link (%s)", (locale) => {
-  it("asks for a Bluesky link and not for a Twitter link", async () => {
-    await renderApp({ Component: Form, locale });
-    const input = field(locale, "bluesky") as HTMLInputElement;
-    expect(input.name).toBe("bluesky");
-    expect(input.id).toBe("bluesky");
-    expect(screen.queryByLabelText(/Twitter/)).toBeNull();
-    expect(document.querySelector('[name="twitter"]')).toBeNull();
-  });
+describe.each(["de", "en"] as const)(
+  "location form: the Bluesky link (%s)",
+  (locale) => {
+    it("asks for a Bluesky link and not for a Twitter link", async () => {
+      await renderApp({ Component: Form, locale });
+      const input = field(locale, "bluesky") as HTMLInputElement;
+      expect(input.name).toBe("bluesky");
+      expect(input.id).toBe("bluesky");
+      expect(screen.queryByLabelText(/Twitter/)).toBeNull();
+      expect(document.querySelector('[name="twitter"]')).toBeNull();
+    });
 
-  it("refuses a Bluesky value that is not a URL, and accepts any URL", async () => {
-    await renderApp({ Component: Form, locale });
-    typeInto(label(locale, "bluesky"), "not a url");
-    submit(locale);
-    await waitFor(() => expect(errorOf(field(locale, "bluesky"))).toBe(MESSAGES[locale].url));
-    expect(mutationSpy).not.toHaveBeenCalled();
+    it("refuses a Bluesky value that is not a URL, and accepts any URL", async () => {
+      await renderApp({ Component: Form, locale });
+      typeInto(label(locale, "bluesky"), "not a url");
+      submit(locale);
+      await waitFor(() =>
+        expect(errorOf(field(locale, "bluesky"))).toBe(MESSAGES[locale].url)
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
 
-    typeInto(label(locale, "bluesky"), "https://bsky.app/profile/venue.example.org");
-    await waitFor(() => expect(errorOf(field(locale, "bluesky"))).toBe(""));
-  });
+      typeInto(
+        label(locale, "bluesky"),
+        "https://bsky.app/profile/venue.example.org"
+      );
+      await waitFor(() => expect(errorOf(field(locale, "bluesky"))).toBe(""));
+    });
 
-  it("sends the value as socialMedia.bluesky and no twitter key", async () => {
-    mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
-    await renderApp({ Component: Form, locale });
-    fillRequired(locale);
-    typeInto(label(locale, "bluesky"), "https://bsky.app/profile/venue.example.org");
-    submit(locale);
+    it("sends the value as socialMedia.bluesky and no twitter key", async () => {
+      mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
+      await renderApp({ Component: Form, locale });
+      fillRequired(locale);
+      typeInto(
+        label(locale, "bluesky"),
+        "https://bsky.app/profile/venue.example.org"
+      );
+      submit(locale);
 
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().socialMedia.bluesky).toBe("https://bsky.app/profile/venue.example.org");
-    expect(Object.keys(lastData().socialMedia).sort()).toEqual(["bluesky", "facebook", "instagram", "website", "youtube"]);
-  });
-});
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().socialMedia.bluesky).toBe(
+        "https://bsky.app/profile/venue.example.org"
+      );
+      expect(Object.keys(lastData().socialMedia).sort()).toEqual([
+        "bluesky",
+        "facebook",
+        "instagram",
+        "website",
+        "youtube",
+      ]);
+    });
+  }
+);
 
 describe("location form: title label", () => {
   it.each([
@@ -310,7 +367,10 @@ describe("location form submit payload", () => {
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
     const now = PINNED.getTime();
     const data = lastData();
-    expect(data.title).toEqual({ de: "Café Mitte & Co", en: "Café Mitte & Co" });
+    expect(data.title).toEqual({
+      de: "Café Mitte & Co",
+      en: "Café Mitte & Co",
+    });
     expect(data.slug).toEqual({
       de: `cafe-mitte-co-${now}`,
       en: `cafe-mitte-co-en-${now}`,
@@ -361,8 +421,14 @@ describe("location form after submit", () => {
     submit("en");
 
     expect(await screen.findByText(MESSAGES.en.success)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Submit suggestion" })).toBeNull();
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: "smooth" });
+    expect(
+      screen.queryByRole("button", { name: "Submit suggestion" })
+    ).toBeNull();
+    expect(window.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      left: 0,
+      behavior: "smooth",
+    });
   });
 
   it("shows the write error and keeps the entered values when the mutation rejects", async () => {
@@ -372,7 +438,9 @@ describe("location form after submit", () => {
     submit("en");
 
     expect(await screen.findByText(MESSAGES.en.writeError)).toBeTruthy();
-    expect((field("en", "title") as HTMLInputElement).value).toBe("Café Mitte & Co");
+    expect((field("en", "title") as HTMLInputElement).value).toBe(
+      "Café Mitte & Co"
+    );
     expect(screen.queryByText(MESSAGES.en.success)).toBeNull();
   });
 

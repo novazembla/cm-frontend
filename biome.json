@@ -42,8 +42,26 @@
     "lineWidth": 80,
     "lineEnding": "lf",
     "includes": [
+      "components/**",
       "pages/**",
-      "components/**"
+      "hooks/**",
+      "provider/**",
+      "services/**",
+      "utils/**",
+      "theme/**",
+      "config/**",
+      "graphql/**",
+      "types/**",
+      "test/**",
+      "scripts/**",
+      "i18next.config.ts",
+      "playwright.config.ts",
+      "vitest.config.mts",
+      "next.config.mjs",
+      "next-i18next.config.js",
+      "mcr.config.mjs",
+      "!test/fixtures/world/recorded/**",
+      "!**/*.md"
     ]
   },
   "javascript": {
@@ -162,12 +180,7 @@
               "options": {
                 "ignoreRestSiblings": true,
                 "ignore": {
-                  "variable": [
-                    "err",
-                    "Err",
-                    "error",
-                    "e"
-                  ]
+                  "variable": ["err", "Err", "error", "e"]
                 }
               }
             },
@@ -267,12 +280,7 @@
               "options": {
                 "ignoreRestSiblings": true,
                 "ignore": {
-                  "variable": [
-                    "err",
-                    "Err",
-                    "error",
-                    "e"
-                  ]
+                  "variable": ["err", "Err", "error", "e"]
                 }
               }
             },
@@ -368,12 +376,7 @@
               "options": {
                 "ignoreRestSiblings": true,
                 "ignore": {
-                  "variable": [
-                    "err",
-                    "Err",
-                    "error",
-                    "e"
-                  ]
+                  "variable": ["err", "Err", "error", "e"]
                 }
               }
             },
@@ -466,9 +469,7 @@
       }
     },
     {
-      "includes": [
-        "**/*.d.ts"
-      ],
+      "includes": ["**/*.d.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -478,9 +479,7 @@
       }
     },
     {
-      "includes": [
-        "test/**"
-      ],
+      "includes": ["test/**"],
       "linter": {
         "rules": {
           "style": {
@@ -490,9 +489,7 @@
       }
     },
     {
-      "includes": [
-        "pages/**"
-      ],
+      "includes": ["pages/**"],
       "linter": {
         "rules": {
           "style": {
@@ -500,10 +497,7 @@
               "level": "warn",
               "options": {
                 "allowConstantExport": true,
-                "allowExportNames": [
-                  "getStaticProps",
-                  "getStaticPaths"
-                ]
+                "allowExportNames": ["getStaticProps", "getStaticPaths"]
               }
             }
           }
@@ -545,9 +539,7 @@
       }
     },
     {
-      "includes": [
-        "next-i18next.config.js"
-      ],
+      "includes": ["next-i18next.config.js"],
       "linter": {
         "rules": {
           "style": {
@@ -557,9 +549,7 @@
       }
     },
     {
-      "includes": [
-        "components/ui/SafeHtml.tsx"
-      ],
+      "includes": ["components/ui/SafeHtml.tsx"],
       "linter": {
         "rules": {
           "security": {

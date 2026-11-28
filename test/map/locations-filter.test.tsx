@@ -21,9 +21,11 @@ const mapCalls = vi.hoisted(() => ({
   holdEvents: null as null | ((filter: unknown) => Promise<string[]>),
 }));
 vi.mock("~/services/CultureMap", () => {
-  const rec = (name: string) => (...args: unknown[]) => {
-    mapCalls.list.push([name, args]);
-  };
+  const rec =
+    (name: string) =>
+    (...args: unknown[]) => {
+      mapCalls.list.push([name, args]);
+    };
   return {
     CultureMap: class {
       setView = rec("setView");
@@ -47,7 +49,9 @@ const Karte = (props: any) => <KarteFilterPage {...props} />;
 const Map = (props: any) => <MapFilterPage {...props} />;
 
 const REDUCED = { AND: { primaryTerms: { none: { id: { in: [12] } } } } };
-const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" } });
+const fullText = (s: string) => ({
+  fullText: { contains: s, mode: "insensitive" },
+});
 const termsIn = (ids: number[]) => ({ terms: { some: { id: { in: ids } } } });
 
 let calls: GqlCall[];
@@ -157,7 +161,10 @@ describe("location filter: where sent to the API", () => {
     stub();
     await render("s=kunst");
     await waitFor(() =>
-      expect(mapCalls.list).toContainEqual(["setFilteredViewData", [["loc-1", "loc-2"]]])
+      expect(mapCalls.list).toContainEqual([
+        "setFilteredViewData",
+        [["loc-1", "loc-2"]],
+      ])
     );
     expect(must(callsOf(calls, "locationsIds").at(-1)).variables).toEqual({
       where: { AND: [fullText("kunst"), REDUCED] },
@@ -176,13 +183,19 @@ describe("location filter: where sent to the API", () => {
     stub();
     await render("", "en");
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
-    expect(callsOf(calls, "locations")[0].variables.orderBy).toEqual([{ title_en: "asc" }, { id: "asc" }]);
+    expect(callsOf(calls, "locations")[0].variables.orderBy).toEqual([
+      { title_en: "asc" },
+      { id: "asc" },
+    ]);
   });
 });
 
 const lastReplaced = () => {
   const call = must(vi.mocked(window.history.replaceState).mock.calls.at(-1));
-  return { state: call[0] as { url: string; as: string }, url: String(call[2]) };
+  return {
+    state: call[0] as { url: string; as: string },
+    url: String(call[2]),
+  };
 };
 
 describe("location filter: the URL follows the filter", () => {
@@ -208,7 +221,9 @@ describe("location filter: the URL follows the filter", () => {
     await waitFor(() =>
       expect(lastReplaced().state.as).toBe("/en/map/s=art&ta=30&too=20")
     );
-    expect(lastReplaced().url).toBe(`${window.location.origin}/en/map/s=art&ta=30&too=20`);
+    expect(lastReplaced().url).toBe(
+      `${window.location.origin}/en/map/s=art&ta=30&too=20`
+    );
   });
 
   it("no filter: the plain page address", async () => {
@@ -228,7 +243,9 @@ describe("location filter: the URL follows the filter", () => {
     await waitFor(() => expect(lastReplaced().url).toContain("s="));
     // Next.js decodes the path segment once and hands it to the page as `filter`
     const segment = must(new URL(lastReplaced().url).pathname.split("/").pop());
-    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
+    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe(
+      "a&b"
+    );
   });
 });
 
@@ -240,7 +257,9 @@ describe("location filter: keyword", () => {
     fireEvent.change(screen.getByPlaceholderText("Stichwort"), {
       target: { value: " kunst " },
     });
-    await waitFor(() => expect(lastLocations().where.AND[0]).toHaveProperty("fullText"));
+    await waitFor(() =>
+      expect(lastLocations().where.AND[0]).toHaveProperty("fullText")
+    );
     expect(lastLocations().where.AND[0]).toEqual(fullText("kunst"));
   });
 });
@@ -248,27 +267,38 @@ describe("location filter: keyword", () => {
 describe("location filter: event pins", () => {
   const lastFilterAsked = () =>
     mapCalls.list.filter(([name]) => name === "loadEventPinIds").at(-1)?.[1][0];
-  const filteredCalls = () => mapCalls.list.filter(([name]) => name === "setFilteredViewData");
+  const filteredCalls = () =>
+    mapCalls.list.filter(([name]) => name === "setFilteredViewData");
 
   it("the event ids of the feed follow the location ids, in one list", async () => {
     stub();
     mapCalls.eventIds = ["evt-9"];
     await render("s=kunst");
     await waitFor(() =>
-      expect(mapCalls.list).toContainEqual(["setFilteredViewData", [["loc-1", "loc-2", "evt-9"]]])
+      expect(mapCalls.list).toContainEqual([
+        "setFilteredViewData",
+        [["loc-1", "loc-2", "evt-9"]],
+      ])
     );
   });
 
   it("the map is asked once, after both answers are in", async () => {
     stub();
     let answer!: (ids: string[]) => void;
-    mapCalls.holdEvents = () => new Promise<string[]>((resolve) => (answer = resolve));
+    mapCalls.holdEvents = () =>
+      new Promise<string[]>((resolve) => (answer = resolve));
     await render("s=kunst");
-    await waitFor(() => expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0)
+    );
     await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
     expect(filteredCalls()).toEqual([]);
     await act(async () => answer(["evt-9"]));
-    await waitFor(() => expect(filteredCalls()).toEqual([["setFilteredViewData", [["loc-1", "loc-2", "evt-9"]]]]));
+    await waitFor(() =>
+      expect(filteredCalls()).toEqual([
+        ["setFilteredViewData", [["loc-1", "loc-2", "evt-9"]]],
+      ])
+    );
   });
 
   it("the filter is asked as the list asks: trimmed text, every term of every group, the switch, no reduced-visibility drop with an institution type", async () => {
@@ -288,7 +318,12 @@ describe("location filter: event pins", () => {
     stub();
     await render("ta=30");
     await waitFor(() =>
-      expect(lastFilterAsked()).toEqual({ s: "", terms: [30], and: false, hideReducedVisibility: true })
+      expect(lastFilterAsked()).toEqual({
+        s: "",
+        terms: [30],
+        and: false,
+        hideReducedVisibility: true,
+      })
     );
   });
 
@@ -299,24 +334,36 @@ describe("location filter: event pins", () => {
       new Promise<string[]>((resolve) => (pending[filter.s] = resolve));
     await render("s=kunst");
     await waitFor(() => expect(pending.kunst).toBeTruthy());
-    fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: "musik" } });
+    fireEvent.change(screen.getByPlaceholderText("Stichwort"), {
+      target: { value: "musik" },
+    });
     await waitFor(() => expect(pending.musik).toBeTruthy());
     await act(async () => pending.kunst(["evt-old"]));
     expect(filteredCalls()).toEqual([]);
     await act(async () => pending.musik(["evt-new"]));
     await waitFor(() => expect(filteredCalls().length).toBeGreaterThan(0));
     expect(JSON.stringify(filteredCalls())).not.toContain("evt-old");
-    expect(filteredCalls().at(-1)).toEqual(["setFilteredViewData", [["loc-1", "loc-2", "evt-new"]]]);
+    expect(filteredCalls().at(-1)).toEqual([
+      "setFilteredViewData",
+      [["loc-1", "loc-2", "evt-new"]],
+    ]);
   });
 
   it("after a reset the filter has no text and no terms, so the events come from the base data", async () => {
     stub();
     await render("s=kunst&toi=10&and=1");
     const reset = screen.getByRole("button", { name: "Filter zurücksetzen" });
-    await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((reset as HTMLButtonElement).disabled).toBe(false)
+    );
     fireEvent.click(reset);
     await waitFor(() =>
-      expect(lastFilterAsked()).toEqual({ s: "", terms: [], and: false, hideReducedVisibility: true })
+      expect(lastFilterAsked()).toEqual({
+        s: "",
+        terms: [],
+        and: false,
+        hideReducedVisibility: true,
+      })
     );
   });
 });
@@ -326,19 +373,29 @@ describe("location filter: reset", () => {
     stub();
     await render("s=kunst&toi=10&too=20&ta=30&tacc=40&and=1&cluster=0");
     const reset = screen.getByRole("button", { name: "Filter zurücksetzen" });
-    await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
+    await waitFor(() =>
+      expect((reset as HTMLButtonElement).disabled).toBe(false)
+    );
     fireEvent.click(reset);
-    await waitFor(() => expect(lastLocations().where).toEqual({ AND: [REDUCED] }));
-    expect((screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value).toBe("");
+    await waitFor(() =>
+      expect(lastLocations().where).toEqual({ AND: [REDUCED] })
+    );
+    expect(
+      (screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value
+    ).toBe("");
     // the boxes' own flags follow the state a moment later
     await waitFor(() =>
       expect(
-        (document.querySelectorAll(
-          "input[name=typeOfInstitution]:checked, input[name=typeOfOrganisation]:checked, input[name=targetAudience]:checked, input[name=accessibility]:checked"
-        ) as NodeListOf<HTMLInputElement>).length
+        (
+          document.querySelectorAll(
+            "input[name=typeOfInstitution]:checked, input[name=typeOfOrganisation]:checked, input[name=targetAudience]:checked, input[name=accessibility]:checked"
+          ) as NodeListOf<HTMLInputElement>
+        ).length
       ).toBe(0)
     );
-    await waitFor(() => expect(lastReplaced().url).toBe(`${window.location.origin}/karte`));
+    await waitFor(() =>
+      expect(lastReplaced().url).toBe(`${window.location.origin}/karte`)
+    );
     expect(mapCalls.list).toContainEqual(["setView", ["clustered"]]);
   });
 });
@@ -379,8 +436,12 @@ describe("location list: load more", () => {
     fireEvent.click(screen.getByRole("button", { name: "Weitere Orte laden" }));
     await waitFor(() => expect(screen.getAllByRole("article").length).toBe(45));
     expect(lastLocations().pageIndex).toBe(2);
-    expect(screen.queryByRole("button", { name: "Weitere Orte laden" })).toBeNull();
-    const ids = screen.getAllByRole("article").map((a) => a.getAttribute("data-id"));
+    expect(
+      screen.queryByRole("button", { name: "Weitere Orte laden" })
+    ).toBeNull();
+    const ids = screen
+      .getAllByRole("article")
+      .map((a) => a.getAttribute("data-id"));
     expect(ids).toEqual(Array.from({ length: 45 }, (_, i) => String(i + 1)));
   });
 
@@ -388,7 +449,9 @@ describe("location list: load more", () => {
     stub(45);
     await render("", "en");
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Load more locations" })).toBeTruthy()
+      expect(
+        screen.getByRole("button", { name: "Load more locations" })
+      ).toBeTruthy()
     );
   });
 
@@ -398,7 +461,9 @@ describe("location list: load more", () => {
     await waitFor(() => expect(screen.getAllByRole("article").length).toBe(20));
     fireEvent.click(screen.getByRole("button", { name: "Weitere Orte laden" }));
     await waitFor(() => expect(screen.getAllByRole("article").length).toBe(40));
-    fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: "abc" } });
+    fireEvent.change(screen.getByPlaceholderText("Stichwort"), {
+      target: { value: "abc" },
+    });
     await waitFor(() =>
       expect(lastLocations()).toEqual({
         where: { AND: [fullText("abc"), REDUCED] },

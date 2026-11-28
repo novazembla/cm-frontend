@@ -19,13 +19,21 @@ const Probe = () => {
 };
 
 /** The text a visitor reads under a field whose schema refuses `value`. */
-async function messageOf(locale: Locale, schema: { validate: (v: unknown) => Promise<unknown> }, value: unknown) {
+async function messageOf(
+  locale: Locale,
+  schema: { validate: (v: unknown) => Promise<unknown> },
+  value: unknown
+) {
   await renderApp({ Component: Probe, locale });
   try {
     await schema.validate(value);
   } catch (error) {
-    const message = (error as ValidationError).message as unknown as { key: string; values: object } | string;
-    return typeof message === "string" ? message : translate(message.key, message.values);
+    const message = (error as ValidationError).message as unknown as
+      | { key: string; values: object }
+      | string;
+    return typeof message === "string"
+      ? message
+      : translate(message.key, message.values);
   }
   return "(accepted)";
 }
@@ -47,33 +55,40 @@ const TEXTS = {
   },
 } as const;
 
-describe.each(["de", "en"] as const)("default validation messages (%s)", (locale) => {
-  const m = TEXTS[locale];
+describe.each(["de", "en"] as const)(
+  "default validation messages (%s)",
+  (locale) => {
+    const m = TEXTS[locale];
 
-  it("required", async () => {
-    expect(await messageOf(locale, string().required(), "")).toBe(m.required);
-  });
+    it("required", async () => {
+      expect(await messageOf(locale, string().required(), "")).toBe(m.required);
+    });
 
-  it("email", async () => {
-    expect(await messageOf(locale, string().email(), "no email")).toBe(m.email);
-  });
+    it("email", async () => {
+      expect(await messageOf(locale, string().email(), "no email")).toBe(
+        m.email
+      );
+    });
 
-  it("url", async () => {
-    expect(await messageOf(locale, string().url(), "no url")).toBe(m.url);
-  });
+    it("url", async () => {
+      expect(await messageOf(locale, string().url(), "no url")).toBe(m.url);
+    });
 
-  it("max", async () => {
-    expect(await messageOf(locale, string().max(5), "123456")).toBe(m.max);
-  });
+    it("max", async () => {
+      expect(await messageOf(locale, string().max(5), "123456")).toBe(m.max);
+    });
 
-  it("min", async () => {
-    expect(await messageOf(locale, string().min(3), "ab")).toBe(m.min);
-  });
+    it("min", async () => {
+      expect(await messageOf(locale, string().min(3), "ab")).toBe(m.min);
+    });
 
-  it("the quick search keyword of two letters gets the min message", async () => {
-    expect(await messageOf(locale, SearchFormSchema, { search: "ab" })).toBe(m.min);
-  });
-});
+    it("the quick search keyword of two letters gets the min message", async () => {
+      expect(await messageOf(locale, SearchFormSchema, { search: "ab" })).toBe(
+        m.min
+      );
+    });
+  }
+);
 
 describe("the form schemas carry the defaults", () => {
   it("the location schema refuses a bad email and URL with the default texts", async () => {
@@ -86,11 +101,21 @@ describe("the form schemas carry the defaults", () => {
       key: "validation.string.email",
       values: { path: "email1" },
     });
-    expect((result[1] as PromiseRejectedResult).reason.message).toMatchObject({ key: "validation.string.url" });
+    expect((result[1] as PromiseRejectedResult).reason.message).toMatchObject({
+      key: "validation.string.url",
+    });
   });
 
   it("the event schema has a longest description of 2000 characters", async () => {
-    await expect(EventSuggestionSchema.validateAt("description", { description: "x".repeat(2000) })).resolves.toBeDefined();
-    await expect(EventSuggestionSchema.validateAt("description", { description: "x".repeat(2001) })).rejects.toBeDefined();
+    await expect(
+      EventSuggestionSchema.validateAt("description", {
+        description: "x".repeat(2000),
+      })
+    ).resolves.toBeDefined();
+    await expect(
+      EventSuggestionSchema.validateAt("description", {
+        description: "x".repeat(2001),
+      })
+    ).rejects.toBeDefined();
   });
 });

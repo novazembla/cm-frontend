@@ -13,19 +13,28 @@ const PIN_MIDNIGHT = Date.parse(`${PIN_DAY}T00:00:00${PINNED_NOW.slice(-6)}`);
 test.use({ scenario: "smoke" });
 
 test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
-  test("server and browser render the pinned day without a hydration warning", async ({ page, pageConsole }) => {
+  test("server and browser render the pinned day without a hydration warning", async ({
+    page,
+    pageConsole,
+  }) => {
     await page.goto("/veranstaltung/smoke-event");
 
     // server-rendered: the range of the two event dates, the day before and the day after the pin
-    await expect(page.getByRole("heading", { level: 1, name: "Smoke-Veranstaltung" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Smoke-Veranstaltung" })
+    ).toBeVisible();
     await expect(page.getByText(/27\.3\.2030 bis 29\.3\.2030/i)).toBeVisible();
     // only the date after the pin is upcoming
     await expect(page.getByText("29.3.2030 18:00")).toBeVisible();
     await expect(page.getByText("27.3.2030 18:00")).toHaveCount(0);
 
     // the browser clock stands on the pinned day and runs on
-    expect(await page.evaluate(() => new Date().toDateString())).toBe("Thu Mar 28 2030");
-    expect(pageConsole.messages().filter((m) => HYDRATION.test(m.text))).toEqual([]);
+    expect(await page.evaluate(() => new Date().toDateString())).toBe(
+      "Thu Mar 28 2030"
+    );
+    expect(
+      pageConsole.messages().filter((m) => HYDRATION.test(m.text))
+    ).toEqual([]);
   });
 
   test("the server clock preload pins new Date() and lets Date.now() tick on from the pin", () => {
@@ -48,7 +57,12 @@ test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
     `;
     const run = spawnSync(process.execPath, ["-e", script], {
       encoding: "utf8",
-      env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", TZ: "Europe/Berlin", CM_CLOCK_PIN: PINNED_NOW },
+      env: {
+        PATH: process.env.PATH ?? "",
+        NODE_ENV: "test",
+        TZ: "Europe/Berlin",
+        CM_CLOCK_PIN: PINNED_NOW,
+      },
     });
     expect(run.status).toBe(0);
     const seen = JSON.parse(run.stdout);
@@ -60,19 +74,31 @@ test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
     expect(seen.parsed).toBe(Date.parse(PINNED_NOW));
     expect(seen.day).toBe("Thu Mar 28 2030");
 
-    const missing = spawnSync(process.execPath, ["-e", `require(${JSON.stringify(preload)})`], {
-      encoding: "utf8",
-      env: { PATH: process.env.PATH ?? "", NODE_ENV: "test" },
-    });
+    const missing = spawnSync(
+      process.execPath,
+      ["-e", `require(${JSON.stringify(preload)})`],
+      {
+        encoding: "utf8",
+        env: { PATH: process.env.PATH ?? "", NODE_ENV: "test" },
+      }
+    );
     expect(missing.status).not.toBe(0);
     expect(missing.stderr).toContain("CM_CLOCK_PIN is not set");
   });
 
-  test("the browser's events request uses the pinned day", async ({ page, mock }) => {
+  test("the browser's events request uses the pinned day", async ({
+    page,
+    mock,
+  }) => {
     await page.goto("/veranstaltungen");
 
-    const row = await mock.waitForRequest("events", (r) => r.side === "browser");
-    const expected = new Date(PIN_MIDNIGHT + 100 * 24 * 60 * 60 * 1000).toISOString(); // eventLookAheadDays
+    const row = await mock.waitForRequest(
+      "events",
+      (r) => r.side === "browser"
+    );
+    const expected = new Date(
+      PIN_MIDNIGHT + 100 * 24 * 60 * 60 * 1000
+    ).toISOString(); // eventLookAheadDays
     expect(row.variables?.where?.dates?.some?.date?.lt).toBe(expected);
   });
 });

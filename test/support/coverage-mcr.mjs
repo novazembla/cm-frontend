@@ -11,10 +11,23 @@ import { delimiter, dirname, extname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isCovered } from "./coverage-include.mjs";
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+export const REPO_ROOT = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../.."
+);
 
 /** The folders of the include set, for the files no test reached. */
-const SOURCE_DIRS = ["components", "pages", "hooks", "provider", "services", "utils", "config", "theme", "graphql"];
+const SOURCE_DIRS = [
+  "components",
+  "pages",
+  "hooks",
+  "provider",
+  "services",
+  "utils",
+  "config",
+  "theme",
+  "graphql",
+];
 
 /**
  * `webpack://_N_E/./components/X.tsx` (client build), `webpack://frontend/./components/X.tsx` (server build),
@@ -62,7 +75,13 @@ const transformer = async (entry) => {
 /** @returns {import("monocart-coverage-reports").CoverageReportOptions} */
 export function mcrOptions({
   layer = process.env.CM_COVERAGE_LAYER ?? "jsdom",
-  outputDir = process.env.CM_COVERAGE_DIR ?? resolve(REPO_ROOT, "test-results", process.env.CM_TEST_RUN_ID ?? "local", `coverage-${layer}`),
+  outputDir = process.env.CM_COVERAGE_DIR ??
+    resolve(
+      REPO_ROOT,
+      "test-results",
+      process.env.CM_TEST_RUN_ID ?? "local",
+      `coverage-${layer}`
+    ),
   distDir = process.env.CM_COVERAGE_DIST_DIR ?? ".next-pagecov",
 } = {}) {
   const istanbul = ["json-summary", "json", "lcovonly", "text-summary", "html"];
@@ -71,7 +90,12 @@ export function mcrOptions({
     name: `CultureMap frontend coverage (${layer})`,
     outputDir,
     // only the layer's own data goes into this folder; the cache of one run must not leak into the next
-    reports: layer === "jsdom" ? [raw, "json-summary"] : layer === "total" ? istanbul : [...istanbul, raw],
+    reports:
+      layer === "jsdom"
+        ? [raw, "json-summary"]
+        : layer === "total"
+          ? istanbul
+          : [...istanbul, raw],
     // what counts is decided on the final repo-relative path, the same for every layer
     outputFilter: (entry) => isCovered(entry.sourcePath),
     sourcePath: normalizeSourcePath,
@@ -79,19 +103,24 @@ export function mcrOptions({
   };
   const all = {
     dir: SOURCE_DIRS.map((d) => resolve(REPO_ROOT, d)),
-    filter: (file) => isCovered(relative(REPO_ROOT, file).split("\\").join("/")),
+    filter: (file) =>
+      isCovered(relative(REPO_ROOT, file).split("\\").join("/")),
     transformer,
   };
   if (layer === "total") {
-    const input = (process.env.CM_COVERAGE_INPUT ?? "").split(delimiter).filter(Boolean);
+    const input = (process.env.CM_COVERAGE_INPUT ?? "")
+      .split(delimiter)
+      .filter(Boolean);
     return { ...options, inputDir: input, all };
   }
   return {
     ...options,
     entryFilter: (entry) =>
       layer === "jsdom"
-        ? entry.url.startsWith("file://") && !entry.url.includes("/node_modules/")
-        : isClientEntry(layer, entry.url) || (layer === "browser" && entry.url.includes(`/${distDir}/server/`)),
+        ? entry.url.startsWith("file://") &&
+          !entry.url.includes("/node_modules/")
+        : isClientEntry(layer, entry.url) ||
+          (layer === "browser" && entry.url.includes(`/${distDir}/server/`)),
     sourceMapResolver: mapResolver(distDir),
     all,
   };
@@ -103,4 +132,5 @@ export function mcrOptions({
  * what is not the repo's code is dropped later by its source path.
  */
 export const isClientEntry = (_layer, url) =>
-  /\/_next\/static\/chunks\//.test(url) && !/\/(?:framework|main|polyfills|webpack)-[^/]*\.js$/.test(url);
+  /\/_next\/static\/chunks\//.test(url) &&
+  !/\/(?:framework|main|polyfills|webpack)-[^/]*\.js$/.test(url);

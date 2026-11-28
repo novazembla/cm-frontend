@@ -10,7 +10,10 @@ export type VenueAddress = {
   city?: string | null;
 };
 
-const clean = (value: unknown): string => (typeof value === "string" || typeof value === "number" ? String(value).trim() : "");
+const clean = (value: unknown): string =>
+  typeof value === "string" || typeof value === "number"
+    ? String(value).trim()
+    : "";
 
 const joined = (...parts: unknown[]): string =>
   parts
@@ -18,7 +21,12 @@ const joined = (...parts: unknown[]): string =>
     .filter((part) => part !== "")
     .join(" ");
 
-export function formatAddress(address: VenueAddress | null | undefined): string[] {
+export function formatAddress(
+  address: VenueAddress | null | undefined
+): string[] {
   if (!address || typeof address !== "object") return [];
-  return [joined(address.street1, address.houseNumber), joined(address.postCode, address.city)].filter((line) => line !== "");
+  return [
+    joined(address.street1, address.houseNumber),
+    joined(address.postCode, address.city),
+  ].filter((line) => line !== "");
 }

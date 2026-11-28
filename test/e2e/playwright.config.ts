@@ -1,6 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
-import { apiOrigin, e2eMode, MAP_ORIGIN, NEXT_ORIGIN, NEXT_PORT, PREVIEW_SECRET, SOURCE_API_PORT } from "./env";
+import {
+  apiOrigin,
+  e2eMode,
+  MAP_ORIGIN,
+  NEXT_ORIGIN,
+  NEXT_PORT,
+  PREVIEW_SECRET,
+  SOURCE_API_PORT,
+} from "./env";
 
 // End-to-end tests: a real API on this machine, the real clock, the real map style of the cm-map container.
 // Start them with `npm run test:e2e` (source) or `npm run test:e2e:url` (url); scripts/test/run-e2e.mjs checks the
@@ -11,23 +19,34 @@ process.env.TZ = "Europe/Berlin";
 const mode = e2eMode();
 const api = apiOrigin(); // http://127.0.0.1:<port> or the config does not load
 if (mode === "source" && api !== `http://127.0.0.1:${SOURCE_API_PORT}`) {
-  throw new Error(`in source mode the API is http://127.0.0.1:${SOURCE_API_PORT}, not ${api}`);
+  throw new Error(
+    `in source mode the API is http://127.0.0.1:${SOURCE_API_PORT}, not ${api}`
+  );
 }
 const monorepo = process.env.CM_E2E_MONOREPO_DIR;
-if (mode === "source" && !monorepo) throw new Error("CM_E2E_MONOREPO_DIR is not set (the runner sets it in source mode)");
+if (mode === "source" && !monorepo)
+  throw new Error(
+    "CM_E2E_MONOREPO_DIR is not set (the runner sets it in source mode)"
+  );
 
 const root = resolve(__dirname, "../..");
 
 const sanitize = (id: string) => {
   // the same rule as scripts/test/run-e2e.mjs, which hands over its already sanitized run id
   const clean = id.replace(/[^\w.+-]/g, "_");
-  if (clean === "" || clean === "." || clean === "..") throw new Error(`CM_TEST_RUN_ID is not usable: "${id}"`);
+  if (clean === "" || clean === "." || clean === "..")
+    throw new Error(`CM_TEST_RUN_ID is not usable: "${id}"`);
   return clean;
 };
 const runId = sanitize(process.env.CM_TEST_RUN_ID ?? "e2e");
 
 // The server-side network guard appends every refused connection to this file; the guard fixture reads it.
-process.env.CM_NET_GUARD_LOG = resolve(root, "test-results", runId, "net-guard-server.log");
+process.env.CM_NET_GUARD_LOG = resolve(
+  root,
+  "test-results",
+  runId,
+  "net-guard-server.log"
+);
 
 const verbose = !!process.env.CM_TEST_VERBOSE;
 
@@ -37,7 +56,12 @@ const coverage = process.env.CM_COVERAGE === "1";
 if (coverage) {
   process.env.CM_COVERAGE_LAYER = "e2e";
   // the runner gives the e2e run its own run id (it empties that folder), and the report goes to the coverage run's folder
-  process.env.CM_COVERAGE_DIR = resolve(root, "test-results", sanitize(process.env.CM_COVERAGE_RUN_ID ?? runId), "coverage-e2e");
+  process.env.CM_COVERAGE_DIR = resolve(
+    root,
+    "test-results",
+    sanitize(process.env.CM_COVERAGE_RUN_ID ?? runId),
+    "coverage-e2e"
+  );
 }
 
 // Every setting the app reads is set here, so no value from a .env file can take effect.
@@ -81,8 +105,12 @@ export default defineConfig({
   timeout: 120_000,
   expect: { timeout: 20_000 },
   reporter: [["list"]],
-  globalSetup: coverage ? ["../browser/fixtures/coverage-setup.ts", "./global-setup.ts"] : "./global-setup.ts",
-  globalTeardown: coverage ? ["../browser/fixtures/coverage-teardown.ts", "./global-teardown.ts"] : "./global-teardown.ts",
+  globalSetup: coverage
+    ? ["../browser/fixtures/coverage-setup.ts", "./global-setup.ts"]
+    : "./global-setup.ts",
+  globalTeardown: coverage
+    ? ["../browser/fixtures/coverage-teardown.ts", "./global-teardown.ts"]
+    : "./global-teardown.ts",
   use: {
     baseURL: NEXT_ORIGIN,
     locale: "de-DE",
@@ -95,7 +123,15 @@ export default defineConfig({
     proxy: { server: "http://127.0.0.1:9", bypass: "127.0.0.1" },
   },
   // One project: a desktop with a mouse. The layouts of the other bands are the page tests' subject.
-  projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } }],
+  projects: [
+    {
+      name: "desktop",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1280, height: 800 },
+      },
+    },
+  ],
   webServer: [
     ...(mode === "source"
       ? [

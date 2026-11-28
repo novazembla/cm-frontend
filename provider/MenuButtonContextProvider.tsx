@@ -7,13 +7,13 @@ export const MenuButtonContextProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
-  const [isMenuOpen, onMenuToggle] = useState(false)
+  const [isMenuOpen, onMenuToggle] = useState(false);
   return (
     <MenuButtonContext.Provider
       value={{
         isMenuOpen,
         onMenuToggle: () => {
-          onMenuToggle(!isMenuOpen)
+          onMenuToggle(!isMenuOpen);
 
           if (!isMenuOpen) {
             if (typeof document !== "undefined") {
@@ -22,7 +22,6 @@ export const MenuButtonContextProvider = ({
               }, 200);
             }
           }
-          
         },
         onMenuClose: () => onMenuToggle(false),
         onMenuOpen: () => onMenuToggle(true),

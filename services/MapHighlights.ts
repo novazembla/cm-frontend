@@ -21,7 +21,7 @@ export class MapHighlights {
   events: Record<string, any> = {};
 
   layers: string[] = ["highlights"];
-  
+
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
   }
@@ -174,7 +174,7 @@ export class MapHighlights {
       this.isVisible = false;
 
       this.cultureMap.removeLayers(this.layers);
-      
+
       if (Object.keys(this.events).length) {
         Object.keys(this.events).forEach((key) => {
           if (this.cultureMap?.map) {

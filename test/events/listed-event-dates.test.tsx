@@ -28,10 +28,13 @@ const single = {
   ...base,
   firstEventDate: "2030-04-02T08:30:00.000Z",
   lastEventDate: "2030-04-02T08:30:00.000Z",
-  dates: [{ begin: "2030-04-02T08:30:00.000Z", end: "2030-04-02T12:00:00.000Z" }],
+  dates: [
+    { begin: "2030-04-02T08:30:00.000Z", end: "2030-04-02T12:00:00.000Z" },
+  ],
 };
 
-const show = (event: unknown) => renderApp({ Component: () => <ListedEvent event={event} />, locale: "de" });
+const show = (event: unknown) =>
+  renderApp({ Component: () => <ListedEvent event={event} />, locale: "de" });
 const card = () => screen.getByRole("article");
 
 beforeEach(() => {
@@ -77,20 +80,30 @@ describe("event list card: date label (de)", () => {
     setViewport("desktop");
     await show({ ...single, dates: [] });
     expect(card().textContent).not.toContain("2.4.2030");
-    expect(card().textContent).toContain("Wird zu einem späteren Zeitpunkt bekannt gegeben");
+    expect(card().textContent).toContain(
+      "Wird zu einem späteren Zeitpunkt bekannt gegeben"
+    );
   });
 
   it("a single date that cannot be read: the 'to be determined' text, no 'Invalid Date'", async () => {
     setViewport("desktop");
-    await show({ ...single, firstEventDate: "not a date", dates: [{ begin: "nope", end: "nope" }] });
+    await show({
+      ...single,
+      firstEventDate: "not a date",
+      dates: [{ begin: "nope", end: "nope" }],
+    });
     expect(card().textContent).not.toContain("Invalid Date");
-    expect(card().textContent).toContain("Wird zu einem späteren Zeitpunkt bekannt gegeben");
+    expect(card().textContent).toContain(
+      "Wird zu einem späteren Zeitpunkt bekannt gegeben"
+    );
   });
 
   it("a range whose begin cannot be read: the 'to be determined' text, no 'Invalid Date'", async () => {
     setViewport("desktop");
     await show({ ...range, firstEventDate: "not a date" });
     expect(card().textContent).not.toContain("Invalid Date");
-    expect(card().textContent).toContain("Wird zu einem späteren Zeitpunkt bekannt gegeben");
+    expect(card().textContent).toContain(
+      "Wird zu einem späteren Zeitpunkt bekannt gegeben"
+    );
   });
 });

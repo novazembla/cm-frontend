@@ -16,7 +16,11 @@ const bar = () => document.querySelector(".loadingbar") as HTMLElement;
 
 async function show(loading?: boolean) {
   const events = createEventRouter("en");
-  await renderApp({ Component: () => <Page loading={loading} />, locale: "en", router: events.router });
+  await renderApp({
+    Component: () => <Page loading={loading} />,
+    locale: "en",
+    router: events.router,
+  });
   return events;
 }
 
@@ -91,7 +95,11 @@ describe("LoadingBar while the page loads", () => {
         </>
       );
     };
-    await renderApp({ Component: Toggled, locale: "en", router: createEventRouter("en").router });
+    await renderApp({
+      Component: Toggled,
+      locale: "en",
+      router: createEventRouter("en").router,
+    });
     expect(bar().classList.contains("loading")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "toggle" }));
     expect(bar().classList.contains("loading")).toBe(false);

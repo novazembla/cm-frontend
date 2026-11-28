@@ -5,7 +5,18 @@ import { defineSlotRecipe } from "@chakra-ui/react";
 // theme/recipes/motion.ts).
 export const dialogSlotRecipe = defineSlotRecipe({
   className: "cm-dialog",
-  slots: ["trigger", "backdrop", "positioner", "content", "title", "description", "closeTrigger", "header", "body", "footer"],
+  slots: [
+    "trigger",
+    "backdrop",
+    "positioner",
+    "content",
+    "title",
+    "description",
+    "closeTrigger",
+    "header",
+    "body",
+    "footer",
+  ],
   base: {
     backdrop: {
       position: "fixed",

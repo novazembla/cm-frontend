@@ -46,10 +46,17 @@ export const CardLocation = ({
         color;
     }
   } else if (location?.terms?.length > 0) {
-
     meta = getMultilangValue(location?.terms?.[0]?.name);
-    if (settings?.terms && settings?.taxonomies?.typeOfInstitution?.terms?.length && location?.terms?.[0]?.id in settings?.terms) {
-      const terms = location?.terms.filter((t: any) => settings?.taxonomies?.typeOfInstitution?.terms.find((toit: any) => toit.id === t.id));
+    if (
+      settings?.terms &&
+      settings?.taxonomies?.typeOfInstitution?.terms?.length &&
+      location?.terms?.[0]?.id in settings?.terms
+    ) {
+      const terms = location?.terms.filter((t: any) =>
+        settings?.taxonomies?.typeOfInstitution?.terms.find(
+          (toit: any) => toit.id === t.id
+        )
+      );
       if (terms?.length) {
         meta = getMultilangValue(terms[0]?.name);
         color = settings?.terms[terms[0]?.id].color ?? color;
@@ -58,7 +65,6 @@ export const CardLocation = ({
           settings?.terms[terms[0]?.id].color ??
           color;
       }
-      
     }
   } else {
     meta = t("card.meta.location", "Location");
@@ -166,10 +172,10 @@ export const CardLocation = ({
             >
               <NextLink
                 href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(location.slug)}/`}
+                  i18n.language === "en" ? "/en" : ""
+                }/${type}/${getMultilangValue(location.slug)}/`}
               >
-              <MultiLangValue json={location.title} />
+                <MultiLangValue json={location.title} />
               </NextLink>
             </LinkOverlay>
           </chakra.h2>

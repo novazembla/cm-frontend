@@ -113,7 +113,6 @@ export const Map = ({ layout }: { layout: string }) => {
         position?.coords?.latitude >= config.bounds[0][1] &&
         position?.coords?.latitude <= config.bounds[1][1]
       ) {
-
         cultureMap?.setUserLocation(
           position?.coords?.longitude,
           position?.coords?.latitude
@@ -185,10 +184,10 @@ export const Map = ({ layout }: { layout: string }) => {
               ? "20px"
               : "10px"
             : isDesktopAndUp
-            ? "100px"
-            : isTabletWide
-            ? "80px"
-            : "70px"
+              ? "100px"
+              : isTabletWide
+                ? "80px"
+                : "70px"
         }
         zIndex="2"
         transition="opacity 0.3s"
@@ -196,7 +195,10 @@ export const Map = ({ layout }: { layout: string }) => {
         pointerEvents={buttonVisible ? undefined : "none"}
         // hidden controls are neither announced nor focusable
         inert={!buttonVisible}
-        aria-label={t('navigation.quicksearchAndMap', 'Quicksearch and map navigation')}
+        aria-label={t(
+          "navigation.quicksearchAndMap",
+          "Quicksearch and map navigation"
+        )}
       >
         <Flex
           direction="column"
@@ -218,7 +220,7 @@ export const Map = ({ layout }: { layout: string }) => {
               borderRadius={buttonDiameter}
             >
               <Box
-                opacity={isQuickSearchOpen ? 1 : 0 }
+                opacity={isQuickSearchOpen ? 1 : 0}
                 transition="opacity 0.3s"
               >
                 <Box
@@ -235,12 +237,7 @@ export const Map = ({ layout }: { layout: string }) => {
                   <IconButton
                     variant="outline"
                     aria-label={t("menu.button.closeSearch", "Close search")}
-                    icon={
-                      <SVG
-                        type="cross"
-                        fill
-                      />
-                    }
+                    icon={<SVG type="cross" fill />}
                     position="relative"
                     borderRadius="100px"
                     p="0"
@@ -257,12 +254,12 @@ export const Map = ({ layout }: { layout: string }) => {
                     aria-controls="search"
                     aria-haspopup="true"
                     aria-expanded="true"
-                    aria-hidden={isQuickSearchOpen ? undefined : "true" }
+                    aria-hidden={isQuickSearchOpen ? undefined : "true"}
                   />
                 </Box>
               </Box>
               <Box
-                opacity={isQuickSearchOpen ? 0 : 1 }
+                opacity={isQuickSearchOpen ? 0 : 1}
                 transition="opacity 0.3s"
               >
                 <Box
@@ -279,12 +276,7 @@ export const Map = ({ layout }: { layout: string }) => {
                   <IconButton
                     variant="outline"
                     aria-label={t("menu.button.openSearch", "Open search")}
-                    icon={
-                      <SVG
-                        type="search"
-                        fill
-                      />
-                    }
+                    icon={<SVG type="search" fill />}
                     position="relative"
                     borderRadius="100px"
                     p="0"
@@ -305,7 +297,6 @@ export const Map = ({ layout }: { layout: string }) => {
                     aria-haspopup="true"
                     aria-expanded="false"
                     aria-hidden={isQuickSearchOpen ? "true" : undefined}
-                    
                   />
                 </Box>
               </Box>
@@ -325,12 +316,7 @@ export const Map = ({ layout }: { layout: string }) => {
             <IconButton
               variant="outline"
               aria-label={t("menu.button.zoomIntoMap", "Zoom in")}
-              icon={
-                <SVG
-                  type="plus"
-                  fill
-                />
-              }
+              icon={<SVG type="plus" fill />}
               position="relative"
               borderRadius="100px"
               p="0"
@@ -362,12 +348,7 @@ export const Map = ({ layout }: { layout: string }) => {
             <IconButton
               variant="outline"
               aria-label={t("menu.button.zoomOutOfMap", "Zoom out")}
-              icon={
-                <SVG
-                  type="minus"
-                  fill
-                />
-              }
+              icon={<SVG type="minus" fill />}
               position="relative"
               borderRadius="100px"
               p="0"
@@ -400,12 +381,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 ref={geolocationButton}
                 variant="outline"
                 aria-label={t("menu.button.findMyLocation", "Find my location")}
-                icon={
-                  <SVG
-                    type="location"
-                    fill
-                  />
-                }
+                icon={<SVG type="location" fill />}
                 position="relative"
                 borderRadius="100px"
                 p="0"
@@ -414,9 +390,7 @@ export const Map = ({ layout }: { layout: string }) => {
                 w={buttonDiameter}
                 h={buttonDiameter}
                 bg={geolocationActive ? "white" : "transparent"}
-                shadow={
-                  geolocationActive ? "0 0px 3px 1px #E42B20" : undefined
-                }
+                shadow={geolocationActive ? "0 0px 3px 1px #E42B20" : undefined}
                 onClick={geolocationToggle}
               />
             </Box>

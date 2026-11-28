@@ -49,7 +49,7 @@ const parseSettings = (settings: any) => {
           },
           []
         ) ?? [],
-    }
+    };
   }
 
   return null;

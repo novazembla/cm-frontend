@@ -46,28 +46,37 @@ export const FieldSwitch = ({
           }
           render={({ field: { onChange, onBlur, value } }) => {
             return (
-            <Switch.Root
-              display="flex"
-              mt="1"
-              disabled={isDisabled}
-              checked={typeof isChecked !== "undefined" ? !!isChecked : !!value}
-              invalid={!!flattenedErrors[name]?.message}
-              required={isRequired}
-              readOnly={isReadOnly}
-            >
-              {/* the form hears the change in the same event: the library's own change callback comes a tick later */}
-              <Switch.HiddenInput
-                onChange={(event) => {
-                  if (!isReadOnly) onChange(event.target.checked);
-                }}
-                onBlur={onBlur}
-              />
-              <Switch.Control />
-              <Switch.Label>
-                <chakra.span textStyle="formOptions" display="inline-block" transform="translateY(-4px)">{label}</chakra.span>
-              </Switch.Label>
-            </Switch.Root>
-          )}}
+              <Switch.Root
+                display="flex"
+                mt="1"
+                disabled={isDisabled}
+                checked={
+                  typeof isChecked !== "undefined" ? !!isChecked : !!value
+                }
+                invalid={!!flattenedErrors[name]?.message}
+                required={isRequired}
+                readOnly={isReadOnly}
+              >
+                {/* the form hears the change in the same event: the library's own change callback comes a tick later */}
+                <Switch.HiddenInput
+                  onChange={(event) => {
+                    if (!isReadOnly) onChange(event.target.checked);
+                  }}
+                  onBlur={onBlur}
+                />
+                <Switch.Control />
+                <Switch.Label>
+                  <chakra.span
+                    textStyle="formOptions"
+                    display="inline-block"
+                    transform="translateY(-4px)"
+                  >
+                    {label}
+                  </chakra.span>
+                </Switch.Label>
+              </Switch.Root>
+            );
+          }}
         />
       </Flex>
       <FieldErrorMessage error={flattenedErrors[name]?.message} />

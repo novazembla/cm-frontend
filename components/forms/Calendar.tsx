@@ -5,7 +5,13 @@ import { CalendarMonth } from "./CalendarMonth";
 import { useCalendarRootProps } from "./useCalendarRootProps";
 
 // The calendar of the event filter: always open, one month, a day picks the own date.
-export const Calendar = ({ value, onDateSelect }: { value: Date | null; onDateSelect: (day: Date) => void }) => {
+export const Calendar = ({
+  value,
+  onDateSelect,
+}: {
+  value: Date | null;
+  onDateSelect: (day: Date) => void;
+}) => {
   const { t } = useTranslation();
   const rootProps = useCalendarRootProps();
 
@@ -19,7 +25,12 @@ export const Calendar = ({ value, onDateSelect }: { value: Date | null; onDateSe
       }}
     >
       {/* the content stays, also inline: the keyboard focus is found inside it */}
-      <Picker.Content aria-label={t("events.filter.eventDateRange.chooseDate", "Select own date")}>
+      <Picker.Content
+        aria-label={t(
+          "events.filter.eventDateRange.chooseDate",
+          "Select own date"
+        )}
+      >
         <CalendarMonth />
       </Picker.Content>
     </Picker.Root>

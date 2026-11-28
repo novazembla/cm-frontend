@@ -9,7 +9,9 @@ import { world } from "../fixtures/world";
  * fields in document order joined with "+" (the rule of the mock API).
  */
 export function keyOf(query: DocumentNode): string {
-  const op: any = query.definitions.find((d) => d.kind === "OperationDefinition");
+  const op: any = query.definitions.find(
+    (d) => d.kind === "OperationDefinition"
+  );
   if (op?.name?.value) return op.name.value;
   return (op?.selectionSet?.selections ?? [])
     .filter((s: any) => s.kind === "Field")
@@ -28,7 +30,9 @@ export function stubWorldClient(
   overrides: Record<string, (variables: any) => any> = {}
 ) {
   const calls: ClientCall[] = [];
-  vi.spyOn(getApolloClient(), "query").mockImplementation((async (options: any) => {
+  vi.spyOn(getApolloClient(), "query").mockImplementation((async (
+    options: any
+  ) => {
     const key = keyOf(options.query);
     calls.push({ key, variables: options.variables, context: options.context });
     if (overrides[key]) return { data: overrides[key](options.variables) };
@@ -37,7 +41,10 @@ export function stubWorldClient(
     // Apollo 4 with errorPolicy "all": the GraphQL errors come back in `error`, next to the data
     if (answer.errors?.length) {
       const data = answer.data ?? null;
-      return { data, error: new CombinedGraphQLErrors({ data, errors: answer.errors }) };
+      return {
+        data,
+        error: new CombinedGraphQLErrors({ data, errors: answer.errors }),
+      };
     }
     return { data: answer.data ?? null };
   }) as any);

@@ -33,7 +33,10 @@ export default defineConfig({
     // `npm run test:coverage` only; docs/testing/coverage-exclusions.md lists every excluded path and why
     coverage: {
       ...(monocart
-        ? { provider: "custom" as const, customProviderModule: "vitest-monocart-coverage" }
+        ? {
+            provider: "custom" as const,
+            customProviderModule: "vitest-monocart-coverage",
+          }
         : { provider: "v8" as const }),
       reportOnFailure: true,
       reportsDirectory: `${root}test-results/${runId || "local"}/${monocart ? "coverage-jsdom-vitest" : "coverage"}`,

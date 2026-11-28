@@ -1,8 +1,12 @@
 // The Latin-1 names (U+00A0 to U+00FF, in order) and the common typographic ones. Unknown names stay as written.
 const LATIN1_NAMES =
-  "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml".split(" ");
+  "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml".split(
+    " "
+  );
 const NAMED_ENTITIES: Record<string, string> = {
-  ...Object.fromEntries(LATIN1_NAMES.map((name, i) => [name, String.fromCharCode(0xa0 + i)])),
+  ...Object.fromEntries(
+    LATIN1_NAMES.map((name, i) => [name, String.fromCharCode(0xa0 + i)])
+  ),
   amp: "&",
   lt: "<",
   gt: ">",
@@ -55,17 +59,23 @@ const NAMED_ENTITIES: Record<string, string> = {
 
 // One pass, so "&amp;lt;" becomes "&lt;" and not "<". Unknown names stay as they are.
 export const decodeEntities = (str: string): string =>
-  str.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]*));/g, (match, dec, hex, name) => {
-    if (name) return NAMED_ENTITIES[name] ?? match;
-    const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
-    if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return match;
-    return String.fromCodePoint(code);
-  });
+  str.replace(
+    /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]*));/g,
+    (match, dec, hex, name) => {
+      if (name) return NAMED_ENTITIES[name] ?? match;
+      const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+      if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff))
+        return match;
+      return String.fromCodePoint(code);
+    }
+  );
 
 const LINE_BREAK = /<br(?:\s[^>]*)?\/?>/gi;
-const BLOCK_END = /<\/(?:p|div|li|h[1-6]|blockquote|ul|ol|td|th|tr|dd|dt)\s*>/gi;
+const BLOCK_END =
+  /<\/(?:p|div|li|h[1-6]|blockquote|ul|ol|td|th|tr|dd|dt)\s*>/gi;
 // A block that starts right after text (a nested list, a list after a sentence) is a break too, for the one-line text.
-const BLOCK_START = /<(?:p|div|li|h[1-6]|blockquote|ul|ol|td|th|tr|dd|dt)(?:\s[^>]*)?>/gi;
+const BLOCK_START =
+  /<(?:p|div|li|h[1-6]|blockquote|ul|ol|td|th|tr|dd|dt)(?:\s[^>]*)?>/gi;
 const PARAGRAPH_END = /<\/p\s*>/gi;
 const TAG = /<!--[\s\S]*?-->|<\/?[A-Za-z][^>]*>/g;
 
@@ -147,7 +157,7 @@ const trimMetaText = (text: string) => {
 
 export const getMetaDescriptionContent = (desc: string, fallback?: string) => {
   if (desc && desc.trim()) {
-    const parsedDesc = htmlToText(desc);  
+    const parsedDesc = htmlToText(desc);
     if (parsedDesc?.length > 300) {
       const out = trimMetaText(parsedDesc).split(" ");
 

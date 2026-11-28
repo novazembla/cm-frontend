@@ -1,12 +1,26 @@
-import { DatePicker as Picker, Input, useDatePickerContext } from "@chakra-ui/react";
+import {
+  DatePicker as Picker,
+  Input,
+  useDatePickerContext,
+} from "@chakra-ui/react";
 import { useTranslation } from "next-i18next/pages";
-import { formatDayForField, toCalendarDay, toLocalMidnight } from "./calendarDay";
+import {
+  formatDayForField,
+  toCalendarDay,
+  toLocalMidnight,
+} from "./calendarDay";
 import { CalendarMonth } from "./CalendarMonth";
 import { useCalendarRootProps } from "./useCalendarRootProps";
 
 // The read-only field that opens the calendar. The field itself is the trigger, so the focus returns to it when the
 // calendar closes.
-const Field = ({ value, language }: { value: Date | null; language: string }) => {
+const Field = ({
+  value,
+  language,
+}: {
+  value: Date | null;
+  language: string;
+}) => {
   const picker = useDatePickerContext();
   return (
     <Picker.Control>
@@ -45,7 +59,10 @@ export const DatePicker = ({
   const { i18n, t } = useTranslation();
   const language = i18n?.language ?? "de";
   const rootProps = useCalendarRootProps();
-  const dateLabel = t("module.events.forms.eventdates.table.column.date.label", "Date");
+  const dateLabel = t(
+    "module.events.forms.eventdates.table.column.date.label",
+    "Date"
+  );
 
   return (
     <Picker.Root
@@ -58,7 +75,11 @@ export const DatePicker = ({
       onValueChange={({ value: [day] }) => {
         if (day) onChange(toLocalMidnight(day));
       }}
-      translations={{ ...rootProps.translations, trigger: () => dateLabel, content: dateLabel }}
+      translations={{
+        ...rootProps.translations,
+        trigger: () => dateLabel,
+        content: dateLabel,
+      }}
     >
       <Field value={value} language={language} />
       <Picker.Positioner className="Popover">

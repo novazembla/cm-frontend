@@ -15,12 +15,21 @@ beforeEach(() => installBrowserStubs());
 // per component in a process: this is the only test of its file, so no earlier render has used the warning up.
 describe("text input field", () => {
   it("spreads no props object that carries a key into JSX", async () => {
-    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const errors = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
     try {
-      await renderApp({ Component: () => <ModuleComponentSuggestLocation />, locale: "en" });
+      await renderApp({
+        Component: () => <ModuleComponentSuggestLocation />,
+        locale: "en",
+      });
       const keyWarnings = errors.mock.calls
         .map((call) => call.map(String).join(" "))
-        .filter((text) => /A props object containing a "key" prop is being spread into JSX/.test(text));
+        .filter((text) =>
+          /A props object containing a "key" prop is being spread into JSX/.test(
+            text
+          )
+        );
       expect(keyWarnings).toEqual([]);
     } finally {
       errors.mockRestore();

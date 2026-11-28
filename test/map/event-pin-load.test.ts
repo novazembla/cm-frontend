@@ -5,7 +5,12 @@ import { createTestRouter } from "../support/renderApp";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined,
+    Map: Plain,
+    AttributionControl: Plain,
+    Popup: Plain,
+    Marker: Plain,
+    LngLatBounds: Plain,
+    setWorkerUrl: () => undefined,
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
@@ -19,11 +24,21 @@ const feature = (id: string, primaryTermId: number | null = null) => ({
   geometry: { type: "Point", coordinates: [13.4, 52.5] },
   properties: { id, primaryTermId },
 });
-const collection = (...features: any[]) => ({ type: "FeatureCollection", features });
+const collection = (...features: any[]) => ({
+  type: "FeatureCollection",
+  features,
+});
 const reply = (body: unknown, ok = true) =>
   Promise.resolve({ ok, json: () => Promise.resolve(body) } as Response);
 
-const filter = (over: Partial<{ s: string; terms: number[]; and: boolean; hideReducedVisibility: boolean }> = {}) => ({
+const filter = (
+  over: Partial<{
+    s: string;
+    terms: number[];
+    and: boolean;
+    hideReducedVisibility: boolean;
+  }> = {}
+) => ({
   s: "",
   terms: [] as number[],
   and: false,
@@ -61,7 +76,9 @@ describe("CultureMap.loadEventPinIds: the URLs asked for", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     const map = await makeMap();
-    const ids = await map.loadEventPinIds(filter({ s: "kunst", terms: [4, 5] }));
+    const ids = await map.loadEventPinIds(
+      filter({ s: "kunst", terms: [4, 5] })
+    );
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
       `${API}/geojson?s=kunst`,
       `${API}/geojson?terms=4,5`,
@@ -70,22 +87,36 @@ describe("CultureMap.loadEventPinIds: the URLs asked for", () => {
   });
 
   it("every term with a text: one request with and=1", async () => {
-    const fetchMock = vi.fn((_url: string) => reply(collection(feature("evt-1"))));
+    const fetchMock = vi.fn((_url: string) =>
+      reply(collection(feature("evt-1")))
+    );
     vi.stubGlobal("fetch", fetchMock);
     const map = await makeMap();
-    const ids = await map.loadEventPinIds(filter({ s: "kunst", terms: [4, 5], and: true }));
-    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([`${API}/geojson?s=kunst&terms=4,5&and=1`]);
+    const ids = await map.loadEventPinIds(
+      filter({ s: "kunst", terms: [4, 5], and: true })
+    );
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      `${API}/geojson?s=kunst&terms=4,5&and=1`,
+    ]);
     expect(ids).toEqual(["evt-1"]);
   });
 
   it("the reduced-visibility rule is applied to the answer", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => reply(collection(feature("evt-1", REDUCED), feature("evt-2", 3)))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        reply(collection(feature("evt-1", REDUCED), feature("evt-2", 3)))
+      )
+    );
     const map = await makeMap();
-    expect(await map.loadEventPinIds(filter({ s: "kunst" }))).toEqual(["evt-2"]);
-    expect(await map.loadEventPinIds(filter({ s: "kunst", hideReducedVisibility: false }))).toEqual([
-      "evt-1",
+    expect(await map.loadEventPinIds(filter({ s: "kunst" }))).toEqual([
       "evt-2",
     ]);
+    expect(
+      await map.loadEventPinIds(
+        filter({ s: "kunst", hideReducedVisibility: false })
+      )
+    ).toEqual(["evt-1", "evt-2"]);
   });
 });
 
@@ -95,12 +126,22 @@ describe("CultureMap.loadEventPinIds: no request", () => {
     vi.stubGlobal("fetch", fetchMock);
     const map = await makeMap();
     let answered: string[] | null = null;
-    const pending = map.loadEventPinIds(filter()).then((ids) => (answered = ids));
+    const pending = map
+      .loadEventPinIds(filter())
+      .then((ids) => (answered = ids));
     await Promise.resolve();
     await Promise.resolve();
     expect(answered).toBeNull();
 
-    baseIsThere(map, collection(feature("loc-1"), feature("evt-1"), feature("evt-2", REDUCED), feature("evt-3")));
+    baseIsThere(
+      map,
+      collection(
+        feature("loc-1"),
+        feature("evt-1"),
+        feature("evt-2", REDUCED),
+        feature("evt-3")
+      )
+    );
     await pending;
     expect(answered).toEqual(["evt-1", "evt-3"]);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -118,26 +159,49 @@ describe("CultureMap.loadEventPinIds: no request", () => {
 
 describe("CultureMap.loadEventPinIds: failures give no events", () => {
   it("an answer that is not ok", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => reply({}, false)));
-    expect(await (await makeMap()).loadEventPinIds(filter({ s: "kunst" }))).toEqual([]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => reply({}, false))
+    );
+    expect(
+      await (await makeMap()).loadEventPinIds(filter({ s: "kunst" }))
+    ).toEqual([]);
   });
 
   it("an answer of the wrong shape", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => reply({ features: "no" })));
-    expect(await (await makeMap()).loadEventPinIds(filter({ s: "kunst" }))).toEqual([]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => reply({ features: "no" }))
+    );
+    expect(
+      await (await makeMap()).loadEventPinIds(filter({ s: "kunst" }))
+    ).toEqual([]);
   });
 
   it("a rejected request", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("offline"))));
-    expect(await (await makeMap()).loadEventPinIds(filter({ terms: [4] }))).toEqual([]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("offline")))
+    );
+    expect(
+      await (await makeMap()).loadEventPinIds(filter({ terms: [4] }))
+    ).toEqual([]);
   });
 
   it("one failing request of two", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn((url: string) => (url.includes("?s=") ? reply(collection(feature("evt-1"))) : reply({}, false)))
+      vi.fn((url: string) =>
+        url.includes("?s=")
+          ? reply(collection(feature("evt-1")))
+          : reply({}, false)
+      )
     );
-    expect(await (await makeMap()).loadEventPinIds(filter({ s: "kunst", terms: [4] }))).toEqual([]);
+    expect(
+      await (await makeMap()).loadEventPinIds(
+        filter({ s: "kunst", terms: [4] })
+      )
+    ).toEqual([]);
   });
 });
 
@@ -150,7 +214,10 @@ describe("CultureMap.hasEventPins: the event place term is listed only while the
 
   it("is true when the base data holds an event feature", async () => {
     const map: any = await makeMap();
-    baseIsThere(map, collection(typed("loc-1", "location"), typed("evt-1", "event")));
+    baseIsThere(
+      map,
+      collection(typed("loc-1", "location"), typed("evt-1", "event"))
+    );
     expect(await map.hasEventPins()).toBe(true);
   });
 

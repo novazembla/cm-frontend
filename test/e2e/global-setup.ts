@@ -32,8 +32,11 @@ const ROUTES = [
 export default async function globalSetup() {
   for (const route of ROUTES) {
     const started = Date.now();
-    const res = await fetch(`${NEXT_ORIGIN}${route}`, { signal: AbortSignal.timeout(180_000) });
+    const res = await fetch(`${NEXT_ORIGIN}${route}`, {
+      signal: AbortSignal.timeout(180_000),
+    });
     await res.arrayBuffer(); // the status does not matter; the compile does
-    if (process.env.CM_TEST_VERBOSE) console.log(`warm-up ${route}: ${res.status} ${Date.now() - started} ms`);
+    if (process.env.CM_TEST_VERBOSE)
+      console.log(`warm-up ${route}: ${res.status} ${Date.now() - started} ms`);
   }
 }

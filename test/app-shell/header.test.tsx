@@ -23,8 +23,10 @@ async function show(locale: Locale, band: BandName, asPath = "/") {
 }
 
 const state = () => screen.getByRole("status").textContent;
-const menuButtons = () => document.querySelectorAll('button[aria-controls="menu"]');
-const searchButtons = () => document.querySelectorAll('button[aria-controls="search"]');
+const menuButtons = () =>
+  document.querySelectorAll('button[aria-controls="menu"]');
+const searchButtons = () =>
+  document.querySelectorAll('button[aria-controls="search"]');
 
 describe("Header per band", () => {
   it.each<BandName>(["xs", "mobile", "mobile-landscape"])(
@@ -59,7 +61,9 @@ describe("Header per band", () => {
     "%s: the inline navigation and no menu or search button",
     async (band) => {
       await show("en", band);
-      expect(screen.getByRole("navigation", { name: "primary navigation" })).toBeTruthy();
+      expect(
+        screen.getByRole("navigation", { name: "primary navigation" })
+      ).toBeTruthy();
       expect(menuButtons().length).toBe(0);
       expect(searchButtons().length).toBe(0);
     }
@@ -70,7 +74,11 @@ describe("Header navigation", () => {
   it("in German shows all five links, in the order of the configuration", async () => {
     await show("de", "desktop");
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual([
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => a.textContent)
+    ).toEqual([
       "Karte",
       "Veranstaltungen",
       "Touren",
@@ -82,7 +90,11 @@ describe("Header navigation", () => {
   it("in English leaves out the link that has no English path (events)", async () => {
     await show("en", "desktop");
     const nav = screen.getByRole("navigation", { name: "primary navigation" });
-    expect(within(nav).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")])
+    ).toEqual([
       ["Map", "/map"],
       ["Tours", "/tours"],
       ["Suggest a location", "/suggest-a-location"],
@@ -93,7 +105,9 @@ describe("Header navigation", () => {
   it("marks the link of the current path as active", async () => {
     await show("de", "desktop", "/touren");
     const nav = screen.getByRole("navigation", { name: "Hauptnavigation" });
-    const active = within(nav).getAllByRole("link").filter((a) => a.classList.contains("active"));
+    const active = within(nav)
+      .getAllByRole("link")
+      .filter((a) => a.classList.contains("active"));
     expect(active.map((a) => a.textContent)).toEqual(["Touren"]);
   });
 
@@ -148,12 +162,16 @@ describe("Header buttons at tablet width", () => {
 describe("Header labels", () => {
   it("in German the closed menu button is labelled as opening the menu, not as closing it", async () => {
     await show("de", "tablet");
-    const button = document.querySelector('button[aria-controls="menu"][aria-expanded="false"]');
+    const button = document.querySelector(
+      'button[aria-controls="menu"][aria-expanded="false"]'
+    );
     expect(button).not.toBeNull();
     const label = must(button).getAttribute("aria-label") ?? "";
     expect(label).not.toMatch(/schließen/);
     expect(label).toMatch(/öffnen|anzeigen/);
-    const close = document.querySelector('button[aria-controls="menu"][aria-expanded="true"]');
+    const close = document.querySelector(
+      'button[aria-controls="menu"][aria-expanded="true"]'
+    );
     expect(must(close).getAttribute("aria-label")).toMatch(/schließen/);
   });
 });

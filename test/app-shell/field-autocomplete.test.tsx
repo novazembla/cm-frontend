@@ -36,7 +36,10 @@ beforeEach(() => {
           ],
         },
       };
-      return new Response(JSON.stringify({ data }), { status: 200, headers: { "content-type": "application/json" } });
+      return new Response(JSON.stringify({ data }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
     })
   );
 });
@@ -61,11 +64,15 @@ const Form = ({ onSelect }: { onSelect: (item: unknown) => void }) => {
   );
 };
 
-const settle = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+const settle = (ms: number) =>
+  act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const input = () => screen.getByRole("combobox") as HTMLInputElement;
 
 async function show(onSelect: (item: unknown) => void) {
-  await renderApp({ Component: () => <Form onSelect={onSelect} />, locale: "de" });
+  await renderApp({
+    Component: () => <Form onSelect={onSelect} />,
+    locale: "de",
+  });
 }
 
 async function type(value: string) {

@@ -60,7 +60,8 @@ const TEXT = {
     badType: "Type of chosen file is not accepted",
     uploading: "Uploading",
     cancel: "Cancel upload",
-    failed: "Unfortunately, we could not finish you upload please try again later",
+    failed:
+      "Unfortunately, we could not finish you upload please try again later",
     confirm: "Please confirm that the image can be published on our website",
     required: "This field is required",
     submit: "Submit suggestion",
@@ -78,7 +79,8 @@ const TEXT = {
     cancel: "Upload abbrechen",
     failed:
       "Leider konnten wir Ihren Upload nicht abschließen, bitte versuchen Sie es später noch einmal.",
-    confirm: "Bitte bestätigen Sie, dass das Bild auf unserer Webseite publiziert werden darf",
+    confirm:
+      "Bitte bestätigen Sie, dass das Bild auf unserer Webseite publiziert werden darf",
     required: "Bitte füllen Sie dieses Feld aus",
     submit: "Vorschlag abschicken",
   },
@@ -131,23 +133,36 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
   it.each([
     ["too large", () => fileOfSize("big.jpg", 4 * 1024 * 1024), T.tooLarge],
     ["too small", () => fileOfSize("tiny.jpg", 1024), T.tooSmall],
-    ["not an image", () => fileOfSize("doc.pdf", 500 * 1024, "application/pdf"), T.badType],
-  ])("rejects a file that is %s with a message and sends nothing", async (_n, make, message) => {
-    await renderApp({ Component: LocationForm, locale });
-    openUploader(locale);
-    await choose(make());
+    [
+      "not an image",
+      () => fileOfSize("doc.pdf", 500 * 1024, "application/pdf"),
+      T.badType,
+    ],
+  ])(
+    "rejects a file that is %s with a message and sends nothing",
+    async (_n, make, message) => {
+      await renderApp({ Component: LocationForm, locale });
+      openUploader(locale);
+      await choose(make());
 
-    await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
-    expect(request).not.toHaveBeenCalled();
-  });
+      await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
+      expect(request).not.toHaveBeenCalled();
+    }
+  );
 
   it("dragging a file that is not an image over the zone marks the field invalid; an image does not", async () => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
     const zone = document.querySelector(".dropzone") as HTMLElement;
-    const field = dropzoneInput().closest("[data-scope='field'][data-part='root']") ?? must(document.getElementById("heroImage"));
+    const field =
+      dropzoneInput().closest("[data-scope='field'][data-part='root']") ??
+      must(document.getElementById("heroImage"));
     const dragOver = async (type: string) => {
-      const dataTransfer = { types: ["Files"], items: [{ kind: "file", type }], files: [] };
+      const dataTransfer = {
+        types: ["Files"],
+        items: [{ kind: "file", type }],
+        files: [],
+      };
       await act(async () => {
         fireEvent.dragEnter(zone, { dataTransfer });
         fireEvent.dragOver(zone, { dataTransfer });
@@ -157,7 +172,9 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     await dragOver("image/png");
     expect(field.hasAttribute("data-invalid")).toBe(false);
     await act(async () => {
-      fireEvent.dragLeave(zone, { dataTransfer: { types: ["Files"], items: [], files: [] } });
+      fireEvent.dragLeave(zone, {
+        dataTransfer: { types: ["Files"], items: [], files: [] },
+      });
     });
     await dragOver("application/pdf");
     expect(field.hasAttribute("data-invalid")).toBe(true);
@@ -174,7 +191,9 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
   it("Space on the upload zone does not scroll the page", async () => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
-    const zone = screen.getByRole("button", { name: locale === "de" ? /^Bild/ : /^Image/ });
+    const zone = screen.getByRole("button", {
+      name: locale === "de" ? /^Bild/ : /^Image/,
+    });
     const space = fireEvent.keyDown(zone, { key: " ", code: "Space" });
     expect(space).toBe(false);
     const enter = fireEvent.keyDown(zone, { key: "Enter", code: "Enter" });
@@ -184,9 +203,15 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
   it("the upload zone is described by its prompt", async () => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
-    const zone = screen.getByRole("button", { name: locale === "de" ? /^Bild/ : /^Image/ });
-    const ids = (zone.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
-    const description = ids.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    const zone = screen.getByRole("button", {
+      name: locale === "de" ? /^Bild/ : /^Image/,
+    });
+    const ids = (zone.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .filter(Boolean);
+    const description = ids
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
     expect(description).toContain(T.prompt);
   });
 
@@ -280,14 +305,28 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
   it("sends the uploaded image id with alt and credits for both languages", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: LocationForm, locale });
-    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
-    typeInto(locale === "en" ? /^Description in English/ : /^Deutsche Kurzbeschreibung/, "Text");
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Ort" },
+    });
+    typeInto(
+      locale === "en"
+        ? /^Description in English/
+        : /^Deutsche Kurzbeschreibung/,
+      "Text"
+    );
     typeInto(locale === "en" ? /^Street/ : /^Straße/, "Weg");
     typeInto(locale === "en" ? /^House number/ : /^Hausnummer/, "1");
     typeInto(locale === "en" ? /^Post code/ : /^Postleitzahl/, "10365");
     typeInto(locale === "en" ? /^Your name/ : /^Ihr Name/, "Ada");
-    typeInto(locale === "en" ? /^Your email address/ : /^Ihre Emailadresse/, "a@example.com");
-    fireEvent.click(screen.getByLabelText(locale === "en" ? /I accept the terms/ : /Datenverarbeitung/));
+    typeInto(
+      locale === "en" ? /^Your email address/ : /^Ihre Emailadresse/,
+      "a@example.com"
+    );
+    fireEvent.click(
+      screen.getByLabelText(
+        locale === "en" ? /I accept the terms/ : /Datenverarbeitung/
+      )
+    );
     openUploader(locale);
     await choose(GOOD());
     await waitFor(() => expect(pending).toHaveLength(1));
@@ -336,7 +375,9 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
 
 describe("submit while an upload is running", () => {
   const fillLocation = () => {
-    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Ort" },
+    });
     typeInto(/^Description in English/, "Text");
     typeInto(/^Street/, "Weg");
     typeInto(/^House number/, "1");
@@ -364,7 +405,9 @@ describe("submit while an upload is running", () => {
   it("does not send the event suggestion while an image upload is running", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "5" } } });
     await renderApp({ Component: EventForm, locale: "en" });
-    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Fest" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Fest" },
+    });
     typeInto(/^Description/, "Text");
     fireEvent.click(screen.getByLabelText(/The event is free/));
     typeInto(/^Your name/, "Ada");

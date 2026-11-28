@@ -1,8 +1,6 @@
 import { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
-import {
-  ModuleComponentLocations,
-} from "~/components/modules/locations";
+import { ModuleComponentLocations } from "~/components/modules/locations";
 import { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
 

@@ -48,7 +48,11 @@ export class MapHelper {
           this.page
             .evaluate(() => window.cmMapProbe?.idle ?? false)
             // a reload or navigation during the wait: the next look asks the new document
-            .catch((e: Error) => (/Execution context was destroyed/.test(e.message) ? false : Promise.reject(e))),
+            .catch((e: Error) =>
+              /Execution context was destroyed/.test(e.message)
+                ? false
+                : Promise.reject(e)
+            ),
         { message: "waiting for the map to be idle (window.cmMapProbe.idle)" }
       )
       .toBe(true);
@@ -67,24 +71,37 @@ export class MapHelper {
         async () => {
           const { ready, count } = await this.page.evaluate((id) => {
             const p = window.cmMapProbe;
-            return { ready: !!p && p.hasLayer(id) && p.idle, count: p?.idleCount ?? -1 };
+            return {
+              ready: !!p && p.hasLayer(id) && p.idle,
+              count: p?.idleCount ?? -1,
+            };
           }, layerId);
           const stable = ready && count === last;
           last = ready ? count : -1;
           return stable;
         },
-        { message: `waiting for the map to be ready (layer ${layerId}, then settled)` }
+        {
+          message: `waiting for the map to be ready (layer ${layerId}, then settled)`,
+        }
       )
       .toBe(true);
   }
 
   /** Runs `action`, then waits for the next `idle` after it (the probe's idleCount grows). */
   async afterMove<T>(action: () => Promise<T>): Promise<T> {
-    const before = await this.page.evaluate(() => window.cmMapProbe?.idleCount ?? 0);
+    const before = await this.page.evaluate(
+      () => window.cmMapProbe?.idleCount ?? 0
+    );
     const result = await action();
     await expect
       .poll(
-        () => this.page.evaluate((n) => (window.cmMapProbe?.idleCount ?? 0) > n && !!window.cmMapProbe?.idle, before),
+        () =>
+          this.page.evaluate(
+            (n) =>
+              (window.cmMapProbe?.idleCount ?? 0) > n &&
+              !!window.cmMapProbe?.idle,
+            before
+          ),
         { message: "waiting for the map to go idle after the action" }
       )
       .toBe(true);
@@ -137,17 +154,25 @@ export class MapHelper {
   }
   /** Puts the camera at `lng`, `lat`, `zoom` in one step and waits for the map to settle. */
   async jumpTo(lng: number, lat: number, zoom: number) {
-    await this.afterMove(() => this.page.evaluate(([x, y, z]) => {
-      const probe = window.cmMapProbe;
-      if (!probe) throw new Error("the map probe is missing");
-      return probe.jumpTo(x, y, z);
-    }, [lng, lat, zoom] as const));
+    await this.afterMove(() =>
+      this.page.evaluate(
+        ([x, y, z]) => {
+          const probe = window.cmMapProbe;
+          if (!probe) throw new Error("the map probe is missing");
+          return probe.jumpTo(x, y, z);
+        },
+        [lng, lat, zoom] as const
+      )
+    );
   }
   screenPoint(lng: number, lat: number) {
-    return this.page.evaluate(([x, y]) => {
-      const probe = window.cmMapProbe;
-      if (!probe) throw new Error("the map probe is missing");
-      return probe.screenPoint(x, y);
-    }, [lng, lat] as const);
+    return this.page.evaluate(
+      ([x, y]) => {
+        const probe = window.cmMapProbe;
+        if (!probe) throw new Error("the map probe is missing");
+        return probe.screenPoint(x, y);
+      },
+      [lng, lat] as const
+    );
   }
 }

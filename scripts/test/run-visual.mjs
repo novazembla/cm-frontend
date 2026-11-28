@@ -26,10 +26,14 @@ for (const p of passes) {
     process.exit(2);
   }
 }
-const runId = (process.env.CM_TEST_RUN_ID ?? "browser").replace(/[^A-Za-z0-9._-]/g, "-");
+const runId = (process.env.CM_TEST_RUN_ID ?? "browser").replace(
+  /[^A-Za-z0-9._-]/g,
+  "-"
+);
 
 const countTests = (suite) =>
-  (suite.specs ?? []).reduce((n, spec) => n + (spec.tests ?? []).length, 0) + (suite.suites ?? []).reduce((n, sub) => n + countTests(sub), 0);
+  (suite.specs ?? []).reduce((n, spec) => n + (spec.tests ?? []).length, 0) +
+  (suite.suites ?? []).reduce((n, sub) => n + countTests(sub), 0);
 
 let failed = false;
 for (const pass of passes) {
@@ -38,19 +42,31 @@ for (const pass of passes) {
     TZ: "Europe/Berlin",
     CM_VISUAL: "1",
     CM_VISUAL_PASS: pass,
-    PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "test-results", runId, `playwright-visual-${pass}.json`),
+    PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(
+      root,
+      "test-results",
+      runId,
+      `playwright-visual-${pass}.json`
+    ),
   };
   // Listing starts no web server: a pass with no matching test would only build and start one for nothing.
-  const list = spawnSync(playwright, ["test", "--list", "--pass-with-no-tests", "--reporter=json", ...argv], {
-    cwd: root,
-    env: { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: undefined }, // the listing goes to stdout
-    encoding: "utf8",
-    maxBuffer: 256 * 1024 * 1024,
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const list = spawnSync(
+    playwright,
+    ["test", "--list", "--pass-with-no-tests", "--reporter=json", ...argv],
+    {
+      cwd: root,
+      env: { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: undefined }, // the listing goes to stdout
+      encoding: "utf8",
+      maxBuffer: 256 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "inherit"],
+    }
+  );
   let listed = -1;
   try {
-    listed = (JSON.parse(list.stdout).suites ?? []).reduce((n, suite) => n + countTests(suite), 0);
+    listed = (JSON.parse(list.stdout).suites ?? []).reduce(
+      (n, suite) => n + countTests(suite),
+      0
+    );
   } catch {
     // an unreadable listing is a failure of the pass below, with Playwright's own message
   }
@@ -65,8 +81,14 @@ for (const pass of passes) {
   }
   console.log(`\n=== visual tests: ${pass} pass (${listed} tests)`);
   const started = Date.now();
-  const r = spawnSync(playwright, ["test", "--pass-with-no-tests", ...argv], { cwd: root, stdio: "inherit", env });
-  console.log(`=== ${pass} pass: exit ${r.status}, ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  const r = spawnSync(playwright, ["test", "--pass-with-no-tests", ...argv], {
+    cwd: root,
+    stdio: "inherit",
+    env,
+  });
+  console.log(
+    `=== ${pass} pass: exit ${r.status}, ${((Date.now() - started) / 1000).toFixed(0)} s`
+  );
   if (r.status !== 0) failed = true;
 }
 process.exit(failed ? 1 : 0);

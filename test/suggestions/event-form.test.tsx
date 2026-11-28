@@ -87,16 +87,20 @@ const labelText = (el: HTMLInputElement) =>
   Array.from(el.labels ?? [])
     .map((l) => l.textContent)
     .join(" | ");
-const title = () => document.querySelector('input[name="title"]') as HTMLInputElement;
-const setTitle = (v: string) => fireEvent.change(title(), { target: { value: v } });
+const title = () =>
+  document.querySelector('input[name="title"]') as HTMLInputElement;
+const setTitle = (v: string) =>
+  fireEvent.change(title(), { target: { value: v } });
 const submit = (l: Locale) =>
   fireEvent.click(screen.getByRole("button", { name: L[l].submit }));
 const timeInputs = () =>
   Array.from(document.querySelectorAll<HTMLInputElement>('input[id^="dates"]'));
 const dateInputs = () =>
   Array.from(document.querySelectorAll<HTMLInputElement>("input[readonly]"));
-const cloneButtons = (l: Locale) => screen.getAllByRole("button", { name: L[l].clone });
-const removeButtons = (l: Locale) => screen.getAllByRole("button", { name: L[l].remove });
+const cloneButtons = (l: Locale) =>
+  screen.getAllByRole("button", { name: L[l].clone });
+const removeButtons = (l: Locale) =>
+  screen.getAllByRole("button", { name: L[l].remove });
 
 const fillRequired = (l: Locale) => {
   setTitle("Sommerfest Süd");
@@ -155,7 +159,9 @@ describe.each(["de", "en"] as const)("event form validation (%s)", (l) => {
     typeInto(m.email, "no email");
     submit(l);
 
-    await waitFor(() => expect(errorOf(screen.getByLabelText(m.website))).toBe(m.url));
+    await waitFor(() =>
+      expect(errorOf(screen.getByLabelText(m.website))).toBe(m.url)
+    );
     expect(errorOf(screen.getByLabelText(m.description))).toBe(m.max2000);
     expect(errorOf(screen.getByLabelText(m.fee))).toBe(m.max100);
     expect(errorOf(screen.getByLabelText(m.facebook))).toBe(m.url);
@@ -167,7 +173,9 @@ describe.each(["de", "en"] as const)("event form validation (%s)", (l) => {
     submit(l);
 
     await waitFor(() => expect(scrollSpy).toHaveBeenCalled());
-    expect(scrollSpy.mock.contexts[scrollSpy.mock.contexts.length - 1]).toBe(title());
+    expect(scrollSpy.mock.contexts[scrollSpy.mock.contexts.length - 1]).toBe(
+      title()
+    );
   });
 });
 
@@ -183,59 +191,66 @@ describe("event form: title label", () => {
 });
 
 describe("event form submit payload", () => {
-  it.each(["de", "en"] as const)("sends the exact values on a %s page", async (l) => {
-    mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
-    await renderApp({ Component: Form, locale: l });
-    fillRequired(l);
-    typeInto(L[l].organiser, "Verein e.V.");
-    typeInto(L[l].directions, "Hinterhof links");
-    typeInto(L[l].website, "https://example.com");
-    typeInto(L[l].phone, "030 123");
-    submit(l);
+  it.each(["de", "en"] as const)(
+    "sends the exact values on a %s page",
+    async (l) => {
+      mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
+      await renderApp({ Component: Form, locale: l });
+      fillRequired(l);
+      typeInto(L[l].organiser, "Verein e.V.");
+      typeInto(L[l].directions, "Hinterhof links");
+      typeInto(L[l].website, "https://example.com");
+      typeInto(L[l].phone, "030 123");
+      submit(l);
 
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    const now = PINNED.getTime();
-    expect(lastData()).toEqual({
-      title: { de: "Sommerfest Süd", en: "Sommerfest Süd" },
-      slug: { de: `sommerfest-sued-${now}`, en: `sommerfest-sued-en-${now}` },
-      description: { de: "<p>Eins</p><p>Zwei</p>", en: "" },
-      fullAddress: {
-        co: "",
-        street1: "Marktplatz",
-        houseNumber: "1",
-        postCode: "10115",
-        city: "Berlin",
-      },
-      directions: "Hinterhof links",
-      organiser: "Verein e.V.",
-      isFree: true,
-      ticketFee: "",
-      dates: {
-        create: [
-          {
-            date: new Date("2030-03-27T23:00:00Z"),
-            begin: new Date("2030-03-28T09:00:00Z"),
-            end: new Date("2030-03-28T17:00:00Z"),
-          },
-        ],
-      },
-      socialMedia: { website: "https://example.com", facebook: "", instagram: "" },
-      meta: {
-        website: "https://example.com",
-        facebook: "",
-        instagram: "",
-        suggestionSubmittersName: "Ada Example",
-        suggestionSubmittersEmail: "ada@example.com",
-        suggestionSubmittersPhone: "030 123",
-        suggestionComments: "",
-        isSuggestion: true,
-        suggestionTandC: true,
-        suggestionIsOwner: false,
-        suggestionImageRightsConfirmation: false,
-      },
-      terms: { connect: [] },
-    });
-  });
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      const now = PINNED.getTime();
+      expect(lastData()).toEqual({
+        title: { de: "Sommerfest Süd", en: "Sommerfest Süd" },
+        slug: { de: `sommerfest-sued-${now}`, en: `sommerfest-sued-en-${now}` },
+        description: { de: "<p>Eins</p><p>Zwei</p>", en: "" },
+        fullAddress: {
+          co: "",
+          street1: "Marktplatz",
+          houseNumber: "1",
+          postCode: "10115",
+          city: "Berlin",
+        },
+        directions: "Hinterhof links",
+        organiser: "Verein e.V.",
+        isFree: true,
+        ticketFee: "",
+        dates: {
+          create: [
+            {
+              date: new Date("2030-03-27T23:00:00Z"),
+              begin: new Date("2030-03-28T09:00:00Z"),
+              end: new Date("2030-03-28T17:00:00Z"),
+            },
+          ],
+        },
+        socialMedia: {
+          website: "https://example.com",
+          facebook: "",
+          instagram: "",
+        },
+        meta: {
+          website: "https://example.com",
+          facebook: "",
+          instagram: "",
+          suggestionSubmittersName: "Ada Example",
+          suggestionSubmittersEmail: "ada@example.com",
+          suggestionSubmittersPhone: "030 123",
+          suggestionComments: "",
+          isSuggestion: true,
+          suggestionTandC: true,
+          suggestionIsOwner: false,
+          suggestionImageRightsConfirmation: false,
+        },
+        terms: { connect: [] },
+      });
+    }
+  );
 
   it("sends the admission cost of a paid event", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
@@ -262,12 +277,31 @@ describe("event form submit payload", () => {
       ...frontendSettings,
       taxMapping: { typeOfInstitution: 1, eventType: 2, accessibility: 3 },
       taxonomies: [
-        { id: 1, name: { de: "A", en: "A" }, slug: "a", terms: [{ id: 11, name: { de: "x", en: "x" } }] },
-        { id: 2, name: { de: "T", en: "T" }, slug: "t", terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }] },
-        { id: 3, name: { de: "B", en: "B" }, slug: "b", terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }] },
+        {
+          id: 1,
+          name: { de: "A", en: "A" },
+          slug: "a",
+          terms: [{ id: 11, name: { de: "x", en: "x" } }],
+        },
+        {
+          id: 2,
+          name: { de: "T", en: "T" },
+          slug: "t",
+          terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }],
+        },
+        {
+          id: 3,
+          name: { de: "B", en: "B" },
+          slug: "b",
+          terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }],
+        },
       ],
     };
-    await renderApp({ Component: Form, locale: "en", pageProps: { frontendSettings: settings } });
+    await renderApp({
+      Component: Form,
+      locale: "en",
+      pageProps: { frontendSettings: settings },
+    });
     fillRequired("en");
     fireEvent.click(screen.getByRole("checkbox", { name: "Concert" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Ramp" }));
@@ -283,11 +317,25 @@ describe("event form submit payload", () => {
       ...frontendSettings,
       taxMapping: { eventType: 2, accessibility: 3 },
       taxonomies: [
-        { id: 2, name: { de: "T", en: "T" }, slug: "t", terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }] },
-        { id: 3, name: { de: "B", en: "B" }, slug: "b", terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }] },
+        {
+          id: 2,
+          name: { de: "T", en: "T" },
+          slug: "t",
+          terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }],
+        },
+        {
+          id: 3,
+          name: { de: "B", en: "B" },
+          slug: "b",
+          terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }],
+        },
       ],
     };
-    await renderApp({ Component: Form, locale: "en", pageProps: { frontendSettings: settings } });
+    await renderApp({
+      Component: Form,
+      locale: "en",
+      pageProps: { frontendSettings: settings },
+    });
     fillRequired("en");
     fireEvent.click(screen.getByRole("checkbox", { name: "Concert" }));
     submit("en");
@@ -303,7 +351,9 @@ describe("event form submit payload", () => {
     submit("de");
     expect(await screen.findByText(L.de.writeError)).toBeTruthy();
 
-    mutationSpy.mockResolvedValueOnce({ data: { eventSuggestion: { id: "9" } } });
+    mutationSpy.mockResolvedValueOnce({
+      data: { eventSuggestion: { id: "9" } },
+    });
     submit("de");
     expect(await screen.findByText(L.de.success)).toBeTruthy();
     expect(screen.queryByText(L.de.writeError)).toBeNull();
@@ -328,13 +378,27 @@ describe("event dates", () => {
     fireEvent.click(cloneButtons("de")[1]);
 
     await waitFor(() => expect(rows()).toBe(3));
-    expect(dateInputs().map((i) => i.value)).toEqual(["28.3.2030", "29.3.2030", "30.3.2030"]);
-    expect(timeInputs().map((i) => i.value)).toEqual(["10:00", "18:00", "10:00", "18:00", "10:00", "18:00"]);
+    expect(dateInputs().map((i) => i.value)).toEqual([
+      "28.3.2030",
+      "29.3.2030",
+      "30.3.2030",
+    ]);
+    expect(timeInputs().map((i) => i.value)).toEqual([
+      "10:00",
+      "18:00",
+      "10:00",
+      "18:00",
+      "10:00",
+      "18:00",
+    ]);
     expect((removeButtons("de")[0] as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.click(removeButtons("de")[1]);
     await waitFor(() => expect(rows()).toBe(2));
-    expect(dateInputs().map((i) => i.value)).toEqual(["28.3.2030", "30.3.2030"]);
+    expect(dateInputs().map((i) => i.value)).toEqual([
+      "28.3.2030",
+      "30.3.2030",
+    ]);
 
     fillRequired("de");
     submit("de");
@@ -358,7 +422,9 @@ describe("event dates", () => {
     await renderApp({ Component: Form, locale: "de" });
     fireEvent.change(timeInputs()[0], { target: { value: "09:30" } });
     fireEvent.change(timeInputs()[1], { target: { value: "20:15" } });
-    await waitFor(() => expect(timeInputs().map((i) => i.value)).toEqual(["09:30", "20:15"]));
+    await waitFor(() =>
+      expect(timeInputs().map((i) => i.value)).toEqual(["09:30", "20:15"])
+    );
     fillRequired("de");
     submit("de");
 
@@ -377,7 +443,9 @@ describe("event dates", () => {
     submit("de");
 
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().dates.create[0].date).toEqual(new Date("2030-03-27T23:00:00Z"));
+    expect(lastData().dates.create[0].date).toEqual(
+      new Date("2030-03-27T23:00:00Z")
+    );
   });
 
   it("keeps the wall-clock times when a cloned row crosses the change to summer time", async () => {

@@ -54,7 +54,9 @@ export function usePanGesture(handlers: PanGestureHandlers): {
     }
 
     const current = handlersRef.current;
-    const panArmed = Boolean(current.onPanStart || current.onPan || current.onPanEnd);
+    const panArmed = Boolean(
+      current.onPanStart || current.onPan || current.onPanEnd
+    );
     const tapArmed = Boolean(current.onTap);
     if (!panArmed && !tapArmed) return;
 
@@ -106,7 +108,8 @@ export function usePanGesture(handlers: PanGestureHandlers): {
       if (e.pointerId !== pointerId) return;
       session.stop();
       // The coordinates of a cancelled pointer are not reliable, so the last move stands for the end.
-      if (session.panStarted) handlersRef.current.onPanEnd?.(e, { offset: session.lastOffset });
+      if (session.panStarted)
+        handlersRef.current.onPanEnd?.(e, { offset: session.lastOffset });
     };
 
     sessionRef.current = session;

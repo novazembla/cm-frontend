@@ -10,7 +10,11 @@ export const bandOf = (info: TestInfo) => BANDS[info.project.name as BandName];
 export const isTouch = (info: TestInfo) => bandOf(info).touch;
 
 /** For each point: it lies `inset` px inside the viewport and the canvas itself is the topmost element there. */
-export function areFree(page: Page, points: Pt[], inset = 90): Promise<boolean[]> {
+export function areFree(
+  page: Page,
+  points: Pt[],
+  inset = 90
+): Promise<boolean[]> {
   return page.evaluate(
     ([list, edge]) =>
       list.map(

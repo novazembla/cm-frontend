@@ -64,13 +64,17 @@ async function zoomStep(page: Page, at: Pt, touch: boolean) {
 test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("ZC-1 zooming in as far as the gesture goes ends at exactly 18 and stays there, with no bounce", async ({ page, map }, info) => {
+  test("ZC-1 zooming in as far as the gesture goes ends at exactly 18 and stays there, with no bounce", async ({
+    page,
+    map,
+  }, info) => {
     const touch = isTouch(info);
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const at = await emptySpot(page, map);
     await recordZoom(page);
-    for (let i = 0; i < 20 && (await map.zoom()) < REST_ZOOM - 1e-6; i++) await map.afterMove(() => zoomStep(page, at, touch));
+    for (let i = 0; i < 20 && (await map.zoom()) < REST_ZOOM - 1e-6; i++)
+      await map.afterMove(() => zoomStep(page, at, touch));
     // steps at the limit make no move and so no idle: a bounded number of frames is what there is to wait for
     for (let i = 0; i < 3; i++) {
       await zoomStep(page, at, touch);
@@ -78,10 +82,16 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     }
     const zooms = await stopZoom(page);
     expect(await map.zoom()).toBeCloseTo(REST_ZOOM, 9);
-    expect(Math.max(...zooms), "the highest zoom the map had on any frame").toBeLessThanOrEqual(REST_ZOOM + 1e-9);
+    expect(
+      Math.max(...zooms),
+      "the highest zoom the map had on any frame"
+    ).toBeLessThanOrEqual(REST_ZOOM + 1e-9);
   });
 
-  test("ZC-2 zooming in past 18, the group of the three places within metres never splits", async ({ page, map }, info) => {
+  test("ZC-2 zooming in past 18, the group of the three places within metres never splits", async ({
+    page,
+    map,
+  }, info) => {
     const touch = isTouch(info);
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
@@ -91,10 +101,16 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     // every frame of the gesture: the places that are drawn on their own, and the groups drawn at the place, with their counts
     await page.evaluate(
       ({ ids, where }) => {
-        const w = window as unknown as { __frames: { zoom: number; singles: string[]; counts: number[] }[]; __run: boolean };
+        const w = window as unknown as {
+          __frames: { zoom: number; singles: string[]; counts: number[] }[];
+          __run: boolean;
+        };
         w.__frames = [];
         w.__run = true;
-        const near = (c?: [number, number]) => !!c && Math.abs(c[0] - where[0]) < 1e-4 && Math.abs(c[1] - where[1]) < 1e-4;
+        const near = (c?: [number, number]) =>
+          !!c &&
+          Math.abs(c[0] - where[0]) < 1e-4 &&
+          Math.abs(c[1] - where[1]) < 1e-4;
         const probe = window.cmMapProbe;
         if (!probe) throw new Error("the map probe is missing");
         const tick = () => {
@@ -122,23 +138,47 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     }
     await frames(page, 90); // the gesture's last ease, and a bounce that would follow it
     const seen = await page.evaluate(() => {
-      const w = window as unknown as { __frames: { zoom: number; singles: string[]; counts: number[] }[]; __run: boolean };
+      const w = window as unknown as {
+        __frames: { zoom: number; singles: string[]; counts: number[] }[];
+        __run: boolean;
+      };
       w.__run = false;
       return w.__frames;
     });
 
-    expect(Math.max(...seen.map((f) => f.zoom)), "the gesture reached the deepest zoom").toBeGreaterThanOrEqual(REST_ZOOM - 1e-6);
-    const split = seen.filter((f) => f.singles.length > 0 || f.counts.some((n) => n !== 3));
-    expect(split.map((f) => ({ zoom: Math.round(f.zoom * 100) / 100, singles: f.singles, counts: f.counts })), "frames in which the group was split").toEqual([]);
-    expect(seen.some((f) => f.counts.includes(3)), "the group of three was drawn").toBe(true);
+    expect(
+      Math.max(...seen.map((f) => f.zoom)),
+      "the gesture reached the deepest zoom"
+    ).toBeGreaterThanOrEqual(REST_ZOOM - 1e-6);
+    const split = seen.filter(
+      (f) => f.singles.length > 0 || f.counts.some((n) => n !== 3)
+    );
+    expect(
+      split.map((f) => ({
+        zoom: Math.round(f.zoom * 100) / 100,
+        singles: f.singles,
+        counts: f.counts,
+      })),
+      "frames in which the group was split"
+    ).toEqual([]);
+    expect(
+      seen.some((f) => f.counts.includes(3)),
+      "the group of three was drawn"
+    ).toBe(true);
   });
 
-  test("ZC-3 the + button and a double click or tap stop at 18", async ({ page, map }, info) => {
+  test("ZC-3 the + button and a double click or tap stop at 18", async ({
+    page,
+    map,
+  }, info) => {
     const touch = isTouch(info);
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const plus = page
-      .getByRole("navigation", { name: "Schnellsuche und Kartennavigation (wenn sichtbar)", includeHidden: true })
+      .getByRole("navigation", {
+        name: "Schnellsuche und Kartennavigation (wenn sichtbar)",
+        includeHidden: true,
+      })
       .getByRole("button", { name: "Karte vergrößern", includeHidden: true });
     const here = await map.center();
 
@@ -148,7 +188,10 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     expect(await map.zoom(), "after the + button").toBeCloseTo(REST_ZOOM, 6);
     await plus.click();
     await frames(page, 90); // the button's ease takes a second
-    expect(await map.zoom(), "after the + button at the limit").toBeCloseTo(REST_ZOOM, 6);
+    expect(await map.zoom(), "after the + button at the limit").toBeCloseTo(
+      REST_ZOOM,
+      6
+    );
 
     await map.jumpTo(here.lng, here.lat, REST_ZOOM - 0.5);
     const double = async (p: Pt) => {
@@ -161,19 +204,28 @@ test.describe("zoom cap", { tag: ["@desktop", "@mobile"] }, () => {
     expect(await map.zoom(), "after a double click").toBeCloseTo(REST_ZOOM, 6);
     await double(await emptySpot(page, map));
     await frames(page, 90);
-    expect(await map.zoom(), "after a double click at the limit").toBeCloseTo(REST_ZOOM, 6);
+    expect(await map.zoom(), "after a double click at the limit").toBeCloseTo(
+      REST_ZOOM,
+      6
+    );
   });
 
   // The group of twelve places at one address never splits. A click on it opens its legs where the map is; the map does not zoom in.
   // (A click on a group that does split zooms in to where it splits: M5-1 in markers.spec.ts.)
-  test("ZC-4 a click at zoom 15 on a group that never splits opens its legs without changing the zoom", async ({ page, map, mock }, info) => {
+  test("ZC-4 a click at zoom 15 on a group that never splits opens its legs without changing the zoom", async ({
+    page,
+    map,
+    mock,
+  }, info) => {
     const touch = isTouch(info);
     await spiderWorld(mock);
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     await bringIntoView(page, map, SPIDER_PLACE, touch, 15);
     const group = (await freePlaced(page, map, "clusters")).filter(
-      (c) => Math.abs(must(c.feature.coordinates)[0] - SPIDER_PLACE[0]) < 1e-4 && Math.abs(must(c.feature.coordinates)[1] - SPIDER_PLACE[1]) < 1e-4
+      (c) =>
+        Math.abs(must(c.feature.coordinates)[0] - SPIDER_PLACE[0]) < 1e-4 &&
+        Math.abs(must(c.feature.coordinates)[1] - SPIDER_PLACE[1]) < 1e-4
     );
     expect(group.length, "the group of the twelve places").toBe(1);
     expect(group[0].feature.properties.point_count).toBe(12);

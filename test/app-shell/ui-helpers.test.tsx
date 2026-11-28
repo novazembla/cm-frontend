@@ -23,14 +23,23 @@ afterEach(() => {
 
 describe("copyToClipboard without navigator.clipboard", () => {
   it("leaves the focus on the element that had it", async () => {
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
-    Object.defineProperty(document, "execCommand", { configurable: true, writable: true, value: vi.fn(() => true) });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: undefined,
+    });
+    Object.defineProperty(document, "execCommand", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => true),
+    });
     // a browser puts the focus into the field it selects
     const select = HTMLTextAreaElement.prototype.select;
-    vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(function (this: HTMLTextAreaElement) {
-      this.focus();
-      select.call(this);
-    });
+    vi.spyOn(HTMLTextAreaElement.prototype, "select").mockImplementation(
+      function (this: HTMLTextAreaElement) {
+        this.focus();
+        select.call(this);
+      }
+    );
     await renderApp({
       Component: () => (
         <button type="button" onClick={() => copyToClipboard("code")}>
@@ -136,7 +145,10 @@ describe("SVG icon of a fixed size", () => {
   // The global `img { height: auto }` would derive the height from the drawing's proportions (the arrow is 27 by 14),
   // so a 40 by 22 arrow would be drawn 21 px high and next/image would warn that only one side changed.
   it("keeps the width and height it is given against the global image styles", async () => {
-    const { container } = await renderApp({ Component: () => <SVG type="arrow-right" width={40} height={22} />, locale: "de" });
+    const { container } = await renderApp({
+      Component: () => <SVG type="arrow-right" width={40} height={22} />,
+      locale: "de",
+    });
     const img = container.querySelector("img") as HTMLImageElement;
     expect([img.style.width, img.style.height]).toEqual(["40px", "22px"]);
   });

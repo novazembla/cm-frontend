@@ -52,7 +52,6 @@ export class MapTour {
       }
       this.isPathDataSet = true;
       this.isDataSet = this.isTourStopDataSet && this.isPathDataSet;
-
     }
   }
 

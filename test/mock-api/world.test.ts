@@ -12,7 +12,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // with a tiny recorded directory in place of the real recording.
 const server = resolve(__dirname, "server.mjs");
 const PIN = "2030-03-28T10:37:00+01:00";
-const SETTINGS = { frontendSettings: { __typename: "FrontendSettings", taxMapping: {}, taxonomies: [] } };
+const SETTINGS = {
+  frontendSettings: {
+    __typename: "FrontendSettings",
+    taxMapping: {},
+    taxonomies: [],
+  },
+};
 
 let dir = "";
 let port = 0;
@@ -30,53 +36,92 @@ const freePort = () =>
   });
 
 const call = (method: string, path: string, body?: unknown) =>
-  new Promise<{ status: number; json: any; text: string }>((resolveCall, reject) => {
-    const req = http.request({ host: "127.0.0.1", port, path, method, headers: { "content-type": "application/json" } }, (res) => {
-      const chunks: Uint8Array[] = [];
-      res.on("data", (c) => chunks.push(c));
-      res.on("end", () => {
-        const text = Buffer.concat(chunks).toString("utf8");
-        let json: any = null;
-        try {
-          json = JSON.parse(text);
-        } catch {
-          // not JSON (sitemap)
+  new Promise<{ status: number; json: any; text: string }>(
+    (resolveCall, reject) => {
+      const req = http.request(
+        {
+          host: "127.0.0.1",
+          port,
+          path,
+          method,
+          headers: { "content-type": "application/json" },
+        },
+        (res) => {
+          const chunks: Uint8Array[] = [];
+          res.on("data", (c) => chunks.push(c));
+          res.on("end", () => {
+            const text = Buffer.concat(chunks).toString("utf8");
+            let json: any = null;
+            try {
+              json = JSON.parse(text);
+            } catch {
+              // not JSON (sitemap)
+            }
+            resolveCall({ status: res.statusCode ?? 0, json, text });
+          });
         }
-        resolveCall({ status: res.statusCode ?? 0, json, text });
-      });
-    });
-    req.on("error", reject);
-    req.end(body === undefined ? undefined : JSON.stringify(body));
-  });
+      );
+      req.on("error", reject);
+      req.end(body === undefined ? undefined : JSON.stringify(body));
+    }
+  );
 
-const gql = (query: string, variables: unknown) => call("POST", "/graphql", { query, variables });
+const gql = (query: string, variables: unknown) =>
+  call("POST", "/graphql", { query, variables });
 const SETTINGS_QUERY = "query { frontendSettings { taxMapping } }";
-const LOCATION_QUERY = "query ($slug: String!) { frontendSettings { taxMapping } location(slug: $slug) { id } }";
-const SUGGESTION = "mutation suggestion($data: LocationSuggestionInput!) { suggestion(data: $data) { id } }";
-const IMAGE_STATUS = "query imageStatus($id: Int!) { imageStatus(id: $id) { id status meta } }";
+const LOCATION_QUERY =
+  "query ($slug: String!) { frontendSettings { taxMapping } location(slug: $slug) { id } }";
+const SUGGESTION =
+  "mutation suggestion($data: LocationSuggestionInput!) { suggestion(data: $data) { id } }";
+const IMAGE_STATUS =
+  "query imageStatus($id: Int!) { imageStatus(id: $id) { id status meta } }";
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "cm-world-test-"));
-  writeFileSync(join(dir, "frontendSettings.json"), JSON.stringify({ key: "frontendSettings", entries: [{ label: "settings", variables: {}, data: SETTINGS }] }));
+  writeFileSync(
+    join(dir, "frontendSettings.json"),
+    JSON.stringify({
+      key: "frontendSettings",
+      entries: [{ label: "settings", variables: {}, data: SETTINGS }],
+    })
+  );
   writeFileSync(
     join(dir, "frontendSettings+location.json"),
     JSON.stringify({
       key: "frontendSettings+location",
       entries: [
-        { label: "known", variables: { slug: "location-complete-de" }, data: { ...SETTINGS, location: { __typename: "Location", id: 7 } } },
-        { label: "gone", variables: { slug: "does-not-exist" }, data: null, errors: [{ message: "Not found" }] },
+        {
+          label: "known",
+          variables: { slug: "location-complete-de" },
+          data: { ...SETTINGS, location: { __typename: "Location", id: 7 } },
+        },
+        {
+          label: "gone",
+          variables: { slug: "does-not-exist" },
+          data: null,
+          errors: [{ message: "Not found" }],
+        },
       ],
     })
   );
   port = await freePort();
   child = spawn(process.execPath, [server, "--port", String(port)], {
-    env: { PATH: process.env.PATH ?? "", CM_CLOCK_PIN: PIN, CM_WORLD_RECORDED_DIR: dir } as unknown as NodeJS.ProcessEnv,
+    env: {
+      PATH: process.env.PATH ?? "",
+      CM_CLOCK_PIN: PIN,
+      CM_WORLD_RECORDED_DIR: dir,
+    } as unknown as NodeJS.ProcessEnv,
     stdio: ["ignore", "pipe", "pipe"],
   });
   must(child.stderr).on("data", (c) => (stderr += c));
   await new Promise<void>((ready, fail) => {
-    child.once("exit", (code) => fail(new Error(`mock exited with ${code}: ${stderr}`)));
-    must(child.stdout).on("data", (c) => String(c).includes("listening") && ready());
+    child.once("exit", (code) =>
+      fail(new Error(`mock exited with ${code}: ${stderr}`))
+    );
+    must(child.stdout).on(
+      "data",
+      (c) => String(c).includes("listening") && ready()
+    );
   });
   expect((await call("GET", "/__scenario?name=world")).status).toBe(200);
 });
@@ -90,7 +135,8 @@ afterAll(async () => {
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
-const unmatchedRows = async () => (await call("GET", "/__requests?unmatched=1")).json as any[];
+const unmatchedRows = async () =>
+  (await call("GET", "/__requests?unmatched=1")).json as any[];
 
 describe("world scenario and the { unmatched } hook of the mock", () => {
   it("answers a recorded query for its variables", async () => {
@@ -100,7 +146,10 @@ describe("world scenario and the { unmatched } hook of the mock", () => {
   });
 
   it("answers by deep equality: the order of keys does not matter, undefined is dropped", async () => {
-    const res = await call("POST", "/graphql", { query: LOCATION_QUERY, variables: { slug: "location-complete-de", extra: undefined } });
+    const res = await call("POST", "/graphql", {
+      query: LOCATION_QUERY,
+      variables: { slug: "location-complete-de", extra: undefined },
+    });
     expect(res.json.data.location.id).toBe(7);
   });
 
@@ -116,10 +165,16 @@ describe("world scenario and the { unmatched } hook of the mock", () => {
     expect(res.status).toBe(200);
     expect(res.json.data).toBeNull();
     expect(res.json.errors[0].extensions.code).toBe("MOCK_UNKNOWN_VARIABLES");
-    expect(res.json.errors[0].message).toContain('frontendSettings+location: no recorded answer for variables {"slug":"other"}');
+    expect(res.json.errors[0].message).toContain(
+      'frontendSettings+location: no recorded answer for variables {"slug":"other"}'
+    );
     const rows = await unmatchedRows();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ key: "frontendSettings+location", variables: { slug: "other" }, unmatched: true });
+    expect(rows[0]).toMatchObject({
+      key: "frontendSettings+location",
+      variables: { slug: "other" },
+      unmatched: true,
+    });
     expect(stderr).toContain("no recorded answer for variables");
   });
 
@@ -130,13 +185,18 @@ describe("world scenario and the { unmatched } hook of the mock", () => {
 
   it("answers the mutations by hand", async () => {
     const res = await gql(SUGGESTION, { data: { title: "x" } });
-    expect(res.json.data).toEqual({ suggestion: { __typename: "Location", id: 9001 } });
+    expect(res.json.data).toEqual({
+      suggestion: { __typename: "Location", id: 9001 },
+    });
   });
 
   it("walks an uploaded image through UPLOADED, PROCESSING and READY, and starts again when the scenario loads again", async () => {
     const statuses = async () => {
       const seen: number[] = [];
-      for (let i = 0; i < 4; i++) seen.push((await gql(IMAGE_STATUS, { id: 5 })).json.data.imageStatus.status);
+      for (let i = 0; i < 4; i++)
+        seen.push(
+          (await gql(IMAGE_STATUS, { id: 5 })).json.data.imageStatus.status
+        );
       return seen;
     };
     expect(await statuses()).toEqual([0, 1, 4, 4]);

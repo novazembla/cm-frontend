@@ -4,12 +4,12 @@
 // transition.easing is easings. Our own values (theme/tokens.ts) are laid over these in theme/system.ts.
 
 export const foundations = {
-  "colors": {
-    "transparent": "transparent",
-    "current": "currentColor",
-    "black": "#000000",
-    "white": "#FFFFFF",
-    "whiteAlpha": {
+  colors: {
+    transparent: "transparent",
+    current: "currentColor",
+    black: "#000000",
+    white: "#FFFFFF",
+    whiteAlpha: {
       "50": "rgba(255, 255, 255, 0.04)",
       "100": "rgba(255, 255, 255, 0.06)",
       "200": "rgba(255, 255, 255, 0.08)",
@@ -19,9 +19,9 @@ export const foundations = {
       "600": "rgba(255, 255, 255, 0.48)",
       "700": "rgba(255, 255, 255, 0.64)",
       "800": "rgba(255, 255, 255, 0.80)",
-      "900": "rgba(255, 255, 255, 0.92)"
+      "900": "rgba(255, 255, 255, 0.92)",
     },
-    "blackAlpha": {
+    blackAlpha: {
       "50": "rgba(0, 0, 0, 0.04)",
       "100": "rgba(0, 0, 0, 0.06)",
       "200": "rgba(0, 0, 0, 0.08)",
@@ -31,9 +31,9 @@ export const foundations = {
       "600": "rgba(0, 0, 0, 0.48)",
       "700": "rgba(0, 0, 0, 0.64)",
       "800": "rgba(0, 0, 0, 0.80)",
-      "900": "rgba(0, 0, 0, 0.92)"
+      "900": "rgba(0, 0, 0, 0.92)",
     },
-    "gray": {
+    gray: {
       "50": "#F7FAFC",
       "100": "#EDF2F7",
       "200": "#E2E8F0",
@@ -43,9 +43,9 @@ export const foundations = {
       "600": "#4A5568",
       "700": "#2D3748",
       "800": "#1A202C",
-      "900": "#171923"
+      "900": "#171923",
     },
-    "red": {
+    red: {
       "50": "#FFF5F5",
       "100": "#FED7D7",
       "200": "#FEB2B2",
@@ -55,9 +55,9 @@ export const foundations = {
       "600": "#C53030",
       "700": "#9B2C2C",
       "800": "#822727",
-      "900": "#63171B"
+      "900": "#63171B",
     },
-    "orange": {
+    orange: {
       "50": "#FFFAF0",
       "100": "#FEEBC8",
       "200": "#FBD38D",
@@ -67,9 +67,9 @@ export const foundations = {
       "600": "#C05621",
       "700": "#9C4221",
       "800": "#7B341E",
-      "900": "#652B19"
+      "900": "#652B19",
     },
-    "yellow": {
+    yellow: {
       "50": "#FFFFF0",
       "100": "#FEFCBF",
       "200": "#FAF089",
@@ -79,9 +79,9 @@ export const foundations = {
       "600": "#B7791F",
       "700": "#975A16",
       "800": "#744210",
-      "900": "#5F370E"
+      "900": "#5F370E",
     },
-    "green": {
+    green: {
       "50": "#F0FFF4",
       "100": "#C6F6D5",
       "200": "#9AE6B4",
@@ -91,9 +91,9 @@ export const foundations = {
       "600": "#2F855A",
       "700": "#276749",
       "800": "#22543D",
-      "900": "#1C4532"
+      "900": "#1C4532",
     },
-    "teal": {
+    teal: {
       "50": "#E6FFFA",
       "100": "#B2F5EA",
       "200": "#81E6D9",
@@ -103,9 +103,9 @@ export const foundations = {
       "600": "#2C7A7B",
       "700": "#285E61",
       "800": "#234E52",
-      "900": "#1D4044"
+      "900": "#1D4044",
     },
-    "blue": {
+    blue: {
       "50": "#ebf8ff",
       "100": "#bee3f8",
       "200": "#90cdf4",
@@ -115,9 +115,9 @@ export const foundations = {
       "600": "#2b6cb0",
       "700": "#2c5282",
       "800": "#2a4365",
-      "900": "#1A365D"
+      "900": "#1A365D",
     },
-    "cyan": {
+    cyan: {
       "50": "#EDFDFD",
       "100": "#C4F1F9",
       "200": "#9DECF9",
@@ -127,9 +127,9 @@ export const foundations = {
       "600": "#00A3C4",
       "700": "#0987A0",
       "800": "#086F83",
-      "900": "#065666"
+      "900": "#065666",
     },
-    "purple": {
+    purple: {
       "50": "#FAF5FF",
       "100": "#E9D8FD",
       "200": "#D6BCFA",
@@ -139,9 +139,9 @@ export const foundations = {
       "600": "#6B46C1",
       "700": "#553C9A",
       "800": "#44337A",
-      "900": "#322659"
+      "900": "#322659",
     },
-    "pink": {
+    pink: {
       "50": "#FFF5F7",
       "100": "#FED7E2",
       "200": "#FBB6CE",
@@ -151,10 +151,10 @@ export const foundations = {
       "600": "#B83280",
       "700": "#97266D",
       "800": "#702459",
-      "900": "#521B41"
-    }
+      "900": "#521B41",
+    },
   },
-  "spacing": {
+  spacing: {
     "1": "0.25rem",
     "2": "0.5rem",
     "3": "0.75rem",
@@ -183,56 +183,56 @@ export const foundations = {
     "72": "18rem",
     "80": "20rem",
     "96": "24rem",
-    "px": "1px",
-    "0.5": "0.125rem",
-    "1.5": "0.375rem",
-    "2.5": "0.625rem",
-    "3.5": "0.875rem"
-  },
-  "sizes": {
-    "1": "0.25rem",
-    "2": "0.5rem",
-    "3": "0.75rem",
-    "4": "1rem",
-    "5": "1.25rem",
-    "6": "1.5rem",
-    "7": "1.75rem",
-    "8": "2rem",
-    "9": "2.25rem",
-    "10": "2.5rem",
-    "12": "3rem",
-    "14": "3.5rem",
-    "16": "4rem",
-    "20": "5rem",
-    "24": "6rem",
-    "28": "7rem",
-    "32": "8rem",
-    "36": "9rem",
-    "40": "10rem",
-    "44": "11rem",
-    "48": "12rem",
-    "52": "13rem",
-    "56": "14rem",
-    "60": "15rem",
-    "64": "16rem",
-    "72": "18rem",
-    "80": "20rem",
-    "96": "24rem",
-    "px": "1px",
+    px: "1px",
     "0.5": "0.125rem",
     "1.5": "0.375rem",
     "2.5": "0.625rem",
     "3.5": "0.875rem",
-    "max": "max-content",
-    "min": "min-content",
-    "full": "100%",
+  },
+  sizes: {
+    "1": "0.25rem",
+    "2": "0.5rem",
+    "3": "0.75rem",
+    "4": "1rem",
+    "5": "1.25rem",
+    "6": "1.5rem",
+    "7": "1.75rem",
+    "8": "2rem",
+    "9": "2.25rem",
+    "10": "2.5rem",
+    "12": "3rem",
+    "14": "3.5rem",
+    "16": "4rem",
+    "20": "5rem",
+    "24": "6rem",
+    "28": "7rem",
+    "32": "8rem",
+    "36": "9rem",
+    "40": "10rem",
+    "44": "11rem",
+    "48": "12rem",
+    "52": "13rem",
+    "56": "14rem",
+    "60": "15rem",
+    "64": "16rem",
+    "72": "18rem",
+    "80": "20rem",
+    "96": "24rem",
+    px: "1px",
+    "0.5": "0.125rem",
+    "1.5": "0.375rem",
+    "2.5": "0.625rem",
+    "3.5": "0.875rem",
+    max: "max-content",
+    min: "min-content",
+    full: "100%",
     "3xs": "14rem",
     "2xs": "16rem",
-    "xs": "20rem",
-    "sm": "24rem",
-    "md": "28rem",
-    "lg": "32rem",
-    "xl": "36rem",
+    xs: "20rem",
+    sm: "24rem",
+    md: "28rem",
+    lg: "32rem",
+    xl: "36rem",
     "2xl": "42rem",
     "3xl": "48rem",
     "4xl": "56rem",
@@ -240,22 +240,22 @@ export const foundations = {
     "6xl": "72rem",
     "7xl": "80rem",
     "8xl": "90rem",
-    "prose": "60ch",
-    "container": {
-      "sm": "640px",
-      "md": "768px",
-      "lg": "1024px",
-      "xl": "1280px"
-    }
+    prose: "60ch",
+    container: {
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+    },
   },
-  "fontSizes": {
+  fontSizes: {
     "3xs": "0.45rem",
     "2xs": "0.625rem",
-    "xs": "0.75rem",
-    "sm": "0.875rem",
-    "md": "1rem",
-    "lg": "1.125rem",
-    "xl": "1.25rem",
+    xs: "0.75rem",
+    sm: "0.875rem",
+    md: "1rem",
+    lg: "1.125rem",
+    xl: "1.25rem",
     "2xl": "1.5rem",
     "3xl": "1.875rem",
     "4xl": "2.25rem",
@@ -263,20 +263,20 @@ export const foundations = {
     "6xl": "3.75rem",
     "7xl": "4.5rem",
     "8xl": "6rem",
-    "9xl": "8rem"
+    "9xl": "8rem",
   },
-  "fontWeights": {
-    "hairline": 100,
-    "thin": 200,
-    "light": 300,
-    "normal": 400,
-    "medium": 500,
-    "semibold": 600,
-    "bold": 700,
-    "extrabold": 800,
-    "black": 900
+  fontWeights: {
+    hairline: 100,
+    thin: 200,
+    light: 300,
+    normal: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+    extrabold: 800,
+    black: 900,
   },
-  "lineHeights": {
+  lineHeights: {
     "3": ".75rem",
     "4": "1rem",
     "5": "1.25rem",
@@ -285,90 +285,92 @@ export const foundations = {
     "8": "2rem",
     "9": "2.25rem",
     "10": "2.5rem",
-    "normal": "normal",
-    "none": 1,
-    "shorter": 1.25,
-    "short": 1.375,
-    "base": 1.5,
-    "tall": 1.625,
-    "taller": "2"
+    normal: "normal",
+    none: 1,
+    shorter: 1.25,
+    short: 1.375,
+    base: 1.5,
+    tall: 1.625,
+    taller: "2",
   },
-  "letterSpacings": {
-    "tighter": "-0.05em",
-    "tight": "-0.025em",
-    "normal": "0",
-    "wide": "0.025em",
-    "wider": "0.05em",
-    "widest": "0.1em"
+  letterSpacings: {
+    tighter: "-0.05em",
+    tight: "-0.025em",
+    normal: "0",
+    wide: "0.025em",
+    wider: "0.05em",
+    widest: "0.1em",
   },
-  "shadows": {
-    "xs": "0 0 0 1px rgba(0, 0, 0, 0.05)",
-    "sm": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-    "base": "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
-    "md": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
-    "lg": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
-    "xl": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+  shadows: {
+    xs: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+    base: "0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
+    md: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+    lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+    xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
     "2xl": "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-    "outline": "0 0 0 3px rgba(66, 153, 225, 0.6)",
-    "inner": "inset 0 2px 4px 0 rgba(0,0,0,0.06)",
-    "none": "none",
-    "dark-lg": "rgba(0, 0, 0, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 5px 10px, rgba(0, 0, 0, 0.4) 0px 15px 40px"
+    outline: "0 0 0 3px rgba(66, 153, 225, 0.6)",
+    inner: "inset 0 2px 4px 0 rgba(0,0,0,0.06)",
+    none: "none",
+    "dark-lg":
+      "rgba(0, 0, 0, 0.1) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 5px 10px, rgba(0, 0, 0, 0.4) 0px 15px 40px",
   },
-  "zIndex": {
-    "hide": -1,
-    "auto": "auto",
-    "base": 0,
-    "docked": 10,
-    "dropdown": 1000,
-    "sticky": 1100,
-    "banner": 1200,
-    "overlay": 1300,
-    "modal": 1400,
-    "popover": 1500,
-    "skipLink": 1600,
-    "toast": 1700,
-    "tooltip": 1800
+  zIndex: {
+    hide: -1,
+    auto: "auto",
+    base: 0,
+    docked: 10,
+    dropdown: 1000,
+    sticky: 1100,
+    banner: 1200,
+    overlay: 1300,
+    modal: 1400,
+    popover: 1500,
+    skipLink: 1600,
+    toast: 1700,
+    tooltip: 1800,
   },
-  "borders": {
-    "none": 0,
+  borders: {
+    none: 0,
     "1px": "1px solid",
     "2px": "2px solid",
     "4px": "4px solid",
-    "8px": "8px solid"
+    "8px": "8px solid",
   },
-  "blurs": {
-    "none": 0,
-    "sm": "4px",
-    "base": "8px",
-    "md": "12px",
-    "lg": "16px",
-    "xl": "24px",
+  blurs: {
+    none: 0,
+    sm: "4px",
+    base: "8px",
+    md: "12px",
+    lg: "16px",
+    xl: "24px",
     "2xl": "40px",
-    "3xl": "64px"
+    "3xl": "64px",
   },
-  "durations": {
+  durations: {
     "ultra-fast": "50ms",
-    "faster": "100ms",
-    "fast": "150ms",
-    "normal": "200ms",
-    "slow": "300ms",
-    "slower": "400ms",
-    "ultra-slow": "500ms"
+    faster: "100ms",
+    fast: "150ms",
+    normal: "200ms",
+    slow: "300ms",
+    slower: "400ms",
+    "ultra-slow": "500ms",
   },
-  "easings": {
+  easings: {
     "ease-in": "cubic-bezier(0.4, 0, 1, 1)",
     "ease-out": "cubic-bezier(0, 0, 0.2, 1)",
-    "ease-in-out": "cubic-bezier(0.4, 0, 0.2, 1)"
+    "ease-in-out": "cubic-bezier(0.4, 0, 0.2, 1)",
   },
-  "fonts": {
-    "mono": "SFMono-Regular,Menlo,Monaco,Consolas,\"Liberation Mono\",\"Courier New\",monospace"
-  }
+  fonts: {
+    mono: 'SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace',
+  },
 } as const;
 
 export const transitionProperty = {
-  "common": "background-color, border-color, color, fill, stroke, opacity, box-shadow, transform",
-  "colors": "background-color, border-color, color, fill, stroke",
-  "dimensions": "width, height",
-  "position": "left, right, top, bottom",
-  "background": "background-color, background-image, background-position"
+  common:
+    "background-color, border-color, color, fill, stroke, opacity, box-shadow, transform",
+  colors: "background-color, border-color, color, fill, stroke",
+  dimensions: "width, height",
+  position: "left, right, top, bottom",
+  background: "background-color, background-image, background-position",
 } as const;

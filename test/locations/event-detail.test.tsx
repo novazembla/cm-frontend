@@ -11,12 +11,22 @@ import { lastSeo, seoProps } from "../pages/seoRecorder";
 
 // Event detail (the event routes are the twins `veranstaltung` and `event`): the data functions and the
 // parts of the page that share their code with the location detail. They sit in this folder with the location detail tests.
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
-vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
+vi.mock(
+  "next-head-seo",
+  async () => (await import("../pages/seoRecorder")).seoModule
+);
 
-const eventOf = (slug: string) => (world.answer("frontendSettings+event", { slug }) as any).data.event;
-const ctx = (locale: string, slug: string, extra: Record<string, unknown> = {}) =>
-  ({ locale, params: { slug }, ...extra }) as never;
+const eventOf = (slug: string) =>
+  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+const ctx = (
+  locale: string,
+  slug: string,
+  extra: Record<string, unknown> = {}
+) => ({ locale, params: { slug }, ...extra }) as never;
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,14 +48,19 @@ describe.each([
 
   it("an unknown or unpublished event is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
-    const result: any = await route.getStaticProps(ctx(locale, "does-not-exist"));
+    const result: any = await route.getStaticProps(
+      ctx(locale, "does-not-exist")
+    );
     expect(result.notFound).toBe(true);
     expect(result.revalidate).toBe(240);
     expect(result.props.event).toBeUndefined();
   });
 
   it("renders every event on demand: no paths at build time, blocking fallback", async () => {
-    expect(await route.getStaticPaths({} as never)).toEqual({ paths: [], fallback: "blocking" });
+    expect(await route.getStaticPaths({} as never)).toEqual({
+      paths: [],
+      fallback: "blocking",
+    });
   });
 
   describe("preview header", () => {
@@ -80,7 +95,9 @@ describe("event detail page", () => {
   it("shows the event's title as the heading", async () => {
     const event = eventOf("event-complete-de");
     await render(event);
-    expect(screen.getByRole("heading", { level: 1, name: event.title.de })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { level: 1, name: event.title.de })
+    ).toBeTruthy();
   });
 
   it("the canonical address is the event's own page, not a tour page", async () => {
@@ -99,15 +116,20 @@ describe("event detail page", () => {
     } catch (error) {
       renderError = error;
     }
-    expect(renderError instanceof Error ? renderError.message : renderError).toBeUndefined();
+    expect(
+      renderError instanceof Error ? renderError.message : renderError
+    ).toBeUndefined();
   });
 
   it("external links give no referrer (rel carries a valid noreferrer)", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     await render(event);
-    const external = screen.getAllByRole("link").filter((a) => a.getAttribute("target") === "_blank");
+    const external = screen
+      .getAllByRole("link")
+      .filter((a) => a.getAttribute("target") === "_blank");
     expect(external.length).toBeGreaterThan(0);
-    for (const a of external) expect(a.getAttribute("rel")?.split(/\s+/)).toContain("noreferrer");
+    for (const a of external)
+      expect(a.getAttribute("rel")?.split(/\s+/)).toContain("noreferrer");
   });
 
   it("a website value with an unsafe scheme is shown as text, not as a link", async () => {
@@ -116,8 +138,12 @@ describe("event detail page", () => {
     event.socialMedia.facebook = "https://www.facebook.com/complete";
     await render(event);
     expect(document.querySelector('a[href^="data:"]')).toBeNull();
-    expect(screen.getByText("data:text/html,<b>x</b>", { exact: false })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "https://www.facebook.com/complete" })).toBeTruthy();
+    expect(
+      screen.getByText("data:text/html,<b>x</b>", { exact: false })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "https://www.facebook.com/complete" })
+    ).toBeTruthy();
   });
 });
 
@@ -135,7 +161,9 @@ describe("event detail page: the photo credit", () => {
       Component: Page,
       locale: "de",
       pageProps: { frontendSettings: world.settings, event },
-      router: createTestRouter("de", { asPath: "/veranstaltung/event-complete-de" }),
+      router: createTestRouter("de", {
+        asPath: "/veranstaltung/event-complete-de",
+      }),
     });
     expect(screen.queryAllByText(/^©/)).toHaveLength(0);
   });

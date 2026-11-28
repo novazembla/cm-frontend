@@ -20,7 +20,9 @@ describe.each([
   ["map", mapFilter, mapIndex],
 ])("map route twin %s", (_name, filterPage, indexPage) => {
   it("hands the filter segment to the page unchanged", async () => {
-    const result: any = await filterPage.getStaticProps(ctx("de", "s=kunst&toi=10,11"));
+    const result: any = await filterPage.getStaticProps(
+      ctx("de", "s=kunst&toi=10,11")
+    );
     expect(result.props.filter).toBe("s=kunst&toi=10,11");
     expect(result.props.frontendSettings).toEqual(frontendSettings);
     expect(result.revalidate).toBe(300);

@@ -9,8 +9,14 @@ import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
 
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
-vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
+vi.mock(
+  "next-head-seo",
+  async () => (await import("../pages/seoRecorder")).seoModule
+);
 
 // The copy button of the three embed creators puts the code of the text box on the clipboard. The clipboard is read
 // whichever way it is written: today through a selection and `execCommand("copy")`, later perhaps `navigator.clipboard`.
@@ -20,7 +26,10 @@ const Tour = (props: any) => <CreateTour {...props} />;
 const Select = (props: any) => <CreateSelect {...props} />;
 
 let copied: string[];
-const code = () => must(document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')).value;
+const code = () =>
+  must(
+    document.querySelector<HTMLTextAreaElement>('textarea[spellcheck="false"]')
+  ).value;
 
 beforeEach(() => {
   mapCalls.length = 0;
@@ -44,37 +53,48 @@ afterEach(() => {
   delete (navigator as { clipboard?: unknown }).clipboard;
 });
 
-describe.each(["de", "en"] as const)("embed creators: the copy button (%s)", (locale) => {
-  const button = () => screen.getByRole("button", { name: tr(locale, "locations.embed.button.copy") });
+describe.each(["de", "en"] as const)(
+  "embed creators: the copy button (%s)",
+  (locale) => {
+    const button = () =>
+      screen.getByRole("button", {
+        name: tr(locale, "locations.embed.button.copy"),
+      });
 
-  it("search: copies the embed code of the filter", async () => {
-    await renderApp({ Component: () => <LocationEmbedCodeSearch query="toi=1,2&s=kunst" />, locale });
-    fireEvent.click(button());
-    expect(copied).toEqual([code()]);
-    expect(copied[0]).toContain('<iframe src="/embed/search/toi=1,2&s=kunst"');
-  });
-
-  it("select: copies the embed code with the ids chosen so far", async () => {
-    await renderApp({
-      Component: Select,
-      locale,
-      pageProps: { frontendSettings: world.settings },
-      router: createTestRouter(locale, { asPath: "/embed/create/select" }),
+    it("search: copies the embed code of the filter", async () => {
+      await renderApp({
+        Component: () => <LocationEmbedCodeSearch query="toi=1,2&s=kunst" />,
+        locale,
+      });
+      fireEvent.click(button());
+      expect(copied).toEqual([code()]);
+      expect(copied[0]).toContain(
+        '<iframe src="/embed/search/toi=1,2&s=kunst"'
+      );
     });
-    fireEvent.click(button());
-    expect(copied).toEqual([code()]);
-    expect(copied[0]).toContain('<iframe src="/embed/search/ids="');
-  });
 
-  it("tour: copies the embed code", async () => {
-    await renderApp({
-      Component: Tour,
-      locale,
-      pageProps: { frontendSettings: world.settings },
-      router: createTestRouter(locale, { asPath: "/embed/create/tour" }),
+    it("select: copies the embed code with the ids chosen so far", async () => {
+      await renderApp({
+        Component: Select,
+        locale,
+        pageProps: { frontendSettings: world.settings },
+        router: createTestRouter(locale, { asPath: "/embed/create/select" }),
+      });
+      fireEvent.click(button());
+      expect(copied).toEqual([code()]);
+      expect(copied[0]).toContain('<iframe src="/embed/search/ids="');
     });
-    fireEvent.click(button());
-    expect(copied).toEqual([code()]);
-    expect(copied[0]).toContain("<iframe");
-  });
-});
+
+    it("tour: copies the embed code", async () => {
+      await renderApp({
+        Component: Tour,
+        locale,
+        pageProps: { frontendSettings: world.settings },
+        router: createTestRouter(locale, { asPath: "/embed/create/tour" }),
+      });
+      fireEvent.click(button());
+      expect(copied).toEqual([code()]);
+      expect(copied[0]).toContain("<iframe");
+    });
+  }
+);

@@ -14,7 +14,14 @@ const Probe = ({ handlers }: { handlers: PanGestureHandlers }) => {
 // jsdom has no PointerEvent: the events are plain events with the fields the hook reads.
 function pointer(target: Element | Window, type: string, x: number, y: number) {
   const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.assign(event, { pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, pageX: x, pageY: y });
+  Object.assign(event, {
+    pointerId: 1,
+    pointerType: "touch",
+    isPrimary: true,
+    button: 0,
+    pageX: x,
+    pageY: y,
+  });
   fireEvent(target, event);
 }
 
@@ -29,9 +36,13 @@ describe("usePanGesture", () => {
     expect(onPanStart).not.toHaveBeenCalled();
     pointer(window, "pointermove", 30, 15);
     expect(onPanStart).toHaveBeenCalledTimes(1);
-    expect(onPan).toHaveBeenLastCalledWith(expect.anything(), { offset: { x: 20, y: 5 } });
+    expect(onPan).toHaveBeenLastCalledWith(expect.anything(), {
+      offset: { x: 20, y: 5 },
+    });
     pointer(window, "pointerup", 40, 15);
-    expect(onPanEnd).toHaveBeenCalledWith(expect.anything(), { offset: { x: 30, y: 5 } });
+    expect(onPanEnd).toHaveBeenCalledWith(expect.anything(), {
+      offset: { x: 30, y: 5 },
+    });
   });
 
   it("calls the handlers of the latest render, also for a gesture that began before it", () => {
@@ -56,7 +67,9 @@ describe("usePanGesture", () => {
 
   it("without handlers the element gets no pointer handler", () => {
     render(<Probe handlers={{}} />);
-    expect(screen.getByTestId("surface").getAttributeNames()).toEqual(["data-testid"]);
+    expect(screen.getByTestId("surface").getAttributeNames()).toEqual([
+      "data-testid",
+    ]);
   });
 
   it("stops following the pointer when the element goes while a gesture runs", () => {

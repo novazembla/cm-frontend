@@ -1,25 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
+import {
+  escapeHtml,
+  isBlankHtml,
+  looksLikeHtml,
+  sanitizeHtml,
+} from "~/utils/sanitizeHtml";
 
 const LINK = 'target="_blank" rel="noopener noreferrer nofollow"';
 
 describe("sanitizeHtml: what stays", () => {
   it("keeps paragraphs, line breaks, bold and italics, and writes the tags in lower case", () => {
-    expect(sanitizeHtml("<P>a<BR/>b <B>fett</B> <Strong>stark</Strong> <i>kursiv</i> <EM>em</EM></P>")).toBe(
+    expect(
+      sanitizeHtml(
+        "<P>a<BR/>b <B>fett</B> <Strong>stark</Strong> <i>kursiv</i> <EM>em</EM></P>"
+      )
+    ).toBe(
       "<p>a<br>b <b>fett</b> <strong>stark</strong> <i>kursiv</i> <em>em</em></p>"
     );
   });
 
   it("keeps lists and the headings h2 to h6", () => {
-    expect(sanitizeHtml('<h2 class="x">a</h2><h3>b</h3><h4>c</h4><h5>d</h5><h6>e</h6><ul><li>f</li></ul><ol><li onclick="x">g</li></ol>')).toBe(
+    expect(
+      sanitizeHtml(
+        '<h2 class="x">a</h2><h3>b</h3><h4>c</h4><h5>d</h5><h6>e</h6><ul><li>f</li></ul><ol><li onclick="x">g</li></ol>'
+      )
+    ).toBe(
       "<h2>a</h2><h3>b</h3><h4>c</h4><h5>d</h5><h6>e</h6><ul><li>f</li></ul><ol><li>g</li></ol>"
     );
   });
 
   it("keeps a block quote, without its attributes", () => {
-    expect(sanitizeHtml('<blockquote cite="x" style="y"><p>„Kultur gehört allen.“</p></blockquote>')).toBe(
-      "<blockquote><p>„Kultur gehört allen.“</p></blockquote>"
-    );
+    expect(
+      sanitizeHtml(
+        '<blockquote cite="x" style="y"><p>„Kultur gehört allen.“</p></blockquote>'
+      )
+    ).toBe("<blockquote><p>„Kultur gehört allen.“</p></blockquote>");
   });
 
   it("removes a first-level heading (the page has its own) and keeps its text", () => {
@@ -30,20 +45,25 @@ describe("sanitizeHtml: what stays", () => {
     ["http://example.org/a?x=1&amp;y=2", "http://example.org/a?x=1&amp;y=2"],
     ["https://example.org", "https://example.org"],
     ["HTTPS://Example.org", "HTTPS://Example.org"],
-  ])("keeps a link to %s, opened as the site opens external links", (href, written) => {
-    expect(sanitizeHtml(`<a href="${href}">Karte</a>`)).toBe(`<a href="${written}" ${LINK}>Karte</a>`);
-  });
+  ])(
+    "keeps a link to %s, opened as the site opens external links",
+    (href, written) => {
+      expect(sanitizeHtml(`<a href="${href}">Karte</a>`)).toBe(
+        `<a href="${written}" ${LINK}>Karte</a>`
+      );
+    }
+  );
 
   it("keeps nested allowed tags", () => {
-    expect(sanitizeHtml('<p><b>a <i>b <a href="https://e.org">c</a></i></b></p>')).toBe(
-      `<p><b>a <i>b <a href="https://e.org" ${LINK}>c</a></i></b></p>`
-    );
+    expect(
+      sanitizeHtml('<p><b>a <i>b <a href="https://e.org">c</a></i></b></p>')
+    ).toBe(`<p><b>a <i>b <a href="https://e.org" ${LINK}>c</a></i></b></p>`);
   });
 
   it("keeps text with umlauts and entities as it is", () => {
-    expect(sanitizeHtml("<p>Schillingstra&szlig;e &amp; Hof, Ab hier</p>")).toBe(
-      "<p>Schillingstra&szlig;e &amp; Hof, Ab hier</p>"
-    );
+    expect(
+      sanitizeHtml("<p>Schillingstra&szlig;e &amp; Hof, Ab hier</p>")
+    ).toBe("<p>Schillingstra&szlig;e &amp; Hof, Ab hier</p>");
   });
 
   it("gives an empty text for anything that is not a string", () => {
@@ -69,26 +89,36 @@ describe("sanitizeHtml: attributes", () => {
   });
 
   it("uses the first href when there are two", () => {
-    expect(sanitizeHtml('<a href="javascript:alert(1)" href="https://e.org">t</a>')).toBe("t");
-    expect(sanitizeHtml('<a href="https://e.org" href="javascript:alert(1)">t</a>')).toBe(
-      `<a href="https://e.org" ${LINK}>t</a>`
-    );
+    expect(
+      sanitizeHtml('<a href="javascript:alert(1)" href="https://e.org">t</a>')
+    ).toBe("t");
+    expect(
+      sanitizeHtml('<a href="https://e.org" href="javascript:alert(1)">t</a>')
+    ).toBe(`<a href="https://e.org" ${LINK}>t</a>`);
   });
 
   it("does not end a tag at a > inside a quoted value", () => {
-    expect(sanitizeHtml('<a title="1 > 0" onclick="x" href="https://e.org">t</a>')).toBe(
-      `<a href="https://e.org" ${LINK}>t</a>`
+    expect(
+      sanitizeHtml('<a title="1 > 0" onclick="x" href="https://e.org">t</a>')
+    ).toBe(`<a href="https://e.org" ${LINK}>t</a>`);
+    expect(sanitizeHtml("<p title='<img src=x onerror=alert(1)>'>t</p>")).toBe(
+      "<p>t</p>"
     );
-    expect(sanitizeHtml("<p title='<img src=x onerror=alert(1)>'>t</p>")).toBe("<p>t</p>");
   });
 
   it("escapes quotes in the written address, so it cannot leave the attribute", () => {
-    const out = sanitizeHtml(`<a href='https://e.org/"onmouseover="alert(1)'>t</a>`);
-    expect(out).toBe(`<a href="https://e.org/&quot;onmouseover=&quot;alert(1)" ${LINK}>t</a>`);
+    const out = sanitizeHtml(
+      `<a href='https://e.org/"onmouseover="alert(1)'>t</a>`
+    );
+    expect(out).toBe(
+      `<a href="https://e.org/&quot;onmouseover=&quot;alert(1)" ${LINK}>t</a>`
+    );
   });
 
   it("accepts an unquoted address", () => {
-    expect(sanitizeHtml("<a href=https://e.org>t</a>")).toBe(`<a href="https://e.org" ${LINK}>t</a>`);
+    expect(sanitizeHtml("<a href=https://e.org>t</a>")).toBe(
+      `<a href="https://e.org" ${LINK}>t</a>`
+    );
   });
 });
 
@@ -104,7 +134,10 @@ describe("sanitizeHtml: links with an address that is not allowed lose it", () =
     ["a line break inside", "java\nscript:alert(1)"],
     ["control character first", "\u0001javascript:alert(1)"],
     ["decimal entity", "&#106;avascript:alert(1)"],
-    ["decimal entities for all", "&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;&#58;alert(1)"],
+    [
+      "decimal entities for all",
+      "&#106;&#97;&#118;&#97;&#115;&#99;&#114;&#105;&#112;&#116;&#58;alert(1)",
+    ],
     ["hex entity", "&#x6A;avascript:alert(1)"],
     ["entity for the colon", "javascript&#58;alert(1)"],
     ["named entity for the colon", "javascript&colon;alert(1)"],
@@ -118,12 +151,19 @@ describe("sanitizeHtml: links with an address that is not allowed lose it", () =
     expect(out.toLowerCase()).not.toContain("javascript");
   });
 
-  it.each(["mailto:info@example.org", "tel:+49301234567"])("keeps a link to %s without a new-tab target", (href) => {
-    expect(sanitizeHtml(`<a href="${href}">Kontakt</a>`)).toBe(`<a href="${href}">Kontakt</a>`);
-  });
+  it.each(["mailto:info@example.org", "tel:+49301234567"])(
+    "keeps a link to %s without a new-tab target",
+    (href) => {
+      expect(sanitizeHtml(`<a href="${href}">Kontakt</a>`)).toBe(
+        `<a href="${href}">Kontakt</a>`
+      );
+    }
+  );
 
   it("keeps a path on the site, without a new tab, and drops other kinds of address", () => {
-    expect(sanitizeHtml('<a href="/ort/abc?x=1#y">Ort</a>')).toBe('<a href="/ort/abc?x=1#y">Ort</a>');
+    expect(sanitizeHtml('<a href="/ort/abc?x=1#y">Ort</a>')).toBe(
+      '<a href="/ort/abc?x=1#y">Ort</a>'
+    );
     expect(sanitizeHtml('<a href="//evil.example/x">t</a>')).toBe("t");
     expect(sanitizeHtml('<a href="/\\evil.example/x">t</a>')).toBe("t");
     expect(sanitizeHtml('<a href="javascript:alert(1)">t</a>')).toBe("t");
@@ -135,15 +175,19 @@ describe("sanitizeHtml: links with an address that is not allowed lose it", () =
   });
 
   it("keeps the text of a link inside a link and has one link only", () => {
-    expect(sanitizeHtml('<a href="https://a.org">x<a href="https://b.org">y</a>z</a>')).toBe(
-      `<a href="https://a.org" ${LINK}>xyz</a>`
-    );
+    expect(
+      sanitizeHtml(
+        '<a href="https://a.org">x<a href="https://b.org">y</a>z</a>'
+      )
+    ).toBe(`<a href="https://a.org" ${LINK}>xyz</a>`);
   });
 });
 
 describe("sanitizeHtml: hostile markup", () => {
   it("removes a script with its content", () => {
-    expect(sanitizeHtml("<p>a</p><script>alert(1)</script><p>b</p>")).toBe("<p>a</p><p>b</p>");
+    expect(sanitizeHtml("<p>a</p><script>alert(1)</script><p>b</p>")).toBe(
+      "<p>a</p><p>b</p>"
+    );
     expect(sanitizeHtml("a<SCRIPT type='x'>alert(1)</SCRIPT >b")).toBe("ab");
   });
 
@@ -152,13 +196,24 @@ describe("sanitizeHtml: hostile markup", () => {
   });
 
   it("removes style, iframe, object, embed, noscript, template, textarea and title with their content", () => {
-    for (const name of ["style", "iframe", "object", "embed", "noscript", "template", "textarea", "title"]) {
+    for (const name of [
+      "style",
+      "iframe",
+      "object",
+      "embed",
+      "noscript",
+      "template",
+      "textarea",
+      "title",
+    ]) {
       expect(sanitizeHtml(`a<${name} src="x">PAYLOAD</${name}>b`)).toBe("ab");
     }
   });
 
   it("removes svg and math with their content, also with a handler", () => {
-    expect(sanitizeHtml("a<svg onload=alert(1)><script>alert(2)</script></svg>b")).toBe("ab");
+    expect(
+      sanitizeHtml("a<svg onload=alert(1)><script>alert(2)</script></svg>b")
+    ).toBe("ab");
     expect(sanitizeHtml("a<math><mi>x</mi></math>b")).toBe("ab");
     expect(sanitizeHtml("<svg/onload=alert(1)>")).toBe("");
   });
@@ -169,14 +224,22 @@ describe("sanitizeHtml: hostile markup", () => {
   });
 
   it("unwraps other tags to their text", () => {
-    expect(sanitizeHtml('<div class="a"><span style="x">a</span> <h1>b</h1><table><tr><td>c</td></tr></table><u>d</u></div>')).toBe(
-      "a bcd"
-    );
+    expect(
+      sanitizeHtml(
+        '<div class="a"><span style="x">a</span> <h1>b</h1><table><tr><td>c</td></tr></table><u>d</u></div>'
+      )
+    ).toBe("a bcd");
   });
 
   it("removes comments, doctype and processing instructions", () => {
-    expect(sanitizeHtml("a<!-- <script>alert(1)</script> -->b<!DOCTYPE html>c<?php x ?>d")).toBe("abcd");
-    expect(sanitizeHtml("a<!-- never closed <script>alert(1)</script>")).toBe("a");
+    expect(
+      sanitizeHtml(
+        "a<!-- <script>alert(1)</script> -->b<!DOCTYPE html>c<?php x ?>d"
+      )
+    ).toBe("abcd");
+    expect(sanitizeHtml("a<!-- never closed <script>alert(1)</script>")).toBe(
+      "a"
+    );
   });
 
   it("does not let a broken tag name build a tag", () => {
@@ -192,12 +255,18 @@ describe("sanitizeHtml: hostile markup", () => {
   });
 
   it("shows entity-encoded tags as text, not as tags", () => {
-    expect(sanitizeHtml("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(sanitizeHtml("&lt;script&gt;alert(1)&lt;/script&gt;")).toBe(
+      "&lt;script&gt;alert(1)&lt;/script&gt;"
+    );
   });
 
   it("treats an unfinished tag as text and writes no tag from it", () => {
-    expect(sanitizeHtml('<p>a</p><a href="https://e.org')).toBe("<p>a</p>&lt;a href=\"https://e.org");
-    expect(sanitizeHtml("<img src=x onerror=alert(1)")).toBe("&lt;img src=x onerror=alert(1)");
+    expect(sanitizeHtml('<p>a</p><a href="https://e.org')).toBe(
+      '<p>a</p>&lt;a href="https://e.org'
+    );
+    expect(sanitizeHtml("<img src=x onerror=alert(1)")).toBe(
+      "&lt;img src=x onerror=alert(1)"
+    );
     expect(sanitizeHtml("<p>a</p><b")).toBe("<p>a</p>&lt;b");
   });
 
@@ -240,18 +309,29 @@ describe("sanitizeHtml: broken nesting", () => {
   });
 
   it("is stable: cleaning the result again changes nothing", () => {
-    const once = sanitizeHtml('<p onclick="x"><b>a<a href="https://e.org/?a=1&amp;b=2">l</a><br>1 < 2');
+    const once = sanitizeHtml(
+      '<p onclick="x"><b>a<a href="https://e.org/?a=1&amp;b=2">l</a><br>1 < 2'
+    );
     expect(sanitizeHtml(once)).toBe(once);
   });
 });
 
 describe("isBlankHtml and looksLikeHtml", () => {
-  it.each(["", "<p></p>", "<p> </p>", "<p><br></p>", "<p>&nbsp;</p><p>\n</p>", "<b></b>"])("%j shows nothing", (html) => {
+  it.each([
+    "",
+    "<p></p>",
+    "<p> </p>",
+    "<p><br></p>",
+    "<p>&nbsp;</p><p>\n</p>",
+    "<b></b>",
+  ])("%j shows nothing", (html) => {
     expect(isBlankHtml(sanitizeHtml(html))).toBe(true);
   });
 
   it("the markup of a removed element does not count as text", () => {
-    expect(isBlankHtml(sanitizeHtml("<p><script>alert(1)</script></p>"))).toBe(true);
+    expect(isBlankHtml(sanitizeHtml("<p><script>alert(1)</script></p>"))).toBe(
+      true
+    );
   });
 
   it.each(["<p>a</p>", "<p>0</p>", "a<br>"])("%j shows something", (html) => {
@@ -289,7 +369,12 @@ describe("sanitizeHtml: hostile sizes and characters", () => {
   });
 
   it("many unterminated tags take linear time and are shown as text", () => {
-    for (const input of ["<a ".repeat(20000), "<x/".repeat(30000), '<a x="'.repeat(20000), "<a x=".repeat(20000)]) {
+    for (const input of [
+      "<a ".repeat(20000),
+      "<x/".repeat(30000),
+      '<a x="'.repeat(20000),
+      "<a x=".repeat(20000),
+    ]) {
       const { out, ms } = timed(input);
       expect(ms).toBeLessThan(200);
       expect(out).not.toMatch(/<[a-z]/i);
@@ -320,6 +405,8 @@ describe("sanitizeHtml: hostile sizes and characters", () => {
 
 describe("sanitizeHtml: escaping for the site's own markup", () => {
   it("escapeHtml makes text safe inside markup and inside a quoted attribute", () => {
-    expect(escapeHtml(`<img src=x onerror="a">&'`)).toBe("&lt;img src=x onerror=&quot;a&quot;&gt;&amp;&#39;");
+    expect(escapeHtml(`<img src=x onerror="a">&'`)).toBe(
+      "&lt;img src=x onerror=&quot;a&quot;&gt;&amp;&#39;"
+    );
   });
 });

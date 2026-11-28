@@ -27,4 +27,5 @@ const excludeRes = toRegExps(exclude);
 
 /** True when the repo-relative path (`/` separators) belongs to the counted set. */
 export const isCovered = (relPath) =>
-  includeRes.some((re) => re.test(relPath)) && !excludeRes.some((re) => re.test(relPath));
+  includeRes.some((re) => re.test(relPath)) &&
+  !excludeRes.some((re) => re.test(relPath));

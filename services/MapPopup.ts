@@ -37,9 +37,7 @@ export class MapPopup {
     // An event opened from its popup also moves the map to its point, as a click on its pin does. A popup of a
     // spider leg has the point of the group, not of the place: the page centres the map on the place itself.
     const flyTo: [number, number] | undefined =
-      kind === "event" && !leg
-        ? [coordinates[0], coordinates[1]]
-        : undefined;
+      kind === "event" && !leg ? [coordinates[0], coordinates[1]] : undefined;
 
     // Pointing at the shown pin again keeps the popup open.
     clearTimeout(this.closeTimeout1);
@@ -47,7 +45,10 @@ export class MapPopup {
 
     if (this.popupAttached && this.locationHash === hash) {
       // a hide that had already started fading the popup out is undone as well
-      this.popup?.getElement()?.querySelector(".popup")?.classList.remove("fadeOut");
+      this.popup
+        ?.getElement()
+        ?.querySelector(".popup")
+        ?.classList.remove("fadeOut");
       return;
     }
 
@@ -58,8 +59,8 @@ export class MapPopup {
         offset?.length
           ? offset
           : primaryInput === "mouse"
-          ? this.cultureMap.POPUP_OFFSET_MOUSE
-          : this.cultureMap.POPUP_OFFSET_TOUCH
+            ? this.cultureMap.POPUP_OFFSET_MOUSE
+            : this.cultureMap.POPUP_OFFSET_TOUCH
       );
 
       const containerElem: any = document.createElement("div");

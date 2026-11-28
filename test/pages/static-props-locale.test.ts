@@ -19,14 +19,30 @@ afterEach(() => vi.restoreAllMocks());
 
 type Gsp = (context: never) => Promise<any>;
 const ROUTES: [string, Gsp, Record<string, unknown>][] = [
-  ["location page (ort)", ort.getStaticProps as Gsp, { slug: "location-complete-de" }],
-  ["event page (veranstaltung)", veranstaltung.getStaticProps as Gsp, { slug: "event-today-de" }],
+  [
+    "location page (ort)",
+    ort.getStaticProps as Gsp,
+    { slug: "location-complete-de" },
+  ],
+  [
+    "event page (veranstaltung)",
+    veranstaltung.getStaticProps as Gsp,
+    { slug: "event-today-de" },
+  ],
   ["content page (seite)", seite.getStaticProps as Gsp, { slug: "impressum" }],
   ["tour page", tour.getStaticProps as Gsp, { slug: "tour-complete-de" }],
   ["tour list (touren)", touren.getStaticProps as Gsp, {}],
   ["event list (veranstaltungen)", veranstaltungen.getStaticProps as Gsp, {}],
-  ["map list (karte/[filter])", karteFilter.getStaticProps as Gsp, { filter: "x" }],
-  ["suggestion form (veranstaltung-vorschlagen)", veranstaltungVorschlagen.getStaticProps as Gsp, {}],
+  [
+    "map list (karte/[filter])",
+    karteFilter.getStaticProps as Gsp,
+    { filter: "x" },
+  ],
+  [
+    "suggestion form (veranstaltung-vorschlagen)",
+    veranstaltungVorschlagen.getStaticProps as Gsp,
+    {},
+  ],
   ["embedded map (embed/search)", embedSearch.getStaticProps as Gsp, {}],
   ["not-found page (404)", page404.getStaticProps as Gsp, {}],
   ["error page (500)", page500.getStaticProps as Gsp, {}],
@@ -37,14 +53,17 @@ describe.each(ROUTES)("getStaticProps of the %s", (_name, get, params) => {
     ["de", "de"],
     ["en", "en"],
     [undefined, "en"],
-  ] as const)("for the locale %s it hands over the texts of %s", async (locale, expected) => {
-    stubWorldClient();
-    const result = await get({ locale, params } as never);
+  ] as const)(
+    "for the locale %s it hands over the texts of %s",
+    async (locale, expected) => {
+      stubWorldClient();
+      const result = await get({ locale, params } as never);
 
-    const i18n = result.props._nextI18Next;
-    expect(i18n.initialLocale).toBe(expected);
-    expect(Object.keys(i18n.initialI18nStore)).toContain(expected);
-    expect(i18n.initialI18nStore[expected].common).toBeTypeOf("object");
-    expect(i18n.ns).toContain("common");
-  });
+      const i18n = result.props._nextI18Next;
+      expect(i18n.initialLocale).toBe(expected);
+      expect(Object.keys(i18n.initialI18nStore)).toContain(expected);
+      expect(i18n.initialI18nStore[expected].common).toBeTypeOf("object");
+      expect(i18n.ns).toContain("common");
+    }
+  );
 });

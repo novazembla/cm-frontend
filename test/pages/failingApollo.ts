@@ -14,10 +14,16 @@ export function stubFailingClient(kind: BackendFailure) {
   return vi.spyOn(getApolloClient(), "query").mockImplementation((async () => {
     const error =
       kind === "http500"
-        ? Object.assign(new Error("Response not successful: Received status code 500"), { name: "ServerError", statusCode: 500 })
+        ? Object.assign(
+            new Error("Response not successful: Received status code 500"),
+            { name: "ServerError", statusCode: 500 }
+          )
         : kind === "unreachable"
           ? Object.assign(new TypeError("fetch failed"), { name: "TypeError" })
-          : new CombinedGraphQLErrors({ data: null, errors: [{ message: "forced GraphQL error" }] });
+          : new CombinedGraphQLErrors({
+              data: null,
+              errors: [{ message: "forced GraphQL error" }],
+            });
     return { data: undefined, error };
   }) as any);
 }

@@ -58,7 +58,6 @@ export const appConfigMainNav = [
 ];
 
 export const appConfigFooterNav = [
-  
   {
     path: {
       de: "/seite/nutzungshinweise",
@@ -125,7 +124,10 @@ export const appConfig: AppConfig = {
   activeLanguages: ["en", "de"],
   lat: 52.52559,
   lng: 13.493659,
-  bounds: [[12.583801,52.154557],[14.117298,52.869959]],
+  bounds: [
+    [12.583801, 52.154557],
+    [14.117298, 52.869959],
+  ],
   minZoom: 10,
   zoom: 13,
   boundingBoxZoom: 13,

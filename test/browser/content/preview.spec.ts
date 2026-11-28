@@ -6,18 +6,36 @@ import { expect, test } from "../fixtures";
 const SECRET = "test-preview-secret";
 
 test.describe("preview mode", { tag: ["@desktop"] }, () => {
-  test("/api/preview with the secret sets the preview cookies and redirects to the page asked for", async ({ request }) => {
-    const res = await request.get(`/api/preview?secret=${SECRET}&slug=/ort/location-complete-de&token=abc`, { maxRedirects: 0 });
+  test("/api/preview with the secret sets the preview cookies and redirects to the page asked for", async ({
+    request,
+  }) => {
+    const res = await request.get(
+      `/api/preview?secret=${SECRET}&slug=/ort/location-complete-de&token=abc`,
+      { maxRedirects: 0 }
+    );
     expect(res.status()).toBe(307);
     expect(res.headers()["location"]).toBe("/ort/location-complete-de");
-    const cookies = res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie").map((h) => h.value);
-    expect(cookies.map((c) => c.split("=")[0]).sort()).toEqual(["__next_preview_data", "__prerender_bypass"]);
+    const cookies = res
+      .headersArray()
+      .filter((h) => h.name.toLowerCase() === "set-cookie")
+      .map((h) => h.value);
+    expect(cookies.map((c) => c.split("=")[0]).sort()).toEqual([
+      "__next_preview_data",
+      "__prerender_bypass",
+    ]);
     for (const c of cookies) expect(c).toMatch(/Max-Age=900/);
   });
 
-  test("/api/preview with a wrong secret answers 401 and sets no cookie", async ({ request }) => {
-    const res = await request.get("/api/preview?secret=wrong&slug=/ort/location-complete-de&token=abc", { maxRedirects: 0 });
+  test("/api/preview with a wrong secret answers 401 and sets no cookie", async ({
+    request,
+  }) => {
+    const res = await request.get(
+      "/api/preview?secret=wrong&slug=/ort/location-complete-de&token=abc",
+      { maxRedirects: 0 }
+    );
     expect(res.status()).toBe(401);
-    expect(res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie")).toEqual([]);
+    expect(
+      res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie")
+    ).toEqual([]);
   });
 });

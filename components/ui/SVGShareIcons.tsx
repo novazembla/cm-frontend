@@ -71,5 +71,5 @@ export const SVGShareIcons = ({
         />
       );
   }
-  return <></>
+  return <></>;
 };

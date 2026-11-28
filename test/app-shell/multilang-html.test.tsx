@@ -21,7 +21,10 @@ async function show(props: Props, locale: Locale = "de") {
   return { ...events, wrapper };
 }
 
-const open = () => vi.spyOn(window, "open").mockReturnValue({ focus: () => undefined } as unknown as Window);
+const open = () =>
+  vi
+    .spyOn(window, "open")
+    .mockReturnValue({ focus: () => undefined } as unknown as Window);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -50,7 +53,10 @@ describe("SafeHtmlMultiLang content", () => {
   });
 
   it("can put the missing-translation notice in front of the fallback", async () => {
-    await show({ json: { de: "<p>Hallo</p>", en: "" }, addMissingTranslationInfo: true }, "en");
+    await show(
+      { json: { de: "<p>Hallo</p>", en: "" }, addMissingTranslationInfo: true },
+      "en"
+    );
     expect(screen.getByText(/working on the English translation/)).toBeTruthy();
     expect(screen.getByText("Hallo")).toBeTruthy();
   });
@@ -61,27 +67,39 @@ describe("SafeHtmlMultiLang content", () => {
   });
 
   it("replaces the given keys", async () => {
-    await show({ json: "<p>Dear {{name}}, hi {{name}}</p>", replace: [{ key: "{{name}}", value: "Ana" }] });
+    await show({
+      json: "<p>Dear {{name}}, hi {{name}}</p>",
+      replace: [{ key: "{{name}}", value: "Ana" }],
+    });
     expect(screen.getByText("Dear Ana, hi Ana")).toBeTruthy();
   });
 });
 
 describe("SafeHtmlMultiLang links", () => {
   it("an internal link goes through the router in the page language and the browser does not follow it", async () => {
-    const { push } = await show({ json: '<a href="/ort/museum">Museum</a>' }, "en");
+    const { push } = await show(
+      { json: '<a href="/ort/museum">Museum</a>' },
+      "en"
+    );
     const notPrevented = fireEvent.click(screen.getByText("Museum"));
     expect(notPrevented).toBe(false);
-    expect(push).toHaveBeenCalledWith("/ort/museum", undefined, { locale: "en" });
+    expect(push).toHaveBeenCalledWith("/ort/museum", undefined, {
+      locale: "en",
+    });
   });
 
   it("a click on an element inside the link counts as a click on the link", async () => {
-    const { push } = await show({ json: '<a href="/ort/museum"><strong>Museum</strong></a>' });
+    const { push } = await show({
+      json: '<a href="/ort/museum"><strong>Museum</strong></a>',
+    });
     fireEvent.click(screen.getByText("Museum"));
     expect(push).toHaveBeenCalledTimes(1);
   });
 
   it("an external link carries a new-tab target and is not routed", async () => {
-    const { push } = await show({ json: '<a href="https://other.example/x">Other</a>' });
+    const { push } = await show({
+      json: '<a href="https://other.example/x">Other</a>',
+    });
     const link = screen.getByText("Other");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
@@ -91,7 +109,9 @@ describe("SafeHtmlMultiLang links", () => {
 
   it("an external link that already opens in a new tab is left to the browser", async () => {
     const spy = open();
-    await show({ json: '<a href="https://other.example/x" target="_blank">Other</a>' });
+    await show({
+      json: '<a href="https://other.example/x" target="_blank">Other</a>',
+    });
     const notPrevented = fireEvent.click(screen.getByText("Other"));
     expect(notPrevented).toBe(true);
     expect(spy).not.toHaveBeenCalled();
@@ -107,7 +127,9 @@ describe("SafeHtmlMultiLang links", () => {
 
   it("mailto and tel links are left to the browser, not opened as a new tab", async () => {
     const spy = open();
-    await show({ json: '<a href="mailto:info@culturemap.test">Mail</a> <a href="tel:+4930123456">Call</a>' });
+    await show({
+      json: '<a href="mailto:info@culturemap.test">Mail</a> <a href="tel:+4930123456">Call</a>',
+    });
     expect(screen.getByText("Mail").hasAttribute("target")).toBe(false);
     expect(screen.getByText("Call").hasAttribute("target")).toBe(false);
     const mail = fireEvent.click(screen.getByText("Mail"));
@@ -117,10 +139,14 @@ describe("SafeHtmlMultiLang links", () => {
   });
 
   it("an internal link keeps its query and its hash", async () => {
-    const { push } = await show({ json: '<a href="/ort/museum?tab=2#opening">Museum</a>' });
+    const { push } = await show({
+      json: '<a href="/ort/museum?tab=2#opening">Museum</a>',
+    });
     fireEvent.click(screen.getByText("Museum"));
     expect(push).toHaveBeenCalledTimes(1);
-    expect((push.mock.calls[0] as unknown[])[0]).toBe("/ort/museum?tab=2#opening");
+    expect((push.mock.calls[0] as unknown[])[0]).toBe(
+      "/ort/museum?tab=2#opening"
+    );
   });
 
   it("typing a letter on a focused link does not follow it", async () => {

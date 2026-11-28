@@ -8,7 +8,7 @@ export const MainContentContextProvider = ({
   children: React.ReactNode;
 }) => {
   const [isMainContentOpen, onMainContentToggle] = useState(true);
-  const [isMainContentActive, setIsMainContentActive] = useState(false)
+  const [isMainContentActive, setIsMainContentActive] = useState(false);
   const refOpen = useRef<(() => void) | null>(null);
   const refClose = useRef<(() => void) | null>(null);
 

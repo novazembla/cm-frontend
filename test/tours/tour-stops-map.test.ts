@@ -7,32 +7,65 @@ const settings = world.settings;
 const stop = (number: number, locationId: number) => ({
   number,
   title: { de: `Station ${number}`, en: `Stop ${number}` },
-  location: { id: locationId, lat: 52 + number / 100, lng: 13 + number / 100, terms: [], primaryTerms: [] },
+  location: {
+    id: locationId,
+    lat: 52 + number / 100,
+    lng: 13 + number / 100,
+    terms: [],
+    primaryTerms: [],
+  },
 });
 
 describe("createTourStops", () => {
   it("one map stop per tour stop, with its location, number and link", () => {
-    const stops = createTourStops([stop(1, 10), stop(2, 20)], "meine-tour", -1, parse(settings));
+    const stops = createTourStops(
+      [stop(1, 10), stop(2, 20)],
+      "meine-tour",
+      -1,
+      parse(settings)
+    );
     expect(stops.map((s: any) => [s.number, s.id, s.slug])).toEqual([
       [1, 10, "/tour/meine-tour/1"],
       [2, 20, "/tour/meine-tour/2"],
     ]);
-    expect(stops[0]).toMatchObject({ lat: 52.01, lng: 13.01, title: { de: "Station 1" } });
+    expect(stops[0]).toMatchObject({
+      lat: 52.01,
+      lng: 13.01,
+      title: { de: "Station 1" },
+    });
   });
 
   it("highlights nothing for the introduction (index -1)", () => {
-    const stops = createTourStops([stop(1, 10), stop(2, 20)], "t", -1, parse(settings));
+    const stops = createTourStops(
+      [stop(1, 10), stop(2, 20)],
+      "t",
+      -1,
+      parse(settings)
+    );
     expect(stops.map((s: any) => s.highlight)).toEqual([false, false]);
   });
 
   it("highlights the first stop for index 0, the last for the last index", () => {
     const list = [stop(1, 10), stop(2, 20), stop(3, 30)];
-    expect(createTourStops(list, "t", 0, parse(settings)).map((s: any) => s.highlight)).toEqual([true, false, false]);
-    expect(createTourStops(list, "t", 2, parse(settings)).map((s: any) => s.highlight)).toEqual([false, false, true]);
+    expect(
+      createTourStops(list, "t", 0, parse(settings)).map(
+        (s: any) => s.highlight
+      )
+    ).toEqual([true, false, false]);
+    expect(
+      createTourStops(list, "t", 2, parse(settings)).map(
+        (s: any) => s.highlight
+      )
+    ).toEqual([false, false, true]);
   });
 
   it("an index past the last stop highlights nothing", () => {
-    const stops = createTourStops([stop(1, 10), stop(2, 20)], "t", 5, parse(settings));
+    const stops = createTourStops(
+      [stop(1, 10), stop(2, 20)],
+      "t",
+      5,
+      parse(settings)
+    );
     expect(stops.every((s: any) => !s.highlight)).toBe(true);
   });
 
@@ -41,14 +74,26 @@ describe("createTourStops", () => {
   });
 
   it("lists the stops by number", () => {
-    const stops = createTourStops([stop(3, 30), stop(1, 10), stop(2, 20)], "t", -1, parse(settings));
+    const stops = createTourStops(
+      [stop(3, 30), stop(1, 10), stop(2, 20)],
+      "t",
+      -1,
+      parse(settings)
+    );
     expect(stops.map((s: any) => s.number)).toEqual([1, 2, 3]);
   });
 
   it("highlights the stop whose number the page shows when the list arrives out of order", () => {
     // the stop page passes number - 1 as the index, here stop 1
-    const stops = createTourStops([stop(3, 30), stop(1, 10), stop(2, 20)], "t", 0, parse(settings));
-    expect(stops.filter((s: any) => s.highlight).map((s: any) => s.number)).toEqual([1]);
+    const stops = createTourStops(
+      [stop(3, 30), stop(1, 10), stop(2, 20)],
+      "t",
+      0,
+      parse(settings)
+    );
+    expect(
+      stops.filter((s: any) => s.highlight).map((s: any) => s.number)
+    ).toEqual([1]);
   });
 });
 

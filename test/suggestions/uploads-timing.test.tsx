@@ -2,8 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
 import axios from "axios";
 import { renderApp } from "../support/renderApp";
-import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
-import { PINNED, fileOfSize, installBrowserStubs, lastData, mutationSpy, type as typeInto } from "./helpers";
+import {
+  callsOf,
+  resetApolloCache,
+  stubGraphql,
+  type GqlCall,
+} from "../map/graphqlStub";
+import {
+  PINNED,
+  fileOfSize,
+  installBrowserStubs,
+  lastData,
+  mutationSpy,
+  type as typeInto,
+} from "./helpers";
 
 vi.mock("@apollo/client/react", async (orig) => ({
   ...(await orig<typeof import("@apollo/client/react")>()),
@@ -33,20 +45,26 @@ const LocationForm = () => <ModuleComponentSuggestLocation />;
 const EventForm = () => <ModuleComponentSuggestEvent />;
 
 const request = vi.mocked(axios.request);
-const pending: { resolve: (v: unknown) => void; reject: (e: unknown) => void; config: any }[] = [];
+const pending: {
+  resolve: (v: unknown) => void;
+  reject: (e: unknown) => void;
+  config: any;
+}[] = [];
 
 const T = {
   rights: /Bildrechte bei Ihnen liegen, danach/,
   alt: /^Kurze Bildbeschreibung/,
   credits: /^Urheberrechtsinformation/,
-  prompt: "Hier ein Bild hinziehen und fallen lassen oder klicken Sie um eine Bilddatei auszuwählen.",
+  prompt:
+    "Hier ein Bild hinziehen und fallen lassen oder klicken Sie um eine Bilddatei auszuwählen.",
   tooLarge: "Die ausgewählte Datei ist zu groß.",
   processing: "Bild wird auf dem Server verarbeitet",
   cancel: "Upload abbrechen",
   submit: "Vorschlag abschicken",
 };
 
-const dropzoneInput = () => document.getElementById("heroImage_dropzone") as HTMLInputElement;
+const dropzoneInput = () =>
+  document.getElementById("heroImage_dropzone") as HTMLInputElement;
 const openUploader = () => fireEvent.click(screen.getByLabelText(T.rights));
 const choose = async (file: File) => {
   await act(async () => {
@@ -68,7 +86,10 @@ beforeEach(async () => {
   pending.length = 0;
   request.mockReset();
   request.mockImplementation(
-    (config: any) => new Promise((resolve, reject) => pending.push({ resolve, reject, config })) as never
+    (config: any) =>
+      new Promise((resolve, reject) =>
+        pending.push({ resolve, reject, config })
+      ) as never
   );
   await resetApolloCache();
   // the status of an uploaded image: uploaded, processing, ready (and ready from there on)
@@ -76,10 +97,23 @@ beforeEach(async () => {
   let asked = 0;
   calls = stubGraphql({
     imageStatus: (v) => ({
-      imageStatus: { __typename: "ImageStatus", id: v.id, status: sequence[Math.min(asked++, 2)], meta: {} },
+      imageStatus: {
+        __typename: "ImageStatus",
+        id: v.id,
+        status: sequence[Math.min(asked++, 2)],
+        meta: {},
+      },
     }),
   });
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+  vi.useFakeTimers({
+    toFake: [
+      "setTimeout",
+      "clearTimeout",
+      "setInterval",
+      "clearInterval",
+      "Date",
+    ],
+  });
   vi.setSystemTime(PINNED);
 });
 
@@ -133,7 +167,9 @@ describe("image upload over time", () => {
       await advance(100);
       expect(callsOf(calls, "imageStatus")).toHaveLength(n);
     }
-    expect(callsOf(calls, "imageStatus").every((c) => c.variables.id === 77)).toBe(true);
+    expect(
+      callsOf(calls, "imageStatus").every((c) => c.variables.id === 77)
+    ).toBe(true);
 
     await advance(30000);
     expect(callsOf(calls, "imageStatus")).toHaveLength(3);
@@ -142,7 +178,9 @@ describe("image upload over time", () => {
   it("the event form connects the uploaded image with its description and credits the same way", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     await renderApp({ Component: EventForm, locale: "de" });
-    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Fest" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Fest" },
+    });
     typeInto(/^Beschreibung/, "Text");
     fireEvent.click(screen.getByLabelText(/kostenfrei/));
     typeInto(/^Straße/, "Siegfriedstr.");

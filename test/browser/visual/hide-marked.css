@@ -1,1 +1,3 @@
-[data-shot-hide] { visibility: hidden !important; }
+[data-shot-hide] {
+  visibility: hidden !important;
+}

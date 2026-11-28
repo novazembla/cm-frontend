@@ -20,7 +20,10 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
       fullPage: true,
       ready: async (p) => {
         await mock.waitForRequest("events");
-        await p.getByRole("heading", { level: 2 }).first().waitFor({ state: "visible" });
+        await p
+          .getByRole("heading", { level: 2 })
+          .first()
+          .waitFor({ state: "visible" });
       },
     }));
 
@@ -30,36 +33,59 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
       name: "event-detail",
       map,
       fullPage: true,
-      ready: (p) => p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" }),
+      ready: (p) =>
+        p
+          .getByRole("heading", { level: 1 })
+          .first()
+          .waitFor({ state: "visible" }),
     }));
 
   // the viewport, not the full page: the dialog is fixed and the page behind it is locked
-  test("/veranstaltung/<slug> with the export dialog open", async ({ page, map }) =>
+  test("/veranstaltung/<slug> with the export dialog open", async ({
+    page,
+    map,
+  }) =>
     shoot(page, {
       path: PATHS.detailDe("event-complete"),
       name: "event-detail-ics-dialog",
       map,
       ready: async (p) => {
-        await p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" });
-        await p.getByRole("button", { name: "Termin(e) als iCal/ICS exportieren" }).click();
+        await p
+          .getByRole("heading", { level: 1 })
+          .first()
+          .waitFor({ state: "visible" });
+        await p
+          .getByRole("button", { name: "Termin(e) als iCal/ICS exportieren" })
+          .click();
         await p.getByRole("dialog").waitFor({ state: "visible" });
-        await p.getByText("Outlook legt", { exact: false }).waitFor({ state: "visible" });
+        await p
+          .getByText("Outlook legt", { exact: false })
+          .waitFor({ state: "visible" });
       },
     }));
 });
 
 // The seed's own-place event "host 1": a full address, directions with bold text, its event type and its accessibility terms,
 // as the API sends them. Nothing is overridden, so the page needs no serial pass.
-test.describe("visual: event page with an own place", { tag: ["@desktop"] }, () => {
-  test("/veranstaltung/<slug> with an own place, a full address and directions", async ({ page, map }) =>
+test.describe("visual: event page with an own place", {
+  tag: ["@desktop"],
+}, () => {
+  test("/veranstaltung/<slug> with an own place, a full address and directions", async ({
+    page,
+    map,
+  }) =>
     shoot(page, {
       path: PATHS.detailDe("event-own-place-host-1"),
       name: "event-detail-own-place",
       map,
       fullPage: true,
       ready: async (p) => {
-        await p.getByText("Anfahrt / Wegbeschreibung").waitFor({ state: "visible" });
-        await p.locator("strong", { hasText: "der Eingang liegt im Hof links" }).waitFor({ state: "visible" });
+        await p
+          .getByText("Anfahrt / Wegbeschreibung")
+          .waitFor({ state: "visible" });
+        await p
+          .locator("strong", { hasText: "der Eingang liegt im Hof links" })
+          .waitFor({ state: "visible" });
       },
     }));
 });
@@ -73,7 +99,10 @@ test.describe("visual: event pages in English", { tag: ["@desktop"] }, () => {
       fullPage: true,
       ready: async (p) => {
         await mock.waitForRequest("events");
-        await p.getByRole("heading", { level: 2 }).first().waitFor({ state: "visible" });
+        await p
+          .getByRole("heading", { level: 2 })
+          .first()
+          .waitFor({ state: "visible" });
       },
     }));
 
@@ -83,6 +112,10 @@ test.describe("visual: event pages in English", { tag: ["@desktop"] }, () => {
       name: "event-detail-en",
       map,
       fullPage: true,
-      ready: (p) => p.getByRole("heading", { level: 1 }).first().waitFor({ state: "visible" }),
+      ready: (p) =>
+        p
+          .getByRole("heading", { level: 1 })
+          .first()
+          .waitFor({ state: "visible" }),
     }));
 });

@@ -50,7 +50,10 @@ export async function installGuard(
   const guard: Guard = {
     takeBlocked: () => blocked.splice(0, blocked.length),
     takeServerRefused: () => {
-      if (!server.serial) throw new Error("the server's refusals carry no test id: only a serial project can take them");
+      if (!server.serial)
+        throw new Error(
+          "the server's refusals carry no test id: only a serial project can take them"
+        );
       return server.newLines();
     },
   };
@@ -59,7 +62,9 @@ export async function installGuard(
 
 /** Closes every page of the context, so no late request can escape the checks that follow. */
 export async function closePages(context: BrowserContext) {
-  await Promise.all(context.pages().map((page) => page.close().catch(() => undefined)));
+  await Promise.all(
+    context.pages().map((page) => page.close().catch(() => undefined))
+  );
 }
 
 /** Where the lines that a serial test read and answered for are copied to; the run-level check leaves them out. */
@@ -83,8 +88,13 @@ export function serverGuardLog(serial = true) {
       if (!file || to <= from) return [];
       const start = from;
       from = to;
-      const lines = readFileSync(file).subarray(start, to).toString("utf8").split("\n").filter(Boolean);
-      if (lines.length) appendFileSync(claimedLogFile(file), `${lines.join("\n")}\n`);
+      const lines = readFileSync(file)
+        .subarray(start, to)
+        .toString("utf8")
+        .split("\n")
+        .filter(Boolean);
+      if (lines.length)
+        appendFileSync(claimedLogFile(file), `${lines.join("\n")}\n`);
       return lines;
     },
   };

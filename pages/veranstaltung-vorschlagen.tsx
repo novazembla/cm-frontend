@@ -7,8 +7,8 @@ import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event"
 import { useRouter } from "next/router";
 
 const SuggestLocation = () => {
-  const router = useRouter()
-  return <ModuleComponentSuggestEvent key={`kpv-${router.asPath}`}  />;
+  const router = useRouter();
+  return <ModuleComponentSuggestEvent key={`kpv-${router.asPath}`} />;
 };
 
 export const getStaticProps: GetStaticProps = async (context) =>

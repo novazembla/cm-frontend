@@ -16,7 +16,7 @@ const getMapInstance = (
   router: NextRouter | null,
   translationHelper: ReturnType<typeof useAppTranslations>,
   config: ReturnType<typeof useConfigContext>,
-  settings: ReturnType<typeof useSettingsContext>,
+  settings: ReturnType<typeof useSettingsContext>
 ) => {
   if (router && translationHelper && config && !mapInstance)
     mapInstance = new CultureMap(

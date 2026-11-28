@@ -46,9 +46,8 @@ import {
 
 import { PageTitle } from "../ui/PageTitle";
 
-const LocationEmbedCodeSearch = dynamic(
-  () =>
-    import("./locationEmbedCodeSearch").then((m) => m.LocationEmbedCodeSearch)
+const LocationEmbedCodeSearch = dynamic(() =>
+  import("./locationEmbedCodeSearch").then((m) => m.LocationEmbedCodeSearch)
 );
 
 const LocationsFilterSchema = object().shape({});
@@ -186,19 +185,23 @@ export const ModuleComponentLocations = ({
   };
 
   // The terms the panel may list: those with locations, and the event place term.
-  const { activeTermsToI, activeTermsToO, activeTermsTA, activeTermsAccessibility } =
-    useMemo(() => {
-      const listedTermsOf = (taxonomy: string): any[] =>
-        settings?.taxonomies?.[taxonomy]?.terms?.filter((t: any) =>
-          isListedTerm(t, settings?.eventPlaceTermId)
-        ) ?? [];
-      return {
-        activeTermsToI: listedTermsOf("typeOfInstitution"),
-        activeTermsToO: listedTermsOf("typeOfOrganisation"),
-        activeTermsTA: listedTermsOf("targetAudience"),
-        activeTermsAccessibility: listedTermsOf("accessibility"),
-      };
-    }, [settings]);
+  const {
+    activeTermsToI,
+    activeTermsToO,
+    activeTermsTA,
+    activeTermsAccessibility,
+  } = useMemo(() => {
+    const listedTermsOf = (taxonomy: string): any[] =>
+      settings?.taxonomies?.[taxonomy]?.terms?.filter((t: any) =>
+        isListedTerm(t, settings?.eventPlaceTermId)
+      ) ?? [];
+    return {
+      activeTermsToI: listedTermsOf("typeOfInstitution"),
+      activeTermsToO: listedTermsOf("typeOfOrganisation"),
+      activeTermsTA: listedTermsOf("targetAudience"),
+      activeTermsAccessibility: listedTermsOf("accessibility"),
+    };
+  }, [settings]);
 
   useEffect(() => {
     let resetVars = {};
@@ -544,7 +547,8 @@ export const ModuleComponentLocations = ({
 
     // Setting the view loads the data of every location. When the answer of the filter came first, the map is asked
     // for the filtered places again, so they are the last thing it is asked to show.
-    if (shownIdsRef.current) cultureMap?.setFilteredViewData(shownIdsRef.current);
+    if (shownIdsRef.current)
+      cultureMap?.setFilteredViewData(shownIdsRef.current);
 
     const query: any = {
       s: allVars?.s?.trim() ?? "",

@@ -12,12 +12,18 @@ const original = { umamiId: appConfig.umamiId, umamiUrl: appConfig.umamiUrl };
 
 async function show(locale: Locale = "en", routerOverrides = {}) {
   const events = createEventRouter(locale, routerOverrides);
-  const view = await renderApp({ Component: () => <UserTracking />, locale, router: events.router });
+  const view = await renderApp({
+    Component: () => <UserTracking />,
+    locale,
+    router: events.router,
+  });
   return { events, ...view };
 }
 
-const banner = () => screen.queryByRole("region", { name: /Usage statistics|Nutzungsverlauf/ });
-const scripts = () => Array.from(document.head.querySelectorAll("script[data-website-id]"));
+const banner = () =>
+  screen.queryByRole("region", { name: /Usage statistics|Nutzungsverlauf/ });
+const scripts = () =>
+  Array.from(document.head.querySelectorAll("script[data-website-id]"));
 
 beforeEach(() => {
   Cookies.remove(COOKIE);
@@ -35,14 +41,18 @@ describe("UserTracking banner", () => {
   it("shows the banner without a stored choice, in the language of the page", async () => {
     await show("en");
     expect(banner()).not.toBeNull();
-    expect(screen.getByRole("heading", { name: "Usage statistics" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Usage statistics" })
+    ).toBeTruthy();
     expect(screen.getByRole("button", { name: "No, thanks" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Okay" })).toBeTruthy();
   });
 
   it("shows the German texts", async () => {
     await show("de");
-    expect(screen.getByRole("heading", { name: "Nutzungsverlauf" })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Nutzungsverlauf" })
+    ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Nein, danke" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Ja, gerne" })).toBeTruthy();
   });
@@ -51,16 +61,21 @@ describe("UserTracking banner", () => {
     await show("en");
     const dialog = screen.getByRole("region", { name: "Usage statistics" });
     expect(dialog.getAttribute("aria-modal")).toBeNull();
-    expect(must(document.getElementById(must(dialog.getAttribute("aria-describedby")))).textContent).toMatch(
-      /anonymously record/
-    );
+    expect(
+      must(
+        document.getElementById(must(dialog.getAttribute("aria-describedby")))
+      ).textContent
+    ).toMatch(/anonymously record/);
   });
 
-  it.each(["yes", "no"])("stays away when the cookie says %s", async (value) => {
-    Cookies.set(COOKIE, value);
-    await show("en");
-    expect(banner()).toBeNull();
-  });
+  it.each(["yes", "no"])(
+    "stays away when the cookie says %s",
+    async (value) => {
+      Cookies.set(COOKIE, value);
+      await show("en");
+      expect(banner()).toBeNull();
+    }
+  );
 
   it("ignores any other cookie value and asks again", async () => {
     Cookies.set(COOKIE, "maybe");
@@ -113,10 +128,14 @@ describe("UserTracking banner", () => {
     const add = vi.spyOn(document.body, "addEventListener");
     const remove = vi.spyOn(document.body, "removeEventListener");
     const { unmount } = await show("en");
-    const added = add.mock.calls.filter(([type]) => type === "keyup").map(([, fn]) => fn);
+    const added = add.mock.calls
+      .filter(([type]) => type === "keyup")
+      .map(([, fn]) => fn);
     expect(added.length).toBeGreaterThan(0);
     unmount();
-    const removed = remove.mock.calls.filter(([type]) => type === "keyup").map(([, fn]) => fn);
+    const removed = remove.mock.calls
+      .filter(([type]) => type === "keyup")
+      .map(([, fn]) => fn);
     added.forEach((fn) => expect(removed).toContain(fn));
   });
 

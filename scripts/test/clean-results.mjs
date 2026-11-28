@@ -25,14 +25,23 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** The build folders of the test layers (NEXT_DIST_DIR in playwright.config.ts and run-e2e.mjs). */
-export const TEST_BUILDS = [".next-pagetest", ".next-pagecov", ".next-e2e", ".next-e2ecov", ".next-testbuild"];
+export const TEST_BUILDS = [
+  ".next-pagetest",
+  ".next-pagecov",
+  ".next-e2e",
+  ".next-e2ecov",
+  ".next-testbuild",
+];
 
-const belongsTo = (name, prefix) => name === prefix || name.startsWith(`${prefix}-`);
+const belongsTo = (name, prefix) =>
+  name === prefix || name.startsWith(`${prefix}-`);
 
 /** The folder names of the given rounds (`<round>` itself or `<round>-…`), minus the excluded prefixes. */
 export function roundFolders(names, rounds, except = []) {
   return names.filter(
-    (name) => rounds.some((round) => belongsTo(name, round)) && !except.some((prefix) => belongsTo(name, prefix))
+    (name) =>
+      rounds.some((round) => belongsTo(name, round)) &&
+      !except.some((prefix) => belongsTo(name, prefix))
   );
 }
 
@@ -40,13 +49,18 @@ function sizeOf(path) {
   const stat = statSync(path, { throwIfNoEntry: false });
   if (!stat) return 0; // a dangling link
   if (!stat.isDirectory()) return stat.size;
-  return readdirSync(path).reduce((sum, entry) => sum + sizeOf(join(path, entry)), 0);
+  return readdirSync(path).reduce(
+    (sum, entry) => sum + sizeOf(join(path, entry)),
+    0
+  );
 }
 
 const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 const subfolders = (dir) =>
-  existsSync(dir) ? readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory()) : [];
+  existsSync(dir)
+    ? readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory())
+    : [];
 
 function main(argv) {
   const usage =
@@ -66,7 +80,9 @@ function main(argv) {
     else if (argv[i] === "--except") except.push(argv[++i] ?? "");
     else rounds.push(argv[i]);
   }
-  const invalid = [...rounds, ...except].filter((r) => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(r));
+  const invalid = [...rounds, ...except].filter(
+    (r) => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(r)
+  );
   if (invalid.length > 0) {
     console.error(`invalid round name: ${invalid.join(", ")}`);
     console.error(usage);
@@ -80,10 +96,14 @@ function main(argv) {
   // label: what the list prints; path: what is deleted
   const found = roundFolders(subfolders(results), rounds, except)
     .sort()
-    .map((name) => ({ label: `test-results/${name}`, path: join(results, name) }));
+    .map((name) => ({
+      label: `test-results/${name}`,
+      path: join(results, name),
+    }));
   if (builds) {
     for (const name of TEST_BUILDS) {
-      if (existsSync(join(root, name))) found.push({ label: name, path: join(root, name) });
+      if (existsSync(join(root, name)))
+        found.push({ label: name, path: join(root, name) });
     }
   }
   if (found.length === 0) {
@@ -100,7 +120,9 @@ function main(argv) {
     console.log(`  ${label}  ${mb(size)}`);
   }
   if (!yes) {
-    console.log(`${found.length} folders, ${mb(total)} – dry run; add --yes to delete them`);
+    console.log(
+      `${found.length} folders, ${mb(total)} – dry run; add --yes to delete them`
+    );
     return 0;
   }
   for (const { path } of found) rmSync(path, { recursive: true, force: true });
@@ -108,6 +130,9 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   process.exitCode = main(process.argv.slice(2));
 }

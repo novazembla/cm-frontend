@@ -10,7 +10,8 @@ const COPY = "HTML kopieren";
 const PREVIEW = "Vorschau";
 const CODE = "Embedcode";
 
-const readClipboard = (page: import("@playwright/test").Page) => page.evaluate(() => navigator.clipboard.readText());
+const readClipboard = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => navigator.clipboard.readText());
 
 test.describe("embed creators", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => {
@@ -18,14 +19,18 @@ test.describe("embed creators", { tag: ["@desktop"] }, () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   });
 
-  test("X1-1 the search creator starts with the whole map: code, preview and copy", async ({ page }) => {
+  test("X1-1 the search creator starts with the whole map: code, preview and copy", async ({
+    page,
+  }) => {
     await page.goto("/embed/create/search");
     await expect(page.getByText(PREVIEW, { exact: true })).toBeVisible();
     await expect(page.getByText(CODE, { exact: true })).toBeVisible();
     const src = await embedSrc(page);
     expect(src).toBe(`${NEXT_ORIGIN}/embed/search/`);
     // the frame shows the embedded map
-    await expect(page.frameLocator("iframe").locator(".maplibregl-canvas").first()).toBeVisible();
+    await expect(
+      page.frameLocator("iframe").locator(".maplibregl-canvas").first()
+    ).toBeVisible();
 
     await page.getByRole("button", { name: COPY, exact: true }).click();
     await expect.poll(() => readClipboard(page)).toBe(iframeCode(src));

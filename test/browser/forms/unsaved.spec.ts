@@ -1,6 +1,13 @@
 import type { Dialog } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { TEXT, declineTracking, openForm, titleInput, type Form, type Lang } from "./helpers";
+import {
+  TEXT,
+  declineTracking,
+  openForm,
+  titleInput,
+  type Form,
+  type Lang,
+} from "./helpers";
 
 // F5 leaving a form with unsaved changes: a confirmation on a route change and the browser's own prompt on closing.
 // Browser-only reasons: the real router and its dialog, and `beforeunload`. The blocking rule itself (when it blocks,
@@ -17,7 +24,9 @@ test.describe("unsaved changes", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const { form, lang } of FORMS) {
-    test(`F5-1 ${form} form (${lang}): a route change asks first; staying keeps the form, leaving goes on`, async ({ page }) => {
+    test(`F5-1 ${form} form (${lang}): a route change asks first; staying keeps the form, leaving goes on`, async ({
+      page,
+    }) => {
       const dialogs: Array<{ type: string; message: string }> = [];
       let answer: "dismiss" | "accept" = "dismiss";
       page.on("dialog", (d: Dialog) => {
@@ -27,11 +36,17 @@ test.describe("unsaved changes", { tag: ["@desktop"] }, () => {
       await openForm(page, form, lang);
       const start = page.url();
       await titleInput(page).fill("Unsaved venue");
-      const logo = page.getByRole("banner").getByRole("link", { name: LOGO[lang] }).first();
+      const logo = page
+        .getByRole("banner")
+        .getByRole("link", { name: LOGO[lang] })
+        .first();
 
       await logo.click();
       await expect.poll(() => dialogs.length).toBe(1);
-      expect(dialogs[0]).toEqual({ type: "confirm", message: TEXT[lang].unsaved });
+      expect(dialogs[0]).toEqual({
+        type: "confirm",
+        message: TEXT[lang].unsaved,
+      });
       await expect(titleInput(page)).toHaveValue("Unsaved venue");
       expect(page.url()).toBe(start);
 
@@ -42,7 +57,9 @@ test.describe("unsaved changes", { tag: ["@desktop"] }, () => {
     });
   }
 
-  test("F5-3 closing the tab of a changed form raises the browser's own prompt", async ({ page }) => {
+  test("F5-3 closing the tab of a changed form raises the browser's own prompt", async ({
+    page,
+  }) => {
     const seen: string[] = [];
     page.on("dialog", (d) => {
       seen.push(d.type());

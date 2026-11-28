@@ -1,5 +1,9 @@
 // fallow-ignore-file unused-class-member -- called from the modules through the map context and by name in tests; fallow does not follow the context value.
-import { AttributionControl, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
+import {
+  AttributionControl,
+  Map as MapLibreMap,
+  setWorkerUrl,
+} from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { NextRouter } from "next/router";
 import type { AppConfig } from "~/types";
@@ -100,8 +104,11 @@ export class CultureMap {
     this.views["unclustered"] = new MapViewUnclustered(this);
   }
 
-  init(ref: HTMLDivElement, setIsLoaded: (isLoaded: boolean) => void, isEmbed: boolean) {
-
+  init(
+    ref: HTMLDivElement,
+    setIsLoaded: (isLoaded: boolean) => void,
+    isEmbed: boolean
+  ) {
     this.mapContainerRef = null;
     this.isEmbed = isEmbed;
 
@@ -317,7 +324,7 @@ export class CultureMap {
       this.map.setCenter([lng, lat]);
     }
   }
-  
+
   setView(view: string) {
     if (this.map) {
       const run = async (resolve?: any) => {
@@ -515,7 +522,9 @@ export class CultureMap {
             data.type !== "FeatureCollection" ||
             !Array.isArray(data.features)
           ) {
-            throw new Error("The feed answered with something else than features");
+            throw new Error(
+              "The feed answered with something else than features"
+            );
           }
           return data;
         })
@@ -542,11 +551,11 @@ export class CultureMap {
     flyTo?: [number, number],
     fromLeg?: { clusterId: number; placeId: string }
   ) {
-
     if (!slug) return null;
 
     this.popup.hide();
-    if (fromLeg) this.clusterDetail.closeAfterLegClick(fromLeg.clusterId, fromLeg.placeId);
+    if (fromLeg)
+      this.clusterDetail.closeAfterLegClick(fromLeg.clusterId, fromLeg.placeId);
 
     if (this.isEmbed && typeof window !== "undefined") {
       window.open(`${this.config.baseUrl}${slug}`, "_blank");
@@ -777,8 +786,8 @@ export class CultureMap {
       return withDrawer
         ? [window.innerWidth * 0.4, 30]
         : withVerticalScroller
-        ? [0, -(window.innerHeight * 0.25)]
-        : [0, 30];
+          ? [0, -(window.innerHeight * 0.25)]
+          : [0, 30];
     } else if (isTablet && !isTabletWide) {
       return withDrawer ? [window.innerWidth * 0.4, 30] : [0, 30];
     } else if (isTabletWide) {
@@ -965,11 +974,14 @@ export class CultureMap {
         this.firstPanOrMove = false;
       } else {
         this.panTo(lng, lat, withDrawer, withVerticalScroller);
-      } 
+      }
     }
   }
 
-  toggleLayersVisibility = (layers: string[], visibility: "visible" | "none") => {
+  toggleLayersVisibility = (
+    layers: string[],
+    visibility: "visible" | "none"
+  ) => {
     if (!this.map) return;
 
     layers.forEach((l) => {
@@ -1032,13 +1044,17 @@ function installMapProbe(map: MapLibreMap) {
     hasLayer: (layerId: string) => !!map.getLayer(layerId),
     renderedFeatures: (layerId: string) => {
       if (!map.getLayer(layerId)) return [];
-      return map.queryRenderedFeatures(undefined, { layers: [layerId] }).map((f) => ({
-        id: f.id,
-        properties: { ...f.properties },
-        geometryType: f.geometry.type,
-        coordinates:
-          f.geometry.type === "Point" ? [...(f.geometry.coordinates as [number, number])] : undefined,
-      }));
+      return map
+        .queryRenderedFeatures(undefined, { layers: [layerId] })
+        .map((f) => ({
+          id: f.id,
+          properties: { ...f.properties },
+          geometryType: f.geometry.type,
+          coordinates:
+            f.geometry.type === "Point"
+              ? [...(f.geometry.coordinates as [number, number])]
+              : undefined,
+        }));
     },
     // map.project() is relative to the map container (the canvas's top-left corner); adding the
     // canvas's position gives viewport CSS pixels, which is what a mouse click uses.
@@ -1053,7 +1069,10 @@ function installMapProbe(map: MapLibreMap) {
     },
   };
   Object.defineProperty(probe, "idle", { get: () => idle, enumerable: true });
-  Object.defineProperty(probe, "idleCount", { get: () => idleCount, enumerable: true });
+  Object.defineProperty(probe, "idleCount", {
+    get: () => idleCount,
+    enumerable: true,
+  });
   Object.defineProperty(window, "cmMapProbe", {
     value: Object.freeze(probe),
     configurable: true,

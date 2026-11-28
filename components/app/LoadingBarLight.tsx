@@ -44,7 +44,6 @@ export const LoadingBarLight = ({
       router.events.off("routeChangeComplete", hideBar);
       router.events.off("routeChangeError", hideBar);
     };
-
   }, []);
 
   useEffect(() => {
@@ -59,7 +58,5 @@ export const LoadingBarLight = ({
     }
   }, [loading, showBar, hideBar]);
 
-  return (
-    <LoadingBarStrip color={color} visible={barVisible} />
-  );
+  return <LoadingBarStrip color={color} visible={barVisible} />;
 };

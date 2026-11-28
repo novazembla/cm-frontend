@@ -30,7 +30,9 @@ vi.mock("maplibre-gl", () => {
   }
   return { Popup };
 });
-const input = vi.hoisted(() => ({ primaryInput: "touch" as "touch" | "mouse" }));
+const input = vi.hoisted(() => ({
+  primaryInput: "touch" as "touch" | "mouse",
+}));
 vi.mock("detect-it", () => ({
   get primaryInput() {
     return input.primaryInput;
@@ -50,7 +52,15 @@ async function showPopup(kind: "event" | "location") {
   };
   const popup = new MapPopup(cultureMap as never);
   content.node = null;
-  popup.show(POINT, "A title", "#7A4FD6", kind === "event" ? "/veranstaltung/a" : "/ort/a", undefined, kind, null);
+  popup.show(
+    POINT,
+    "A title",
+    "#7A4FD6",
+    kind === "event" ? "/veranstaltung/a" : "/ort/a",
+    undefined,
+    kind,
+    null
+  );
   // the page link is the last link of the popup (after "Close popup" on touch screens)
   const node = content.node as HTMLElement | null;
   const links = [...(node?.querySelectorAll("a") ?? [])];
@@ -69,7 +79,10 @@ describe("map popup: opening the page", () => {
       const { arrow, onMapPointNavigate } = await showPopup("event");
       expect(arrow).toBeDefined();
       arrow?.click();
-      expect(onMapPointNavigate).toHaveBeenCalledWith("/veranstaltung/a", POINT);
+      expect(onMapPointNavigate).toHaveBeenCalledWith(
+        "/veranstaltung/a",
+        POINT
+      );
     });
 
     it(`a location popup's link opens the page without moving the map (${primary})`, async () => {

@@ -2,16 +2,15 @@ import React from "react";
 import { Field } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-
 type TypeErrorMessage = {
   key: string;
   values: object;
 };
 
 export const FieldErrorMessage = ({
-  error
+  error,
 }: {
-  error: TypeErrorMessage | string;  
+  error: TypeErrorMessage | string;
 }): React.JSX.Element | null => {
   const { t } = useAppTranslations();
 

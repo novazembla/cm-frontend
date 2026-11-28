@@ -33,26 +33,46 @@ const back = (page: Page) => page.getByRole("link", { name: BACK });
 test.describe("back arrow", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("B1-1 inside the site the arrow goes back to the page the visitor came from", async ({ page, map }) => {
+  test("B1-1 inside the site the arrow goes back to the page the visitor came from", async ({
+    page,
+    map,
+  }) => {
     await openWithMap(page, map, "/", "highlights");
-    await page.getByRole("link", { name: complete.title.de, exact: true }).click();
+    await page
+      .getByRole("link", { name: complete.title.de, exact: true })
+      .click();
     await expect(page).toHaveURL(/\/ort\/location-complete-de\/?$/);
-    await expect(page.getByRole("heading", { level: 1, name: complete.title.de, exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: complete.title.de,
+        exact: true,
+      })
+    ).toBeVisible();
     await back(page).click();
     await expect(page).toHaveURL(`${NEXT_ORIGIN}/`);
-    await expect(page.getByRole("heading", { level: 1, name: "Highlights", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Highlights", exact: true })
+    ).toBeVisible();
   });
 });
 
-const tourGroup = (page: Page, narrow: boolean) => cardsGroup(page, narrow ? tour.title.de : "Tour");
+const tourGroup = (page: Page, narrow: boolean) =>
+  cardsGroup(page, narrow ? tour.title.de : "Tour");
 /** The introduction and the facts come first, so the third stop is the fifth card (index 4). */
 const STOP3_CARD = 4;
-const stop3Link = (page: Page) => page.getByRole("link", { name: stops[2].title.de, exact: true });
+const stop3Link = (page: Page) =>
+  page.getByRole("link", { name: stops[2].title.de, exact: true });
 
-test.describe("a tour comes back where it was, below 720 px", { tag: ["@mobile"] }, () => {
+test.describe("a tour comes back where it was, below 720 px", {
+  tag: ["@mobile"],
+}, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("SR-1 after a stop and back, the carousel is where it was and the stop is highlighted", async ({ page, map }, info) => {
+  test("SR-1 after a stop and back, the carousel is where it was and the stop is highlighted", async ({
+    page,
+    map,
+  }, info) => {
     await openWithMap(page, map, `/tour/${TOUR}`, "tourStops");
     await bandSettled(tourGroup(page, true), info);
     await scrollCarouselTo(tourGroup(page, true), STOP3_CARD);
@@ -63,11 +83,22 @@ test.describe("a tour comes back where it was, below 720 px", { tag: ["@mobile"]
     await back(page).click();
     await expect(page).toHaveURL(new RegExp(`/tour/${TOUR}/?$`));
     await bandSettled(tourGroup(page, true), info);
-    await expect.poll(async () => Math.abs((await tourGroup(page, true).evaluate((el) => el.scrollLeft)) - left)).toBeLessThan(6);
-    await expect.poll(() => idsIn(map, HIGHLIGHT)).toEqual([featureId(stops[2].spot)]);
+    await expect
+      .poll(async () =>
+        Math.abs(
+          (await tourGroup(page, true).evaluate((el) => el.scrollLeft)) - left
+        )
+      )
+      .toBeLessThan(6);
+    await expect
+      .poll(() => idsIn(map, HIGHLIGHT))
+      .toEqual([featureId(stops[2].spot)]);
   });
 
-  test("SR-3 after the introduction and back, the stops are drawn on the map again", async ({ page, map }, info) => {
+  test("SR-3 after the introduction and back, the stops are drawn on the map again", async ({
+    page,
+    map,
+  }, info) => {
     await openWithMap(page, map, `/tour/${TOUR}`, "tourStops");
     await bandSettled(tourGroup(page, true), info);
     await page.locator(`a[href="/tour/${TOUR}/0"]`).click();
@@ -79,10 +110,15 @@ test.describe("a tour comes back where it was, below 720 px", { tag: ["@mobile"]
   });
 });
 
-test.describe("a tour comes back where it was, from 720 px", { tag: ["@desktop"] }, () => {
+test.describe("a tour comes back where it was, from 720 px", {
+  tag: ["@desktop"],
+}, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("SR-2 after a stop and back, the page is scrolled to where it was and the stop is highlighted", async ({ page, map }, info) => {
+  test("SR-2 after a stop and back, the page is scrolled to where it was and the stop is highlighted", async ({
+    page,
+    map,
+  }, info) => {
     await openWithMap(page, map, `/tour/${TOUR}`, "tourStops");
     await bandSettled(tourGroup(page, false), info);
     await scrollPageToCard(tourGroup(page, false), STOP3_CARD);
@@ -93,11 +129,20 @@ test.describe("a tour comes back where it was, from 720 px", { tag: ["@desktop"]
     await back(page).click();
     await expect(page).toHaveURL(new RegExp(`/tour/${TOUR}/?$`));
     await bandSettled(tourGroup(page, false), info);
-    await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - top)).toBeLessThan(6);
-    await expect.poll(() => idsIn(map, HIGHLIGHT)).toEqual([featureId(stops[2].spot)]);
+    await expect
+      .poll(async () =>
+        Math.abs((await page.evaluate(() => window.scrollY)) - top)
+      )
+      .toBeLessThan(6);
+    await expect
+      .poll(() => idsIn(map, HIGHLIGHT))
+      .toEqual([featureId(stops[2].spot)]);
   });
 
-  test("SR-4 after the introduction and back, the stops are drawn on the map again", async ({ page, map }, info) => {
+  test("SR-4 after the introduction and back, the stops are drawn on the map again", async ({
+    page,
+    map,
+  }, info) => {
     await openWithMap(page, map, `/tour/${TOUR}`, "tourStops");
     await bandSettled(tourGroup(page, false), info);
     await page.locator(`a[href="/tour/${TOUR}/0"]`).click();

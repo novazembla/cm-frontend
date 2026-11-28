@@ -1,1 +1,3 @@
-.maplibregl-canvas { visibility: hidden !important; }
+.maplibregl-canvas {
+  visibility: hidden !important;
+}

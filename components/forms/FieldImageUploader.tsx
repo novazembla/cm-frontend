@@ -25,10 +25,7 @@ import { SVG } from "~/components/ui/SVG";
 
 import { useConfigContext } from "~/provider";
 
-const humanFileSize = (
-  size: number | undefined,
-  decimalPlaces = 0
-): string => {
+const humanFileSize = (size: number | undefined, decimalPlaces = 0): string => {
   if (!size || size === 0) return "0";
   const i: number = Math.floor(Math.log(size) / Math.log(1024));
   return `${(size / Math.pow(1024, i)).toFixed(decimalPlaces)} ${
@@ -232,8 +229,7 @@ export const FieldImageUploader = ({
               setValue(name, data?.id, {
                 shouldDirty: shouldSetFormDirtyOnUpload,
               });
-              if (typeof onUpload === "function")
-                onUpload.call(this, data?.id);
+              if (typeof onUpload === "function") onUpload.call(this, data?.id);
             }
           }
         })
@@ -499,7 +495,9 @@ export const FieldImageUploader = ({
                   fontSize="2xl"
                   width="40px"
                   height="40px"
-                  icon={<SVG type="cross" wrapped width={60} height={60} fill />}
+                  icon={
+                    <SVG type="cross" wrapped width={60} height={60} fill />
+                  }
                   color="cm.accentLight"
                   bg="transparent"
                   borderColor="transparent"
@@ -513,10 +511,7 @@ export const FieldImageUploader = ({
                     if (typeof canceler === "function") canceler();
                     setIsUploading(false);
                   }}
-                  aria-label={t(
-                    "imageuploader.cancelupload",
-                    "Cancel upload"
-                  )}
+                  aria-label={t("imageuploader.cancelupload", "Cancel upload")}
                   title={t("imageuploader.cancelupload", "Cancel upload")}
                   className="svgHover tabbedFocus"
                   _focus={{

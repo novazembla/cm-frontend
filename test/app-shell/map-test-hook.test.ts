@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The map is created with the options below; the library is replaced so no WebGL is needed.
 const jumps: unknown[] = [];
-const created: { options: Record<string, unknown>; listeners: Record<string, () => void> }[] = [];
+const created: {
+  options: Record<string, unknown>;
+  listeners: Record<string, () => void>;
+}[] = [];
 
 vi.mock("maplibre-gl", () => {
   class FakeMap {
@@ -30,13 +33,28 @@ vi.mock("maplibre-gl", () => {
     }
     queryRenderedFeatures() {
       return [
-        { id: 1, properties: { id: 5 }, geometry: { type: "Point", coordinates: [13, 52] } },
-        { id: 2, properties: {}, geometry: { type: "Polygon", coordinates: [[[0, 0]]] } },
+        {
+          id: 1,
+          properties: { id: 5 },
+          geometry: { type: "Point", coordinates: [13, 52] },
+        },
+        {
+          id: 2,
+          properties: {},
+          geometry: { type: "Polygon", coordinates: [[[0, 0]]] },
+        },
       ];
     }
   }
   class Plain {}
-  return { Map: FakeMap, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined };
+  return {
+    Map: FakeMap,
+    AttributionControl: Plain,
+    Popup: Plain,
+    Marker: Plain,
+    LngLatBounds: Plain,
+    setWorkerUrl: () => undefined,
+  };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
 vi.mock("~/services/MapSpiderfier", () => ({ MapSpiderfier: class {} }));
@@ -69,7 +87,10 @@ describe("map test hook", () => {
     jumps.length = 0;
     vi.resetModules();
     // init() asks the API for the points; never answered, nothing is contacted
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => undefined)));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => undefined))
+    );
   });
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -95,7 +116,8 @@ describe("map test hook", () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_HOOKS", "1");
     const map = await initMap();
     expect(map.options.fadeDuration).toBe(0);
-    const probe = (window as unknown as { cmMapProbe: Record<string, unknown> }).cmMapProbe;
+    const probe = (window as unknown as { cmMapProbe: Record<string, unknown> })
+      .cmMapProbe;
     expect(probe).toBeDefined();
     expect(probe.idle).toBe(false);
     expect(probe.idleCount).toBe(0);
@@ -109,13 +131,19 @@ describe("map test hook", () => {
     expect(probe.idleCount).toBe(2);
 
     expect((probe.zoom as () => number)()).toBe(7);
-    expect((probe.renderedFeatures as (id: string) => unknown[])("nope")).toEqual([]);
+    expect(
+      (probe.renderedFeatures as (id: string) => unknown[])("nope")
+    ).toEqual([]);
     const p = probe as unknown as {
       hasLayer(id: string): boolean;
-      renderedFeatures(id: string): { coordinates?: number[]; geometryType: string }[];
+      renderedFeatures(
+        id: string
+      ): { coordinates?: number[]; geometryType: string }[];
     };
     expect([p.hasLayer("points"), p.hasLayer("nope")]).toEqual([true, false]);
-    expect(p.renderedFeatures("points").map((f) => [f.geometryType, f.coordinates])).toEqual([
+    expect(
+      p.renderedFeatures("points").map((f) => [f.geometryType, f.coordinates])
+    ).toEqual([
       ["Point", [13, 52]],
       ["Polygon", undefined],
     ]);
@@ -128,7 +156,11 @@ describe("map test hook", () => {
   it("the probe sets the camera in one step with jumpTo", async () => {
     vi.stubEnv("NEXT_PUBLIC_TEST_HOOKS", "1");
     await initMap();
-    const probe = (window as unknown as { cmMapProbe: { jumpTo(lng: number, lat: number, zoom: number): void } }).cmMapProbe;
+    const probe = (
+      window as unknown as {
+        cmMapProbe: { jumpTo(lng: number, lat: number, zoom: number): void };
+      }
+    ).cmMapProbe;
     probe.jumpTo(13.4, 52.5, 15);
     expect(jumps).toEqual([{ center: [13.4, 52.5], zoom: 15 }]);
   });
@@ -138,7 +170,8 @@ describe("map test hook", () => {
     const first = await initMap();
     first.listeners.idle();
     const second = await initMap();
-    const probe = (window as unknown as { cmMapProbe: { idleCount: number } }).cmMapProbe;
+    const probe = (window as unknown as { cmMapProbe: { idleCount: number } })
+      .cmMapProbe;
     expect(probe.idleCount).toBe(0);
     second.listeners.idle();
     expect(probe.idleCount).toBe(1);

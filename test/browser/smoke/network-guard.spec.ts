@@ -8,7 +8,10 @@ const preload = resolve(__dirname, "../net-guard-preload.cjs");
 test.use({ scenario: "smoke" });
 
 test.describe("network guard", { tag: ["@desktop"] }, () => {
-  test("a request to a non-loopback host is aborted and reported", async ({ page, guard }) => {
+  test("a request to a non-loopback host is aborted and reported", async ({
+    page,
+    guard,
+  }) => {
     await page.setContent("<!doctype html><title>guard</title>");
 
     const outcome = await page.evaluate(() =>
@@ -22,7 +25,10 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
     expect(guard.takeBlocked()).toEqual(["http://example.invalid/x"]);
   });
 
-  test("a WebSocket to a non-loopback host is closed", async ({ page, guard }) => {
+  test("a WebSocket to a non-loopback host is closed", async ({
+    page,
+    guard,
+  }) => {
     await page.setContent("<!doctype html><title>guard</title>");
 
     const outcome = await page.evaluate(
@@ -39,7 +45,10 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
     expect(guard.takeBlocked()).toEqual(["ws://example.invalid/socket"]);
   });
 
-  test("the dev server's HMR socket passes the guard and stays open", async ({ page, guard }) => {
+  test("the dev server's HMR socket passes the guard and stays open", async ({
+    page,
+    guard,
+  }) => {
     const hmrLogs: string[] = [];
     page.on("console", (m) => hmrLogs.push(m.text()));
     // listen from the moment the socket exists, so the first frame cannot be missed
@@ -55,11 +64,17 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
     const socket = await firstFrame;
 
     expect(socket.closed()).toBe(false);
-    expect(hmrLogs.filter((t) => /\[HMR\].*(disconnect|connection lost)/i.test(t))).toEqual([]);
+    expect(
+      hmrLogs.filter((t) => /\[HMR\].*(disconnect|connection lost)/i.test(t))
+    ).toEqual([]);
     expect(guard.takeBlocked()).toEqual([]);
   });
 
-  test("the guard is active in the Next.js server process, and its refusals reach the test", async ({ request, mock, guard }) => {
+  test("the guard is active in the Next.js server process, and its refusals reach the test", async ({
+    request,
+    mock,
+    guard,
+  }) => {
     // the sitemap route fetches from the API server-side; the mock redirects that fetch to a remote host
     await mock.override("GET /sitemap/sitemap_index.xml", {
       status: 302,
@@ -70,7 +85,9 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
     const res = await request.get("/sitemap.xml");
     expect(res.status()).toBe(500); // the route caught the refusal, as an app may; the log still shows it
 
-    expect(guard.takeServerRefused()).toEqual(["network guard (server): 192.0.2.1:80"]);
+    expect(guard.takeServerRefused()).toEqual([
+      "network guard (server): 192.0.2.1:80",
+    ]);
   });
 
   test("the server-side guard refuses a non-loopback connect", () => {
@@ -100,7 +117,10 @@ test.describe("network guard", { tag: ["@desktop"] }, () => {
         process.stdout.write(JSON.stringify({ outcome, reachedAfterRemote, reached: reached.length }));
       })();
     `;
-    const run = spawnSync(process.execPath, ["-e", script], { encoding: "utf8", env: { PATH: process.env.PATH ?? "", NODE_ENV: "test" } });
+    const run = spawnSync(process.execPath, ["-e", script], {
+      encoding: "utf8",
+      env: { PATH: process.env.PATH ?? "", NODE_ENV: "test" },
+    });
 
     expect(run.status).toBe(0);
     const { outcome, reachedAfterRemote, reached } = JSON.parse(run.stdout);

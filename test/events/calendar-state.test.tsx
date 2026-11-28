@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { callsOf, eventRow, resetApolloCache, settingsWithTaxonomies, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import {
+  callsOf,
+  eventRow,
+  resetApolloCache,
+  settingsWithTaxonomies,
+  stubGraphql,
+  type GqlCall,
+} from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
 import { must } from "../support/must";
@@ -22,17 +29,29 @@ let calls: GqlCall[];
 
 const render = async (filter: string, locale: "de" | "en" = "de") => {
   await renderApp({
-    Component: locale === "de" ? (props: any) => <VeranstaltungenFilterPage {...props} /> : (props: any) => <EventsFilterPage {...props} />,
+    Component:
+      locale === "de"
+        ? (props: any) => <VeranstaltungenFilterPage {...props} />
+        : (props: any) => <EventsFilterPage {...props} />,
     locale,
     pageProps: { filter, frontendSettings: settingsWithTaxonomies },
   });
-  await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
+  await waitFor(() =>
+    expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+  );
 };
 
 const calendar = () => screen.getByRole("grid");
 const dayButton = (day: number, label = /^Tag auswählen/) =>
-  screen.queryAllByRole("button", { name: label }).find((b) => b.textContent === String(day)) ?? null;
-const lastReplaced = () => (must(vi.mocked(window.history.replaceState).mock.calls.at(-1))[0] as { as: string }).as;
+  screen
+    .queryAllByRole("button", { name: label })
+    .find((b) => b.textContent === String(day)) ?? null;
+const lastReplaced = () =>
+  (
+    must(vi.mocked(window.history.replaceState).mock.calls.at(-1))[0] as {
+      as: string;
+    }
+  ).as;
 const borderOf = (el: HTMLElement) => getComputedStyle(el).borderColor;
 
 beforeEach(async () => {
@@ -43,7 +62,13 @@ beforeEach(async () => {
   vi.spyOn(window.history, "replaceState");
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
   calls = stubGraphql({
-    events: (v) => ({ events: { __typename: "EventList", totalCount: 3, events: [eventRow(v.pageIndex * 50 + 1)] } }),
+    events: (v) => ({
+      events: {
+        __typename: "EventList",
+        totalCount: 3,
+        events: [eventRow(v.pageIndex * 50 + 1)],
+      },
+    }),
   });
 });
 afterEach(() => vi.useRealTimers());
@@ -54,9 +79,12 @@ describe("the calendar of the own date", () => {
     const requests = callsOf(calls, "events").length;
     const replaced = vi.mocked(window.history.replaceState).mock.calls.length;
     // 27 appears twice (27 February and 27 March), both lie before today
-    for (const cell of within(calendar()).getAllByText("27")) fireEvent.click(cell);
+    for (const cell of within(calendar()).getAllByText("27"))
+      fireEvent.click(cell);
     expect(callsOf(calls, "events")).toHaveLength(requests);
-    expect(vi.mocked(window.history.replaceState).mock.calls).toHaveLength(replaced);
+    expect(vi.mocked(window.history.replaceState).mock.calls).toHaveLength(
+      replaced
+    );
   });
 
   it("the picked day is marked and the mark moves with the next pick", async () => {
@@ -89,7 +117,11 @@ describe("the calendar of the own date", () => {
     fireEvent.keyDown(day30, { key: "ArrowRight" });
     await waitFor(() => expect(document.activeElement).toBe(dayButton(31)));
     fireEvent.keyDown(must(document.activeElement), { key: "Enter" });
-    await waitFor(() => expect(lastReplaced()).toBe("/veranstaltungen/date=ownDate&customDate=2030-03-31"));
+    await waitFor(() =>
+      expect(lastReplaced()).toBe(
+        "/veranstaltungen/date=ownDate&customDate=2030-03-31"
+      )
+    );
   });
 
   it("Page Down shows the next month", async () => {
@@ -103,6 +135,10 @@ describe("the calendar of the own date", () => {
   it("a day picked on the English page goes into the address like on the German one", async () => {
     await render("date=ownDate&customDate=2030-03-30", "en");
     fireEvent.click(must(dayButton(31, /^Select day/)));
-    await waitFor(() => expect(lastReplaced()).toBe("/en/events/date=ownDate&customDate=2030-03-31"));
+    await waitFor(() =>
+      expect(lastReplaced()).toBe(
+        "/en/events/date=ownDate&customDate=2030-03-31"
+      )
+    );
   });
 });

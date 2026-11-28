@@ -4,7 +4,16 @@ import { defineSlotRecipe } from "@chakra-ui/react";
 // The library's own dot (`_before`) is white on white and still takes its room; ours is the red `::after` dot.
 export const radioGroupSlotRecipe = defineSlotRecipe({
   className: "chakra-radio-group",
-  slots: ["root", "label", "item", "itemText", "itemControl", "indicator", "itemAddon", "itemIndicator"],
+  slots: [
+    "root",
+    "label",
+    "item",
+    "itemText",
+    "itemControl",
+    "indicator",
+    "itemAddon",
+    "itemIndicator",
+  ],
   base: {
     item: {
       display: "inline-flex",

@@ -17,7 +17,9 @@ const LINKED = [
   { path: "/en/page/embed-locations" },
 ];
 
-test.describe("pages linked from the navigation", { tag: ["@mobile", "@desktop"] }, () => {
+test.describe("pages linked from the navigation", {
+  tag: ["@mobile", "@desktop"],
+}, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const m of LINKED) {

@@ -1,8 +1,6 @@
 import { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
-import {
-  ModuleComponentEvents,
-} from "~/components/modules/events";
+import { ModuleComponentEvents } from "~/components/modules/events";
 import { GetStaticProps, GetStaticPaths } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
 
@@ -16,7 +14,9 @@ export const getStaticPaths: GetStaticPaths = async () => ({
 });
 
 export const getStaticProps: GetStaticProps = async (context) =>
-  settingsStaticProps(context.locale, { filter: context?.params?.filter ?? "" });
+  settingsStaticProps(context.locale, {
+    filter: context?.params?.filter ?? "",
+  });
 
 Events.getLayout = function getLayout(page: ReactElement) {
   return <LayoutFull>{page}</LayoutFull>;

@@ -11,14 +11,22 @@ import { must } from "../support/must";
 // The export of an event's dates as a calendar file, seen from the event page: the button, the dialog with its table, the
 // two ways to export, and what is handed to the browser as a download. (The file's text is test/events/ics.test.ts; focus,
 // Escape and a real download are page tests.)
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
 
-const eventOf = (slug: string) => (world.answer("frontendSettings+event", { slug }) as any).data.event;
+const eventOf = (slug: string) =>
+  (world.answer("frontendSettings+event", { slug }) as any).data.event;
 
 const render = (slug: string, locale: "de" | "en" = "de") => {
   const event = eventOf(slug);
   const Page = (props: any) =>
-    locale === "de" ? <veranstaltungPage.default {...props} /> : <eventPage.default {...props} />;
+    locale === "de" ? (
+      <veranstaltungPage.default {...props} />
+    ) : (
+      <eventPage.default {...props} />
+    );
   return renderApp({
     Component: Page,
     locale,
@@ -49,8 +57,14 @@ beforeEach(() => {
       return "blob:test";
     }),
   });
-  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, writable: true, value: vi.fn() });
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+  Object.defineProperty(URL, "revokeObjectURL", {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement
+  ) {
     clicks.push({ href: this.href, download: this.download });
   });
 });
@@ -60,51 +74,85 @@ afterEach(() => {
 });
 
 /** A text that sits inside the one info row, which holds the hint and, from two ticked dates, the Outlook sentence. */
-const inRow = (text: string) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+const inRow = (text: string) =>
+  new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
 
 const openDialog = (locale: "de" | "en" = "de") => {
-  fireEvent.click(screen.getByRole("button", { name: tr(locale, "event.ics.button") }));
+  fireEvent.click(
+    screen.getByRole("button", { name: tr(locale, "event.ics.button") })
+  );
   return screen.findByRole("dialog", { name: tr(locale, "event.ics.title") });
 };
 
 /** The checkboxes of the body rows (the first one is the header's). */
-const boxes = (dialog: HTMLElement) => within(dialog).getAllByRole("checkbox") as HTMLInputElement[];
+const boxes = (dialog: HTMLElement) =>
+  within(dialog).getAllByRole("checkbox") as HTMLInputElement[];
 
-const exportButton = (dialog: HTMLElement, locale: "de" | "en", count: number) =>
-  within(dialog).getByRole("button", { name: tr(locale, count === 1 ? "event.ics.export_one" : "event.ics.export_other", { count }) });
+const exportButton = (
+  dialog: HTMLElement,
+  locale: "de" | "en",
+  count: number
+) =>
+  within(dialog).getByRole("button", {
+    name: tr(
+      locale,
+      count === 1 ? "event.ics.export_one" : "event.ics.export_other",
+      { count }
+    ),
+  });
 
 const lastFile = async () => {
   const text = await must(blobs.at(-1)).text();
-  return { text, events: text.split("BEGIN:VEVENT").length - 1, file: must(clicks.at(-1)) };
+  return {
+    text,
+    events: text.split("BEGIN:VEVENT").length - 1,
+    file: must(clicks.at(-1)),
+  };
 };
 
 describe("event dates export: the button", () => {
   it("below the list of dates, with the dialog closed and nothing of it in the page", async () => {
     await render("event-complete-de");
-    const button = screen.getByRole("button", { name: tr("de", "event.ics.button") });
+    const button = screen.getByRole("button", {
+      name: tr("de", "event.ics.button"),
+    });
     expect(button.getAttribute("aria-haspopup")).toBe("dialog");
     expect(screen.queryByRole("dialog")).toBeNull();
-    const block = screen.getByText("Weitere Termine").parentElement as HTMLElement;
+    const block = screen.getByText("Weitere Termine")
+      .parentElement as HTMLElement;
     // the list first, the button after it, and the button outside the list's block
     expect(block.contains(button)).toBe(false);
-    expect(block.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      block.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     // nothing of the dialog is in the page while it is closed
     expect(screen.queryByRole("table")).toBeNull();
   });
 
   it("a single date: the button follows the date at the top of the page, before the places", async () => {
     const event = await render("event-1-date-de");
-    const button = screen.getByRole("button", { name: tr("de", "event.ics.button") });
+    const button = screen.getByRole("button", {
+      name: tr("de", "event.ics.button"),
+    });
     expect(screen.queryByText("Weitere Termine")).toBeNull();
     const top = screen.getByText(/4\.4\.2030.*\d{2}:\d{2}/);
-    expect(top.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const place = screen.getByRole("heading", { level: 2, name: event.locations[0].title.de });
-    expect(button.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      top.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    const place = screen.getByRole("heading", {
+      level: 2,
+      name: event.locations[0].title.de,
+    });
+    expect(
+      button.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("an event with no date still to come has no button", async () => {
     await render("event-past-de");
-    expect(screen.queryByRole("button", { name: tr("de", "event.ics.button") })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: tr("de", "event.ics.button") })
+    ).toBeNull();
   });
 
   it("a list of dates that has begun in the past offers only the dates still to come", async () => {
@@ -122,14 +170,30 @@ describe("event dates export: the dialog", () => {
     await render("event-complete-de");
     const dialog = await openDialog();
     expect(dialog.getAttribute("aria-modal")).toBe("true");
-    const headers = within(dialog).getAllByRole("columnheader").map((h) => h.textContent);
+    const headers = within(dialog)
+      .getAllByRole("columnheader")
+      .map((h) => h.textContent);
     expect(headers[0]).toContain(tr("de", "event.ics.selectAll"));
-    expect(headers.slice(1)).toEqual([tr("de", "event.ics.columnDate"), tr("de", "event.ics.columnTime"), tr("de", "event.ics.columnSingle")]);
+    expect(headers.slice(1)).toEqual([
+      tr("de", "event.ics.columnDate"),
+      tr("de", "event.ics.columnTime"),
+      tr("de", "event.ics.columnSingle"),
+    ]);
     expect(within(dialog).getAllByRole("row")).toHaveLength(1 + 4);
-    expect(within(dialog).getByText(inRow(tr("de", "event.ics.hint")))).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: tr("de", "event.ics.closeDialog") })).toBeTruthy();
+    expect(
+      within(dialog).getByText(inRow(tr("de", "event.ics.hint")))
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("button", {
+        name: tr("de", "event.ics.closeDialog"),
+      })
+    ).toBeTruthy();
     // only the cross closes the dialog
-    expect(within(dialog).getAllByRole("button").some((b) => b.textContent === "Schließen")).toBe(false);
+    expect(
+      within(dialog)
+        .getAllByRole("button")
+        .some((b) => b.textContent === "Schließen")
+    ).toBe(false);
   });
 
   it("every date is ticked on opening, also the folded ones of a long list", async () => {
@@ -149,10 +213,24 @@ describe("event dates export: the dialog", () => {
   it("a row's boxes are named by their date and time", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
-    expect(within(dialog).getByRole("checkbox", { name: tr("de", "event.ics.selectDate", { date: "30.3.2030 18:00 — 21:00" }) })).toBeTruthy();
-    expect(within(dialog).getByRole("checkbox", { name: tr("de", "event.ics.selectAll") })).toBeTruthy();
+    expect(
+      within(dialog).getByRole("checkbox", {
+        name: tr("de", "event.ics.selectDate", {
+          date: "30.3.2030 18:00 — 21:00",
+        }),
+      })
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("checkbox", {
+        name: tr("de", "event.ics.selectAll"),
+      })
+    ).toBeTruthy();
     // the control shows a download icon and nothing else
-    const download = within(dialog).getByRole("button", { name: tr("de", "event.ics.downloadOne", { date: "30.3.2030 18:00 — 21:00" }) });
+    const download = within(dialog).getByRole("button", {
+      name: tr("de", "event.ics.downloadOne", {
+        date: "30.3.2030 18:00 — 21:00",
+      }),
+    });
     expect(download.textContent).toBe("");
     expect(download.querySelector("svg[aria-hidden=true]")).not.toBeNull();
   });
@@ -161,7 +239,8 @@ describe("event dates export: the dialog", () => {
     await render("event-complete-de");
     const dialog = await openDialog();
     const header = () => boxes(dialog)[0];
-    const state = () => header().closest("[data-part=root]")?.getAttribute("data-state");
+    const state = () =>
+      header().closest("[data-part=root]")?.getAttribute("data-state");
     expect(state()).toBe("checked");
 
     fireEvent.click(boxes(dialog)[1]);
@@ -171,59 +250,94 @@ describe("event dates export: the dialog", () => {
 
     fireEvent.click(header());
     await waitFor(() => expect(state()).toBe("checked"));
-    await waitFor(() => expect(boxes(dialog).every((box) => box.checked)).toBe(true));
+    await waitFor(() =>
+      expect(boxes(dialog).every((box) => box.checked)).toBe(true)
+    );
 
     fireEvent.click(header());
     await waitFor(() => expect(state()).toBe("unchecked"));
-    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
+    await waitFor(() =>
+      expect(boxes(dialog).every((box) => !box.checked)).toBe(true)
+    );
   });
 
   it("the hint and the Outlook sentence share one info row", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
-    const row = within(dialog).getByText(inRow(tr("de", "event.ics.outlookNote")));
+    const row = within(dialog).getByText(
+      inRow(tr("de", "event.ics.outlookNote"))
+    );
     expect(row.textContent).toContain(tr("de", "event.ics.hint"));
   });
 
   it("the select-all box shows the word 'Alle' and keeps its long name", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
-    expect(within(dialog).getByText(tr("de", "event.ics.selectAllLabel"))).toBeTruthy();
-    expect(within(dialog).getByRole("checkbox", { name: tr("de", "event.ics.selectAll") })).toBeTruthy();
+    expect(
+      within(dialog).getByText(tr("de", "event.ics.selectAllLabel"))
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("checkbox", {
+        name: tr("de", "event.ics.selectAll"),
+      })
+    ).toBeTruthy();
   });
 
   it("with no date ticked the export is disabled; the Outlook note stays, whatever is ticked", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
-    const note = () => within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")));
+    const note = () =>
+      within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")));
     expect(note()).not.toBeNull();
 
     fireEvent.click(boxes(dialog)[0]);
-    await waitFor(() => expect((within(dialog).getByRole("button", { name: tr("de", "event.ics.export_other", { count: 0 }) }) as HTMLButtonElement).disabled).toBe(true));
+    await waitFor(() =>
+      expect(
+        (
+          within(dialog).getByRole("button", {
+            name: tr("de", "event.ics.export_other", { count: 0 }),
+          }) as HTMLButtonElement
+        ).disabled
+      ).toBe(true)
+    );
     expect(note()).not.toBeNull();
 
     // a box's own flag follows the state a moment later, and a click reads that flag: a click on a box that still
     // shows its old tick would report "cleared" for a date that is cleared already, and the count would stay 0
-    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
+    await waitFor(() =>
+      expect(boxes(dialog).every((box) => !box.checked)).toBe(true)
+    );
     fireEvent.click(boxes(dialog)[1]);
     await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy());
-    expect((exportButton(dialog, "de", 1) as HTMLButtonElement).disabled).toBe(false);
+    expect((exportButton(dialog, "de", 1) as HTMLButtonElement).disabled).toBe(
+      false
+    );
     expect(note()).not.toBeNull();
   });
 
   it("a single-date event shows no Outlook note", async () => {
     await render("event-1-date-de");
     const dialog = await openDialog();
-    expect(within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")))).toBeNull();
-    expect(within(dialog).getByText(inRow(tr("de", "event.ics.hint")))).toBeTruthy();
+    expect(
+      within(dialog).queryByText(inRow(tr("de", "event.ics.outlookNote")))
+    ).toBeNull();
+    expect(
+      within(dialog).getByText(inRow(tr("de", "event.ics.hint")))
+    ).toBeTruthy();
   });
 
   it("closing and opening again ticks every date again", async () => {
     await render("event-complete-de");
     let dialog = await openDialog();
     fireEvent.click(boxes(dialog)[0]);
-    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
-    fireEvent.click(within(dialog).getByRole("button", { name: tr("de", "event.ics.closeDialog") }));
+    await waitFor(() =>
+      expect(boxes(dialog).every((box) => !box.checked)).toBe(true)
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: tr("de", "event.ics.closeDialog"),
+      })
+    );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     dialog = await openDialog();
     expect(boxes(dialog).every((box) => box.checked)).toBe(true);
@@ -234,7 +348,13 @@ describe("event dates export: the download", () => {
   it("a row's link exports that one date: one event, named after its day, and the dialog stays open", async () => {
     await render("event-complete-de");
     const dialog = await openDialog();
-    fireEvent.click(within(dialog).getByRole("button", { name: tr("de", "event.ics.downloadOne", { date: "6.4.2030 18:00 — 21:00" }) }));
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: tr("de", "event.ics.downloadOne", {
+          date: "6.4.2030 18:00 — 21:00",
+        }),
+      })
+    );
     const { text, events, file } = await lastFile();
     expect(events).toBe(1);
     expect(file.download).toBe("event-complete-de-2030-04-06.ics");
@@ -247,8 +367,14 @@ describe("event dates export: the download", () => {
     await render("event-complete-de");
     const dialog = await openDialog();
     fireEvent.click(boxes(dialog)[0]);
-    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
-    fireEvent.click(within(dialog).getAllByRole("button", { name: /als \.ics herunterladen/ })[0]);
+    await waitFor(() =>
+      expect(boxes(dialog).every((box) => !box.checked)).toBe(true)
+    );
+    fireEvent.click(
+      within(dialog).getAllByRole("button", {
+        name: /als \.ics herunterladen/,
+      })[0]
+    );
     expect((await lastFile()).events).toBe(1);
   });
 
@@ -267,7 +393,11 @@ describe("event dates export: the download", () => {
     expect(text).toContain("DTSTART:20300330T170000Z");
     expect(text).toContain("DTSTART:20300413T160000Z");
     expect(text).toContain("DTSTART:20300420T090000Z");
-    expect(text).toContain("\r\nURL:" + window.location.origin + "/veranstaltung/event-complete-de/\r\n");
+    expect(text).toContain(
+      "\r\nURL:" +
+        window.location.origin +
+        "/veranstaltung/event-complete-de/\r\n"
+    );
   });
 
   it("the whole list, folded dates included, is one file of twelve events", async () => {
@@ -289,12 +419,16 @@ describe("event dates export: the download", () => {
   it("English twin: the English names, the English routes and the English texts", async () => {
     await render("event-complete-en", "en");
     const dialog = await openDialog("en");
-    expect(within(dialog).getByText(inRow(tr("en", "event.ics.hint")))).toBeTruthy();
+    expect(
+      within(dialog).getByText(inRow(tr("en", "event.ics.hint")))
+    ).toBeTruthy();
     fireEvent.click(exportButton(dialog, "en", 4));
     const { text, events, file } = await lastFile();
     expect(events).toBe(4);
     expect(file.download).toBe("event-complete-en.ics");
-    expect(text).toContain(`\r\nURL:${window.location.origin}/en/event/event-complete-en/\r\n`);
+    expect(text).toContain(
+      `\r\nURL:${window.location.origin}/en/event/event-complete-en/\r\n`
+    );
     expect(text).toContain("/en/location/lichtenberg-town-hall/");
     expect(text).toContain("SUMMARY:Event: complete (EN)");
     expect(text).not.toContain("/ort/");

@@ -8,23 +8,38 @@ import { getApolloClient } from "~/services";
 // What the API sees of a read, taken from the real Apollo client with only `fetch` replaced: the method, the
 // `Accept` and `content-type` headers, and the preview token, which goes only with a preview read that has a token.
 // previewMatrix.ts pins the same rule at the level of the call options; this file pins it on the wire.
-type Request = { url: string; method: string; headers: Record<string, string>; operationName: string };
+type Request = {
+  url: string;
+  method: string;
+  headers: Record<string, string>;
+  operationName: string;
+};
 let requests: Request[];
 
 beforeEach(async () => {
   requests = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (url: string, init: { method: string; headers: Record<string, string>; body: string }) => {
-      const body = JSON.parse(init.body);
-      requests.push({
-        url: String(url),
-        method: init.method,
-        headers: Object.fromEntries(Object.entries(init.headers).map(([k, v]) => [k.toLowerCase(), v])),
-        operationName: body.operationName,
-      });
-      return new Response(JSON.stringify({ data: {} }), { status: 200, headers: { "content-type": "application/json" } });
-    })
+    vi.fn(
+      async (
+        url: string,
+        init: { method: string; headers: Record<string, string>; body: string }
+      ) => {
+        const body = JSON.parse(init.body);
+        requests.push({
+          url: String(url),
+          method: init.method,
+          headers: Object.fromEntries(
+            Object.entries(init.headers).map(([k, v]) => [k.toLowerCase(), v])
+          ),
+          operationName: body.operationName,
+        });
+        return new Response(JSON.stringify({ data: {} }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+    )
   );
   await getApolloClient().clearStore();
 });
@@ -59,9 +74,28 @@ describe("the request of a read", () => {
 
 describe("the preview token on the wire", () => {
   it.each([
-    ["homepage", () => home.getStaticProps({ locale: "de", ...PREVIEW } as never)],
-    ["location page (ort)", () => ort.getStaticProps({ locale: "de", params: { slug: "x" }, ...PREVIEW } as never)],
-    ["content page (seite)", () => seite.getStaticProps({ locale: "de", params: { slug: "x" }, ...PREVIEW } as never)],
+    [
+      "homepage",
+      () => home.getStaticProps({ locale: "de", ...PREVIEW } as never),
+    ],
+    [
+      "location page (ort)",
+      () =>
+        ort.getStaticProps({
+          locale: "de",
+          params: { slug: "x" },
+          ...PREVIEW,
+        } as never),
+    ],
+    [
+      "content page (seite)",
+      () =>
+        seite.getStaticProps({
+          locale: "de",
+          params: { slug: "x" },
+          ...PREVIEW,
+        } as never),
+    ],
   ])("a preview read of the %s sends the bearer token", async (_name, run) => {
     await run();
 
@@ -72,7 +106,10 @@ describe("the preview token on the wire", () => {
   });
 
   it.each([
-    ["a normal read, with preview data around", { preview: false, previewData: { accessToken: "tok-1" } }],
+    [
+      "a normal read, with preview data around",
+      { preview: false, previewData: { accessToken: "tok-1" } },
+    ],
     ["a read without preview fields", {}],
     ["a preview read without a token", { preview: true, previewData: {} }],
   ])("%s sends no token", async (_name, extra) => {

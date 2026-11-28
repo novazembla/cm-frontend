@@ -12,14 +12,7 @@ import { GetStaticProps } from "next";
 import NextLink from "next/link";
 import { queryForBuild } from "~/services";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import {
-  Box,
-  Flex,
-  chakra,
-  Grid,
-  Portal,
-  Collapsible,
-} from "@chakra-ui/react";
+import { Box, Flex, chakra, Grid, Portal, Collapsible } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
 import { gql } from "@apollo/client";
 
@@ -170,7 +163,7 @@ const Home = ({ homepage }: { homepage: any }) => {
         },
         0
       );
-      
+
       if (currentHightlightIndexRef.current !== newIndex) {
         const place = placeByCardRef.current?.[newIndex];
         if (place) {
@@ -210,7 +203,6 @@ const Home = ({ homepage }: { homepage: any }) => {
       window.removeEventListener("resize", onResizeDebounced);
       window.removeEventListener("scroll", onScroll);
     };
-
   }, []);
 
   // The places of the highlights, for the map; and the place of every card shown, in card order.
@@ -232,7 +224,11 @@ const Home = ({ homepage }: { homepage: any }) => {
           });
         }
 
-        if (highlight.type === "event" && highlight?.location && new Date() <= new Date(highlight.lastEventDate ?? new Date())) {
+        if (
+          highlight.type === "event" &&
+          highlight?.location &&
+          new Date() <= new Date(highlight.lastEventDate ?? new Date())
+        ) {
           hAcc.push({
             id: highlight?.location.id,
             lng: highlight?.location?.lng,
@@ -326,95 +322,109 @@ const Home = ({ homepage }: { homepage: any }) => {
   const missionStatement = homepage?.missionStatement && (
     <Collapsible.Root display="contents" open={isMSOpen}>
       <Collapsible.Content>
-      <Box
-        layerStyle="white"
-        borderBottom="1px solid"
-        borderColor="cm.accentDark"
-        position={isMobile ? "fixed" : "static"}
-        top="60px"
-        zIndex="2"
-        p={{ base: "20px", md: "40px", "2xl": "50px" }}
-        transform="translate3d(0,0,0)"
-      >
-        <Box px={!isMobile ? "10px" : 0}>
-          <Box
-            textStyle={!isMobile ? "larger" : undefined}
-            className={isMobile ? "clampThreeLines" : undefined}
-          >
-            <b>
-              <SafeHtmlMultiLang json={homepage?.missionStatement} />
-            </b>
-          </Box>
-          <Flex
-            w="100%"
-            alignItems="center"
-            justifyContent={isMobile ? "space-between" : "flex-end"}
-            mt="1em"
-          >
-            {homepage?.missionStatementPage?.slug && (
-              <chakra.a
-                asChild
-                w={isMobile ? "30px" : "40px"}
-                h={isMobile ? "17px" : "22px"}
-                p="0"
-                paddingInlineStart="0"
-                paddingInlineEnd="0"
-                className="svgHover"
-                minW="0"
-                display="inline-block"
-                title={t("mission.statement.read", "read mission statement")}
-              >
-                <NextLink
-                  href={`/${i18n.language === "en" ? "page" : "seite"}/${getMultilangValue(
-                    homepage?.missionStatementPage?.slug
-                  )}`}
+        <Box
+          layerStyle="white"
+          borderBottom="1px solid"
+          borderColor="cm.accentDark"
+          position={isMobile ? "fixed" : "static"}
+          top="60px"
+          zIndex="2"
+          p={{ base: "20px", md: "40px", "2xl": "50px" }}
+          transform="translate3d(0,0,0)"
+        >
+          <Box px={!isMobile ? "10px" : 0}>
+            <Box
+              textStyle={!isMobile ? "larger" : undefined}
+              className={isMobile ? "clampThreeLines" : undefined}
+            >
+              <b>
+                <SafeHtmlMultiLang json={homepage?.missionStatement} />
+              </b>
+            </Box>
+            <Flex
+              w="100%"
+              alignItems="center"
+              justifyContent={isMobile ? "space-between" : "flex-end"}
+              mt="1em"
+            >
+              {homepage?.missionStatementPage?.slug && (
+                <chakra.a
+                  asChild
+                  w={isMobile ? "30px" : "40px"}
+                  h={isMobile ? "17px" : "22px"}
+                  p="0"
+                  paddingInlineStart="0"
+                  paddingInlineEnd="0"
+                  className="svgHover"
+                  minW="0"
+                  display="inline-block"
+                  title={t("mission.statement.read", "read mission statement")}
                 >
-                  <SVG
-                    type="arrow-right"
-                    wrapped width={isMobile ? 30 : 40} height={isMobile ? 17 : 22}
-                    alt={t("mission.statement.link", "arrow right")}
-                    fill
-                  />
-                </NextLink>
-              </chakra.a>
-            )}
-            {isMobile && (
-              <IconButton
-                icon={<SVG type="cross" wrapped width={isMobile ? 60 : 80} height={isMobile ? 60 : 80} fill />}
-                w={isMobile ? "30px" : "40px"}
-                h={isMobile ? "30px" : "40px"}
-                minW="30px"
-                borderRadius="0"
-                p="0"
-                className="svgHover tabbedFocus"
-                _focus={{
-                  bg: "transparent",
-                  boxShadow: "none",
-                }}
-                paddingInlineStart="0"
-                paddingInlineEnd="0"
-                padding="0"
-                bg="transparent"
-                overflow="hidden"
-                transition="all 0.3s"
-                _hover={{
-                  bg: "transparent",
-                }}
-                _active={{
-                  bg: "transparent",
-                }}
-                aria-label={t("mission.statement.close", "close")}
-                onClick={() => setIsMSOpen(!isMSOpen)}
-              />
-            )}
-          </Flex>
+                  <NextLink
+                    href={`/${i18n.language === "en" ? "page" : "seite"}/${getMultilangValue(
+                      homepage?.missionStatementPage?.slug
+                    )}`}
+                  >
+                    <SVG
+                      type="arrow-right"
+                      wrapped
+                      width={isMobile ? 30 : 40}
+                      height={isMobile ? 17 : 22}
+                      alt={t("mission.statement.link", "arrow right")}
+                      fill
+                    />
+                  </NextLink>
+                </chakra.a>
+              )}
+              {isMobile && (
+                <IconButton
+                  icon={
+                    <SVG
+                      type="cross"
+                      wrapped
+                      width={isMobile ? 60 : 80}
+                      height={isMobile ? 60 : 80}
+                      fill
+                    />
+                  }
+                  w={isMobile ? "30px" : "40px"}
+                  h={isMobile ? "30px" : "40px"}
+                  minW="30px"
+                  borderRadius="0"
+                  p="0"
+                  className="svgHover tabbedFocus"
+                  _focus={{
+                    bg: "transparent",
+                    boxShadow: "none",
+                  }}
+                  paddingInlineStart="0"
+                  paddingInlineEnd="0"
+                  padding="0"
+                  bg="transparent"
+                  overflow="hidden"
+                  transition="all 0.3s"
+                  _hover={{
+                    bg: "transparent",
+                  }}
+                  _active={{
+                    bg: "transparent",
+                  }}
+                  aria-label={t("mission.statement.close", "close")}
+                  onClick={() => setIsMSOpen(!isMSOpen)}
+                />
+              )}
+            </Flex>
+          </Box>
         </Box>
-      </Box>
       </Collapsible.Content>
     </Collapsible.Root>
   );
 
-  const activeHighlights = (homepage?.highlights ?? []).filter(h => h.type !== "event" || new Date() <= new Date(h.lastEventDate ?? new Date()));
+  const activeHighlights = (homepage?.highlights ?? []).filter(
+    (h) =>
+      h.type !== "event" ||
+      new Date() <= new Date(h.lastEventDate ?? new Date())
+  );
 
   return (
     <MainContent
@@ -581,7 +591,6 @@ export const getStaticProps: GetStaticProps = async (context) => {
     // params,
     locale,
   } = context;
-
 
   const accessToken = (context?.previewData as any)?.accessToken;
 

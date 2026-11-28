@@ -2,23 +2,45 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 import { declineTracking } from "../shell/helpers";
-import { recordedLocation, recordedTour, recordedData, type Lang } from "./helpers";
+import {
+  recordedLocation,
+  recordedTour,
+  recordedData,
+  type Lang,
+} from "./helpers";
 
 // What the pages tell search engines and link previews: title, description, canonical link and the og: tags, as the
 // recorded world renders them. The texts come from the recorded answers; the site name is the app's own wording.
 
-const SITE: Record<Lang, string> = { de: "KULTURKARTE Lichtenberg", en: "CULTURE MAP Lichtenberg" };
+const SITE: Record<Lang, string> = {
+  de: "KULTURKARTE Lichtenberg",
+  en: "CULTURE MAP Lichtenberg",
+};
 const PREFIX: Record<Lang, string> = { de: "", en: "/en" };
 const HERO = /^http:\/\/127\.0\.0\.1:4580\/images\/.+\.jpg$/;
 
 async function readHead(page: Page) {
   return page.evaluate(() => {
-    const meta = (key: string) => document.head.querySelector(`meta[name="${key}"],meta[property="${key}"]`)?.getAttribute("content") ?? null;
+    const meta = (key: string) =>
+      document.head
+        .querySelector(`meta[name="${key}"],meta[property="${key}"]`)
+        ?.getAttribute("content") ?? null;
     return {
       title: document.title,
       description: meta("description"),
-      canonical: Array.from(document.head.querySelectorAll('link[rel="canonical"]')).map((l) => l.getAttribute("href")),
-      og: Object.fromEntries(["og:title", "og:description", "og:image", "og:type", "og:site_name", "og:url"].map((k) => [k, meta(k)])),
+      canonical: Array.from(
+        document.head.querySelectorAll('link[rel="canonical"]')
+      ).map((l) => l.getAttribute("href")),
+      og: Object.fromEntries(
+        [
+          "og:title",
+          "og:description",
+          "og:image",
+          "og:type",
+          "og:site_name",
+          "og:url",
+        ].map((k) => [k, meta(k)])
+      ),
       twitterCard: meta("twitter:card"),
     };
   });
@@ -28,8 +50,11 @@ test.describe("head: home page", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const lang of ["de", "en"] as const) {
-    test(`${PREFIX[lang] || "/"} has the site's title, description and og tags`, async ({ page }) => {
-      const description = recordedData("homepage+frontendSettings", () => true).homepage.metaDesc[lang];
+    test(`${PREFIX[lang] || "/"} has the site's title, description and og tags`, async ({
+      page,
+    }) => {
+      const description = recordedData("homepage+frontendSettings", () => true)
+        .homepage.metaDesc[lang];
       await page.goto(PREFIX[lang] || "/");
       await expect(page).toHaveTitle(SITE[lang]);
       const head = await readHead(page);
@@ -55,7 +80,9 @@ test.describe("head: a place", { tag: ["@desktop"] }, () => {
     ["de", "/ort/location-complete-de"],
     ["en", "/en/location/location-complete-en"],
   ] as const) {
-    test(`${path} has the place's title, description and og tags`, async ({ page }) => {
+    test(`${path} has the place's title, description and og tags`, async ({
+      page,
+    }) => {
       const location = recordedLocation(`location-complete-${lang}`);
       const title = `${location.title[lang]} - ${SITE[lang]}`;
       await page.goto(path);
@@ -79,7 +106,9 @@ test.describe("head: a tour", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
   for (const lang of ["de", "en"] as const) {
-    test(`${PREFIX[lang]}/tour/tour-complete-${lang} has the tour's title, description, canonical link and og tags`, async ({ page }) => {
+    test(`${PREFIX[lang]}/tour/tour-complete-${lang} has the tour's title, description, canonical link and og tags`, async ({
+      page,
+    }) => {
       const tour = recordedTour(`tour-complete-${lang}`);
       const title = `${tour.title[lang]} - ${SITE[lang]}`;
       const address = `${NEXT_ORIGIN}${PREFIX[lang]}/tour/tour-complete-${lang}`;

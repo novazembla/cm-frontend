@@ -5,7 +5,18 @@ import { defineSlotRecipe } from "@chakra-ui/react";
 // keeps a closing panel in place until its animation has ended, so it must only be asked to animate where one can end.
 export const drawerSlotRecipe = defineSlotRecipe({
   className: "cm-drawer",
-  slots: ["trigger", "positioner", "content", "title", "description", "closeTrigger", "backdrop", "body", "footer", "header"],
+  slots: [
+    "trigger",
+    "positioner",
+    "content",
+    "title",
+    "description",
+    "closeTrigger",
+    "backdrop",
+    "body",
+    "footer",
+    "header",
+  ],
   base: {
     content: {
       // the panel is focused only as the focus trap's fallback

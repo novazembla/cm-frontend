@@ -38,7 +38,13 @@ export function ActiveLink({
       : undefined;
 
   return (
-    <NextLink ref={ref} href={href} {...{ className, target }} onClick={(props as any)?.onClick} style={style}>
+    <NextLink
+      ref={ref}
+      href={href}
+      {...{ className, target }}
+      onClick={(props as any)?.onClick}
+      style={style}
+    >
       {children}
     </NextLink>
   );

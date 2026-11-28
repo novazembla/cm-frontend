@@ -17,7 +17,8 @@ const Harness = () => (
   </QuickSearchContextProvider>
 );
 
-const input = () => screen.getByPlaceholderText(/Stichwort|Keyword/) as HTMLInputElement;
+const input = () =>
+  screen.getByPlaceholderText(/Stichwort|Keyword/) as HTMLInputElement;
 
 beforeEach(async () => {
   await resetApolloCache();
@@ -26,18 +27,25 @@ beforeEach(async () => {
 describe.each([
   ["de", "Stichwort"],
   ["en", "Keyword"],
-] as const)("quick search keyword of two letters (%s)", (locale, placeholder) => {
-  it("is marked invalid on submit, and nothing is sent", async () => {
-    const calls = stubGraphql({ quickSearch: () => ({ quickSearch: [] }) });
-    await renderApp({ Component: Harness, locale });
-    const field = screen.getByPlaceholderText(placeholder) as HTMLInputElement;
-    fireEvent.change(field, { target: { value: "ab" } });
-    fireEvent.submit(must(field.closest("form")));
+] as const)(
+  "quick search keyword of two letters (%s)",
+  (locale, placeholder) => {
+    it("is marked invalid on submit, and nothing is sent", async () => {
+      const calls = stubGraphql({ quickSearch: () => ({ quickSearch: [] }) });
+      await renderApp({ Component: Harness, locale });
+      const field = screen.getByPlaceholderText(
+        placeholder
+      ) as HTMLInputElement;
+      fireEvent.change(field, { target: { value: "ab" } });
+      fireEvent.submit(must(field.closest("form")));
 
-    await waitFor(() => expect(field.getAttribute("aria-invalid")).toBe("true"));
-    expect(callsOf(calls, "quickSearch")).toHaveLength(0);
-  });
-});
+      await waitFor(() =>
+        expect(field.getAttribute("aria-invalid")).toBe("true")
+      );
+      expect(callsOf(calls, "quickSearch")).toHaveLength(0);
+    });
+  }
+);
 
 describe("quick search keyword of three letters", () => {
   it("is not marked invalid", async () => {

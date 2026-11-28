@@ -48,7 +48,11 @@ afterEach(() => {
 type Gsp = (context: never) => Promise<unknown>;
 type Route = { name: string; get: Gsp; ctx: Record<string, unknown> };
 
-const route = (name: string, mod: { getStaticProps?: unknown }, params: Record<string, unknown> = {}): Route => ({
+const route = (
+  name: string,
+  mod: { getStaticProps?: unknown },
+  params: Record<string, unknown> = {}
+): Route => ({
   name,
   get: mod.getStaticProps as Gsp,
   ctx: { locale: name.startsWith("en:") ? "en" : "de", params },
@@ -56,16 +60,31 @@ const route = (name: string, mod: { getStaticProps?: unknown }, params: Record<s
 
 // every route pair of the slug pages, German name and English name
 const DETAIL = {
-  location: [route("pages/ort/[slug]", ort, { slug: "x" }), route("en: pages/location/[slug]", location, { slug: "x" })],
-  event: [route("pages/veranstaltung/[slug]", veranstaltung, { slug: "x" }), route("en: pages/event/[slug]", event, { slug: "x" })],
-  page: [route("pages/seite/[slug]", seite, { slug: "x" }), route("en: pages/page/[slug]", page, { slug: "x" })],
+  location: [
+    route("pages/ort/[slug]", ort, { slug: "x" }),
+    route("en: pages/location/[slug]", location, { slug: "x" }),
+  ],
+  event: [
+    route("pages/veranstaltung/[slug]", veranstaltung, { slug: "x" }),
+    route("en: pages/event/[slug]", event, { slug: "x" }),
+  ],
+  page: [
+    route("pages/seite/[slug]", seite, { slug: "x" }),
+    route("en: pages/page/[slug]", page, { slug: "x" }),
+  ],
   tour: [
     route("pages/tour/[slug]", tour, { slug: "x" }),
     route("pages/touren", touren),
     route("en: pages/tours", tours),
     route("pages/embed/create/tour", embedCreateTour),
-    route("pages/tour/[slug]/[stop] (stop 0)", tourStop, { slug: "x", stop: "0" }),
-    route("pages/tour/[slug]/[stop] (stop 1)", tourStop, { slug: "x", stop: "1" }),
+    route("pages/tour/[slug]/[stop] (stop 0)", tourStop, {
+      slug: "x",
+      stop: "0",
+    }),
+    route("pages/tour/[slug]/[stop] (stop 1)", tourStop, {
+      slug: "x",
+      stop: "1",
+    }),
     route("pages/embed/tour/[slug]", embedTour, { slug: "x" }),
   ],
 };
@@ -75,7 +94,9 @@ const SETTINGS_ONLY = {
   homepage: [route("pages/index", home), route("en: pages/index", home)],
   events: [
     route("pages/veranstaltungen/index", veranstaltungen),
-    route("pages/veranstaltungen/[filter]", veranstaltungenFilter, { filter: "x" }),
+    route("pages/veranstaltungen/[filter]", veranstaltungenFilter, {
+      filter: "x",
+    }),
     route("en: pages/events/index", events),
     route("en: pages/events/[filter]", eventsFilter, { filter: "x" }),
   ],
@@ -99,7 +120,10 @@ const SETTINGS_ONLY = {
   errorPages: [route("pages/404", page404), route("pages/500", page500)],
 };
 
-const ALL: Route[] = [...Object.values(DETAIL).flat(), ...Object.values(SETTINGS_ONLY).flat()];
+const ALL: Route[] = [
+  ...Object.values(DETAIL).flat(),
+  ...Object.values(SETTINGS_ONLY).flat(),
+];
 
 /** The routes whose getStaticProps does not reject when the API fails in this way. */
 async function notRejecting(routes: Route[], failure: BackendFailure) {
@@ -108,7 +132,9 @@ async function notRejecting(routes: Route[], failure: BackendFailure) {
     stubFailingClient(failure);
     try {
       const result: any = await r.get(r.ctx as never);
-      offenders.push(`${r.name}: ${result?.notFound ? "notFound (404)" : "props without the API's data"}`);
+      offenders.push(
+        `${r.name}: ${result?.notFound ? "notFound (404)" : "props without the API's data"}`
+      );
     } catch {
       // rejects: Next.js answers 500
     }
@@ -121,18 +147,38 @@ describe("the real Apollo client under API failures (what getStaticProps sees)",
   const ask = () => queryForBuild({ query: settingsQuery });
 
   it("a GraphQL errors answer resolves without data, the errors in `error`: the build read throws it", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: null, errors: [{ message: "boom" }] }), { status: 200, headers: { "content-type": "application/json" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ data: null, errors: [{ message: "boom" }] }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          )
+      )
+    );
     const result = await getApolloClient().query({ query: settingsQuery });
     expect(result.data).toBeFalsy();
     expect((result.error as any)?.errors?.[0].message).toBe("boom");
-    await expect(queryForBuild({ query: settingsQuery })).rejects.toThrow("boom");
+    await expect(queryForBuild({ query: settingsQuery })).rejects.toThrow(
+      "boom"
+    );
   });
 
   it("an HTTP 500 is retried 3 times, then rejects", async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn(async () => new Response("{}", { status: 500, headers: { "content-type": "application/json" } }));
+    const fetchMock = vi.fn(
+      async () =>
+        new Response("{}", {
+          status: 500,
+          headers: { "content-type": "application/json" },
+        })
+    );
     vi.stubGlobal("fetch", fetchMock);
-    const settled = ask().then(() => "resolved", (e) => e);
+    const settled = ask().then(
+      () => "resolved",
+      (e) => e
+    );
     await vi.advanceTimersByTimeAsync(120_000);
     const outcome: any = await settled;
     expect(outcome).not.toBe("resolved");
@@ -146,19 +192,27 @@ describe("the real Apollo client under API failures (what getStaticProps sees)",
       throw new TypeError("fetch failed");
     });
     vi.stubGlobal("fetch", fetchMock);
-    const settled = ask().then(() => "resolved", (e) => e);
+    const settled = ask().then(
+      () => "resolved",
+      (e) => e
+    );
     await vi.advanceTimersByTimeAsync(120_000);
     expect(await settled).not.toBe("resolved");
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });
 
-describe.each(["http500", "unreachable"] as const)("API failure %s: every getStaticProps rejects, so Next.js answers 500", (failure) => {
-  it.each(ALL.map((r) => [r.name, r] as const))("%s", async (_name, r) => {
-    stubFailingClient(failure);
-    await expect(r.get(r.ctx as never)).rejects.toThrow(/status code 500|fetch failed/);
-  });
-});
+describe.each(["http500", "unreachable"] as const)(
+  "API failure %s: every getStaticProps rejects, so Next.js answers 500",
+  (failure) => {
+    it.each(ALL.map((r) => [r.name, r] as const))("%s", async (_name, r) => {
+      stubFailingClient(failure);
+      await expect(r.get(r.ctx as never)).rejects.toThrow(
+        /status code 500|fetch failed/
+      );
+    });
+  }
+);
 
 describe("a GraphQL errors answer: the detail routes answer 500, not 404", () => {
   it("FE-1301 a GraphQL error while a location page renders answers 500, not a (cached) 404", async () => {
@@ -186,7 +240,9 @@ describe("a GraphQL errors answer: pages that need only the settings answer 500,
     expect(await notRejecting(SETTINGS_ONLY.map, "graphql")).toEqual([]);
   });
   it("FE-1309 a GraphQL error while a suggestion form page renders answers 500, not a page without settings", async () => {
-    expect(await notRejecting(SETTINGS_ONLY.suggestions, "graphql")).toEqual([]);
+    expect(await notRejecting(SETTINGS_ONLY.suggestions, "graphql")).toEqual(
+      []
+    );
   });
   it("FE-1310 a GraphQL error while an embed page renders answers 500, not a page without settings", async () => {
     expect(await notRejecting(SETTINGS_ONLY.embed, "graphql")).toEqual([]);
@@ -199,16 +255,30 @@ describe("a GraphQL errors answer: pages that need only the settings answer 500,
 describe("a NOT_FOUND answer is a 404, any other GraphQL error is a 500", () => {
   it.each([
     ["location", route("pages/ort/[slug]", ort, { slug: "does-not-exist" })],
-    ["event", route("pages/veranstaltung/[slug]", veranstaltung, { slug: "does-not-exist" })],
+    [
+      "event",
+      route("pages/veranstaltung/[slug]", veranstaltung, {
+        slug: "does-not-exist",
+      }),
+    ],
     ["page", route("pages/seite/[slug]", seite, { slug: "does-not-exist" })],
     ["tour", route("pages/tour/[slug]", tour, { slug: "does-not-exist" })],
-    ["tour stop", route("pages/tour/[slug]/[stop]", tourStop, { slug: "does-not-exist", stop: "0" })],
-  ])("the recorded answer for an unknown %s is notFound, looked at again after 240 seconds", async (_name, r) => {
-    stubWorldClient();
-    const result: any = await r.get(r.ctx as never);
-    expect(result.notFound).toBe(true);
-    expect(result.revalidate).toBe(240);
-  });
+    [
+      "tour stop",
+      route("pages/tour/[slug]/[stop]", tourStop, {
+        slug: "does-not-exist",
+        stop: "0",
+      }),
+    ],
+  ])(
+    "the recorded answer for an unknown %s is notFound, looked at again after 240 seconds",
+    async (_name, r) => {
+      stubWorldClient();
+      const result: any = await r.get(r.ctx as never);
+      expect(result.notFound).toBe(true);
+      expect(result.revalidate).toBe(240);
+    }
+  );
 
   it("an error with another code throws, also next to a NOT_FOUND one", async () => {
     const errors = [
@@ -229,4 +299,5 @@ describe("a NOT_FOUND answer is a 404, any other GraphQL error is a 500", () => 
   });
 });
 
-const location_get = () => (ort.getStaticProps as Gsp)({ locale: "de", params: { slug: "x" } } as never);
+const location_get = () =>
+  (ort.getStaticProps as Gsp)({ locale: "de", params: { slug: "x" } } as never);

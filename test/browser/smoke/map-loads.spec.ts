@@ -6,14 +6,25 @@ test.use({ scenario: "smoke" });
 test.describe("real map", { tag: ["@mobile", "@desktop"] }, () => {
   test.use({ mapStyle: "real" });
 
-  test("the real style loads style, tiles and glyphs from the map container", async ({ page, map }) => {
+  test("the real style loads style, tiles and glyphs from the map container", async ({
+    page,
+    map,
+  }) => {
     const failed: string[] = [];
-    page.on("requestfailed", (r) => failed.push(`${r.url()} ${r.failure()?.errorText}`));
+    page.on("requestfailed", (r) =>
+      failed.push(`${r.url()} ${r.failure()?.errorText}`)
+    );
 
     const metadata = page.waitForResponse(`${MAP_ORIGIN}/berlin/metadata.json`);
-    const tile = page.waitForResponse((r) => /\/berlin\/\d+\/\d+\/\d+\.pbf$/.test(r.url()) && r.status() === 200);
-    const glyph = page.waitForResponse((r) => r.url().startsWith(`${MAP_ORIGIN}/fonts/`) && r.ok());
-    const sprite = page.waitForResponse((r) => r.url().startsWith(`${MAP_ORIGIN}/sprites/berlin`) && r.ok());
+    const tile = page.waitForResponse(
+      (r) => /\/berlin\/\d+\/\d+\/\d+\.pbf$/.test(r.url()) && r.status() === 200
+    );
+    const glyph = page.waitForResponse(
+      (r) => r.url().startsWith(`${MAP_ORIGIN}/fonts/`) && r.ok()
+    );
+    const sprite = page.waitForResponse(
+      (r) => r.url().startsWith(`${MAP_ORIGIN}/sprites/berlin`) && r.ok()
+    );
 
     await page.goto("/karte");
     await map.waitForCanvas();

@@ -1,9 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import { QuickSearchContextProvider } from "~/provider";
 import { QuickSearchForm } from "~/components/app/QuickSearchForm";
-import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "./graphqlStub";
+import {
+  callsOf,
+  resetApolloCache,
+  stubGraphql,
+  type GqlCall,
+} from "./graphqlStub";
 import { must } from "../support/must";
 
 vi.mock("~/services/CultureMap", () => ({ CultureMap: class {} }));
@@ -39,7 +52,10 @@ let calls: GqlCall[];
 let push: Mock<(url: string) => Promise<boolean>>;
 const searches = () => callsOf(calls, "quickSearch");
 
-const render = (locale: "de" | "en" = "de", modules = ["location", "event"]) => {
+const render = (
+  locale: "de" | "en" = "de",
+  modules = ["location", "event"]
+) => {
   calls = stubGraphql({ quickSearch: () => answer(modules) });
   push = vi.fn(async (_url: string) => true);
   return renderApp({
@@ -49,7 +65,8 @@ const render = (locale: "de" | "en" = "de", modules = ["location", "event"]) => 
   });
 };
 const input = () => screen.getByPlaceholderText(/Stichwort|Keyword/);
-const type = (value: string) => fireEvent.change(input(), { target: { value } });
+const type = (value: string) =>
+  fireEvent.change(input(), { target: { value } });
 const wait = (ms: number) =>
   act(async () => {
     await vi.advanceTimersByTimeAsync(ms);
@@ -57,7 +74,8 @@ const wait = (ms: number) =>
 
 // Only the debounce is controlled by the test: the timers are faked after the render and
 // given back before the test library waits (it needs a real setTimeout to poll).
-const fakeTimers = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+const fakeTimers = () =>
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 
 beforeEach(async () => {
   await resetApolloCache();
@@ -152,10 +170,14 @@ describe("quick search: result and the pages it opens", () => {
     type("abc");
     await wait(500);
     vi.useRealTimers();
-    const loc = await screen.findByRole("button", { name: "Resultat in Kartenpunktsuche anzeigen" });
+    const loc = await screen.findByRole("button", {
+      name: "Resultat in Kartenpunktsuche anzeigen",
+    });
     fireEvent.click(loc);
     expect(push).toHaveBeenLastCalledWith("/karte/s=abc");
-    fireEvent.click(screen.getByRole("button", { name: "Nach Veranstaltungen suchen" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Nach Veranstaltungen suchen" })
+    );
     expect(push).toHaveBeenLastCalledWith("/veranstaltungen/s=abc");
   });
 
@@ -165,9 +187,15 @@ describe("quick search: result and the pages it opens", () => {
     type("abc");
     await wait(500);
     vi.useRealTimers();
-    fireEvent.click(await screen.findByRole("button", { name: "Show results in location search" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Show results in location search",
+      })
+    );
     expect(push).toHaveBeenLastCalledWith("/en/map/s=abc");
-    expect(screen.queryByRole("button", { name: "Show results in event search" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Show results in event search" })
+    ).toBeNull();
   });
 
   it("lists every module with its items linked to the detail pages of the language", async () => {
@@ -176,10 +204,9 @@ describe("quick search: result and the pages it opens", () => {
     type("abc");
     await wait(500);
     vi.useRealTimers();
-    expect(await screen.findByRole("link", { name: "location 1" })).toHaveProperty(
-      "pathname",
-      "/ort/location-1"
-    );
+    expect(
+      await screen.findByRole("link", { name: "location 1" })
+    ).toHaveProperty("pathname", "/ort/location-1");
     expect(screen.getByRole("link", { name: "event 2" })).toHaveProperty(
       "pathname",
       "/veranstaltung/event-2"
@@ -192,9 +219,15 @@ describe("quick search: result and the pages it opens", () => {
     type("abc");
     await wait(500);
     vi.useRealTimers();
-    const hrefs = (await screen.findAllByRole("link")).map((a) => a.getAttribute("href"));
+    const hrefs = (await screen.findAllByRole("link")).map((a) =>
+      a.getAttribute("href")
+    );
     expect(hrefs).toEqual(
-      expect.arrayContaining(["/location/location-1-en", "/tour/tour-3-en", "/page/page-4-en"])
+      expect.arrayContaining([
+        "/location/location-1-en",
+        "/tour/tour-3-en",
+        "/page/page-4-en",
+      ])
     );
   });
 
@@ -204,9 +237,15 @@ describe("quick search: result and the pages it opens", () => {
     type("a&b");
     await wait(500);
     vi.useRealTimers();
-    fireEvent.click(await screen.findByRole("button", { name: "Resultat in Kartenpunktsuche anzeigen" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Resultat in Kartenpunktsuche anzeigen",
+      })
+    );
     const pushed = String(must(push.mock.calls.at(-1))[0]);
     const segment = must(pushed.split("/").pop());
-    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe("a&b");
+    expect(new URLSearchParams(decodeURIComponent(segment)).get("s")).toBe(
+      "a&b"
+    );
   });
 });

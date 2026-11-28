@@ -37,19 +37,25 @@ describe("event list card of a running multi-day event", () => {
   it.each([
     ["de", "Bis 11.4.2030"],
     ["en", "Until 11/04/2030"],
-  ] as const)("desktop (%s): a space between the label and the end date", async (locale, expected) => {
-    setViewport("desktop");
-    await renderApp({ Component: Card, locale });
-    const card = screen.getByRole("article");
-    expect(card.textContent).toContain(expected);
-  });
+  ] as const)(
+    "desktop (%s): a space between the label and the end date",
+    async (locale, expected) => {
+      setViewport("desktop");
+      await renderApp({ Component: Card, locale });
+      const card = screen.getByRole("article");
+      expect(card.textContent).toContain(expected);
+    }
+  );
 
   it.each([
     ["de", /bis 11\.4\.2030/i],
     ["en", /until 11\/04\/2030/i],
-  ] as const)("mobile (%s): the end date follows the label after a space", async (locale, expected) => {
-    setViewport("mobile");
-    await renderApp({ Component: Card, locale });
-    expect(screen.getByRole("article").textContent).toMatch(expected);
-  });
+  ] as const)(
+    "mobile (%s): the end date follows the label after a space",
+    async (locale, expected) => {
+      setViewport("mobile");
+      await renderApp({ Component: Card, locale });
+      expect(screen.getByRole("article").textContent).toMatch(expected);
+    }
+  );
 });

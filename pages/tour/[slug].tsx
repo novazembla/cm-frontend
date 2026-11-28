@@ -16,7 +16,6 @@ export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleTourGetStaticPaths(context);
 };
 
-
 export const getStaticProps: GetStaticProps = async (context) => {
   const {
     // params,
@@ -39,5 +38,3 @@ Tour.getLayout = function getLayout(page: ReactElement) {
 };
 
 export default Tour;
-
-

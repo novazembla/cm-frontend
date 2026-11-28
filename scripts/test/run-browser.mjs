@@ -23,21 +23,33 @@ for (const p of passes) {
     process.exit(2);
   }
 }
-const runId = (process.env.CM_TEST_RUN_ID ?? "browser").replace(/[^A-Za-z0-9._-]/g, "-");
+const runId = (process.env.CM_TEST_RUN_ID ?? "browser").replace(
+  /[^A-Za-z0-9._-]/g,
+  "-"
+);
 
 let failed = false;
 for (const pass of passes) {
   console.log(`\n=== page tests: ${pass} pass`);
-  const r = spawnSync(resolve(root, "node_modules/.bin/playwright"), ["test", "--grep-invert", "\\[BUG\\]", ...argv], {
-    cwd: root,
-    stdio: "inherit",
-    env: {
-      ...process.env,
-      TZ: "Europe/Berlin",
-      CM_PAGE_PASS: pass,
-      PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(root, "test-results", runId, `playwright-${pass}.json`),
-    },
-  });
+  const r = spawnSync(
+    resolve(root, "node_modules/.bin/playwright"),
+    ["test", "--grep-invert", "\\[BUG\\]", ...argv],
+    {
+      cwd: root,
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        TZ: "Europe/Berlin",
+        CM_PAGE_PASS: pass,
+        PLAYWRIGHT_JSON_OUTPUT_FILE: resolve(
+          root,
+          "test-results",
+          runId,
+          `playwright-${pass}.json`
+        ),
+      },
+    }
+  );
   console.log(`=== ${pass} pass: exit ${r.status}`);
   if (r.status !== 0) failed = true;
 }

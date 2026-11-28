@@ -40,7 +40,8 @@ const ratio = (m) =>
   m.total > 0 ? { ...m, pct: (m.covered / m.total) * 100 } : { ...m, pct: 0 };
 
 /** The folder of a layer's report inside `test-results/<run id>/`. */
-export const layerFolder = (layer) => (layer === "jsdom" ? "coverage" : `coverage-${layer}`);
+export const layerFolder = (layer) =>
+  layer === "jsdom" ? "coverage" : `coverage-${layer}`;
 export const LAYERS = ["jsdom", "browser", "e2e", "total"];
 
 /**
@@ -93,7 +94,8 @@ export function renderCoverage(summary, opts = {}) {
 function main(argv) {
   const runId = argv.find(
     (a, i) =>
-      !a.startsWith("--") && !["--area", "--lowest", "--layer"].includes(argv[i - 1])
+      !a.startsWith("--") &&
+      !["--area", "--lowest", "--layer"].includes(argv[i - 1])
   );
   if (!runId || runId === "." || runId === ".." || /[\\/]/.test(runId)) {
     console.error(
@@ -107,7 +109,9 @@ function main(argv) {
   };
   const layer = opt("--layer") ?? "jsdom";
   if (!LAYERS.includes(layer)) {
-    console.error(`coverage-report: unknown layer "${layer}" (${LAYERS.join(", ")})`);
+    console.error(
+      `coverage-report: unknown layer "${layer}" (${LAYERS.join(", ")})`
+    );
     return 2;
   }
   const file = resolve(

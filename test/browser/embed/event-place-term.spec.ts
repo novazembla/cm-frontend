@@ -1,5 +1,11 @@
 import { expect, test } from "../fixtures";
-import { POINT_LAYER, drawnTotal, lookAtEventPins, recordedEventPinIds, recordedTermId } from "../map/helpers";
+import {
+  POINT_LAYER,
+  drawnTotal,
+  lookAtEventPins,
+  recordedEventPinIds,
+  recordedTermId,
+} from "../map/helpers";
 import { declineTracking } from "./helpers";
 
 // The embedded search map filtered by the "Veranstaltungsort" term, as the search creator writes the address
@@ -9,10 +15,15 @@ import { declineTracking } from "./helpers";
 const EVENT_PINS = recordedEventPinIds();
 const EVENT_PLACE_TERM = recordedTermId("Veranstaltungsort");
 
-test.describe("the embedded search map filtered by the event place term", { tag: ["@desktop"] }, () => {
+test.describe("the embedded search map filtered by the event place term", {
+  tag: ["@desktop"],
+}, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("X2-8 it draws the five own-place event pins and no location", async ({ page, map }) => {
+  test("X2-8 it draws the five own-place event pins and no location", async ({
+    page,
+    map,
+  }) => {
     await page.goto(`/embed/search/toi=${EVENT_PLACE_TERM}`);
     await map.waitForCanvas();
     await map.waitForMapReady();
@@ -26,7 +37,9 @@ test.describe("the embedded search map filtered by the event place term", { tag:
         { message: "points drawn after the filter" }
       )
       .toBe(EVENT_PINS.length);
-    const singles = (await map.uniqueFeatures(POINT_LAYER)).map((f) => String(f.properties.id));
+    const singles = (await map.uniqueFeatures(POINT_LAYER)).map((f) =>
+      String(f.properties.id)
+    );
     expect(singles.filter((id) => !EVENT_PINS.includes(id))).toEqual([]);
   });
 });

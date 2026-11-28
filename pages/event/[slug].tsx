@@ -9,25 +9,13 @@ import {
   ModuleComponentEvent,
 } from "~/components/modules/event";
 
-const Event = ({
-  event,
-  ...props
-}: {
-  event: any;
-  props: any;
-}) => {
-  return (
-    <ModuleComponentEvent
-      event={event}
-      {...props}
-    />
-  );
+const Event = ({ event, ...props }: { event: any; props: any }) => {
+  return <ModuleComponentEvent event={event} {...props} />;
 };
 
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleEventGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

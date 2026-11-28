@@ -60,16 +60,26 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
   it("lets the tab close and the route change when nothing is unsaved", async () => {
     const { router, handlers } = routerWithEvents(locale);
     const confirm = vi.spyOn(window, "confirm");
-    await renderApp({ Component: () => <Block block={false} />, locale, router });
+    await renderApp({
+      Component: () => <Block block={false} />,
+      locale,
+      router,
+    });
 
     expect(closeTab().defaultPrevented).toBe(false);
-    expect(() => must(handlers.get("routeChangeStart")).forEach((h) => h())).not.toThrow();
+    expect(() =>
+      must(handlers.get("routeChangeStart")).forEach((h) => h())
+    ).not.toThrow();
     expect(confirm).not.toHaveBeenCalled();
   });
 
   it("asks before the tab closes when something is unsaved", async () => {
     const { router } = routerWithEvents(locale);
-    await renderApp({ Component: () => <Block block={true} />, locale, router });
+    await renderApp({
+      Component: () => <Block block={true} />,
+      locale,
+      router,
+    });
 
     expect(closeTab().defaultPrevented).toBe(true);
   });
@@ -77,9 +87,15 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
   it("asks in the page language and lets the route change when the visitor confirms", async () => {
     const { router, handlers, emit } = routerWithEvents(locale);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    await renderApp({ Component: () => <Block block={true} />, locale, router });
+    await renderApp({
+      Component: () => <Block block={true} />,
+      locale,
+      router,
+    });
 
-    expect(() => must(handlers.get("routeChangeStart")).forEach((h) => h())).not.toThrow();
+    expect(() =>
+      must(handlers.get("routeChangeStart")).forEach((h) => h())
+    ).not.toThrow();
     expect(confirm).toHaveBeenCalledWith(MESSAGE[locale]);
     expect(emit).not.toHaveBeenCalled();
   });
@@ -87,7 +103,11 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
   it("aborts the route change and reports it when the visitor declines", async () => {
     const { router, handlers, emit } = routerWithEvents(locale);
     vi.spyOn(window, "confirm").mockReturnValue(false);
-    await renderApp({ Component: () => <Block block={true} />, locale, router });
+    await renderApp({
+      Component: () => <Block block={true} />,
+      locale,
+      router,
+    });
 
     let thrown: unknown;
     try {
@@ -101,7 +121,11 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
 
   it("removes its listeners when it unmounts", async () => {
     const { router, handlers } = routerWithEvents(locale);
-    const view = await renderApp({ Component: () => <Block block={true} />, locale, router });
+    const view = await renderApp({
+      Component: () => <Block block={true} />,
+      locale,
+      router,
+    });
     expect(must(handlers.get("routeChangeStart")).size).toBe(1);
 
     view.unmount();
@@ -148,7 +172,9 @@ describe("FormNavigationBlock inside the forms", () => {
       locale: "en",
       router,
     });
-    fireEvent.change(must(document.querySelector('input[name="title"]')), { target: { value: "Ort" } });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Ort" },
+    });
     typeInto(/^Description in English/, "Text");
     typeInto(/^Street/, "Weg");
     typeInto(/^House number/, "1");
@@ -158,7 +184,9 @@ describe("FormNavigationBlock inside the forms", () => {
     fireEvent.click(screen.getByLabelText(/I accept the terms/));
     fireEvent.click(screen.getByRole("button", { name: "Submit suggestion" }));
 
-    await screen.findByText("Thank you! Your suggestion has been successfully submitted");
+    await screen.findByText(
+      "Thank you! Your suggestion has been successfully submitted"
+    );
     // The block lets go in its effect cleanup, which React runs after the success text is drawn.
     await waitFor(() => expect(closeTab().defaultPrevented).toBe(false));
   });

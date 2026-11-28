@@ -11,10 +11,20 @@ export type IconButtonProps = Omit<ButtonProps, "children"> & {
 
 // A button that holds only an icon: no horizontal or vertical padding, and the icon is hidden from assistive technology.
 // (The library's own IconButton enlarges its icons and takes them as children, which would change how the buttons look.)
-export function IconButton({ icon, "aria-label": ariaLabel, ref, ...rest }: IconButtonProps) {
+export function IconButton({
+  icon,
+  "aria-label": ariaLabel,
+  ref,
+  ...rest
+}: IconButtonProps) {
   return (
     <Button px="0" py="0" ref={ref} aria-label={ariaLabel} {...rest}>
-      {isValidElement(icon) ? cloneElement(icon as React.ReactElement<any>, { "aria-hidden": true, focusable: false }) : null}
+      {isValidElement(icon)
+        ? cloneElement(icon as React.ReactElement<any>, {
+            "aria-hidden": true,
+            focusable: false,
+          })
+        : null}
     </Button>
   );
 }

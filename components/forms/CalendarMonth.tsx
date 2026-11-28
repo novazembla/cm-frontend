@@ -31,13 +31,29 @@ export const CalendarMonth = () => {
           <>
             <Picker.ViewControl>
               <Picker.PrevTrigger asChild>
-                <IconButton aria-label={t("event.calendar.previousMonth", "Previous month")} className="tabbedFocus" icon={<ChevronLeftIcon />} {...monthButtonProps} />
+                <IconButton
+                  aria-label={t(
+                    "event.calendar.previousMonth",
+                    "Previous month"
+                  )}
+                  className="tabbedFocus"
+                  icon={<ChevronLeftIcon />}
+                  {...monthButtonProps}
+                />
               </Picker.PrevTrigger>
               <chakra.div textStyle="navigation">
-                {toLocalMidnight(api.visibleRange.start).toLocaleDateString(language, { month: "long", year: "numeric" })}
+                {toLocalMidnight(api.visibleRange.start).toLocaleDateString(
+                  language,
+                  { month: "long", year: "numeric" }
+                )}
               </chakra.div>
               <Picker.NextTrigger asChild>
-                <IconButton aria-label={t("event.calendar.nextMonth", "Next month")} className="tabbedFocus" icon={<ChevronRightIcon />} {...monthButtonProps} />
+                <IconButton
+                  aria-label={t("event.calendar.nextMonth", "Next month")}
+                  className="tabbedFocus"
+                  icon={<ChevronRightIcon />}
+                  {...monthButtonProps}
+                />
               </Picker.NextTrigger>
             </Picker.ViewControl>
             <Picker.Table>
@@ -46,7 +62,10 @@ export const CalendarMonth = () => {
                   {api.weekDays.map((weekDay, index) => (
                     <Picker.TableHeader key={index}>
                       <chakra.span textStyle="calendar" fontWeight="bold">
-                        {toLocalMidnight(weekDay.value).toLocaleDateString(language, { weekday: "short" })}
+                        {toLocalMidnight(weekDay.value).toLocaleDateString(
+                          language,
+                          { weekday: "short" }
+                        )}
                       </chakra.span>
                     </Picker.TableHeader>
                   ))}
@@ -57,7 +76,9 @@ export const CalendarMonth = () => {
                   <Picker.TableRow key={weekIndex}>
                     {week.map((day, index) => (
                       <Picker.TableCell key={index} value={day}>
-                        <Picker.TableCellTrigger className="tabbedFocus">{day.day}</Picker.TableCellTrigger>
+                        <Picker.TableCellTrigger className="tabbedFocus">
+                          {day.day}
+                        </Picker.TableCellTrigger>
                       </Picker.TableCell>
                     ))}
                   </Picker.TableRow>

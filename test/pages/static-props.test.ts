@@ -7,8 +7,11 @@ import { itSendsPreviewHeaderOnlyOnPreviewReads } from "./previewMatrix";
 
 afterEach(() => vi.restoreAllMocks());
 
-const ctx = (locale: string, slug: string, extra: Record<string, unknown> = {}) =>
-  ({ locale, params: { slug }, ...extra }) as never;
+const ctx = (
+  locale: string,
+  slug: string,
+  extra: Record<string, unknown> = {}
+) => ({ locale, params: { slug }, ...extra }) as never;
 
 describe.each([
   ["seite (de)", seite, "de", "impressum"],
@@ -25,14 +28,19 @@ describe.each([
 
   it("an unknown slug is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
-    const result: any = await route.getStaticProps(ctx(locale, "does-not-exist"));
+    const result: any = await route.getStaticProps(
+      ctx(locale, "does-not-exist")
+    );
     expect(result.notFound).toBe(true);
     expect(result.revalidate).toBe(240);
     expect(result.props.page).toBeUndefined();
   });
 
   it("renders every page on demand: no paths at build time, blocking fallback", async () => {
-    expect(await route.getStaticPaths({} as never)).toEqual({ paths: [], fallback: "blocking" });
+    expect(await route.getStaticPaths({} as never)).toEqual({
+      paths: [],
+      fallback: "blocking",
+    });
   });
 
   describe("preview header", () => {

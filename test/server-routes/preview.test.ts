@@ -77,7 +77,14 @@ describe("preview route (pages/api/preview)", () => {
     expect(result.redirect).toMatch(/^\/(?![/\\])/);
   });
 
-  it.each(["//evil.example", "/\\evil.example", "https://evil.example", "", "/\t/evil.example", "evil.example"])(
+  it.each([
+    "//evil.example",
+    "/\\evil.example",
+    "https://evil.example",
+    "",
+    "/\t/evil.example",
+    "evil.example",
+  ])(
     "a slug of %j never leaves the site: redirects to /, or is refused when empty",
     (slug) => {
       vi.stubEnv("PREVIEW_SECRET", SECRET);
@@ -96,7 +103,11 @@ describe("preview route (pages/api/preview)", () => {
   it("keeps a path with a query string and a hash", () => {
     vi.stubEnv("PREVIEW_SECRET", SECRET);
 
-    const result = callPreview({ secret: SECRET, slug: "/ort/x?a=1#b", token: "token" });
+    const result = callPreview({
+      secret: SECRET,
+      slug: "/ort/x?a=1#b",
+      token: "token",
+    });
 
     expect(result.redirect).toBe("/ort/x?a=1#b");
   });

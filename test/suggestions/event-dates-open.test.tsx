@@ -14,7 +14,8 @@ import { must } from "../support/must";
 const Form = () => <ModuleComponentSuggestEvent />;
 
 // Opening and closing the date picker of a date row (picking a day is pinned in event-dates-pick).
-const dateInput = () => must(document.querySelector<HTMLInputElement>("input[readonly]"));
+const dateInput = () =>
+  must(document.querySelector<HTMLInputElement>("input[readonly]"));
 const days = () => screen.queryAllByRole("button", { name: /^Tag auswählen/ });
 const open = async () => {
   fireEvent.click(dateInput());
@@ -45,7 +46,9 @@ describe("event dates: opening the date picker", () => {
     await renderApp({ Component: Form, locale: "de" });
     await open();
     expect(document.activeElement).not.toBe(dateInput());
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
     await waitFor(() => expect(days()).toHaveLength(0));
     // the picker hands the focus back a moment after the close
     await waitFor(() => expect(document.activeElement).toBe(dateInput()));
@@ -66,7 +69,9 @@ describe("event dates: opening the date picker", () => {
     expect(screen.getByRole("textbox", { name: "Date" })).toBe(dateInput());
     expect(dateInput().value).toBe("28/03/2030");
     fireEvent.click(dateInput());
-    const day30 = await screen.findByRole("button", { name: /^Select day .*\b30\b/ });
+    const day30 = await screen.findByRole("button", {
+      name: /^Select day .*\b30\b/,
+    });
     await act(async () => undefined);
     fireEvent.click(day30);
     await waitFor(() => expect(dateInput().value).toBe("30/03/2030"));

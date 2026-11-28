@@ -1,12 +1,13 @@
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-
-export const MultiLangValue = ({ json }: { json?: Record<string, string> | string }) => {
-  
+export const MultiLangValue = ({
+  json,
+}: {
+  json?: Record<string, string> | string;
+}) => {
   const { getMultilangValue } = useAppTranslations();
 
-  if (!json)
-    return <></>;
+  if (!json) return <></>;
 
   return <>{getMultilangValue(json)}</>;
 };

@@ -6,7 +6,8 @@ if (!pinText) throw new Error("clock-preload: CM_CLOCK_PIN is not set");
 
 const RealDate = Date;
 const pin = RealDate.parse(pinText);
-if (Number.isNaN(pin)) throw new Error(`clock-preload: CM_CLOCK_PIN is not a date: ${pinText}`);
+if (Number.isNaN(pin))
+  throw new Error(`clock-preload: CM_CLOCK_PIN is not a date: ${pinText}`);
 const realStart = Number(process.env.CLOCK_REAL_START) || RealDate.now();
 
 const nowMs = () => pin + (RealDate.now() - realStart);
@@ -20,7 +21,15 @@ PinnedDate.prototype = RealDate.prototype;
 Object.setPrototypeOf(PinnedDate, RealDate);
 // The statics are own properties too: Next's own Date wrapper (node-environment-extensions/date.js) copies only the own
 // properties of the Date it finds, so without them `Date.parse` and `Date.UTC` vanish from the server.
-Object.defineProperty(PinnedDate, "parse", { value: RealDate.parse, writable: true, configurable: true });
-Object.defineProperty(PinnedDate, "UTC", { value: RealDate.UTC, writable: true, configurable: true });
+Object.defineProperty(PinnedDate, "parse", {
+  value: RealDate.parse,
+  writable: true,
+  configurable: true,
+});
+Object.defineProperty(PinnedDate, "UTC", {
+  value: RealDate.UTC,
+  writable: true,
+  configurable: true,
+});
 PinnedDate.now = nowMs;
 globalThis.Date = PinnedDate;

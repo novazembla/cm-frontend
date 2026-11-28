@@ -16,7 +16,7 @@ export const detailPath = (
         ? "event"
         : "veranstaltung"
       : english
-      ? "location"
-      : "ort";
+        ? "location"
+        : "ort";
   return `/${segment}/${slug}`;
 };

@@ -1,9 +1,6 @@
 import { useEffect } from "react";
 
-import {
-  useMapContext,
-  useSettingsContext,
-} from "~/provider";
+import { useMapContext, useSettingsContext } from "~/provider";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { createTourStops } from "./tourShared";

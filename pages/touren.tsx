@@ -21,7 +21,6 @@ const Tours = ({
   );
 };
 
-
 export const getStaticProps: GetStaticProps = async (context) => {
   const {
     // params,

@@ -9,7 +9,10 @@ if (!pinText) throw new Error("record-clock-preload: CM_CLOCK_PIN is not set");
 
 const RealDate = Date;
 const pin = RealDate.parse(pinText);
-if (Number.isNaN(pin)) throw new Error(`record-clock-preload: CM_CLOCK_PIN is not a date: ${pinText}`);
+if (Number.isNaN(pin))
+  throw new Error(
+    `record-clock-preload: CM_CLOCK_PIN is not a date: ${pinText}`
+  );
 const realStart = Number(process.env.CM_CLOCK_REAL_START) || RealDate.now();
 process.env.CM_CLOCK_REAL_START = String(realStart);
 

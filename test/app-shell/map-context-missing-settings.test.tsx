@@ -7,7 +7,12 @@ import { renderApp } from "../support/renderApp";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined,
+    Map: Plain,
+    AttributionControl: Plain,
+    Popup: Plain,
+    Marker: Plain,
+    LngLatBounds: Plain,
+    setWorkerUrl: () => undefined,
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
@@ -18,11 +23,17 @@ describe("MapContextProvider without settings", () => {
     const Page = () => <p>page content</p>;
     let renderError: unknown;
     try {
-      await renderApp({ Component: Page, locale: "de", pageProps: { frontendSettings: undefined } });
+      await renderApp({
+        Component: Page,
+        locale: "de",
+        pageProps: { frontendSettings: undefined },
+      });
     } catch (error) {
       renderError = error;
     }
-    expect(renderError instanceof Error ? renderError.message : renderError).toBeUndefined();
+    expect(
+      renderError instanceof Error ? renderError.message : renderError
+    ).toBeUndefined();
     expect(screen.getByText("page content")).toBeTruthy();
   });
 });

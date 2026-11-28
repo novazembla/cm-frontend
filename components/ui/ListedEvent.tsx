@@ -29,7 +29,6 @@ const EventPlace = ({ event }: { event: any }) => {
   return <>{t("event.missingData.eventLocation", "TBD")}</>;
 };
 
-
 // An unreadable date gives an invalid Date, not an error; it throws here so the card falls back to its "to be determined" text.
 const readDate = (value: string | number | Date): Date => {
   const date = new Date(value);

@@ -30,8 +30,10 @@ const Page = () => {
   );
 };
 
-const box = () => must(document.querySelector<HTMLElement>(".motionDragContainer"));
-const drawerX = () => Number(box().style.transform.match(/translateX\((-?[\d.e+-]+)px\)/)?.[1]);
+const box = () =>
+  must(document.querySelector<HTMLElement>(".motionDragContainer"));
+const drawerX = () =>
+  Number(box().style.transform.match(/translateX\((-?[\d.e+-]+)px\)/)?.[1]);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -46,7 +48,8 @@ async function show(size: { width: number; height: number }) {
   // the resize event of setViewport has gone by without effect: the layout was computed on mount
   await act(async () => void (await vi.advanceTimersByTimeAsync(400)));
 }
-const settle = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+const settle = (ms: number) =>
+  act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
 describe("MainContent resize", () => {
   it("a new width brings a closed drawer back after the pause of 350 ms, and not before", async () => {
@@ -73,7 +76,9 @@ describe("MainContent resize", () => {
     const { unmount } = await renderApp({ Component: Page, locale: "en" });
     const off = vi.spyOn(window, "removeEventListener");
     unmount();
-    expect(off.mock.calls.filter(([name]) => name === "resize")).toHaveLength(1);
+    expect(off.mock.calls.filter(([name]) => name === "resize")).toHaveLength(
+      1
+    );
   });
 });
 

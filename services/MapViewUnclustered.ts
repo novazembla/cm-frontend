@@ -46,8 +46,7 @@ export class MapViewUnclustered {
       if ((data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length) {
         for (
           let i = 0;
-          i <
-          (data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length;
+          i < (data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length;
           i++
         ) {
           const coordinates = (data ?? this.cultureMap.geoJsonAllData ?? {})
@@ -76,7 +75,7 @@ export class MapViewUnclustered {
           }
         }
       }
-      
+
       this.hasPlaces = !!bounds;
       if (bounds) {
         this.bounds = bounds;
@@ -241,7 +240,7 @@ export class MapViewUnclustered {
       this.cultureMap.fitToBounds(this.bounds, {
         maxZoom: this.cultureMap.MAX_BOUNDS_ZOOM,
         padding: this.cultureMap.getBoundsPadding(),
-      });      
+      });
     }
   }
 

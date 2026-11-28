@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { roundFolders } from "../../scripts/test/clean-results.mjs";
@@ -45,11 +51,15 @@ afterEach(() => {
 
 describe("clean-results: which folders belong to a round", () => {
   it("takes the round's own name and every name that continues it with a hyphen", () => {
-    expect(roundFolders(["next", "next-wp1", "nextish-wp1", "local"], ["next"])).toEqual(["next", "next-wp1"]);
+    expect(
+      roundFolders(["next", "next-wp1", "nextish-wp1", "local"], ["next"])
+    ).toEqual(["next", "next-wp1"]);
   });
 
   it("leaves out the folders of an excluded prefix", () => {
-    expect(roundFolders(["next-wp1", "next-deps-wp1"], ["next"], ["next-deps"])).toEqual(["next-wp1"]);
+    expect(
+      roundFolders(["next-wp1", "next-deps-wp1"], ["next"], ["next-deps"])
+    ).toEqual(["next-wp1"]);
   });
 });
 

@@ -1,5 +1,11 @@
 import { chromium, type Page } from "@playwright/test";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname } from "node:path";
 import { claimedLogFile } from "./network-guard";
 import { MOCK_ORIGIN, NEXT_ORIGIN } from "./ports";
@@ -65,7 +71,8 @@ async function warmBrowser() {
         try {
           const { type } = JSON.parse(payload) as { type?: string };
           // `built` is not counted: the server sends it on every connect, whatever changed
-          if (type === "turbopack-message" || type === "reloadPage") pushed += 1;
+          if (type === "turbopack-message" || type === "reloadPage")
+            pushed += 1;
         } catch {
           // not a JSON frame
         }
@@ -87,11 +94,18 @@ async function warmBrowser() {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto("/gibt-es-nicht");
       const banner = page.getByRole("region", { name: "Nutzungsverlauf" });
-      if ((await context.cookies()).every((c) => c.name !== "cm-allow-tracking")) {
+      if (
+        (await context.cookies()).every((c) => c.name !== "cm-allow-tracking")
+      ) {
         await banner.getByRole("button", { name: "Nein, danke" }).click();
       }
-      await page.locator(".maplibregl-canvas").first().waitFor({ state: "visible" });
-      await page.locator('button[aria-controls="search"][aria-expanded="false"]').click();
+      await page
+        .locator(".maplibregl-canvas")
+        .first()
+        .waitFor({ state: "visible" });
+      await page
+        .locator('button[aria-controls="search"][aria-expanded="false"]')
+        .click();
       await page.getByRole("textbox", { name: "Search" }).fill("Location:");
       await page.locator('a[href="/ort/location-complete-de"]').click();
       await page.waitForURL(/\/ort\/location-complete-de$/);
@@ -102,8 +116,13 @@ async function warmBrowser() {
       await settled(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/en/does-not-exist");
-      await page.getByRole("navigation", { name: "toolbar" }).getByRole("button", { name: "Open menu" }).click();
-      await page.getByRole("navigation", { name: "primary navigation" }).waitFor({ state: "visible" });
+      await page
+        .getByRole("navigation", { name: "toolbar" })
+        .getByRole("button", { name: "Open menu" })
+        .click();
+      await page
+        .getByRole("navigation", { name: "primary navigation" })
+        .waitFor({ state: "visible" });
       await settled(page);
     };
 
@@ -114,7 +133,9 @@ async function warmBrowser() {
       // the first pass asks for every file for the first time, so it cannot show that the compile has settled
       if (attempt > 1 && fresh === 0 && pushed === 0) return;
     }
-    throw new Error("global setup: the dev server kept rebuilding pages in six warm-up passes");
+    throw new Error(
+      "global setup: the dev server kept rebuilding pages in six warm-up passes"
+    );
   } finally {
     await browser.close();
   }
@@ -126,19 +147,34 @@ const post = async (path: string, body?: unknown) => {
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`global setup: POST ${path} answered ${res.status}: ${await res.text()}`);
+  if (!res.ok)
+    throw new Error(
+      `global setup: POST ${path} answered ${res.status}: ${await res.text()}`
+    );
 };
 
 /** What the Next.js server asked of the mock, and what the server-side guard refused, since the log was last emptied. */
 async function serverProblems(): Promise<string[]> {
   const problems: string[] = [];
   const res = await fetch(`${MOCK_ORIGIN}/__run-unmatched`);
-  if (!res.ok) throw new Error(`global setup: GET /__run-unmatched answered ${res.status}`);
-  for (const r of (await res.json()) as { method: string; path: string; key: string }[]) {
-    problems.push(`mock-api: unmatched request from the server: ${r.method} ${r.path} [${r.key}]`);
+  if (!res.ok)
+    throw new Error(
+      `global setup: GET /__run-unmatched answered ${res.status}`
+    );
+  for (const r of (await res.json()) as {
+    method: string;
+    path: string;
+    key: string;
+  }[]) {
+    problems.push(
+      `mock-api: unmatched request from the server: ${r.method} ${r.path} [${r.key}]`
+    );
   }
   const guardLog = process.env.CM_NET_GUARD_LOG;
-  if (guardLog && existsSync(guardLog)) problems.push(...readFileSync(guardLog, "utf8").split("\n").filter(Boolean));
+  if (guardLog && existsSync(guardLog))
+    problems.push(
+      ...readFileSync(guardLog, "utf8").split("\n").filter(Boolean)
+    );
   return problems;
 }
 
@@ -148,7 +184,9 @@ export default async function globalSetup() {
     // guard log first): whatever it asked in vain or was refused would leave an empty or missing page unnoticed.
     const problems = await serverProblems();
     if (problems.length) {
-      throw new Error(`the production build made requests that nothing answered (${problems.length}):\n  ${problems.join("\n  ")}`);
+      throw new Error(
+        `the production build made requests that nothing answered (${problems.length}):\n  ${problems.join("\n  ")}`
+      );
     }
     return; // the world is loaded since the mock started; a production build has nothing to compile on demand
   }
@@ -164,9 +202,12 @@ export default async function globalSetup() {
   emptyGuardLog();
   for (const route of WARM_ROUTES) {
     const started = Date.now();
-    const res = await fetch(`${NEXT_ORIGIN}${route}`, { signal: AbortSignal.timeout(180_000) });
+    const res = await fetch(`${NEXT_ORIGIN}${route}`, {
+      signal: AbortSignal.timeout(180_000),
+    });
     await res.arrayBuffer(); // the status does not matter; the compile does
-    if (process.env.CM_TEST_VERBOSE) console.log(`warm-up ${route}: ${Date.now() - started} ms`);
+    if (process.env.CM_TEST_VERBOSE)
+      console.log(`warm-up ${route}: ${Date.now() - started} ms`);
   }
   await warmBrowser();
   await post("/__reset", { clearServerRows: true }); // the world is loaded for the pass

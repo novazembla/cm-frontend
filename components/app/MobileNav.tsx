@@ -98,7 +98,7 @@ export const MobileNav = () => {
                     position="relative"
                     w="100%"
                     role="navigation"
-                    aria-label={t('navigation.primary', "primary navigation")}
+                    aria-label={t("navigation.primary", "primary navigation")}
                   >
                     {isTablet && (
                       <PageTitle
@@ -110,9 +110,7 @@ export const MobileNav = () => {
                       if (link.path[i18n?.language]) {
                         return (
                           <chakra.span key={`nav-link-${index}`}>
-                            <ActiveLink
-                              href={getMultilangValue(link.path)}
-                            >
+                            <ActiveLink href={getMultilangValue(link.path)}>
                               <MultiLangValue json={link.title} />
                             </ActiveLink>
                           </chakra.span>
@@ -122,11 +120,10 @@ export const MobileNav = () => {
                     })}
 
                     <IconButton
-                      aria-label={t(
-                        "menu.button.closeMenu",
-                        "Close menu"
-                      )}
-                      icon={<SVG type="cross" fill  wrapped width={60} height={60}/>}
+                      aria-label={t("menu.button.closeMenu", "Close menu")}
+                      icon={
+                        <SVG type="cross" fill wrapped width={60} height={60} />
+                      }
                       position="absolute"
                       top="20px"
                       right="20px"
@@ -185,7 +182,7 @@ export const MobileNav = () => {
             touchAction: "none",
           }}
           role="navigation"
-          aria-label={t('navigation.toolbar', "toolbar")}
+          aria-label={t("navigation.toolbar", "toolbar")}
         >
           <Box position="relative" w="52px" h="52px" order={2}>
             <chakra.div
@@ -208,7 +205,8 @@ export const MobileNav = () => {
                   icon={
                     <chakra.div position="relative" width="100%" height="100%">
                       <SVG type="cross" fill />
-                    </chakra.div>}
+                    </chakra.div>
+                  }
                   borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
@@ -246,7 +244,8 @@ export const MobileNav = () => {
                   icon={
                     <chakra.div position="relative" width="100%" height="100%">
                       <SVG type="menu-mobile" fill loading="eager" />
-                    </chakra.div>}
+                    </chakra.div>
+                  }
                   borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
@@ -294,7 +293,11 @@ export const MobileNav = () => {
                     variant="outline"
                     aria-label={t("menu.button.closeSearch", "Close search")}
                     icon={
-                      <chakra.div position="relative" width="100%" height="100%">
+                      <chakra.div
+                        position="relative"
+                        width="100%"
+                        height="100%"
+                      >
                         <SVG type="cross" fill />
                       </chakra.div>
                     }
@@ -334,7 +337,11 @@ export const MobileNav = () => {
                     aria-label={t("menu.button.openSearch", "Open search")}
                     borderRadius="48px"
                     icon={
-                      <chakra.div position="relative" width="100%" height="100%">
+                      <chakra.div
+                        position="relative"
+                        width="100%"
+                        height="100%"
+                      >
                         <SVG type="search" fill />
                       </chakra.div>
                     }

@@ -80,8 +80,12 @@ describe("viewport helper", () => {
     expect(evaluateMediaQuery("(min-width: 45em)")).toBe(true);
     expect(evaluateMediaQuery("(max-width: 720px)")).toBe(true);
     expect(evaluateMediaQuery("(max-width: 44.9999em)")).toBe(false);
-    expect(evaluateMediaQuery("screen and (min-width: 45rem) and (max-height: 25em)")).toBe(true);
-    expect(evaluateMediaQuery("(max-width: 10em), (orientation: landscape)")).toBe(true);
+    expect(
+      evaluateMediaQuery("screen and (min-width: 45rem) and (max-height: 25em)")
+    ).toBe(true);
+    expect(
+      evaluateMediaQuery("(max-width: 10em), (orientation: landscape)")
+    ).toBe(true);
     expect(evaluateMediaQuery("(orientation: portrait)")).toBe(false);
   });
 

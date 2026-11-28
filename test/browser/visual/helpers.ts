@@ -67,10 +67,15 @@ export const MAX_CONTENT_HEIGHT = 6000;
 
 export async function shoot(page: Page, shot: Shot) {
   if (shot.viewport) await page.setViewportSize(shot.viewport);
-  const seen = shot.lateMap ? await holdMapData(shot.lateMap.mock, shot.lateMap.requests) : 0;
+  const seen = shot.lateMap
+    ? await holdMapData(shot.lateMap.mock, shot.lateMap.requests)
+    : 0;
   await page.goto(shot.path);
-  await (shot.shell?.(page) ?? page.getByRole("banner")).waitFor({ state: "visible" });
-  if (shot.lateMap) await releaseMapData(shot.lateMap.mock, seen, shot.lateMap.requests);
+  await (shot.shell?.(page) ?? page.getByRole("banner")).waitFor({
+    state: "visible",
+  });
+  if (shot.lateMap)
+    await releaseMapData(shot.lateMap.mock, seen, shot.lateMap.requests);
   if (shot.map) {
     await shot.map.waitForCanvas();
     if (shot.layer === null) await shot.map.waitForIdle();
@@ -94,22 +99,47 @@ export async function shoot(page: Page, shot: Shot) {
   }
   // A picture of more than the viewport draws a fixed bar (the phone's bottom bar) where the viewport was, across the content.
   if (fullPage || shot.target) await markFixedBottomBars(page);
-  const style = [shot.hideCanvas ? HIDE_CANVAS : null, shot.hideFrames ? HIDE_FRAMES : null, HIDE_MARKED, HIDE_DEV_TOOLS].filter((f): f is string => f !== null);
-  const options = { animations: "disabled", caret: "hide", stylePath: style } as const;
+  const style = [
+    shot.hideCanvas ? HIDE_CANVAS : null,
+    shot.hideFrames ? HIDE_FRAMES : null,
+    HIDE_MARKED,
+    HIDE_DEV_TOOLS,
+  ].filter((f): f is string => f !== null);
+  const options = {
+    animations: "disabled",
+    caret: "hide",
+    stylePath: style,
+  } as const;
   if (shot.target) {
     // a clip of the full page, not an element shot: the element shot scrolls the element into view and the fixed header then covers its top
     const box = await shot.target(page).boundingBox();
     expect(box, "the element to shoot has a box").not.toBeNull();
-    const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
+    const size = await page.evaluate(() => ({
+      w: document.documentElement.scrollWidth,
+      h: document.documentElement.scrollHeight,
+    }));
     const m = shot.margin ?? CLIP_MARGIN;
     const left = Math.max(0, Math.floor(must(box).x) - m);
     const top = Math.max(0, Math.floor(must(box).y) - m);
-    const right = Math.min(size.w, Math.ceil(must(box).x + must(box).width) + m);
-    const bottom = Math.min(size.h, Math.ceil(must(box).y + must(box).height) + m);
+    const right = Math.min(
+      size.w,
+      Math.ceil(must(box).x + must(box).width) + m
+    );
+    const bottom = Math.min(
+      size.h,
+      Math.ceil(must(box).y + must(box).height) + m
+    );
     const clip = { x: left, y: top, width: right - left, height: bottom - top };
-    await expect(page).toHaveScreenshot(`${shot.name}.png`, { ...options, fullPage: true, clip });
-  }
-  else await expect(page).toHaveScreenshot(`${shot.name}.png`, { ...options, fullPage });
+    await expect(page).toHaveScreenshot(`${shot.name}.png`, {
+      ...options,
+      fullPage: true,
+      clip,
+    });
+  } else
+    await expect(page).toHaveScreenshot(`${shot.name}.png`, {
+      ...options,
+      fullPage,
+    });
 }
 
 /** Makes the viewport as tall as the document (at most `MAX_CONTENT_HEIGHT`), until the layout stops growing, and lets the map follow. */
@@ -117,14 +147,25 @@ async function fitViewportToContent(page: Page, shot: Shot) {
   const { width, height: first } = must(page.viewportSize());
   let height = first;
   for (let i = 0; i < 5; i++) {
-    const wanted = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+    const wanted = await page.evaluate(() =>
+      Math.ceil(document.documentElement.scrollHeight)
+    );
     const next = Math.min(MAX_CONTENT_HEIGHT, Math.max(first, wanted));
-    if (wanted > MAX_CONTENT_HEIGHT) test.info().annotations.push({ type: "cut off", description: `content is ${wanted} px high, shot is ${MAX_CONTENT_HEIGHT} px` });
+    if (wanted > MAX_CONTENT_HEIGHT)
+      test.info().annotations.push({
+        type: "cut off",
+        description: `content is ${wanted} px high, shot is ${MAX_CONTENT_HEIGHT} px`,
+      });
     if (next === height) break;
     height = next;
     await page.setViewportSize({ width, height });
     // two frames: the layout and the map's own resize have run
-    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        )
+    );
   }
   if (shot.map) await shot.map.waitForIdle();
 }
@@ -132,9 +173,16 @@ async function fitViewportToContent(page: Page, shot: Shot) {
 /** Marks the fixed bars along the bottom edge of the viewport (a bar is at most 100 px high); `hide-marked.css` hides them. */
 async function markFixedBottomBars(page: Page) {
   await page.evaluate(() => {
-    for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
+    for (const el of Array.from(
+      document.body.querySelectorAll<HTMLElement>("*")
+    )) {
       const style = getComputedStyle(el);
-      if (style.position === "fixed" && style.bottom === "0px" && el.getBoundingClientRect().height <= 100) el.setAttribute("data-shot-hide", "");
+      if (
+        style.position === "fixed" &&
+        style.bottom === "0px" &&
+        el.getBoundingClientRect().height <= 100
+      )
+        el.setAttribute("data-shot-hide", "");
     }
   });
 }
@@ -180,7 +228,9 @@ async function cameraSteady(page: Page) {
 
 /** The preview frame of a creator page: its map is drawn, idle, and its camera stands still (the fit to the code's places eases for a while). */
 export async function previewSteady(page: Page) {
-  await expect(page.frameLocator("iframe").locator(".maplibregl-canvas").first()).toBeVisible();
+  await expect(
+    page.frameLocator("iframe").locator(".maplibregl-canvas").first()
+  ).toBeVisible();
   let last = "";
   let same = 0;
   await expect
@@ -192,7 +242,12 @@ export async function previewSteady(page: Page) {
               .frames()
               .filter((f) => f !== page.mainFrame())
               .map((f) =>
-f.evaluate(() => (window.cmMapProbe?.idle ? [window.cmMapProbe.center(), window.cmMapProbe.zoom()] : null)))
+                f.evaluate(() =>
+                  window.cmMapProbe?.idle
+                    ? [window.cmMapProbe.center(), window.cmMapProbe.zoom()]
+                    : null
+                )
+              )
           )
         );
         same = now === last && !now.includes("null") ? same + 1 : 0;

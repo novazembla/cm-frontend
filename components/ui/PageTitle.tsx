@@ -12,7 +12,7 @@ export const PageTitle = ({
   center,
   h1,
   backlink,
-  url
+  url,
 }: {
   backlink?: boolean;
   url?: string;
@@ -42,34 +42,51 @@ export const PageTitle = ({
   );
 
   return (
-    <Flex 
-      layerStyle={type !== "short" ? backlink ? "headingPullOut" : "headingPullOutShort" : undefined}
-      mb={type === "high" || type === "highNoTuck" ? (isMobile ? "2em" : "3em") : "0.6em"}
+    <Flex
+      layerStyle={
+        type !== "short"
+          ? backlink
+            ? "headingPullOut"
+            : "headingPullOutShort"
+          : undefined
+      }
+      mb={
+        type === "high" || type === "highNoTuck"
+          ? isMobile
+            ? "2em"
+            : "3em"
+          : "0.6em"
+      }
       gap="0.3em"
       alignItems="center"
       justifyContent="center"
     >
-      {
-        backlink ? <Link href={url ?? "#"} onClick={back} transform="rotate(180deg)"
+      {backlink ? (
+        <Link
+          href={url ?? "#"}
+          onClick={back}
+          transform="rotate(180deg)"
           display="inline-flex"
           width="24px"
           height="24px"
           alignItems="center"
           justifyContent="center"
-          title={t('link.back.title', 'back')}
+          title={t("link.back.title", "back")}
           mt={"2px"}
-        ><SVG
-              // type="arrow-right"
-              // width={isMobile ? 30 : 40}
-              // height={isMobile ? 17 : 22}
-              type="cross"
-              alt={t('link.back.icon', 'back link icon')}
-              wrapped
-              fill
-              width={isMobile ? 40 : 50}
-              height={isMobile ? 40 : 50}
-            /></Link> : null
-      }
+        >
+          <SVG
+            // type="arrow-right"
+            // width={isMobile ? 30 : 40}
+            // height={isMobile ? 17 : 22}
+            type="cross"
+            alt={t("link.back.icon", "back link icon")}
+            wrapped
+            fill
+            width={isMobile ? 40 : 50}
+            height={isMobile ? 40 : 50}
+          />
+        </Link>
+      ) : null}
       {h1 ? (
         <chakra.h1
           textTransform="uppercase"

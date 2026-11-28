@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "./graphqlStub";
+import {
+  callsOf,
+  locationRow,
+  resetApolloCache,
+  settingsWithTaxonomies,
+  stubGraphql,
+} from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
 import { must } from "../support/must";
 
@@ -10,7 +16,9 @@ import { must } from "../support/must";
 // feed (with event pins) is pinned in the page tests, and the states "no event pins", "feed fails" and "feed pending" need
 // a controlled answer, so the feed's answer is mocked.
 
-const feed = vi.hoisted(() => ({ answer: () => Promise.resolve(true) as Promise<boolean> }));
+const feed = vi.hoisted(() => ({
+  answer: () => Promise.resolve(true) as Promise<boolean>,
+}));
 
 vi.mock("~/services/CultureMap", () => {
   const noop = () => undefined;
@@ -35,7 +43,9 @@ const settingsWith = (eventPlaceTermId: number | null) => ({
   taxonomies: settingsWithTaxonomies.taxonomies.map((tax: any) => ({
     ...tax,
     terms: tax.terms.map((t: any) =>
-      t.id === 11 || t.id === 12 ? { ...t, _count: { locations: 0, events: 0 } } : t
+      t.id === 11 || t.id === 12
+        ? { ...t, _count: { locations: 0, events: 0 } }
+        : t
     ),
   })),
 });
@@ -48,13 +58,25 @@ beforeEach(async () => {
   await resetApolloCache();
   window.history.replaceState(null, "", "/");
   calls = stubGraphql({
-    locations: () => ({ locations: { __typename: "LocationList", totalCount: 1, locations: [locationRow(1)] } }),
-    locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [1] } }),
+    locations: () => ({
+      locations: {
+        __typename: "LocationList",
+        totalCount: 1,
+        locations: [locationRow(1)],
+      },
+    }),
+    locationsIds: () => ({
+      locationIds: { __typename: "LocationIds", ids: [1] },
+    }),
   });
 });
 
 const render = (filter: string, eventPlaceTermId: number | null = 11) =>
-  renderApp({ Component: Karte, locale: "de", pageProps: { filter, frontendSettings: settingsWith(eventPlaceTermId) } });
+  renderApp({
+    Component: Karte,
+    locale: "de",
+    pageProps: { filter, frontendSettings: settingsWith(eventPlaceTermId) },
+  });
 
 describe("location filter: the event place term", () => {
   it("is offered once the map has event pins although no location carries it, and another term without locations stays out", async () => {
@@ -101,7 +123,9 @@ describe("location filter: the event place term", () => {
     feed.answer = () => Promise.resolve(false);
     await render("toi=11");
     await waitFor(() =>
-      expect(JSON.stringify(must(callsOf(calls, "locations").at(-1)).variables.where)).toContain('"id":{"in":[11]}')
+      expect(
+        JSON.stringify(must(callsOf(calls, "locations").at(-1)).variables.where)
+      ).toContain('"id":{"in":[11]}')
     );
     expect(screen.queryByText("Galerie de")).toBeNull();
   });

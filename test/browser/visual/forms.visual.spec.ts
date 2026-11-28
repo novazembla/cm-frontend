@@ -1,7 +1,15 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { declineTracking } from "../shell/helpers";
-import { LABEL, PATH, TEXT, fileInput, imageFile, titleInput, turnOn } from "../forms/helpers";
+import {
+  LABEL,
+  PATH,
+  TEXT,
+  fileInput,
+  imageFile,
+  titleInput,
+  turnOn,
+} from "../forms/helpers";
 import { dayButton } from "../events/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
 
@@ -20,18 +28,40 @@ for (const [name, path] of [
   ["event-form", PATH.event.de],
 ] as const) {
   test.describe(`visual: ${name}`, { tag: ["@mobile", "@desktop"] }, () => {
-    test(path, async ({ page, map }) => shoot(page, { path, name, map, layer: null, fullPage: true }));
+    test(path, async ({ page, map }) =>
+      shoot(page, { path, name, map, layer: null, fullPage: true })
+    );
   });
 }
 
-test.describe("visual: suggestion forms in English", { tag: ["@desktop"] }, () => {
-  test(PATH.location.en, async ({ page, map }) => shoot(page, { path: PATH.location.en, name: "location-form-en", map, layer: null, fullPage: true }));
+test.describe("visual: suggestion forms in English", {
+  tag: ["@desktop"],
+}, () => {
+  test(PATH.location.en, async ({ page, map }) =>
+    shoot(page, {
+      path: PATH.location.en,
+      name: "location-form-en",
+      map,
+      layer: null,
+      fullPage: true,
+    })
+  );
   // the event form has no English route name; its texts are English under /en
-  test(PATH.event.en, async ({ page, map }) => shoot(page, { path: PATH.event.en, name: "event-form-en", map, layer: null, fullPage: true }));
+  test(PATH.event.en, async ({ page, map }) =>
+    shoot(page, {
+      path: PATH.event.en,
+      name: "event-form-en",
+      map,
+      layer: null,
+      fullPage: true,
+    })
+  );
 });
 
 // The date picker of the event's dates table (components/modules/suggest-event-dates.tsx): the calendar opens under its field.
-test.describe("visual: event form with its date picker open", { tag: ["@desktop"] }, () => {
+test.describe("visual: event form with its date picker open", {
+  tag: ["@desktop"],
+}, () => {
   test(`${PATH.event.de}: the first date's calendar`, async ({ page, map }) =>
     shoot(page, {
       path: PATH.event.de,
@@ -48,7 +78,9 @@ test.describe("visual: event form with its date picker open", { tag: ["@desktop"
 
 // The date picker at phone width (the calendar opens under its field), and with a day picked: the field shows the day and the reopened
 // calendar marks it. The clock is fixed at Thursday 28 March 2030; the 30th is the first Saturday ahead.
-test.describe("visual: event form with its date picker open, phone", { tag: ["@mobile"] }, () => {
+test.describe("visual: event form with its date picker open, phone", {
+  tag: ["@mobile"],
+}, () => {
   test(`${PATH.event.de}: the first date's calendar`, async ({ page, map }) =>
     shoot(page, {
       path: PATH.event.de,
@@ -63,8 +95,13 @@ test.describe("visual: event form with its date picker open, phone", { tag: ["@m
     }));
 });
 
-test.describe("visual: event form with a day picked in its date picker", { tag: ["@desktop"] }, () => {
-  test(`${PATH.event.de}: the first date's calendar, day 30 picked and the calendar open again`, async ({ page, map }) =>
+test.describe("visual: event form with a day picked in its date picker", {
+  tag: ["@desktop"],
+}, () => {
+  test(`${PATH.event.de}: the first date's calendar, day 30 picked and the calendar open again`, async ({
+    page,
+    map,
+  }) =>
     shoot(page, {
       path: PATH.event.de,
       name: "event-form-date-picker-picked",
@@ -89,12 +126,15 @@ test.describe("visual: event form with a day picked in its date picker", { tag: 
 const scrollSettled = async (p: Page) => {
   let last = -1;
   await expect
-    .poll(async () => {
-      const now = await p.evaluate(() => window.scrollY);
-      const same = now === last;
-      last = now;
-      return same;
-    }, { message: "the scroll position settles" })
+    .poll(
+      async () => {
+        const now = await p.evaluate(() => window.scrollY);
+        const same = now === last;
+        last = now;
+        return same;
+      },
+      { message: "the scroll position settles" }
+    )
     .toBe(true);
 };
 
@@ -111,8 +151,12 @@ for (const [name, path] of [
         layer: null,
         fullPage: true,
         ready: async (p) => {
-          await p.getByRole("button", { name: TEXT.de.submit, exact: true }).click();
-          await expect(p.locator('[aria-invalid="true"]').first()).toBeVisible();
+          await p
+            .getByRole("button", { name: TEXT.de.submit, exact: true })
+            .click();
+          await expect(
+            p.locator('[aria-invalid="true"]').first()
+          ).toBeVisible();
           await scrollSettled(p);
         },
       }));
@@ -121,8 +165,13 @@ for (const [name, path] of [
 
 // The description counters of the location form: the German description focused and within the limit, the English one
 // left above the limit (red counter, error text). A clip of the two fields.
-test.describe("visual: location form description counters", { tag: ["@desktop"] }, () => {
-  test(`${PATH.location.de}: one description focused within the limit, one above it`, async ({ page, map }) =>
+test.describe("visual: location form description counters", {
+  tag: ["@desktop"],
+}, () => {
+  test(`${PATH.location.de}: one description focused within the limit, one above it`, async ({
+    page,
+    map,
+  }) =>
     shoot(page, {
       path: PATH.location.de,
       name: "location-form-counters",
@@ -139,13 +188,21 @@ test.describe("visual: location form description counters", { tag: ["@desktop"] 
         await expect(de).toBeFocused();
       },
       // the nearest element that holds both fields
-      target: (p) => p.locator("xpath=//textarea[@id='description']/ancestor::*[.//textarea[@id='description_other']][1]"),
+      target: (p) =>
+        p.locator(
+          "xpath=//textarea[@id='description']/ancestor::*[.//textarea[@id='description_other']][1]"
+        ),
     }));
 });
 
 // Checked checkbox and switches of the location form (it has no radio; the radio of the event filter is in interactive.visual.spec.ts).
-test.describe("visual: location form with a checkbox and switches on", { tag: ["@desktop"] }, () => {
-  test(`${PATH.location.de}: checkboxes and switches checked`, async ({ page, map }) =>
+test.describe("visual: location form with a checkbox and switches on", {
+  tag: ["@desktop"],
+}, () => {
+  test(`${PATH.location.de}: checkboxes and switches checked`, async ({
+    page,
+    map,
+  }) =>
     shoot(page, {
       path: PATH.location.de,
       name: "location-form-checked",
@@ -165,7 +222,9 @@ test.describe("visual: location form with a checkbox and switches on", { tag: ["
 });
 
 // Keyboard focus rings: `Tab` makes the focus visible. One shot each of a field, a checkbox and the button, cut out of the form.
-test.describe("visual: focus rings of the location form", { tag: ["@desktop"] }, () => {
+test.describe("visual: focus rings of the location form", {
+  tag: ["@desktop"],
+}, () => {
   test(`${PATH.location.de}: a focused text field`, async ({ page, map }) =>
     shoot(page, {
       path: PATH.location.de,
@@ -185,7 +244,10 @@ test.describe("visual: focus rings of the location form", { tag: ["@desktop"] },
       name: "location-form-focus-checkbox",
       map,
       layer: null,
-      target: (p) => p.getByRole("checkbox", { name: "Erinnerungsorte" }).locator("xpath=ancestor::label[1]"),
+      target: (p) =>
+        p
+          .getByRole("checkbox", { name: "Erinnerungsorte" })
+          .locator("xpath=ancestor::label[1]"),
       ready: async (p) => {
         await tabTo(p, p.getByRole("checkbox", { name: "Erinnerungsorte" }));
       },
@@ -197,16 +259,22 @@ test.describe("visual: focus rings of the location form", { tag: ["@desktop"] },
       name: "location-form-focus-button",
       map,
       layer: null,
-      target: (p) => p.getByRole("button", { name: TEXT.de.submit, exact: true }),
+      target: (p) =>
+        p.getByRole("button", { name: TEXT.de.submit, exact: true }),
       ready: async (p) => {
-        await tabTo(p, p.getByRole("button", { name: TEXT.de.submit, exact: true }));
+        await tabTo(
+          p,
+          p.getByRole("button", { name: TEXT.de.submit, exact: true })
+        );
       },
     }));
 });
 
 /** Presses Tab from the page's start until the element has the focus (a keyboard focus, so `:focus-visible` applies). */
 async function tabTo(page: Page, target: Locator) {
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.evaluate(() =>
+    (document.activeElement as HTMLElement | null)?.blur()
+  );
   for (let i = 0; i < 200; i++) {
     await page.keyboard.press("Tab");
     if (await target.evaluate((el) => el === document.activeElement)) return;
@@ -215,7 +283,9 @@ async function tabTo(page: Page, target: Locator) {
 }
 
 // The image field with a picked image: the rights switch opens the field, the file is posted to the mock and the field shows the picture.
-test.describe("visual: location form with a picked image", { tag: ["@desktop"] }, () => {
+test.describe("visual: location form with a picked image", {
+  tag: ["@desktop"],
+}, () => {
   test(`${PATH.location.de}: image picked`, async ({ page, map }) =>
     shoot(page, {
       path: PATH.location.de,

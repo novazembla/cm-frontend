@@ -10,7 +10,6 @@ export const flattenErrors = (errors: any) =>
         return {
           ...acc,
           ...Object.keys(errors[key]).reduce((accErr: any, idx: any) => {
-            
             if (!errors[key][idx]) return accErr;
 
             return {

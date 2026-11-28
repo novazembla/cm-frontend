@@ -4,9 +4,7 @@ import { ignoreAbort } from "~/services/ignoreAbort";
 
 import { useMapContext } from "~/provider";
 
-import {
-  locationsIdsQuery,
-} from "./locationsShared";
+import { locationsIdsQuery } from "./locationsShared";
 
 // What the embed's filter string asks for: the conditions of the places query, the terms and the search text.
 const parseEmbedFilter = (filter: string) => {
@@ -172,7 +170,8 @@ export const ModuleComponentLocationsEmbed = ({
   // The filter is applied to the map once; later changes of the filter are not.
   const isInitRef = useRef(false);
   const parsedFilter = useMemo(() => parseEmbedFilter(filter), [filter]);
-  const isFiltered = !parsedFilter.isEmptyIdList && parsedFilter.where.length > 0;
+  const isFiltered =
+    !parsedFilter.isEmptyIdList && parsedFilter.where.length > 0;
   // The event pins that match the filter; null until the feed has answered.
   const [loadedEventPinIds, setEventPinIds] = useState<string[] | null>(null);
   // Hand-picked locations come without events.

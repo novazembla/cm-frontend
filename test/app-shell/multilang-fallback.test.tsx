@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
-import { useAppTranslations, type AppTranslationHelper } from "~/hooks/useAppTranslations";
+import {
+  useAppTranslations,
+  type AppTranslationHelper,
+} from "~/hooks/useAppTranslations";
 import { renderApp, type Locale } from "../support/renderApp";
 import { must } from "../support/must";
 
@@ -28,34 +31,48 @@ async function wrapper(node: React.JSX.Element, locale: Locale) {
 describe("a text missing in the page language", () => {
   it("getMultilangValue falls back to the language that has it", async () => {
     const { getMultilangValue } = await helpers("de");
-    expect(getMultilangValue({ de: "", en: "Only English" })).toBe("Only English");
+    expect(getMultilangValue({ de: "", en: "Only English" })).toBe(
+      "Only English"
+    );
   });
 
   it("getMultilangHtml falls back to the language that has it", async () => {
     const { getMultilangHtml } = await helpers("de");
-    expect(getMultilangHtml({ de: "<p></p>", en: "<p>Only English</p>" })).toBe("<p>Only English</p>");
+    expect(getMultilangHtml({ de: "<p></p>", en: "<p>Only English</p>" })).toBe(
+      "<p>Only English</p>"
+    );
   });
 
   it("MultiLangValue falls back to the language that has it", async () => {
-    const el = await wrapper(<MultiLangValue json={{ de: "", en: "Only English" }} />, "de");
+    const el = await wrapper(
+      <MultiLangValue json={{ de: "", en: "Only English" }} />,
+      "de"
+    );
     expect(el.textContent).toBe("Only English");
   });
 
   it("SafeHtmlMultiLang falls back to the language that has it", async () => {
-    const el = await wrapper(<SafeHtmlMultiLang json={{ de: "", en: "<p>Only English</p>" }} />, "de");
+    const el = await wrapper(
+      <SafeHtmlMultiLang json={{ de: "", en: "<p>Only English</p>" }} />,
+      "de"
+    );
     expect(el.textContent).toBe("Only English");
   });
 
   it("uses the default language before any other language", async () => {
     const { getMultilangValue } = await helpers("en");
-    expect(getMultilangValue({ en: "", de: "Deutsch", fr: "Français" })).toBe("Deutsch");
+    expect(getMultilangValue({ en: "", de: "Deutsch", fr: "Français" })).toBe(
+      "Deutsch"
+    );
   });
 
   it("uses the first non-empty value of any other language when the default language has none", async () => {
     const { getMultilangValue, getMultilangHtml } = await helpers("en");
     const json: Json = { de: " ", en: "", fr: "Français" };
     expect(getMultilangValue(json)).toBe("Français");
-    expect(getMultilangHtml({ de: "<p></p>", en: "", fr: "<p>Français</p>" })).toBe("<p>Français</p>");
+    expect(
+      getMultilangHtml({ de: "<p></p>", en: "", fr: "<p>Français</p>" })
+    ).toBe("<p>Français</p>");
   });
 
   it("puts the coming-soon note before the fallback text", async () => {

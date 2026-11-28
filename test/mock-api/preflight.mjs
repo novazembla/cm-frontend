@@ -23,17 +23,25 @@ const portFree = (port) =>
   });
 
 if (!(await portFree(MOCK_PORT))) {
-  fail(`port ${MOCK_PORT} (mock API) is already in use. Stop the process that holds it: lsof -iTCP:${MOCK_PORT} -sTCP:LISTEN`);
+  fail(
+    `port ${MOCK_PORT} (mock API) is already in use. Stop the process that holds it: lsof -iTCP:${MOCK_PORT} -sTCP:LISTEN`
+  );
 }
 if (!(await portFree(NEXT_PORT))) {
-  fail(`port ${NEXT_PORT} (Next.js for page tests) is already in use. Stop the process that holds it: lsof -iTCP:${NEXT_PORT} -sTCP:LISTEN`);
+  fail(
+    `port ${NEXT_PORT} (Next.js for page tests) is already in use. Stop the process that holds it: lsof -iTCP:${NEXT_PORT} -sTCP:LISTEN`
+  );
 }
 
 const mapOk = await new Promise((resolve) => {
-  const req = http.get("http://127.0.0.1:4590/culturemap.json", { timeout: 3000 }, (res) => {
-    res.resume();
-    resolve(res.statusCode === 200);
-  });
+  const req = http.get(
+    "http://127.0.0.1:4590/culturemap.json",
+    { timeout: 3000 },
+    (res) => {
+      res.resume();
+      resolve(res.statusCode === 200);
+    }
+  );
   req.on("timeout", () => req.destroy());
   req.on("error", () => resolve(false));
 });

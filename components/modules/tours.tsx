@@ -131,7 +131,6 @@ export const ModuleComponentTours = ({
 };
 
 export const ModuleToursGetStaticProps: GetStaticProps = async (context) => {
-
   const data = await queryForBuild({
     query: toursQuery,
     variables: initialQueryState,

@@ -65,7 +65,10 @@ export class MapViewClustered {
       if (!this.cultureMap.map.getSource("clustered-locations")) {
         this.cultureMap.map.addSource("clustered-locations", {
           type: "geojson",
-          data: data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {},
+          data:
+            data ??
+            this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+            {},
           cluster: true,
           // maplibre wants the source's maxzoom above clusterMaxZoom; pins stay clustered up to the map's largest zoom
           maxzoom: this.cultureMap.config.maxZoom + 1,
@@ -75,19 +78,29 @@ export class MapViewClustered {
       } else {
         (
           this.cultureMap?.map?.getSource("clustered-locations") as any
-        )?.setData(data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {});
+        )?.setData(
+          data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {}
+        );
       }
 
       let bounds: LngLatBounds | undefined;
 
-      if ((data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})?.features?.length) {
+      if (
+        (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
+          ?.features?.length
+      ) {
         for (
           let i = 0;
-          i < (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})?.features?.length;
+          i <
+          (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
+            ?.features?.length;
           i++
         ) {
-          const coordinates = (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
-            ?.features[i]?.geometry?.coordinates ?? [
+          const coordinates = (
+            data ??
+            this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+            {}
+          )?.features[i]?.geometry?.coordinates ?? [
             this.cultureMap.config.lng,
             this.cultureMap.config.lat,
           ];
@@ -99,8 +112,11 @@ export class MapViewClustered {
               bounds.extend(coordinates);
             }
           } else {
-            const feature = (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
-              ?.features[i];
+            const feature = (
+              data ??
+              this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+              {}
+            )?.features[i];
             console.warn(
               `Skipped location as it is out of bounds: ID(${feature.properties.id.replace(
                 "loc-",
@@ -485,8 +501,8 @@ export class MapViewClustered {
       );
 
       this.show();
-      
-      const highlights = this.cultureMap.map.getLayer('highlights');
+
+      const highlights = this.cultureMap.map.getLayer("highlights");
       if (highlights) {
         this.cultureMap.map.moveLayer("highlights", "clustered-locations");
       }

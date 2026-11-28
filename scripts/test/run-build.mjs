@@ -21,11 +21,24 @@
  * It runs alone: no page tests, no `npm run dev` of this repo meanwhile.
  */
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+} from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { nextHolders } from "./next-holders.mjs";
 import { fileURLToPath } from "node:url";
-import { API_PORT, PASS_ENV, PASS_ENV_PREFIX, portBusy, resolveMonorepo, startApi, stopApi } from "./record-world.mjs";
+import {
+  API_PORT,
+  PASS_ENV,
+  PASS_ENV_PREFIX,
+  portBusy,
+  resolveMonorepo,
+  startApi,
+  stopApi,
+} from "./record-world.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIST_DIR = ".next-testbuild";
@@ -39,8 +52,15 @@ const opt = (name) => {
 };
 
 const rawRunId = opt("--run-id") ?? process.env.CM_TEST_RUN_ID ?? "build";
-if (rawRunId.trim() === "" || rawRunId === "." || rawRunId === ".." || /[\\/]/.test(rawRunId)) {
-  console.error(`run-build: refusing run id ${JSON.stringify(rawRunId)}: it must be a plain name (not empty, ".", "..", and without "/" or "\\")`);
+if (
+  rawRunId.trim() === "" ||
+  rawRunId === "." ||
+  rawRunId === ".." ||
+  /[\\/]/.test(rawRunId)
+) {
+  console.error(
+    `run-build: refusing run id ${JSON.stringify(rawRunId)}: it must be a plain name (not empty, ".", "..", and without "/" or "\\")`
+  );
   process.exit(2);
 }
 const runId = rawRunId.replace(/[^\w.+-]/g, "_");
@@ -74,7 +94,8 @@ const APP_ENV = {
 function baseEnv() {
   const env = {};
   for (const [k, v] of Object.entries(process.env)) {
-    if (PASS_ENV.includes(k) || PASS_ENV_PREFIX.some((p) => k.startsWith(p))) env[k] = v;
+    if (PASS_ENV.includes(k) || PASS_ENV_PREFIX.some((p) => k.startsWith(p)))
+      env[k] = v;
   }
   return env;
 }
@@ -94,7 +115,9 @@ async function finish(ok, reason) {
   if (!ok && build) {
     try {
       const lines = readFileSync(buildLog, "utf8").trimEnd().split("\n");
-      console.log(`--- last ${Math.min(TAIL_LINES, lines.length)} lines of ${buildLog} ---`);
+      console.log(
+        `--- last ${Math.min(TAIL_LINES, lines.length)} lines of ${buildLog} ---`
+      );
       console.log(lines.slice(-TAIL_LINES).join("\n"));
     } catch {
       // no log yet: the failure came before the build started
@@ -104,7 +127,11 @@ async function finish(ok, reason) {
   process.exit(ok ? 0 : 1);
 }
 
-for (const [signal, name] of [["SIGINT", "interrupted"], ["SIGTERM", "terminated"], ["SIGHUP", "hangup"]]) {
+for (const [signal, name] of [
+  ["SIGINT", "interrupted"],
+  ["SIGTERM", "terminated"],
+  ["SIGHUP", "hangup"],
+]) {
   process.once(signal, () => {
     if (build && build.exitCode === null) build.kill("SIGTERM");
     void finish(false, name);
@@ -118,18 +145,26 @@ async function main() {
   }
 
   const monorepo = resolveMonorepo({ monorepo: opt("--monorepo") });
-  if (!existsSync(join(monorepo, "package.json"))) return `${monorepo} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR.`;
+  if (!existsSync(join(monorepo, "package.json")))
+    return `${monorepo} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR.`;
   let scripts = {};
   try {
-    scripts = JSON.parse(readFileSync(join(monorepo, "package.json"), "utf8")).scripts ?? {};
+    scripts =
+      JSON.parse(readFileSync(join(monorepo, "package.json"), "utf8"))
+        .scripts ?? {};
   } catch {
     return `${join(monorepo, "package.json")} is not readable.`;
   }
-  if (!scripts["e2e:serve-api"]) return `the monorepo at ${monorepo} has no script "e2e:serve-api"; it is not on a commit that serves the API for the frontend.`;
-  if (!existsSync(join(monorepo, "node_modules"))) return `the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`;
+  if (!scripts["e2e:serve-api"])
+    return `the monorepo at ${monorepo} has no script "e2e:serve-api"; it is not on a commit that serves the API for the frontend.`;
+  if (!existsSync(join(monorepo, "node_modules")))
+    return `the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`;
   const git = (...a) => {
     const run = spawnSync("git", ["-C", monorepo, ...a], { encoding: "utf8" });
-    if (run.status !== 0) throw new Error(`git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`);
+    if (run.status !== 0)
+      throw new Error(
+        `git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`
+      );
     return run.stdout.trim();
   };
   let head;
@@ -145,11 +180,16 @@ async function main() {
     return "the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>.";
   }
 
-  if (spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 }).status !== 0) return "Docker does not answer (`docker info` failed); start Docker.";
+  if (
+    spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 })
+      .status !== 0
+  )
+    return "Docker does not answer (`docker info` failed); start Docker.";
 
   // a running `next dev` keeps <distDir>/dev/lock open, and `next build` keeps <distDir>/lock open
   const holders = nextHolders(REPO_ROOT, DIST_DIR);
-  if (holders.length) return `another process (pid ${holders.join(", ")}) has a lock in ${DIST_DIR}: another Next.js process of this repo is using ${DIST_DIR}. Stop it first.`;
+  if (holders.length)
+    return `another process (pid ${holders.join(", ")}) has a lock in ${DIST_DIR}: another Next.js process of this repo is using ${DIST_DIR}. Stop it first.`;
 
   // ---- the API ----
   console.log("starting the API (container, migrations, seed) ...");
@@ -165,14 +205,20 @@ async function main() {
   console.log(`building into ${DIST_DIR} (log: ${buildLog}) ...`);
   const log = createWriteStream(buildLog);
   const t0 = Date.now();
-  build = spawn(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
-    cwd: REPO_ROOT,
-    env: { ...baseEnv(), ...APP_ENV },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  build = spawn(
+    process.execPath,
+    ["node_modules/next/dist/bin/next", "build"],
+    {
+      cwd: REPO_ROOT,
+      env: { ...baseEnv(), ...APP_ENV },
+      stdio: ["ignore", "pipe", "pipe"],
+    }
+  );
   build.stdout.pipe(log, { end: false });
   build.stderr.pipe(log, { end: false });
-  const [code, signal] = await new Promise((done) => build.once("close", (c, s) => done([c, s])));
+  const [code, signal] = await new Promise((done) =>
+    build.once("close", (c, s) => done([c, s]))
+  );
   await new Promise((done) => log.end(done));
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(`next build finished after ${secs} s (exit ${code ?? signal})`);

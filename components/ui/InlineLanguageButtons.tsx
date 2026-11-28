@@ -38,7 +38,7 @@ const pathForLanguage = (asPath: string, from: string) => {
 
 export const InlineLanguageButtons = () => {
   const config = useConfigContext();
-  const { i18n , t} = useAppTranslations();
+  const { i18n, t } = useAppTranslations();
 
   const router = useRouter();
 
@@ -60,10 +60,7 @@ export const InlineLanguageButtons = () => {
                 _hover={{ color: "cm.accentDark" }}
                 title={
                   i18n.language === "de"
-                    ? t(
-                        "language.changeToEnglish",
-                        "Change to English version"
-                      )
+                    ? t("language.changeToEnglish", "Change to English version")
                     : t(
                         "language.changeToGerman",
                         "Zur deutschen Version wechseln"
@@ -74,7 +71,7 @@ export const InlineLanguageButtons = () => {
                   href={pathForLanguage(router.asPath, i18n.language)}
                   locale={lang}
                 >
-                {lang}
+                  {lang}
                 </NextLink>
               </Link>
             );

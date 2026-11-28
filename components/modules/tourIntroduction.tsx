@@ -10,19 +10,16 @@ import {
   useSettingsContext,
   useScrollStateContext,
 } from "~/provider";
-import {
-  Box,
-  Flex,
-  AspectRatio,
-  Text,
-  chakra,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useRouter } from "next/router";
-import { getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import {
+  getMetaDescriptionContent,
+  getSeoAppTitle,
+  getSeoImage,
+} from "~/utils";
 import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { createTourStops } from "./tourShared";
@@ -134,7 +131,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
             url={`${config.baseUrl}${
               i18n.language === "en" ? "/en" : ""
             }/tour/${getMultilangValue(tour?.slug)}`}
-           />
+          />
 
           <Box bg="#fff" borderRadius="lg" overflow="hidden">
             {tour?.heroImage?.id && (
@@ -167,7 +164,8 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                       "2xl": "35px",
                     }}
                   >
-                    {t('text.photo.credits', '©')} <MultiLangValue json={tour?.heroImage?.credits} />
+                    {t("text.photo.credits", "©")}{" "}
+                    <MultiLangValue json={tour?.heroImage?.credits} />
                   </Text>
                 )}
               </Box>
@@ -221,7 +219,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                   w="90%"
                 >
                   <MultiLangValue json={tour.title} />
-                </chakra.h1>                
+                </chakra.h1>
               </Flex>
             </Box>
 

@@ -13,15 +13,96 @@ const flags = (width: number) => {
 
 describe("useIsBreakPoint", () => {
   const perBand: [BandName, Record<string, boolean>][] = [
-    ["xs", { isMobile: true, isTablet: false, isTabletWide: false, isDesktop: false, isDesktopAndUp: false }],
-    ["mobile", { isMobile: true, isTablet: false, isTabletWide: false, isDesktop: false, isDesktopAndUp: false }],
-    ["mobile-landscape", { isMobile: true, isTablet: false, isTabletWide: false, isDesktop: false, isDesktopAndUp: false }],
-    ["phablet-landscape", { isMobile: false, isTablet: true, isTabletWide: false, isDesktop: false, isDesktopAndUp: false }],
-    ["tablet", { isMobile: false, isTablet: true, isTabletWide: false, isDesktop: false, isDesktopAndUp: false }],
-    ["tablet-landscape", { isMobile: false, isTablet: true, isTabletWide: true, isDesktop: false, isDesktopAndUp: false }],
-    ["desktop", { isMobile: false, isTablet: false, isTabletWide: false, isDesktop: true, isDesktopAndUp: true }],
-    ["desktop-l", { isMobile: false, isTablet: false, isTabletWide: false, isDesktop: true, isDesktopAndUp: true }],
-    ["wide", { isMobile: false, isTablet: false, isTabletWide: false, isDesktop: false, isDesktopAndUp: true }],
+    [
+      "xs",
+      {
+        isMobile: true,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "mobile",
+      {
+        isMobile: true,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "mobile-landscape",
+      {
+        isMobile: true,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "phablet-landscape",
+      {
+        isMobile: false,
+        isTablet: true,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "tablet",
+      {
+        isMobile: false,
+        isTablet: true,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "tablet-landscape",
+      {
+        isMobile: false,
+        isTablet: true,
+        isTabletWide: true,
+        isDesktop: false,
+        isDesktopAndUp: false,
+      },
+    ],
+    [
+      "desktop",
+      {
+        isMobile: false,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: true,
+        isDesktopAndUp: true,
+      },
+    ],
+    [
+      "desktop-l",
+      {
+        isMobile: false,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: true,
+        isDesktopAndUp: true,
+      },
+    ],
+    [
+      "wide",
+      {
+        isMobile: false,
+        isTablet: false,
+        isTabletWide: false,
+        isDesktop: false,
+        isDesktopAndUp: true,
+      },
+    ],
   ];
 
   it.each(perBand)("band %s", (band, expected) => {
@@ -52,9 +133,16 @@ describe("useIsBreakPoint", () => {
     expect(result.current.isMobile).toBe(true);
 
     act(() => setViewport("desktop"));
-    expect(result.current).toMatchObject({ isMobile: false, isDesktopAndUp: true });
+    expect(result.current).toMatchObject({
+      isMobile: false,
+      isDesktopAndUp: true,
+    });
 
     act(() => setViewport("tablet"));
-    expect(result.current).toMatchObject({ isMobile: false, isTablet: true, isDesktopAndUp: false });
+    expect(result.current).toMatchObject({
+      isMobile: false,
+      isTablet: true,
+      isDesktopAndUp: false,
+    });
   });
 });

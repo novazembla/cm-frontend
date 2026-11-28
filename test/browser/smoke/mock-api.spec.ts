@@ -4,22 +4,38 @@ import { expect, test } from "../fixtures";
 test.use({ scenario: "smoke" });
 
 test.describe("mock API", { tag: ["@mobile", "@desktop"] }, () => {
-  test("server-side and browser-side GraphQL of a page reach the mock", async ({ page, mock }) => {
+  test("server-side and browser-side GraphQL of a page reach the mock", async ({
+    page,
+    mock,
+  }) => {
     await page.goto("/veranstaltungen");
 
     // the server side: getStaticProps of the page
-    const server = await mock.waitForRequest("frontendSettings", (r) => r.side === "server");
+    const server = await mock.waitForRequest(
+      "frontendSettings",
+      (r) => r.side === "server"
+    );
     expect(server.status).toBe(200);
 
     // the browser side: the page's own query; this also proves a .env file cannot redirect it
-    const browser = await mock.waitForRequest("events", (r) => r.side === "browser");
+    const browser = await mock.waitForRequest(
+      "events",
+      (r) => r.side === "browser"
+    );
     expect(browser.origin).toBe(NEXT_ORIGIN);
     expect(browser.status).toBe(200);
   });
 
-  test("an unknown operation is answered with an error and logged as unmatched", async ({ request, mock }) => {
+  test("an unknown operation is answered with an error and logged as unmatched", async ({
+    request,
+    mock,
+  }) => {
     const res = await request.post(`${MOCK_ORIGIN}/graphql`, {
-      data: { operationName: "noSuchThing", query: "query noSuchThing { noSuchThing { id } }", variables: {} },
+      data: {
+        operationName: "noSuchThing",
+        query: "query noSuchThing { noSuchThing { id } }",
+        variables: {},
+      },
     });
     expect(res.status()).toBe(200);
     const body = await res.json();

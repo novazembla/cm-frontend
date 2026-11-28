@@ -20,12 +20,16 @@ import { must } from "../../support/must";
 // M6 map gestures with real input; every check goes through the probe and waits for the next idle.
 // Browser-only: gestures on the real map. Mouse and touch are different code (primary input), so each runs at its own band: desktop and phone.
 
-const near = (a: number, b: number, px = 3) => expect(Math.abs(a - b), `${a} vs ${b}`).toBeLessThanOrEqual(px);
+const near = (a: number, b: number, px = 3) =>
+  expect(Math.abs(a - b), `${a} vs ${b}`).toBeLessThanOrEqual(px);
 
 test.describe("mouse zoom", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("M6-3 a wheel step zooms in, and the point under the cursor stays under it", async ({ page, map }) => {
+  test("M6-3 a wheel step zooms in, and the point under the cursor stays under it", async ({
+    page,
+    map,
+  }) => {
     await openMap(page, map);
     const at = await emptySpot(page, map);
     const under = await lngLatAt(page, map, at);
@@ -42,7 +46,10 @@ test.describe("mouse zoom", { tag: ["@desktop"] }, () => {
     near(now.y, at.y);
   });
 
-  test("M6-4 a double click zooms in by one level around the click", async ({ page, map }) => {
+  test("M6-4 a double click zooms in by one level around the click", async ({
+    page,
+    map,
+  }) => {
     await openMap(page, map);
     const at = await emptySpot(page, map);
     const under = await lngLatAt(page, map, at);
@@ -56,7 +63,10 @@ test.describe("mouse zoom", { tag: ["@desktop"] }, () => {
     near(now.y, at.y);
   });
 
-  test("M6-9 zooming in as far as the wheel goes, the map comes to rest at 18", async ({ page, map }) => {
+  test("M6-9 zooming in as far as the wheel goes, the map comes to rest at 18", async ({
+    page,
+    map,
+  }) => {
     await openMap(page, map);
     const at = await emptySpot(page, map);
     // steps up to the deepest zoom: the last one is cut off at 18, which the map does not leave
@@ -76,7 +86,10 @@ test.describe("mouse zoom", { tag: ["@desktop"] }, () => {
 test.describe("touch zoom", { tag: ["@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("M6-5 spreading two fingers zooms in, pinching them together zooms out", async ({ page, map }, info) => {
+  test("M6-5 spreading two fingers zooms in, pinching them together zooms out", async ({
+    page,
+    map,
+  }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const at = await emptySpot(page, map);
@@ -90,7 +103,10 @@ test.describe("touch zoom", { tag: ["@mobile"] }, () => {
     expect(await map.zoom()).toBeLessThan(z1 - 0.5);
   });
 
-  test("M6-6 a double tap zooms in by one level around the tap", async ({ page, map }, info) => {
+  test("M6-6 a double tap zooms in by one level around the tap", async ({
+    page,
+    map,
+  }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const at = await emptySpot(page, map);
@@ -107,11 +123,16 @@ test.describe("touch zoom", { tag: ["@mobile"] }, () => {
 test.describe("pan", { tag: ["@mobile", "@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("M6-7 dragging moves the map with the finger or the mouse, the way it is dragged", async ({ page, map }, info) => {
+  test("M6-7 dragging moves the map with the finger or the mouse, the way it is dragged", async ({
+    page,
+    map,
+  }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const touch = isTouch(info);
-    const anchor = (await freePlaced(page, map, "clusters"))[0] ?? (await placed(map, "clusters"))[0];
+    const anchor =
+      (await freePlaced(page, map, "clusters"))[0] ??
+      (await placed(map, "clusters"))[0];
     expect(anchor, "a cluster on screen").toBeDefined();
     const [lng, lat] = must(anchor.feature.coordinates);
     const start = await freeSpot(page);
@@ -121,8 +142,14 @@ test.describe("pan", { tag: ["@mobile", "@desktop"] }, () => {
     await map.afterMove(() => dragBy(page, start, { x: -110, y: 70 }, touch));
 
     const after = await map.screenPoint(lng, lat);
-    expect(after.x - before.x, "moved with the drag, horizontally").toBeLessThan(-80);
-    expect(after.y - before.y, "moved with the drag, vertically").toBeGreaterThan(40);
+    expect(
+      after.x - before.x,
+      "moved with the drag, horizontally"
+    ).toBeLessThan(-80);
+    expect(
+      after.y - before.y,
+      "moved with the drag, vertically"
+    ).toBeGreaterThan(40);
     const c1 = await map.center();
     expect(c1.lng, "the centre went east").toBeGreaterThan(c0.lng);
     expect(c1.lat, "the centre went north").toBeGreaterThan(c0.lat); // the content went down
@@ -132,7 +159,10 @@ test.describe("pan", { tag: ["@mobile", "@desktop"] }, () => {
 test.describe("limits", { tag: ["@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("M6-8 zoomed out, the map cannot be dragged out of its limits in any direction", async ({ page, map }, info) => {
+  test("M6-8 zoomed out, the map cannot be dragged out of its limits in any direction", async ({
+    page,
+    map,
+  }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const touch = isTouch(info);
@@ -147,7 +177,10 @@ test.describe("limits", { tag: ["@mobile"] }, () => {
     ]) {
       for (let i = 0; i < 6; i++) {
         // the drag starts so that it ends in the middle of the screen, never off it (the drawer is closed on this band)
-        const view = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+        const view = await page.evaluate(() => ({
+          w: innerWidth,
+          h: innerHeight,
+        }));
         const start = { x: view.w / 2 - dx / 2, y: view.h / 2 - dy / 2 };
         await map.afterMove(() => dragBy(page, start, { x: dx, y: dy }, touch));
       }

@@ -32,7 +32,9 @@ const drawerX = () => {
   return m ? Number(m[1]) : undefined;
 };
 
-async function closeDistance(size: BandName | { width: number; height: number }) {
+async function closeDistance(
+  size: BandName | { width: number; height: number }
+) {
   setViewport(size);
   await renderApp({ Component: Page, locale: "en" });
   fireEvent.click(screen.getByRole("button", { name: "close drawer" }));
@@ -55,6 +57,9 @@ describe("MainContent drawer distance on close", () => {
 
   it("below 336 px the drawer slides by the phone formula, not the one for 1920 px and up", async () => {
     const width = 320;
-    expect(await closeDistance({ width, height: 640 })).toBeCloseTo(width * 0.9 - 60, 5);
+    expect(await closeDistance({ width, height: 640 })).toBeCloseTo(
+      width * 0.9 - 60,
+      5
+    );
   });
 });

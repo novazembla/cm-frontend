@@ -53,11 +53,14 @@ const T = {
   },
 } as const;
 
-const titleInput = () => document.querySelector('input[name="title"]') as HTMLInputElement;
-const submit = (l: Locale) => fireEvent.click(screen.getByRole("button", { name: T[l].submit }));
+const titleInput = () =>
+  document.querySelector('input[name="title"]') as HTMLInputElement;
+const submit = (l: Locale) =>
+  fireEvent.click(screen.getByRole("button", { name: T[l].submit }));
 const invalid = (el: HTMLElement) => el.getAttribute("aria-invalid");
 /** The `for` target of a label, clicked as a visitor clicks the label text. */
-const clickLabelOf = (input: HTMLInputElement) => fireEvent.click(must(input.labels)[0]);
+const clickLabelOf = (input: HTMLInputElement) =>
+  fireEvent.click(must(input.labels)[0]);
 
 beforeEach(() => {
   installBrowserStubs();
@@ -76,7 +79,12 @@ describe.each(["de", "en"] as const)("event form controls (%s)", (l) => {
     expect(invalid(titleInput())).not.toBe("true");
     submit(l);
     await waitFor(() => expect(invalid(titleInput())).toBe("true"));
-    for (const field of [titleInput(), screen.getByLabelText(t.eventDescription), screen.getByLabelText(t.eventName), screen.getByLabelText(t.eventEmail)]) {
+    for (const field of [
+      titleInput(),
+      screen.getByLabelText(t.eventDescription),
+      screen.getByLabelText(t.eventName),
+      screen.getByLabelText(t.eventEmail),
+    ]) {
       expect(invalid(field)).toBe("true");
       await waitFor(() => expect(errorOf(field)).toBe(t.required));
     }
@@ -97,7 +105,12 @@ describe.each(["de", "en"] as const)("event form controls (%s)", (l) => {
   it("required fields are marked required, optional ones are not", async () => {
     // today a required field carries both the `required` attribute and aria-required
     await renderApp({ Component: EventForm, locale: l });
-    for (const field of [titleInput(), screen.getByLabelText(t.eventDescription), screen.getByLabelText(t.eventName), screen.getByLabelText(t.eventEmail)] as HTMLInputElement[]) {
+    for (const field of [
+      titleInput(),
+      screen.getByLabelText(t.eventDescription),
+      screen.getByLabelText(t.eventName),
+      screen.getByLabelText(t.eventEmail),
+    ] as HTMLInputElement[]) {
       expect(field.required).toBe(true);
       expect(field.getAttribute("aria-required")).toBe("true");
     }
@@ -110,13 +123,17 @@ describe.each(["de", "en"] as const)("event form controls (%s)", (l) => {
     await renderApp({ Component: EventForm, locale: l });
     const free = screen.getByLabelText(t.free) as HTMLInputElement;
     expect(free.checked).toBe(false);
-    expect((screen.getByLabelText(t.eventFee) as HTMLInputElement).required).toBe(true);
+    expect(
+      (screen.getByLabelText(t.eventFee) as HTMLInputElement).required
+    ).toBe(true);
     clickLabelOf(free);
     expect(free.checked).toBe(true);
     expect(screen.queryByLabelText(t.eventFee)).toBeNull();
     clickLabelOf(free);
     expect(free.checked).toBe(false);
-    expect((screen.getByLabelText(t.eventFee) as HTMLInputElement).required).toBe(true);
+    expect(
+      (screen.getByLabelText(t.eventFee) as HTMLInputElement).required
+    ).toBe(true);
   });
 
   it("the terms checkbox is invalid with its message after an empty submit, toggles through its label and is valid once ticked", async () => {
@@ -164,7 +181,11 @@ describe.each(["de", "en"] as const)("location form controls (%s)", (l) => {
     await waitFor(() => expect(invalid(street)).toBe("true"));
     // the field links its message in a render after it turns invalid
     await waitFor(() => expect(errorOf(street)).toBe(t.required));
-    await waitFor(() => expect(errorOf(screen.getByLabelText(t.locationDescription))).toBe(t.required));
+    await waitFor(() =>
+      expect(errorOf(screen.getByLabelText(t.locationDescription))).toBe(
+        t.required
+      )
+    );
     expect(invalid(titleInput())).toBe("true");
     await waitFor(() => expect(errorOf(titleInput())).toBe(t.required));
     expect(invalid(website)).not.toBe("true");

@@ -6,7 +6,12 @@ import { BANDS, setViewport, type BandName } from "../support/viewport";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined,
+    Map: Plain,
+    AttributionControl: Plain,
+    Popup: Plain,
+    Marker: Plain,
+    LngLatBounds: Plain,
+    setWorkerUrl: () => undefined,
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
@@ -27,19 +32,28 @@ describe("CultureMap.getCenterOffset", () => {
       const map = await makeMap();
       setViewport(band);
       expect(map.getCenterOffset(true)).toEqual([widthOf(band) * 0.4, 30]);
-      expect(map.getCenterOffset(false, true)).toEqual([0, -(heightOf(band) * 0.25)]);
+      expect(map.getCenterOffset(false, true)).toEqual([
+        0,
+        -(heightOf(band) * 0.25),
+      ]);
       expect(map.getCenterOffset()).toEqual([0, 30]);
-      expect(map.getCenterOffset(true, true)).toEqual([widthOf(band) * 0.4, 30]);
+      expect(map.getCenterOffset(true, true)).toEqual([
+        widthOf(band) * 0.4,
+        30,
+      ]);
     }
   );
 
-  it.each<BandName>(["phablet-landscape", "tablet"])("%s: the drawer shifts by 40 %% of the width", async (band) => {
-    const map = await makeMap();
-    setViewport(band);
-    expect(map.getCenterOffset(true)).toEqual([widthOf(band) * 0.4, 30]);
-    expect(map.getCenterOffset()).toEqual([0, 30]);
-    expect(map.getCenterOffset(false, true)).toEqual([0, 30]);
-  });
+  it.each<BandName>(["phablet-landscape", "tablet"])(
+    "%s: the drawer shifts by 40 %% of the width",
+    async (band) => {
+      const map = await makeMap();
+      setViewport(band);
+      expect(map.getCenterOffset(true)).toEqual([widthOf(band) * 0.4, 30]);
+      expect(map.getCenterOffset()).toEqual([0, 30]);
+      expect(map.getCenterOffset(false, true)).toEqual([0, 30]);
+    }
+  );
 
   it("wide tablet: always a third of the width", async () => {
     const map = await makeMap();
@@ -49,12 +63,18 @@ describe("CultureMap.getCenterOffset", () => {
     expect(map.getCenterOffset()).toEqual(expected);
   });
 
-  it.each<[BandName]>([["desktop"], ["desktop-l"]])("%s: centres between the left edge and the 725 px panel", async (band) => {
-    const map = await makeMap();
-    setViewport(band);
-    expect(map.getCenterOffset(true)).toEqual([(widthOf(band) - 725) / 2, 40]);
-    expect(map.getCenterOffset()).toEqual([(widthOf(band) - 725) / 2, 40]);
-  });
+  it.each<[BandName]>([["desktop"], ["desktop-l"]])(
+    "%s: centres between the left edge and the 725 px panel",
+    async (band) => {
+      const map = await makeMap();
+      setViewport(band);
+      expect(map.getCenterOffset(true)).toEqual([
+        (widthOf(band) - 725) / 2,
+        40,
+      ]);
+      expect(map.getCenterOffset()).toEqual([(widthOf(band) - 725) / 2, 40]);
+    }
+  );
 
   it("wide screens (1920 and up): the panel grows with the width", async () => {
     const map = await makeMap();
@@ -83,17 +103,28 @@ describe("CultureMap.getCenterOffset", () => {
 describe("CultureMap.getBoundsPadding", () => {
   const phone = { top: 80, right: 82, bottom: 100, left: 80 };
 
-  it.each<BandName>(["xs", "mobile", "mobile-landscape"])("%s: phone padding", async (band) => {
-    const map = await makeMap();
-    setViewport(band);
-    expect(map.getBoundsPadding()).toEqual(phone);
-  });
+  it.each<BandName>(["xs", "mobile", "mobile-landscape"])(
+    "%s: phone padding",
+    async (band) => {
+      const map = await makeMap();
+      setViewport(band);
+      expect(map.getBoundsPadding()).toEqual(phone);
+    }
+  );
 
-  it.each<BandName>(["phablet-landscape", "tablet"])("%s: tablet padding", async (band) => {
-    const map = await makeMap();
-    setViewport(band);
-    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 99, bottom: 40, left: 120 });
-  });
+  it.each<BandName>(["phablet-landscape", "tablet"])(
+    "%s: tablet padding",
+    async (band) => {
+      const map = await makeMap();
+      setViewport(band);
+      expect(map.getBoundsPadding()).toEqual({
+        top: 80,
+        right: 99,
+        bottom: 40,
+        left: 120,
+      });
+    }
+  );
 
   it("wide tablet: the drawer's two thirds of the width and a margin on the left", async () => {
     const map = await makeMap();
@@ -103,11 +134,19 @@ describe("CultureMap.getBoundsPadding", () => {
     expect(left).toBeCloseTo(window.innerWidth * (2 / 3) + 40, 5);
   });
 
-  it.each<BandName>(["desktop", "desktop-l"])("%s: the drawer's 725 px and a margin on the left", async (band) => {
-    const map = await makeMap();
-    setViewport(band);
-    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 114, bottom: 100, left: 765 });
-  });
+  it.each<BandName>(["desktop", "desktop-l"])(
+    "%s: the drawer's 725 px and a margin on the left",
+    async (band) => {
+      const map = await makeMap();
+      setViewport(band);
+      expect(map.getBoundsPadding()).toEqual({
+        top: 80,
+        right: 114,
+        bottom: 100,
+        left: 765,
+      });
+    }
+  );
 
   it("wide screens: the left padding follows the width", async () => {
     const map = await makeMap();
@@ -132,9 +171,19 @@ describe("CultureMap.getBoundsPadding", () => {
     const map = await makeMap();
     map.isEmbed = true;
     setViewport("desktop");
-    expect(map.getBoundsPadding()).toEqual({ top: 40, right: 114, bottom: 40, left: 40 });
+    expect(map.getBoundsPadding()).toEqual({
+      top: 40,
+      right: 114,
+      bottom: 40,
+      left: 40,
+    });
     setViewport("mobile");
-    expect(map.getBoundsPadding()).toEqual({ top: 40, right: 82, bottom: 40, left: 40 });
+    expect(map.getBoundsPadding()).toEqual({
+      top: 40,
+      right: 82,
+      bottom: 40,
+      left: 40,
+    });
   });
 
   it.each([

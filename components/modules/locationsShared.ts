@@ -9,7 +9,8 @@ export const keywordForAddress = (keyword: string) =>
   keyword
     .replace(
       /[%&+#/?\\]/g,
-      (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`
+      (char) =>
+        `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")}`
     )
     .replace(/%/g, "%25");
 
@@ -38,7 +39,6 @@ export const locationsInitialQueryState = {
   pageSize: 20,
   pageIndex: 0,
 };
-
 
 export const locationsQuery: TypedDocumentNode<any, any> = gql`
   query locations(

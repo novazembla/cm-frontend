@@ -63,55 +63,101 @@ export async function expectRendered(page: Page, spec: RenderSpec) {
   page.on("console", (m) => {
     if (spec.known?.some((k) => k.test(m.text()))) return;
     // Chromium logs the page's own error status as a console error
-    if (status >= 400 && m.text() === `Failed to load resource: the server responded with a status of ${status} (${status === 404 ? "Not Found" : "Internal Server Error"})`) return;
+    if (
+      status >= 400 &&
+      m.text() ===
+        `Failed to load resource: the server responded with a status of ${status} (${status === 404 ? "Not Found" : "Internal Server Error"})`
+    )
+      return;
     // an error is a problem; a warning only when it is a hydration warning (the app and its libraries log other warnings)
-    const hydration = /hydrat|did not match|Text content does not match/i.test(m.text());
-    if (m.type() === "error" || (m.type() === "warning" && hydration)) problems.push(`console ${m.type()}: ${m.text().slice(0, 300)}`);
+    const hydration = /hydrat|did not match|Text content does not match/i.test(
+      m.text()
+    );
+    if (m.type() === "error" || (m.type() === "warning" && hydration))
+      problems.push(`console ${m.type()}: ${m.text().slice(0, 300)}`);
   });
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
-  page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`));
+  page.on("requestfailed", (r) =>
+    problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`)
+  );
   page.on("response", (r) => {
-    const isDocument = r.request().isNavigationRequest() && new URL(r.url()).pathname === own;
+    const isDocument =
+      r.request().isNavigationRequest() && new URL(r.url()).pathname === own;
     if (isDocument) return;
     if (r.status() >= 400) problems.push(`answer ${r.status()}: ${r.url()}`);
   });
 
   const res = await page.goto(spec.path);
   expect(must(res).status(), `status of ${spec.path}`).toBe(status);
-  await (spec.shell?.(page) ?? page.getByRole("banner")).waitFor({ state: "visible" }); // the shell is drawn after the fonts are ready
+  await (spec.shell?.(page) ?? page.getByRole("banner")).waitFor({
+    state: "visible",
+  }); // the shell is drawn after the fonts are ready
   await spec.ready?.(page);
 
   const view = must(page.viewportSize());
-  const boxes = new Map<string, { x: number; y: number; width: number; height: number }>();
+  const boxes = new Map<
+    string,
+    { x: number; y: number; width: number; height: number }
+  >();
   for (const l of spec.landmarks) {
     const el = l.locator(page).first();
     await expect(el, `landmark ${l.name} is visible`).toBeVisible();
     const box = must(await el.boundingBox());
     expect(box.width, `landmark ${l.name} has a width`).toBeGreaterThan(0);
     expect(box.height, `landmark ${l.name} has a height`).toBeGreaterThan(0);
-    expect(box.x, `landmark ${l.name} starts inside the viewport`).toBeGreaterThanOrEqual(-1);
-    expect(box.x + box.width, `landmark ${l.name} ends inside the viewport width`).toBeLessThanOrEqual(view.width + 1);
+    expect(
+      box.x,
+      `landmark ${l.name} starts inside the viewport`
+    ).toBeGreaterThanOrEqual(-1);
+    expect(
+      box.x + box.width,
+      `landmark ${l.name} ends inside the viewport width`
+    ).toBeLessThanOrEqual(view.width + 1);
     if (l.fit === "viewport") {
-      expect(box.y, `landmark ${l.name} starts inside the viewport`).toBeGreaterThanOrEqual(-1);
-      expect(box.y + box.height, `landmark ${l.name} ends inside the viewport`).toBeLessThanOrEqual(view.height + 1);
+      expect(
+        box.y,
+        `landmark ${l.name} starts inside the viewport`
+      ).toBeGreaterThanOrEqual(-1);
+      expect(
+        box.y + box.height,
+        `landmark ${l.name} ends inside the viewport`
+      ).toBeLessThanOrEqual(view.height + 1);
     }
     boxes.set(l.name, box);
   }
 
-  const overflow = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }));
-  expect(overflow.scroll, "no horizontal overflow (scrollWidth <= innerWidth)").toBeLessThanOrEqual(overflow.inner);
+  const overflow = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(
+    overflow.scroll,
+    "no horizontal overflow (scrollWidth <= innerWidth)"
+  ).toBeLessThanOrEqual(overflow.inner);
 
   for (const [a, b] of spec.apart ?? []) {
     const p = must(boxes.get(a));
     const q = must(boxes.get(b));
-    const overlap = p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
+    const overlap =
+      p.x < q.x + q.width &&
+      q.x < p.x + p.width &&
+      p.y < q.y + q.height &&
+      q.y < p.y + p.height;
     expect(overlap, `${a} and ${b} do not overlap`).toBe(false);
   }
 
   for (const s of spec.styles ?? []) {
-    const el = s.target === "body" ? page.locator("body") : s.target(page).first();
-    const value = await el.evaluate((node, prop) => (getComputedStyle(node) as unknown as Record<string, string>)[prop], s.property);
-    if (typeof s.expected === "string") expect(squash(value), `style ${s.name} (${s.property})`).toBe(squash(s.expected));
+    const el =
+      s.target === "body" ? page.locator("body") : s.target(page).first();
+    const value = await el.evaluate(
+      (node, prop) =>
+        (getComputedStyle(node) as unknown as Record<string, string>)[prop],
+      s.property
+    );
+    if (typeof s.expected === "string")
+      expect(squash(value), `style ${s.name} (${s.property})`).toBe(
+        squash(s.expected)
+      );
     else expect(value, `style ${s.name} (${s.property})`).toMatch(s.expected);
   }
 

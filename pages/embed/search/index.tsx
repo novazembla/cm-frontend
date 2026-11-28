@@ -9,7 +9,9 @@ const Locations = () => {
 };
 
 export const getStaticProps: GetStaticProps = async (context) =>
-  settingsStaticProps(context.locale, { filter: context?.params?.filter ?? "" });
+  settingsStaticProps(context.locale, {
+    filter: context?.params?.filter ?? "",
+  });
 
 Locations.getLayout = function getLayout(page: ReactElement) {
   return <LayoutLight>{page}</LayoutLight>;

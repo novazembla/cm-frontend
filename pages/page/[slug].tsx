@@ -11,15 +11,15 @@ import { useRouter } from "next/router";
 import LayoutFull from "~/components/app/LayoutFull";
 
 const Page = ({ page, ...props }: { page: any; props: any }) => {
-
-  const router = useRouter()
-  return <ModuleComponentPage key={`page-${router.asPath}`} page={page} {...props} />;
+  const router = useRouter();
+  return (
+    <ModuleComponentPage key={`page-${router.asPath}`} page={page} {...props} />
+  );
 };
 
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModulePageGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

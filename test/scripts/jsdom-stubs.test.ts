@@ -3,12 +3,19 @@ import { describe, expect, it } from "vitest";
 // test/setup.ts adds the browser APIs Ark UI needs and jsdom lacks.
 describe("jsdom setup: stubs for Ark UI", () => {
   it("provides ResizeObserver and IntersectionObserver that can be constructed and used", () => {
-    for (const Observer of [window.ResizeObserver, window.IntersectionObserver]) {
-      const observer = new (Observer as unknown as new (callback: () => void) => {
-        observe: (el: Element) => void;
-        unobserve: (el: Element) => void;
-        disconnect: () => void;
-      })(() => undefined);
+    for (const Observer of [
+      window.ResizeObserver,
+      window.IntersectionObserver,
+    ]) {
+      const observer = new (
+        Observer as unknown as new (
+          callback: () => void
+        ) => {
+          observe: (el: Element) => void;
+          unobserve: (el: Element) => void;
+          disconnect: () => void;
+        }
+      )(() => undefined);
       const el = document.createElement("div");
       expect(() => {
         observer.observe(el);

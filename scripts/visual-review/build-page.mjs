@@ -34,14 +34,20 @@ import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 /** Where the baselines live: the frontend's page tests, or the monorepo's e2e tests (the same script serves both repos). */
-const SHOTS_DIRS = ["test/browser/__screenshots__", "e2e/tests/__screenshots__"];
-const SHOTS_DIR = SHOTS_DIRS.find((d) => existsSync(join(REPO_ROOT, d))) ?? SHOTS_DIRS[0];
+const SHOTS_DIRS = [
+  "test/browser/__screenshots__",
+  "e2e/tests/__screenshots__",
+];
+const SHOTS_DIR =
+  SHOTS_DIRS.find((d) => existsSync(join(REPO_ROOT, d))) ?? SHOTS_DIRS[0];
 /** A prefix that keeps shot names apart: the band folder (`visual-<band>/`), else the spec file. */
 const prefixOf = (f) =>
   f.match(/\/visual-([^/]+)\//)?.[1] ??
   f.match(/\/([^/]+?)(?:\.visual)?\.spec\.ts\//)?.[1] ??
   "other";
-const VISUAL_CMD = SHOTS_DIR.startsWith("e2e/") ? "npm run test:e2e:visual" : "npm run test:visual";
+const VISUAL_CMD = SHOTS_DIR.startsWith("e2e/")
+  ? "npm run test:e2e:visual"
+  : "npm run test:visual";
 const USAGE = `usage:
   node scripts/visual-review/build-page.mjs                          newest run with differences -> work/review/index.html
   node scripts/visual-review/build-page.mjs <out.html>               newest run under test-results/ with screenshot differences
@@ -157,7 +163,9 @@ if (newAt !== -1) {
       fail(
         `no screenshot differences under test-results/ and no new baselines – run \`${VISUAL_CMD}\` first, or name the folder`
       );
-    console.log("no screenshot differences under test-results/; showing the new baselines instead");
+    console.log(
+      "no screenshot differences under test-results/; showing the new baselines instead"
+    );
   }
 } else {
   fail(`${args[0]} is neither a folder nor an .html page`);
@@ -176,7 +184,8 @@ if (!shots.size) fail(`no -expected/-actual/-diff PNGs in ${root}`);
 // The page keeps verdicts and comments per name, and one screenshot name is often shot in several bands: a name that
 // occurs more than once gets its band (from Playwright's artifact folder, "...-visual-<band>"), so each shot has its own.
 const nameCount = {};
-for (const s of shots.values()) nameCount[s.name] = (nameCount[s.name] ?? 0) + 1;
+for (const s of shots.values())
+  nameCount[s.name] = (nameCount[s.name] ?? 0) + 1;
 for (const s of shots.values()) {
   const band = basename(s.dir).match(/.*-visual-([a-z-]+)$/)?.[1]; // the last "-visual-"
   if (nameCount[s.name] > 1 && band) s.name = `${s.name} @${band}`;

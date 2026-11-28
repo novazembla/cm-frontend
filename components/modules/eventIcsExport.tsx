@@ -1,13 +1,32 @@
 import { useState } from "react";
-import { Box, Checkbox, Dialog, Flex, Portal, Table, chakra } from "@chakra-ui/react";
-import { HiOutlineCalendar, HiOutlineDownload, HiOutlineInformationCircle, HiX } from "react-icons/hi";
+import {
+  Box,
+  Checkbox,
+  Dialog,
+  Flex,
+  Portal,
+  Table,
+  chakra,
+} from "@chakra-ui/react";
+import {
+  HiOutlineCalendar,
+  HiOutlineDownload,
+  HiOutlineInformationCircle,
+  HiX,
+} from "react-icons/hi";
 
 import { Button } from "~/components/ui/Button";
 import { IconButton } from "~/components/ui/IconButton";
 import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { useConfigContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { buildIcs, downloadIcs, icsFileName, type IcsDate, type IcsEvent } from "~/utils/ics";
+import {
+  buildIcs,
+  downloadIcs,
+  icsFileName,
+  type IcsDate,
+  type IcsEvent,
+} from "~/utils/ics";
 
 /** One date still to come, with the texts the page shows for it. */
 export type UpcomingDate = {
@@ -32,10 +51,17 @@ const headCell = {
   color: "cm.accentDark",
 } as const;
 
-const labelOf = (date: UpcomingDate) => `${date.dateText} ${date.timeText}`.trim();
+const labelOf = (date: UpcomingDate) =>
+  `${date.dateText} ${date.timeText}`.trim();
 
 // The trigger button and the dialog in which a visitor picks dates and downloads them as one calendar file.
-export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDate[] }) => {
+export const EventIcsExport = ({
+  event,
+  dates,
+}: {
+  event: any;
+  dates: UpcomingDate[];
+}) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const config = useConfigContext();
 
@@ -62,7 +88,10 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
         address: location?.address ?? null,
       })),
     };
-    const icsDates: IcsDate[] = selected.map((d) => ({ begin: d.begin, end: d.end }));
+    const icsDates: IcsDate[] = selected.map((d) => ({
+      begin: d.begin,
+      end: d.end,
+    }));
     const text = buildIcs(icsEvent, icsDates, {
       language,
       siteUrl: config.baseUrl || window.location.origin,
@@ -72,7 +101,9 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
   };
 
   const toggle = (index: number, value: boolean) =>
-    setTicked((current) => dates.map((_, i) => (i === index ? value : !!current[i])));
+    setTicked((current) =>
+      dates.map((_, i) => (i === index ? value : !!current[i]))
+    );
 
   return (
     <Dialog.Root
@@ -102,8 +133,18 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
           textDecorationColor="cm.accentLight"
           textUnderlineOffset="0.2em"
           textDecorationThickness="0.5px"
-          _hover={{ bg: "none", shadow: "none", color: "cm.accentDark", textDecorationColor: "cm.accentDark" }}
-          _active={{ bg: "none", shadow: "none", color: "cm.accentDark", textDecorationColor: "cm.accentDark" }}
+          _hover={{
+            bg: "none",
+            shadow: "none",
+            color: "cm.accentDark",
+            textDecorationColor: "cm.accentDark",
+          }}
+          _active={{
+            bg: "none",
+            shadow: "none",
+            color: "cm.accentDark",
+            textDecorationColor: "cm.accentDark",
+          }}
           _focus={{ bg: "none", shadow: "none" }}
           // the keyboard focus stays visible, as on every other button
           _focusVisible={{ boxShadow: "outline" }}
@@ -119,7 +160,9 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
         <Dialog.Positioner>
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>{t("event.ics.title", "Export date(s) to your calendar")}</Dialog.Title>
+              <Dialog.Title>
+                {t("event.ics.title", "Export date(s) to your calendar")}
+              </Dialog.Title>
               <Dialog.CloseTrigger asChild>
                 <IconButton
                   variant="ghost"
@@ -131,30 +174,52 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
             </Dialog.Header>
             <Dialog.Body>
               {/* a row that gets the keyboard focus scrolls into view below the sticky header, not under it */}
-              <Box flex="1" minH="0" overflowY="auto" scrollPaddingTop="40px" data-scroll="dates">
+              <Box
+                flex="1"
+                minH="0"
+                overflowY="auto"
+                scrollPaddingTop="40px"
+                data-scroll="dates"
+              >
                 <Table.Root>
                   {/* the same fixed gradient as the dialog, so the sticky header covers the rows without a seam */}
-                  <Table.Header position="sticky" top="0" layerStyle="pageBg" zIndex="1">
+                  <Table.Header
+                    position="sticky"
+                    top="0"
+                    layerStyle="pageBg"
+                    zIndex="1"
+                  >
                     <Table.Row>
                       <Table.ColumnHeader {...headCell} w="1%" color="cm.text">
                         <Checkbox.Root
                           checked={all ? true : none ? false : "indeterminate"}
-                          onCheckedChange={() => setTicked(dates.map(() => !all))}
+                          onCheckedChange={() =>
+                            setTicked(dates.map(() => !all))
+                          }
                         >
                           <Checkbox.HiddenInput />
                           <Checkbox.Control asChild>
                             <chakra.span />
                           </Checkbox.Control>
-                          <Checkbox.Label fontSize="inherit" lineHeight="inherit">
+                          <Checkbox.Label
+                            fontSize="inherit"
+                            lineHeight="inherit"
+                          >
                             <chakra.span aria-hidden="true">
                               {t("event.ics.selectAllLabel", "All")}
                             </chakra.span>
-                            <chakra.span srOnly>{t("event.ics.selectAll", "Select all dates")}</chakra.span>
+                            <chakra.span srOnly>
+                              {t("event.ics.selectAll", "Select all dates")}
+                            </chakra.span>
                           </Checkbox.Label>
                         </Checkbox.Root>
                       </Table.ColumnHeader>
-                      <Table.ColumnHeader {...headCell}>{t("event.ics.columnDate", "Date")}</Table.ColumnHeader>
-                      <Table.ColumnHeader {...headCell}>{t("event.ics.columnTime", "Time")}</Table.ColumnHeader>
+                      <Table.ColumnHeader {...headCell}>
+                        {t("event.ics.columnDate", "Date")}
+                      </Table.ColumnHeader>
+                      <Table.ColumnHeader {...headCell}>
+                        {t("event.ics.columnTime", "Time")}
+                      </Table.ColumnHeader>
                       <Table.ColumnHeader {...headCell} textAlign="center">
                         {t("event.ics.columnSingle", "iCal")}
                       </Table.ColumnHeader>
@@ -166,14 +231,19 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
                         <Table.Cell {...bodyCell}>
                           <Checkbox.Root
                             checked={!!ticked[i]}
-                            onCheckedChange={(e) => toggle(i, e.checked === true)}
+                            onCheckedChange={(e) =>
+                              toggle(i, e.checked === true)
+                            }
                           >
                             <Checkbox.HiddenInput />
                             <Checkbox.Control asChild>
                               <chakra.span />
                             </Checkbox.Control>
                             <Checkbox.Label srOnly>
-                              {t("event.ics.selectDate", { date: labelOf(d), defaultValue: "Select {{date}}" })}
+                              {t("event.ics.selectDate", {
+                                date: labelOf(d),
+                                defaultValue: "Select {{date}}",
+                              })}
                             </Checkbox.Label>
                           </Checkbox.Root>
                         </Table.Cell>
@@ -192,14 +262,20 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
                             whiteSpace="nowrap"
                             cursor="pointer"
                             // the keyboard focus looks like that of the other controls
-                            _focusVisible={{ boxShadow: "outline", outline: "none" }}
+                            _focusVisible={{
+                              boxShadow: "outline",
+                              outline: "none",
+                            }}
                             aria-label={t("event.ics.downloadOne", {
                               date: labelOf(d),
                               defaultValue: "Download {{date}} as .ics",
                             })}
                             onClick={() => exportDates([d])}
                           >
-                            <HiOutlineDownload aria-hidden="true" size="1.25em" />
+                            <HiOutlineDownload
+                              aria-hidden="true"
+                              size="1.25em"
+                            />
                           </chakra.button>
                         </Table.Cell>
                       </Table.Row>
@@ -218,9 +294,16 @@ export const EventIcsExport = ({ event, dates }: { event: any; dates: UpcomingDa
                 borderColor="gray.600"
                 pt="3"
               >
-                <HiOutlineInformationCircle aria-hidden="true" size="1.25em" style={{ flexShrink: 0 }} />
+                <HiOutlineInformationCircle
+                  aria-hidden="true"
+                  size="1.25em"
+                  style={{ flexShrink: 0 }}
+                />
                 <Box>
-                  {t("event.ics.hint", "Opening the downloaded file adds the date(s) to the calendar.")}
+                  {t(
+                    "event.ics.hint",
+                    "Opening the downloaded file adds the date(s) to the calendar."
+                  )}
                   {/* shown for every event with two or more dates, so the dialog keeps its height while dates are ticked */}
                   {dates.length >= 2 &&
                     ` ${t(

@@ -6,11 +6,7 @@ import { ErrorMessage } from "~/components/ui/ErrorMessage";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 import { LoadingIcon } from "~/components/ui/LoadingIcon";
 
-import {
-  Box,
-  Flex,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { ChevronDownIcon } from "~/components/ui/SVG";
 import {
@@ -139,9 +135,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         some: {
           date: {
             lt: new Date(
-                new Date().setHours(0, 0, 0, 0) +
-                  ONE_DAY * config.eventLookAheadDays
-              ),
+              new Date().setHours(0, 0, 0, 0) +
+                ONE_DAY * config.eventLookAheadDays
+            ),
           },
         },
       },
@@ -166,26 +162,29 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [cultureMap]);
 
-  const { data, loading, error, fetchMore, refetch, networkStatus } = useQuery(eventsQuery, {
-    notifyOnNetworkStatusChange: true,
-    variables: {
-      ...initialQueryState,
-      where: {
-        ...initialQueryState.where,
-        dates: {
-          some: {
-            date: {
-              lt: new Date(
-                new Date().setHours(0, 0, 0, 0) +
-                  ONE_DAY * config.eventLookAheadDays
-              ),
+  const { data, loading, error, fetchMore, refetch, networkStatus } = useQuery(
+    eventsQuery,
+    {
+      notifyOnNetworkStatusChange: true,
+      variables: {
+        ...initialQueryState,
+        where: {
+          ...initialQueryState.where,
+          dates: {
+            some: {
+              date: {
+                lt: new Date(
+                  new Date().setHours(0, 0, 0, 0) +
+                    ONE_DAY * config.eventLookAheadDays
+                ),
+              },
             },
           },
         },
+        orderBy: eventsOrderBy(i18n.language),
       },
-      orderBy: eventsOrderBy(i18n.language),
-    },
-  });
+    }
+  );
 
   const formMethods = useForm<any>({
     mode: "onTouched",
@@ -217,7 +216,8 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const accordionDefaultIndex: string[] = useMemo(() => {
     const urlParams = new URLSearchParams(filter);
     const aDI: string[] = [];
-    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push("range");
+    if (urlParams.get("date") && urlParams.get("date") !== "all")
+      aDI.push("range");
     if (urlParams.get("s")) aDI.push("keyword");
     if (urlParams.get("tet")) aDI.push("eventType");
     if (urlParams.get("tacc")) aDI.push("accessibility");
@@ -254,11 +254,11 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       const urlParams = new URLSearchParams(filter);
 
       const tets: string[] = urlParams.get("tet")
-        ? urlParams.get("tet")?.split(",") ?? []
+        ? (urlParams.get("tet")?.split(",") ?? [])
         : [];
 
       const taccs: string[] = urlParams.get("tacc")
-        ? urlParams.get("tacc")?.split(",") ?? []
+        ? (urlParams.get("tacc")?.split(",") ?? [])
         : [];
 
       reset({
@@ -410,9 +410,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         some: {
           date: {
             lt: new Date(
-                new Date().setHours(0, 0, 0, 0) +
-                  ONE_DAY * config.eventLookAheadDays
-              ),
+              new Date().setHours(0, 0, 0, 0) +
+                ONE_DAY * config.eventLookAheadDays
+            ),
           },
         },
       },
@@ -532,7 +532,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     isInitialLoad,
   ]);
 
-  const totalCount: number =  data?.events?.totalCount ?? 0;
+  const totalCount: number = data?.events?.totalCount ?? 0;
   const resultText =
     totalCount === 1
       ? t("events.totalCount_one", "{{totalCount}} event found", {
@@ -541,9 +541,8 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       : t("events.totalCount_other", "{{totalCount}} events found", {
           totalCount,
         });
- 
-  const urlParams = new URLSearchParams(filter);
 
+  const urlParams = new URLSearchParams(filter);
 
   return (
     <MainContent>
@@ -568,7 +567,11 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       >
         <Box layerStyle="pageBg">
           <Box layerStyle="page">
-            <PageTitle h1 type="high" title={t("events.page.title", "Events")} />
+            <PageTitle
+              h1
+              type="high"
+              title={t("events.page.title", "Events")}
+            />
 
             <FormProvider {...formMethods}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -585,82 +588,86 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                           >
                             {t("events.filter.title.dateRange", "Date (range)")}
                           </Box>
-                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                          <FilterAccordionIndicator
+                            asChild
+                            color="cm.accentLight"
+                            fontSize="2xl"
+                          >
                             <ChevronDownIcon aria-hidden />
                           </FilterAccordionIndicator>
                         </FilterAccordionTrigger>
                       </h2>
                       <FilterAccordionContent>
                         <FilterAccordionBody pb={4}>
-                        <Box>
-                          <FieldRadioGroup
-                            id="eventDateRange"
-                            name="eventDateRange"
-                            isRequired={false}
-                            label={t(
-                              "events.filter.title.eventDateRange",
-                              "Date range"
+                          <Box>
+                            <FieldRadioGroup
+                              id="eventDateRange"
+                              name="eventDateRange"
+                              isRequired={false}
+                              label={t(
+                                "events.filter.title.eventDateRange",
+                                "Date range"
+                              )}
+                              defaultValue={
+                                (urlParams.get("date") as string) ?? "all"
+                              }
+                              options={[
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.all",
+                                    "All"
+                                  ),
+                                  id: "all",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.today",
+                                    "Today"
+                                  ),
+                                  id: "today",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.tomorrow",
+                                    "Tomorrow"
+                                  ),
+                                  id: "tomorrow",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.weekend",
+                                    "Upcoming weekend"
+                                  ),
+                                  id: "weekend",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.next7days",
+                                    "Next 7 days"
+                                  ),
+                                  id: "7days",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.chooseDate",
+                                    "Select own date"
+                                  ),
+                                  id: "ownDate",
+                                },
+                              ]}
+                            />
+                            {getValues("eventDateRange") === "ownDate" && (
+                              <Box mt="1em" mb="1em">
+                                <Calendar
+                                  value={customDate}
+                                  onDateSelect={(day) => {
+                                    setValue("customDate", day);
+                                    setPickedDate({ filter, day });
+                                  }}
+                                />
+                              </Box>
                             )}
-                            defaultValue={
-                              (urlParams.get("date") as string) ?? "all"
-                            }
-                            options={[
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.all",
-                                  "All"
-                                ),
-                                id: "all",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.today",
-                                  "Today"
-                                ),
-                                id: "today",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.tomorrow",
-                                  "Tomorrow"
-                                ),
-                                id: "tomorrow",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.weekend",
-                                  "Upcoming weekend"
-                                ),
-                                id: "weekend",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.next7days",
-                                  "Next 7 days"
-                                ),
-                                id: "7days",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.chooseDate",
-                                  "Select own date"
-                                ),
-                                id: "ownDate",
-                              },
-                            ]}
-                          />
-                          {getValues("eventDateRange") === "ownDate" && (
-                            <Box mt="1em" mb="1em">
-                              <Calendar
-                                value={customDate}
-                                onDateSelect={(day) => {
-                                  setValue("customDate", day);
-                                  setPickedDate({ filter, day });
-                                }}
-                              />
-                            </Box>
-                          )}
-                        </Box>
+                          </Box>
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>
@@ -668,12 +675,20 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                       value="keyword"
                       css={{
                         "& > div": {
-                        "overflow": isKeywordOpened ? "visible !important" : undefined
-                      }
-                     }}
+                          overflow: isKeywordOpened
+                            ? "visible !important"
+                            : undefined,
+                        },
+                      }}
                     >
-                      <h2 >
-                        <FilterAccordionTrigger pt="0" className="tabbedFocus" onClick={() => {setKeywordIsOpen(!isKeywordOpened)}}>
+                      <h2>
+                        <FilterAccordionTrigger
+                          pt="0"
+                          className="tabbedFocus"
+                          onClick={() => {
+                            setKeywordIsOpen(!isKeywordOpened);
+                          }}
+                        >
                           <Box
                             textStyle="larger"
                             flex="1"
@@ -685,7 +700,11 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                               "Search by keyword"
                             )}
                           </Box>
-                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                          <FilterAccordionIndicator
+                            asChild
+                            color="cm.accentLight"
+                            fontSize="2xl"
+                          >
                             <ChevronDownIcon aria-hidden />
                           </FilterAccordionIndicator>
                         </FilterAccordionTrigger>
@@ -693,26 +712,29 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
 
                       <FilterAccordionContent>
                         <FilterAccordionBody pt={2} pb={4}>
-                        <FieldInput
-                          type="text"
-                          name="s"
-                          id="s"
-                          label={t("quicksearch.placeholder", "Keyword")}
-                          settings={{
-                            hideLabel: true,
-                            placeholder: t(
-                              "quicksearch.placeholder",
-                              "Keyword"
-                            ),
-                          }}
-                        />
+                          <FieldInput
+                            type="text"
+                            name="s"
+                            id="s"
+                            label={t("quicksearch.placeholder", "Keyword")}
+                            settings={{
+                              hideLabel: true,
+                              placeholder: t(
+                                "quicksearch.placeholder",
+                                "Keyword"
+                              ),
+                            }}
+                          />
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>
                     {activeTermsET?.length > 0 && (
                       <FilterAccordionItem value="eventType">
                         <h2>
-                          <FilterAccordionTrigger pt={0} className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt={0}
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -724,31 +746,35 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                                 "Type of event"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pt={2} pb={4}>
-                          <FieldCheckboxGroup
-                            id="eventType"
-                            name="eventType"
-                            isRequired={false}
-                            label={t(
-                              "events.filter.title.eventType",
-                              "Type of event"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsET.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="eventType"
+                              name="eventType"
+                              isRequired={false}
+                              label={t(
+                                "events.filter.title.eventType",
+                                "Type of event"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsET.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>
@@ -756,7 +782,10 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                     {activeTermsAccessibility?.length > 0 && (
                       <FilterAccordionItem value="accessibility">
                         <h2>
-                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -768,31 +797,35 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                                 "Accessibility Information"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pb={4}>
-                          <FieldCheckboxGroup
-                            id="accessibility"
-                            name="accessibility"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.accessibility",
-                              "Accessibility Information"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsAccessibility.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="accessibility"
+                              name="accessibility"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.accessibility",
+                                "Accessibility Information"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsAccessibility.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>

@@ -90,7 +90,6 @@ export const LoadingBar = ({
         document.body.removeEventListener("keyup", tabPressed);
       }
     };
-
   }, []);
 
   useEffect(() => {
@@ -105,7 +104,5 @@ export const LoadingBar = ({
     }
   }, [loading, showBar, hideBar]);
 
-  return (
-    <LoadingBarStrip color={color} visible={barVisible} />
-  );
+  return <LoadingBarStrip color={color} visible={barVisible} />;
 };

@@ -159,14 +159,14 @@ const createApolloClient = (config: AppConfig): ApolloClient => {
         fetchPolicy: "cache-and-network",
         // "all" so that network errors reach the error UI (Apollo 4 applies
         // the policy to them too); GraphQL errors show their message as well.
-        errorPolicy: "all"
+        errorPolicy: "all",
       },
       query: {
         fetchPolicy: "cache-first",
-        errorPolicy: "all"
+        errorPolicy: "all",
       },
       mutate: {
-        errorPolicy: "all"
+        errorPolicy: "all",
       },
     },
   });

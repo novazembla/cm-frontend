@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { callsOf, eventRow, resetApolloCache, settingsWithTaxonomies, stubGraphql, type GqlCall } from "../map/graphqlStub";
+import {
+  callsOf,
+  eventRow,
+  resetApolloCache,
+  settingsWithTaxonomies,
+  stubGraphql,
+  type GqlCall,
+} from "../map/graphqlStub";
 import EventsFilterPage from "~/pages/events/[filter]";
 import VeranstaltungenFilterPage from "~/pages/veranstaltungen/[filter]";
 import { must } from "../support/must";
@@ -23,11 +30,16 @@ let calls: GqlCall[];
 
 const render = async (filter: string, locale: "de" | "en" = "de") => {
   await renderApp({
-    Component: locale === "de" ? (props: any) => <VeranstaltungenFilterPage {...props} /> : (props: any) => <EventsFilterPage {...props} />,
+    Component:
+      locale === "de"
+        ? (props: any) => <VeranstaltungenFilterPage {...props} />
+        : (props: any) => <EventsFilterPage {...props} />,
     locale,
     pageProps: { filter, frontendSettings: settingsWithTaxonomies },
   });
-  await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
+  await waitFor(() =>
+    expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+  );
 };
 
 const panel = (name: string) => screen.getByRole("button", { name });
@@ -41,7 +53,13 @@ beforeEach(async () => {
   vi.spyOn(window.history, "replaceState");
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
   calls = stubGraphql({
-    events: (v) => ({ events: { __typename: "EventList", totalCount: 3, events: [eventRow(v.pageIndex * 50 + 1)] } }),
+    events: (v) => ({
+      events: {
+        __typename: "EventList",
+        totalCount: 3,
+        events: [eventRow(v.pageIndex * 50 + 1)],
+      },
+    }),
   });
 });
 afterEach(() => vi.useRealTimers());
@@ -61,9 +79,15 @@ describe("event filter: panels", () => {
     await render("");
     fireEvent.click(panel("Zeitraum"));
     fireEvent.click(panel("Art der Veranstaltung"));
-    expect([expanded("Zeitraum"), expanded("Art der Veranstaltung")]).toEqual(["true", "true"]);
+    expect([expanded("Zeitraum"), expanded("Art der Veranstaltung")]).toEqual([
+      "true",
+      "true",
+    ]);
     fireEvent.click(panel("Zeitraum"));
-    expect([expanded("Zeitraum"), expanded("Art der Veranstaltung")]).toEqual(["false", "true"]);
+    expect([expanded("Zeitraum"), expanded("Art der Veranstaltung")]).toEqual([
+      "false",
+      "true",
+    ]);
   });
 
   it("the English twin opens and closes its panels the same way", async () => {
@@ -81,7 +105,9 @@ describe("event filter: date range radios", () => {
   it("a radio is chosen through its label and the one before is let go", async () => {
     await render("");
     fireEvent.click(panel("Zeitraum"));
-    const today = screen.getByRole("radio", { name: "Heute" }) as HTMLInputElement;
+    const today = screen.getByRole("radio", {
+      name: "Heute",
+    }) as HTMLInputElement;
     const all = screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement;
     fireEvent.click(must(today.labels)[0]);
     expect([today.checked, all.checked]).toEqual([true, false]);

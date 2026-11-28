@@ -66,7 +66,7 @@ export const ApiImage = ({
   let imageAspectRatioPB;
 
   let finalObjectPosition = objectPosition ?? "center center";
-  
+
   if (cropPosition) {
     switch (cropPosition) {
       case ImageCropPosition.BOTTOM:
@@ -100,7 +100,9 @@ export const ApiImage = ({
       const originalHeight = aSizes.original?.height ?? 0;
 
       if (useImageAspectRatioPB && originalWidth > 0)
-        imageAspectRatioPB = ((originalHeight / originalWidth) * 100).toFixed(3);
+        imageAspectRatioPB = ((originalHeight / originalWidth) * 100).toFixed(
+          3
+        );
 
       const sourceWebp = Object.keys(aSizes).reduce((acc: any, key: any) => {
         const size = aSizes[key];
@@ -147,7 +149,7 @@ export const ApiImage = ({
               width={originalWidth}
               height={originalHeight}
               bg="transparent"
-              {...(imgCssProps ? imgCssProps : {})}              
+              {...(imgCssProps ? imgCssProps : {})}
             />
           </picture>
         );

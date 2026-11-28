@@ -5,7 +5,12 @@ import { createTestRouter } from "../support/renderApp";
 vi.mock("maplibre-gl", () => {
   class Plain {}
   return {
-    Map: Plain, AttributionControl: Plain, Popup: Plain, Marker: Plain, LngLatBounds: Plain, setWorkerUrl: () => undefined,
+    Map: Plain,
+    AttributionControl: Plain,
+    Popup: Plain,
+    Marker: Plain,
+    LngLatBounds: Plain,
+    setWorkerUrl: () => undefined,
   };
 });
 vi.mock("maplibre-gl/dist/maplibre-gl.css", () => ({}));
@@ -17,7 +22,12 @@ async function makeMap(locale: "de" | "en", isEmbed: boolean) {
   const { CultureMap } = await import("~/services/CultureMap");
   const router = createTestRouter(locale);
   const push = vi.spyOn(router, "push");
-  const map = new CultureMap(router, { i18n: { language: locale } } as never, { baseUrl: BASE } as never, []);
+  const map = new CultureMap(
+    router,
+    { i18n: { language: locale } } as never,
+    { baseUrl: BASE } as never,
+    []
+  );
   map.isEmbed = isEmbed;
   return { map, push };
 }

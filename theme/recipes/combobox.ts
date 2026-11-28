@@ -5,7 +5,16 @@ import { defineSlotRecipe } from "@chakra-ui/react";
 // the `input` recipe.
 export const comboboxSlotRecipe = defineSlotRecipe({
   className: "chakra-combobox",
-  slots: ["root", "control", "input", "positioner", "content", "item", "itemText", "empty"],
+  slots: [
+    "root",
+    "control",
+    "input",
+    "positioner",
+    "content",
+    "item",
+    "itemText",
+    "empty",
+  ],
   base: {
     positioner: {
       zIndex: 1000,

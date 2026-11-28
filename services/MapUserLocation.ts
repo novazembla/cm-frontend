@@ -22,7 +22,6 @@ export class MapUserLocation {
   }
 
   render() {
-
     if (this.cultureMap?.map && this.lng !== null && this.lat !== null) {
       const currentHash = `${this.lng.toFixed(5)}-${this.lat.toFixed(5)}`;
 

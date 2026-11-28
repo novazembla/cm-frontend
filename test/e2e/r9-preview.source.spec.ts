@@ -16,9 +16,14 @@ async function previewToken(): Promise<string> {
       query: `mutation { authLogin(scope: "backend", email: "editor@user.com", password: "editor") { tokens { preview { token expires } } } }`,
     }),
   });
-  const json = (await res.json()) as { data?: { authLogin?: { tokens?: { preview?: { token?: string } } } } };
+  const json = (await res.json()) as {
+    data?: { authLogin?: { tokens?: { preview?: { token?: string } } } };
+  };
   const token = json.data?.authLogin?.tokens?.preview?.token;
-  if (!token) throw new Error(`the API gave no preview token (HTTP ${res.status}): ${JSON.stringify(json).slice(0, 200)}`);
+  if (!token)
+    throw new Error(
+      `the API gave no preview token (HTTP ${res.status}): ${JSON.stringify(json).slice(0, 200)}`
+    );
   return token;
 }
 
@@ -26,12 +31,17 @@ const previewUrl = (token: string, slug: string, secret = PREVIEW_SECRET) =>
   `${NEXT_ORIGIN}/api/preview?secret=${encodeURIComponent(secret)}&token=${encodeURIComponent(token)}&slug=${encodeURIComponent(slug)}`;
 
 test("R9-1 the preview route refuses a wrong secret", async ({ request }) => {
-  const res = await request.get(previewUrl("any-token", "/", "not-the-secret"), { maxRedirects: 0 });
+  const res = await request.get(
+    previewUrl("any-token", "/", "not-the-secret"),
+    { maxRedirects: 0 }
+  );
   expect(res.status()).toBe(401);
 });
 
 for (const lang of LANGS) {
-  test(`R9-2 ${lang}: a draft location is not found without preview and opens with a token from the API`, async ({ page }) => {
+  test(`R9-2 ${lang}: a draft location is not found without preview and opens with a token from the API`, async ({
+    page,
+  }) => {
     const draft = SEED.location.draft;
     const plain = await page.goto(draft.path[lang]);
     expect(plain?.status()).toBe(404);

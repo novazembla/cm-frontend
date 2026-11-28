@@ -18,7 +18,6 @@ export const imageStatusGQL: TypedDocumentNode<any, any> = gql`
   }
 `;
 
-
 type PollingState = {
   status: undefined | ImageStatusEnum;
   meta: ApiImageMetaInformation | undefined;
@@ -64,11 +63,7 @@ export const useImageStatusPoll = (
 
     runPoll = false;
   } else if (!loading && pollData) {
-    if (
-      pollData?.id &&
-      pollData?.status &&
-      pollData?.status !== status
-    ) {
+    if (pollData?.id && pollData?.status && pollData?.status !== status) {
       if (pollData?.status !== statusInformation.status) {
         setStatusInformation({
           status: pollData?.status,
@@ -97,7 +92,6 @@ export const useImageStatusPoll = (
       if (intervalTimeout) {
         clearInterval(intervalTimeout);
       }
-        
     };
   }, [runPoll, triggerPoll, id]);
 

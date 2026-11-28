@@ -15,20 +15,18 @@ import {
   useSettingsContext,
   useScrollStateContext,
 } from "~/provider";
-import {
-  Box,
-  Flex,
-  AspectRatio,
-  Text,
-  chakra,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { GetStaticProps } from "next";
 import { useRouter } from "next/router";
-import { getLocationColors, getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import {
+  getLocationColors,
+  getMetaDescriptionContent,
+  getSeoAppTitle,
+  getSeoImage,
+} from "~/utils";
 import { hasCredit } from "~/utils/hasCredit";
 
 import { tourQuery, createTourStops } from "./tourShared";
@@ -136,9 +134,10 @@ export const ModuleComponentTourStop = ({
 
   const meta: any = t("card.meta.tour", "Tour");
 
-  const image = (tourStop?.heroImage && tourStop?.heroImage.id) ? 
-      tourStop?.heroImage : 
-      (tourStop?.location?.heroImage && tourStop?.location?.heroImage.id) 
+  const image =
+    tourStop?.heroImage && tourStop?.heroImage.id
+      ? tourStop?.heroImage
+      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
         ? tourStop?.location?.heroImage
         : null;
 
@@ -212,7 +211,8 @@ export const ModuleComponentTourStop = ({
                         "2xl": "35px",
                       }}
                     >
-                      {t('text.photo.credits', '©')} <MultiLangValue json={image?.credits} />
+                      {t("text.photo.credits", "©")}{" "}
+                      <MultiLangValue json={image?.credits} />
                     </Text>
                   )}
                 </Box>
@@ -343,7 +343,6 @@ export const ModuleComponentTourStop = ({
 };
 
 export const ModuleTourStopGetStaticProps: GetStaticProps = async (context) => {
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
   const data = await queryForBuild({

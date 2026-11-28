@@ -1,4 +1,10 @@
-import { useState, useRef, useCallback, useEffect, useEffectEvent } from "react";
+import {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+} from "react";
 import { Box, useBreakpointValue } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -45,7 +51,9 @@ export const MainContent = ({
   const panActive = useRef<boolean>(false);
   const currentWindowWidth = useRef<number>(0);
   // The timers of the slide and of the end of a pan: they stop with the drawer.
-  const animationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const animationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
   const panTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(
     () => () => {
@@ -120,9 +128,7 @@ export const MainContent = ({
     let dL = window.innerWidth - 60;
     lastWidthRef.current = window.innerWidth;
 
-    const isMobile = window.matchMedia(
-      "(max-width: 44.999em)"
-    ).matches;
+    const isMobile = window.matchMedia("(max-width: 44.999em)").matches;
     const isTablet = window.matchMedia(
       "(min-width: 45em) and (max-width: 61.9999em)"
     ).matches;
@@ -202,12 +208,7 @@ export const MainContent = ({
       isAnimationRunningRef.current = false;
       setIsAnimating(false);
     }, 350);
-  }, [
-    place,
-    setMainContentStatus,
-    dragLeft,
-    isMainContentActive,
-  ]);
+  }, [place, setMainContentStatus, dragLeft, isMainContentActive]);
 
   const open = useCallback(() => {
     if (!isMainContentActive) return;
@@ -418,7 +419,15 @@ export const MainContent = ({
                 }}
                 position="relative"
                 aria-label={toggleLabel}
-                icon={<SVG type="large_chevron" fill wrapped width={24} height={24}/>}
+                icon={
+                  <SVG
+                    type="large_chevron"
+                    fill
+                    wrapped
+                    width={24}
+                    height={24}
+                  />
+                }
                 p="0"
                 color="cm.accentLight"
                 onClick={toggle}
@@ -462,11 +471,7 @@ export const MainContent = ({
           position="relative"
           w="100%"
           h="100%"
-          pointerEvents={
-            !isDrawerOpen || isAnimating
-              ? "none"
-              : undefined
-          }
+          pointerEvents={!isDrawerOpen || isAnimating ? "none" : undefined}
         >
           <Box
             className="content"
@@ -484,16 +489,16 @@ export const MainContent = ({
               animationDuration="0.35s"
               animationTimingFunction="quad-in-out"
               style={{
-                  willChange: "opacity, transform",
-                  backfaceVisibility: "hidden",
-                  transform: "translateZ(0)",
-                  minHeight: isMobile
-                    ? isVerticalContent
-                      ? undefined
-                      : "calc(100vh - 60px)"
-                    : "calc(100vh - 80px)",
-                }}
-              >
+                willChange: "opacity, transform",
+                backfaceVisibility: "hidden",
+                transform: "translateZ(0)",
+                minHeight: isMobile
+                  ? isVerticalContent
+                    ? undefined
+                    : "calc(100vh - 60px)"
+                  : "calc(100vh - 80px)",
+              }}
+            >
               {children}
             </Box>
           </Box>

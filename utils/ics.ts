@@ -28,17 +28,39 @@ const CRLF = "\r\n";
 const MAX_LINE_OCTETS = 75;
 const TEASER_LENGTH = 300;
 
-export const eventPageUrl = (siteUrl: string, language: "de" | "en", slug: string) =>
-  `${siteUrl}${language === "en" ? "/en/event" : "/veranstaltung"}/${slug}/`;
+export const eventPageUrl = (
+  siteUrl: string,
+  language: "de" | "en",
+  slug: string
+) => `${siteUrl}${language === "en" ? "/en/event" : "/veranstaltung"}/${slug}/`;
 
-export const locationPageUrl = (siteUrl: string, language: "de" | "en", slug: string) =>
-  `${siteUrl}${language === "en" ? "/en/location" : "/ort"}/${slug}/`;
+export const locationPageUrl = (
+  siteUrl: string,
+  language: "de" | "en",
+  slug: string
+) => `${siteUrl}${language === "en" ? "/en/location" : "/ort"}/${slug}/`;
 
 // ---- text -----------------------------------------------------------------------------------------------------------
 
 const BLOCK_TAGS = new Set([
-  "P", "DIV", "LI", "UL", "OL", "H1", "H2", "H3", "H4", "H5", "H6", "TR", "TABLE", "BLOCKQUOTE", "ADDRESS", "SECTION",
-  "ARTICLE", "PRE",
+  "P",
+  "DIV",
+  "LI",
+  "UL",
+  "OL",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "TR",
+  "TABLE",
+  "BLOCKQUOTE",
+  "ADDRESS",
+  "SECTION",
+  "ARTICLE",
+  "PRE",
 ]);
 const SKIPPED_TAGS = new Set(["SCRIPT", "STYLE", "TEMPLATE"]);
 
@@ -73,13 +95,15 @@ export function htmlToLines(html: string): string[] {
 
 /** TEXT values (RFC 5545 3.3.11). */
 export function escapeText(value: string): string {
-  return value
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: RFC 5545 lists these control characters as not allowed in TEXT values
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\\;")
-    .replace(/,/g, "\\,")
-    .replace(/\r\n|\r|\n/g, "\\n");
+  return (
+    value
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: RFC 5545 lists these control characters as not allowed in TEXT values
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r\n|\r|\n/g, "\\n")
+  );
 }
 
 /** Content lines are at most 75 octets; a longer one continues on the next line after a space (RFC 5545 3.1). */
@@ -126,14 +150,26 @@ const berlinParts = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 
-type Berlin = { year: number; month: number; day: number; hour: number; minute: number };
+type Berlin = {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+};
 
 const berlinOf = (time: Date): Berlin => {
   const parts: Record<string, number> = {};
   for (const part of berlinParts.formatToParts(time)) {
     if (part.type !== "literal") parts[part.type] = Number(part.value);
   }
-  return { year: parts.year, month: parts.month, day: parts.day, hour: parts.hour, minute: parts.minute };
+  return {
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
+  };
 };
 
 const validTime = (value: string | null | undefined): Date | null => {
@@ -145,9 +181,14 @@ const validTime = (value: string | null | undefined): Date | null => {
 const pad = (n: number, length = 2) => String(n).padStart(length, "0");
 
 /** `20300330T170000Z` */
-const utcStamp = (time: Date) => time.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const utcStamp = (time: Date) =>
+  time
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
 
-const dayStamp = (year: number, month: number, day: number) => `${pad(year, 4)}${pad(month)}${pad(day)}`;
+const dayStamp = (year: number, month: number, day: number) =>
+  `${pad(year, 4)}${pad(month)}${pad(day)}`;
 
 /** The page's rule, in Berlin time: the begin equals the end, before 06:00. */
 export function isAllDay(date: IcsDate): boolean {
@@ -174,15 +215,21 @@ const locationOf = (event: IcsEvent): string => {
   for (const venue of event.venues) {
     const name = htmlToLines(venue.title).join(" ");
     if (name === "") continue;
-    const named = (line: string) => parts.some((part) => part.toLowerCase() === line.toLowerCase());
+    const named = (line: string) =>
+      parts.some((part) => part.toLowerCase() === line.toLowerCase());
     // a venue that the location text already names is not named twice; its address lines still follow, each once
     if (!named(name)) parts.push(name);
-    for (const line of formatAddress(venue.address)) if (!named(line)) parts.push(line);
+    for (const line of formatAddress(venue.address))
+      if (!named(line)) parts.push(line);
   }
   return parts.join(", ");
 };
 
-export function buildIcs(event: IcsEvent, dates: IcsDate[], options: IcsOptions): string {
+export function buildIcs(
+  event: IcsEvent,
+  dates: IcsDate[],
+  options: IcsOptions
+): string {
   const { language, siteUrl, now } = options;
   const pageUrl = eventPageUrl(siteUrl, language, event.slug);
   const host = hostOf(siteUrl);
@@ -192,10 +239,19 @@ export function buildIcs(event: IcsEvent, dates: IcsDate[], options: IcsOptions)
   const description = [
     ...(teaser ? [teaser, ""] : []),
     pageUrl,
-    ...event.venues.map((venue) => `${htmlToLines(venue.title).join(" ")}: ${locationPageUrl(siteUrl, language, venue.slug)}`),
+    ...event.venues.map(
+      (venue) =>
+        `${htmlToLines(venue.title).join(" ")}: ${locationPageUrl(siteUrl, language, venue.slug)}`
+    ),
   ].join("\n");
 
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CultureMap//Event export//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//CultureMap//Event export//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+  ];
 
   for (const date of dates) {
     const begin = validTime(date.begin);
@@ -208,8 +264,12 @@ export function buildIcs(event: IcsEvent, dates: IcsDate[], options: IcsOptions)
       const day = berlinOf(begin);
       // the next day is worked out in UTC, where no clock change can shift it
       const next = new Date(Date.UTC(day.year, day.month - 1, day.day + 1));
-      lines.push(`DTSTART;VALUE=DATE:${dayStamp(day.year, day.month, day.day)}`);
-      lines.push(`DTEND;VALUE=DATE:${dayStamp(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate())}`);
+      lines.push(
+        `DTSTART;VALUE=DATE:${dayStamp(day.year, day.month, day.day)}`
+      );
+      lines.push(
+        `DTEND;VALUE=DATE:${dayStamp(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate())}`
+      );
     } else {
       lines.push(`DTSTART:${utcStamp(begin)}`);
       if (end && end > begin) lines.push(`DTEND:${utcStamp(end)}`);
@@ -227,7 +287,8 @@ export function buildIcs(event: IcsEvent, dates: IcsDate[], options: IcsOptions)
 
 /** `<slug>-<yyyy-mm-dd>.ics` for one date (the Berlin day), `<slug>.ics` otherwise. */
 export function icsFileName(slug: string, dates: IcsDate[]): string {
-  const clean = (slug || "event").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 100) || "event";
+  const clean =
+    (slug || "event").replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 100) || "event";
   const only = dates.length === 1 ? validTime(dates[0].begin) : null;
   if (!only) return `${clean}.ics`;
   const day = berlinOf(only);
@@ -236,7 +297,9 @@ export function icsFileName(slug: string, dates: IcsDate[]): string {
 
 /** Hands the file to the browser as a download. Call it inside a click handler. */
 export function downloadIcs(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/calendar;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob([text], { type: "text/calendar;charset=utf-8" })
+  );
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = fileName;

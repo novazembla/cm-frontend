@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Accordion } from "@chakra-ui/react";
 
 // The accordion of the filter panels. It is the library's accordion (names, ids, keys, look), but the open sections are
@@ -20,7 +27,10 @@ const CLOSING_FALLBACK_MS = 600;
 
 const useAccordionState = () => {
   const state = useContext(AccordionState);
-  if (!state) throw new Error("A filter accordion part is used outside FilterAccordionRoot");
+  if (!state)
+    throw new Error(
+      "A filter accordion part is used outside FilterAccordionRoot"
+    );
   return state;
 };
 
@@ -55,7 +65,10 @@ export const FilterAccordionRoot = ({
         // only where animations run does the section wait for the end of one
         if (document.documentElement.hasAttribute("data-animations")) {
           setClosing((list) => [...list, value]);
-          timers.current[value] = setTimeout(() => finish(value), CLOSING_FALLBACK_MS);
+          timers.current[value] = setTimeout(
+            () => finish(value),
+            CLOSING_FALLBACK_MS
+          );
         }
       } else {
         finish(value);
@@ -83,7 +96,9 @@ export const FilterAccordionItem = ({
   </ItemValue.Provider>
 );
 
-export const FilterAccordionTrigger = (props: React.ComponentProps<typeof Accordion.ItemTrigger>) => {
+export const FilterAccordionTrigger = (
+  props: React.ComponentProps<typeof Accordion.ItemTrigger>
+) => {
   const state = useAccordionState();
   const value = useContext(ItemValue);
   return (
@@ -97,13 +112,19 @@ export const FilterAccordionTrigger = (props: React.ComponentProps<typeof Accord
   );
 };
 
-export const FilterAccordionContent = (props: React.ComponentProps<typeof Accordion.ItemContent>) => {
+export const FilterAccordionContent = (
+  props: React.ComponentProps<typeof Accordion.ItemContent>
+) => {
   const state = useAccordionState();
   const value = useContext(ItemValue);
   const open = state.open.includes(value);
   const closing = state.closing.includes(value);
   // a section that is open from the start does not animate open
-  const dataState = open ? (state.touched.includes(value) ? "open" : undefined) : "closed";
+  const dataState = open
+    ? state.touched.includes(value)
+      ? "open"
+      : undefined
+    : "closed";
   return (
     <Accordion.ItemContent
       {...props}
@@ -117,10 +138,10 @@ export const FilterAccordionContent = (props: React.ComponentProps<typeof Accord
   );
 };
 
-export const FilterAccordionIndicator = (props: React.ComponentProps<typeof Accordion.ItemIndicator>) => (
-  <Accordion.ItemIndicator {...props} />
-);
+export const FilterAccordionIndicator = (
+  props: React.ComponentProps<typeof Accordion.ItemIndicator>
+) => <Accordion.ItemIndicator {...props} />;
 
-export const FilterAccordionBody = (props: React.ComponentProps<typeof Accordion.ItemBody>) => (
-  <Accordion.ItemBody {...props} />
-);
+export const FilterAccordionBody = (
+  props: React.ComponentProps<typeof Accordion.ItemBody>
+) => <Accordion.ItemBody {...props} />;

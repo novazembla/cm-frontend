@@ -45,7 +45,9 @@ const evaluateCondition = (condition: string, size: Size): boolean => {
       return feature.startsWith("min") ? actual >= px : actual <= px;
     }
     case "orientation":
-      return value.trim() === (size.width > size.height ? "landscape" : "portrait");
+      return (
+        value.trim() === (size.width > size.height ? "landscape" : "portrait")
+      );
     default:
       // pointer, hover, prefers-* and everything else: not supported, so false
       return false;
@@ -60,7 +62,8 @@ const evaluateWith = (query: string, size: Size): boolean =>
       .split(/\s+and\s+/i)
       .map((c) => c.trim())
       .filter(Boolean);
-    if (conditions.length === 0) return /^(only\s+)?(screen|all)\b/i.test(part.trim());
+    if (conditions.length === 0)
+      return /^(only\s+)?(screen|all)\b/i.test(part.trim());
     return conditions.every((c) => evaluateCondition(c, size));
   });
 

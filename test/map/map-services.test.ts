@@ -94,25 +94,45 @@ beforeEach(() => {
 
 async function helperFor(lng: "de") {
   const i18n = createInstance();
-  await i18n.init({ lng, resources: { [lng]: { translation: de } }, initAsync: false });
-  return { t: i18n.t.bind(i18n), i18n, getMultilangValue: (v: any) => v?.[lng] ?? "" };
+  await i18n.init({
+    lng,
+    resources: { [lng]: { translation: de } },
+    initAsync: false,
+  });
+  return {
+    t: i18n.t.bind(i18n),
+    i18n,
+    getMultilangValue: (v: any) => v?.[lng] ?? "",
+  };
 }
 
 describe("map popup texts", () => {
   it("the popup's link and close link are German on the German page", async () => {
-    const cultureMap: any = { map: {}, tHelper: await helperFor("de"), POPUP_OFFSET_MOUSE: [0, 0], POPUP_OFFSET_TOUCH: [0, 0] };
+    const cultureMap: any = {
+      map: {},
+      tHelper: await helperFor("de"),
+      POPUP_OFFSET_MOUSE: [0, 0],
+      POPUP_OFFSET_TOUCH: [0, 0],
+    };
     cultureMap.map.getZoom = () => 10;
     rec.input = "touch";
     new MapPopup(cultureMap).show([13.5, 52.5], "Titel", "#000", "/ort/x");
     const content = rec.popups[0].content as any;
-    expect(content.querySelector("a.arrow").innerText).not.toBe("View location");
+    expect(content.querySelector("a.arrow").innerText).not.toBe(
+      "View location"
+    );
     expect(content.querySelector("a.close").innerText).not.toBe("Close popup");
   });
 });
 
 describe("map popup position", () => {
   it("the popup shows the pin that is tapped last, also when two pins have the same position", async () => {
-    const cultureMap: any = { map: {}, tHelper: await helperFor("de"), POPUP_OFFSET_MOUSE: [0, 0], POPUP_OFFSET_TOUCH: [0, 0] };
+    const cultureMap: any = {
+      map: {},
+      tHelper: await helperFor("de"),
+      POPUP_OFFSET_MOUSE: [0, 0],
+      POPUP_OFFSET_TOUCH: [0, 0],
+    };
     cultureMap.map.getZoom = () => 10;
     rec.input = "touch";
     const popup = new MapPopup(cultureMap);
@@ -143,7 +163,10 @@ describe("cluster detail legs", () => {
     const cultureMap: any = {
       map: { getZoom: () => 15 },
       config: { colorDark: "#000", maxZoom: 18 },
-      tHelper: { i18n: { language: "de" }, getMultilangValue: (v: any) => v?.de },
+      tHelper: {
+        i18n: { language: "de" },
+        getMultilangValue: (v: any) => v?.de,
+      },
       popup: { show },
       isAnimating: false,
       clickBlock: false,
@@ -152,13 +175,22 @@ describe("cluster detail legs", () => {
       POPUP_OFFSET_TOUCH: [0, 0],
     };
     // each group has its own spiderfier, made when the group opens
-    new MapClusterDetail(cultureMap).show(7, [13.5, 52.5], [{ properties: { id: "loc-1" } }], "click");
+    new MapClusterDetail(cultureMap).show(
+      7,
+      [13.5, 52.5],
+      [{ properties: { id: "loc-1" } }],
+      "click"
+    );
     const pin = document.createElement("div");
     rec.spiderOptions.initializeLeg({
       elements: { pin },
       popupOffset: { bottom: [0, 0] },
       latLng: [13.5, 52.5],
-      feature: { title: { de: "Titel" }, slug: { de: "ort-a-de" }, color: "#000" },
+      feature: {
+        title: { de: "Titel" },
+        slug: { de: "ort-a-de" },
+        color: "#000",
+      },
     });
     pin.dispatchEvent(new Event("mouseenter"));
     expect(show).toHaveBeenCalledTimes(1);
@@ -172,7 +204,10 @@ describe("cluster detail: opening and closing", () => {
     const cultureMap: any = {
       map: { getZoom: () => zoom.now },
       config: { colorDark: "#000", maxZoom: 18 },
-      tHelper: { i18n: { language: "de" }, getMultilangValue: (v: any) => v?.de },
+      tHelper: {
+        i18n: { language: "de" },
+        getMultilangValue: (v: any) => v?.de,
+      },
       popup: { show: () => undefined, hide: () => undefined },
       isAtMaxZoom: (z: number) => z >= 18 - 1e-6,
       onMapPointNavigate,
@@ -189,11 +224,20 @@ describe("cluster detail: opening and closing", () => {
   it("a click on a leg passes no point to move to: the page's highlight moves the map", () => {
     const { detail, onMapPointNavigate } = setup({ now: 18 });
     detail.show(7, [13.5, 52.5], leaves, "auto");
-    rec.spiderOptions.onClick({}, { feature: { id: "loc-1", slug: { de: "ort-a-de" } } });
+    rec.spiderOptions.onClick(
+      {},
+      { feature: { id: "loc-1", slug: { de: "ort-a-de" } } }
+    );
     expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
     expect(onMapPointNavigate.mock.calls[0][0]).toBe("/ort/ort-a-de");
-    expect(onMapPointNavigate.mock.calls[0][1], "no point to fly to").toBeUndefined();
-    expect(onMapPointNavigate.mock.calls[0][2], "the group and the place of the leg").toEqual({ clusterId: 7, placeId: "loc-1" });
+    expect(
+      onMapPointNavigate.mock.calls[0][1],
+      "no point to fly to"
+    ).toBeUndefined();
+    expect(
+      onMapPointNavigate.mock.calls[0][2],
+      "the group and the place of the leg"
+    ).toEqual({ clusterId: 7, placeId: "loc-1" });
   });
 
   it("below 18 the groups that opened by themselves close, whatever the amount, and a group a click opened closes on any change of the zoom", () => {
@@ -205,15 +249,23 @@ describe("cluster detail: opening and closing", () => {
     detail.onZoom(18);
     expect(detail.openIds(), "at 18 nothing closes").toEqual([1, 2]);
     detail.onZoom(17.99);
-    expect(detail.openIds(), "below 18 both close: the one a click opened at 18 was opened at another zoom").toEqual([]);
+    expect(
+      detail.openIds(),
+      "below 18 both close: the one a click opened at 18 was opened at another zoom"
+    ).toEqual([]);
 
     zoom.now = 15;
     detail.show(3, [13.5, 52.5], leaves, "auto");
     detail.show(4, [13.6, 52.5], leaves, "click");
     detail.onZoom(15);
-    expect(detail.openIds(), "the same zoom closes nothing opened by a click").toContain(4);
+    expect(
+      detail.openIds(),
+      "the same zoom closes nothing opened by a click"
+    ).toContain(4);
     detail.onZoom(15.01);
-    expect(detail.openIds(), "the next change of the zoom closes it").toEqual([]);
+    expect(detail.openIds(), "the next change of the zoom closes it").toEqual(
+      []
+    );
     vi.useRealTimers();
   });
 
@@ -223,12 +275,21 @@ describe("cluster detail: opening and closing", () => {
     detail.show(1, [13.5, 52.5], leaves, "auto");
     detail.closeAfterLegClick(1, "loc-1");
     expect(detail.isOpen(1)).toBe(false);
-    expect(detail.closedPlaces.has("loc-1"), "the place is remembered as closed").toBe(true);
+    expect(
+      detail.closedPlaces.has("loc-1"),
+      "the place is remembered as closed"
+    ).toBe(true);
     detail.liftClosedMarks();
-    expect(detail.closedPlaces.has("loc-1"), "a move of the visitor lifts it").toBe(false);
+    expect(
+      detail.closedPlaces.has("loc-1"),
+      "a move of the visitor lifts it"
+    ).toBe(false);
     detail.closeAfterLegClick(1, "loc-1");
     detail.liftClosedMark(1, leaves);
-    expect(detail.closedPlaces.has("loc-1"), "a click on the group lifts it").toBe(false);
+    expect(
+      detail.closedPlaces.has("loc-1"),
+      "a click on the group lifts it"
+    ).toBe(false);
     vi.useRealTimers();
   });
 });
@@ -247,7 +308,9 @@ describe("clustered view", () => {
       off(type: string, a: any, b?: any) {
         const layer = b ? a : "";
         const fn = b ?? a;
-        const i = live.findIndex((l) => l.type === type && l.layer === layer && l.fn === fn);
+        const i = live.findIndex(
+          (l) => l.type === type && l.layer === layer && l.fn === fn
+        );
         if (i >= 0) live.splice(i, 1);
       },
     };
@@ -256,13 +319,20 @@ describe("clustered view", () => {
       config: { lng: 13.5, lat: 52.5 },
       removeLayers: () => undefined,
       toggleLayersVisibility: () => undefined,
-      clusterDetail: { openIds: () => [], reset: () => undefined, hideAll: () => undefined, hideClickOpened: () => undefined },
+      clusterDetail: {
+        openIds: () => [],
+        reset: () => undefined,
+        hideAll: () => undefined,
+        hideClickOpened: () => undefined,
+      },
       popup: { hide: () => undefined, show: () => undefined },
     };
     const view = new MapViewClustered(cultureMap);
     view.render();
     view.render();
-    const clicks = live.filter((l) => l.type === "click" && l.layer === "clustered-locations");
+    const clicks = live.filter(
+      (l) => l.type === "click" && l.layer === "clustered-locations"
+    );
     expect(clicks).toHaveLength(1);
   });
 
@@ -279,7 +349,10 @@ describe("clustered view", () => {
     const cultureMap: any = {
       map,
       config: { lng: 13.5, lat: 52.5, maxZoom: 18, clusterRadius: 50 },
-      geoJsonAllDataWithoutReducedVisibility: { type: "FeatureCollection", features: [] },
+      geoJsonAllDataWithoutReducedVisibility: {
+        type: "FeatureCollection",
+        features: [],
+      },
       clusterDetail: { reset: () => undefined },
       toggleLayersVisibility: () => undefined,
     };
@@ -357,22 +430,25 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     expect(map.count()).toBe(0);
   });
 
-  it.each(["cancelPending", "hideAll", "hideClickOpened"] as const)("%s before the moveend leaves nothing to open", (how) => {
-    for (const phase of ["moveend", "idle"] as const) {
-      const map = fakeMap();
-      map.loadedNow = phase === "moveend";
-      const d = detail();
-      const settled = vi.fn();
-      const token = d.waitForSettle(map as any, settled);
-      if (phase === "idle") map.fire("moveend", { cmSettle: token });
-      d[how]();
-      expect(map.count(), `no listener is left (${phase})`).toBe(0);
-      map.fire("moveend", { cmSettle: token });
-      map.fire("idle");
-      expect(settled).not.toHaveBeenCalled();
-      expect(d.settleToken, "the token is stale").not.toBe(token);
+  it.each(["cancelPending", "hideAll", "hideClickOpened"] as const)(
+    "%s before the moveend leaves nothing to open",
+    (how) => {
+      for (const phase of ["moveend", "idle"] as const) {
+        const map = fakeMap();
+        map.loadedNow = phase === "moveend";
+        const d = detail();
+        const settled = vi.fn();
+        const token = d.waitForSettle(map as any, settled);
+        if (phase === "idle") map.fire("moveend", { cmSettle: token });
+        d[how]();
+        expect(map.count(), `no listener is left (${phase})`).toBe(0);
+        map.fire("moveend", { cmSettle: token });
+        map.fire("idle");
+        expect(settled).not.toHaveBeenCalled();
+        expect(d.settleToken, "the token is stale").not.toBe(token);
+      }
     }
-  });
+  );
 
   it("a second wait makes the first stale", () => {
     const map = fakeMap();

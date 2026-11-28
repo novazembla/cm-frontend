@@ -55,9 +55,9 @@ export class MapSpiderfier {
       const elements = this.createMarkerElements(spiderLegParam, feature);
       let spiderLeg: any;
 
-      const maplibreMarker = new Marker({ element: elements.container }).setLngLat(
-        latLng
-      );
+      const maplibreMarker = new Marker({
+        element: elements.container,
+      }).setLngLat(latLng);
 
       spiderLeg = {
         latLng,

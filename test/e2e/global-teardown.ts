@@ -9,10 +9,12 @@ import { claimedLogFile } from "../browser/fixtures/network-guard";
 export default async function globalTeardown() {
   const file = process.env.CM_NET_GUARD_LOG;
   if (!file || !existsSync(file)) return;
-  const lines = (path: string) => readFileSync(path, "utf8").split("\n").filter(Boolean);
+  const lines = (path: string) =>
+    readFileSync(path, "utf8").split("\n").filter(Boolean);
   const taken = new Map<string, number>();
   const claimed = claimedLogFile(file);
-  if (existsSync(claimed)) for (const l of lines(claimed)) taken.set(l, (taken.get(l) ?? 0) + 1);
+  if (existsSync(claimed))
+    for (const l of lines(claimed)) taken.set(l, (taken.get(l) ?? 0) + 1);
   const problems: string[] = [];
   for (const l of lines(file)) {
     const left = taken.get(l) ?? 0;
@@ -20,6 +22,8 @@ export default async function globalTeardown() {
     else problems.push(l);
   }
   if (problems.length) {
-    throw new Error(`requests of the Next.js server that no test took (${problems.length}):\n  ${problems.join("\n  ")}`);
+    throw new Error(
+      `requests of the Next.js server that no test took (${problems.length}):\n  ${problems.join("\n  ")}`
+    );
   }
 }

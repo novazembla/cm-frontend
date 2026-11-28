@@ -28,7 +28,12 @@ export function unsafeFindings(root: Element): string[] {
       // browsers drop tabs, line breaks and leading blanks before they read the scheme
       // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are exactly what is stripped
       const value = attr.value.replace(/[\u0000- ]/g, "").toLowerCase();
-      if (["href", "src", "data", "action", "formaction", "xlink:href"].includes(attr.name) && UNSAFE_SCHEME.test(value)) {
+      if (
+        ["href", "src", "data", "action", "formaction", "xlink:href"].includes(
+          attr.name
+        ) &&
+        UNSAFE_SCHEME.test(value)
+      ) {
         found.push(`<${tag} ${attr.name}="${attr.value}">`);
       }
     }
@@ -39,10 +44,25 @@ export function unsafeFindings(root: Element): string[] {
 /** The formatting of FORMATTED_HTML found under `root`: the names of what is missing (empty = all there). */
 export function missingFormatting(root: Element): string[] {
   const missing: string[] = [];
-  for (const sel of ["h2", "h3", "h4", "p", "strong", "b", "em", "i", "br", "ul > li", "ol > li"]) {
+  for (const sel of [
+    "h2",
+    "h3",
+    "h4",
+    "p",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "br",
+    "ul > li",
+    "ol > li",
+  ]) {
     if (!root.querySelector(sel)) missing.push(sel);
   }
-  const link = Array.from(root.querySelectorAll("a")).find((a) => a.textContent === "safe link");
-  if (link?.getAttribute("href") !== "https://example.org/page") missing.push("a[href=https]");
+  const link = Array.from(root.querySelectorAll("a")).find(
+    (a) => a.textContent === "safe link"
+  );
+  if (link?.getAttribute("href") !== "https://example.org/page")
+    missing.push("a[href=https]");
   return missing;
 }

@@ -1,12 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import {
-  Box,
-  Flex,
-  Textarea,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, Textarea, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";

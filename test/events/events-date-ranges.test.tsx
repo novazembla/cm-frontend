@@ -45,15 +45,21 @@ async function windowFor(now: Date, filter: string) {
       .at(-1);
   await waitFor(() => expect(range()).toBeDefined());
   const [{ dates }] = must(range());
-  const [gte, lt] = dates.some.AND.map((c: any) => Object.values<string>(c.date)[0]);
-  const lookAhead = must(callsOf(calls, "events").at(-1)).variables.where.AND.at(-1).dates.some.date.lt;
+  const [gte, lt] = dates.some.AND.map(
+    (c: any) => Object.values<string>(c.date)[0]
+  );
+  const lookAhead = must(
+    callsOf(calls, "events").at(-1)
+  ).variables.where.AND.at(-1).dates.some.date.lt;
   cleanup();
   vi.useRealTimers();
   return { gte, lt, lookAhead };
 }
 
-const local = (y: number, m: number, d: number) => new Date(y, m - 1, d).toISOString();
-const at1037 = (y: number, m: number, d: number) => new Date(y, m - 1, d, 10, 37);
+const local = (y: number, m: number, d: number) =>
+  new Date(y, m - 1, d).toISOString();
+const at1037 = (y: number, m: number, d: number) =>
+  new Date(y, m - 1, d, 10, 37);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -89,7 +95,9 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
   });
 
   it("an own date: that day only, taken from the address", async () => {
-    expect(await windowFor(at1037(2030, 3, 6), "date=ownDate&customDate=2030-03-20")).toMatchObject({
+    expect(
+      await windowFor(at1037(2030, 3, 6), "date=ownDate&customDate=2030-03-20")
+    ).toMatchObject({
       gte: local(2030, 3, 20),
       lt: local(2030, 3, 21),
     });
@@ -98,16 +106,25 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
   it("no range: no date clause besides the look-ahead", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: at1037(2030, 3, 6) });
     calls = stubGraphql({
-      events: () => ({ events: { __typename: "EventList", totalCount: 0, events: [] } }),
+      events: () => ({
+        events: { __typename: "EventList", totalCount: 0, events: [] },
+      }),
     });
     await resetApolloCache();
     await renderApp({
       Component: Page,
       locale: "de",
-      pageProps: { filter: "date=all", frontendSettings: settingsWithTaxonomies },
+      pageProps: {
+        filter: "date=all",
+        frontendSettings: settingsWithTaxonomies,
+      },
     });
-    await waitFor(() => expect(callsOf(calls, "events").length).toBeGreaterThan(1));
-    expect(must(callsOf(calls, "events").at(-1)).variables.where.AND).toHaveLength(1);
+    await waitFor(() =>
+      expect(callsOf(calls, "events").length).toBeGreaterThan(1)
+    );
+    expect(
+      must(callsOf(calls, "events").at(-1)).variables.where.AND
+    ).toHaveLength(1);
   });
 
   it.each([
@@ -127,7 +144,9 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
     for (const d of [9, 10]) {
       const now = at1037(2030, 3, d);
       const { gte, lt } = await windowFor(now, "date=weekend");
-      expect.soft(new Date(gte).getTime(), `begin on March ${d}`).toBeLessThanOrEqual(now.getTime());
+      expect
+        .soft(new Date(gte).getTime(), `begin on March ${d}`)
+        .toBeLessThanOrEqual(now.getTime());
       expect.soft(lt, `end on March ${d}`).toBe(local(2030, 3, 11));
     }
   });
@@ -142,20 +161,58 @@ describe("event date ranges across a clock change", () => {
   });
 
   it("the pinned Thursday: tomorrow is March 29", async () => {
-    expect(await windowFor(at1037(2030, 3, 28), "date=tomorrow")).toMatchObject({
-      gte: local(2030, 3, 29),
-      lt: local(2030, 3, 30),
-    });
+    expect(await windowFor(at1037(2030, 3, 28), "date=tomorrow")).toMatchObject(
+      {
+        gte: local(2030, 3, 29),
+        lt: local(2030, 3, 30),
+      }
+    );
   });
 
   it("[BUG] FE-512 every window ends at a local midnight, also when a clock change lies inside it", async () => {
     const cases: [string, Date, string, string, string][] = [
-      ["today on the short day (March 31)", at1037(2030, 3, 31), "date=today", local(2030, 3, 31), local(2030, 4, 1)],
-      ["today on the long day (October 27)", at1037(2030, 10, 27), "date=today", local(2030, 10, 27), local(2030, 10, 28)],
-      ["tomorrow, from Saturday March 30", at1037(2030, 3, 30), "date=tomorrow", local(2030, 3, 31), local(2030, 4, 1)],
-      ["weekend, from the pinned Thursday", at1037(2030, 3, 28), "date=weekend", local(2030, 3, 30), local(2030, 4, 1)],
-      ["7 days, from the pinned Thursday", at1037(2030, 3, 28), "date=7days", local(2030, 3, 28), local(2030, 4, 4)],
-      ["own date March 31", at1037(2030, 3, 28), "date=ownDate&customDate=2030-03-31", local(2030, 3, 31), local(2030, 4, 1)],
+      [
+        "today on the short day (March 31)",
+        at1037(2030, 3, 31),
+        "date=today",
+        local(2030, 3, 31),
+        local(2030, 4, 1),
+      ],
+      [
+        "today on the long day (October 27)",
+        at1037(2030, 10, 27),
+        "date=today",
+        local(2030, 10, 27),
+        local(2030, 10, 28),
+      ],
+      [
+        "tomorrow, from Saturday March 30",
+        at1037(2030, 3, 30),
+        "date=tomorrow",
+        local(2030, 3, 31),
+        local(2030, 4, 1),
+      ],
+      [
+        "weekend, from the pinned Thursday",
+        at1037(2030, 3, 28),
+        "date=weekend",
+        local(2030, 3, 30),
+        local(2030, 4, 1),
+      ],
+      [
+        "7 days, from the pinned Thursday",
+        at1037(2030, 3, 28),
+        "date=7days",
+        local(2030, 3, 28),
+        local(2030, 4, 4),
+      ],
+      [
+        "own date March 31",
+        at1037(2030, 3, 28),
+        "date=ownDate&customDate=2030-03-31",
+        local(2030, 3, 31),
+        local(2030, 4, 1),
+      ],
     ];
     for (const [name, now, filter, gte, lt] of cases) {
       const got = await windowFor(now, filter);
@@ -174,24 +231,34 @@ describe("own date through the calendar", () => {
   it("choosing a day in the calendar asks for that day", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: at1037(2030, 3, 6) });
     calls = stubGraphql({
-      events: () => ({ events: { __typename: "EventList", totalCount: 0, events: [] } }),
+      events: () => ({
+        events: { __typename: "EventList", totalCount: 0, events: [] },
+      }),
     });
     await resetApolloCache();
     await renderApp({
       Component: Page,
       locale: "de",
-      pageProps: { filter: "date=ownDate&customDate=2030-03-06", frontendSettings: settingsWithTaxonomies },
+      pageProps: {
+        filter: "date=ownDate&customDate=2030-03-06",
+        frontendSettings: settingsWithTaxonomies,
+      },
     });
     await waitFor(() =>
-      expect(screen.getAllByRole("button").some((b) => b.textContent === "20")).toBe(true)
+      expect(
+        screen.getAllByRole("button").some((b) => b.textContent === "20")
+      ).toBe(true)
     );
-    fireEvent.click(must(screen.getAllByRole("button").find((b) => b.textContent === "20")));
+    fireEvent.click(
+      must(screen.getAllByRole("button").find((b) => b.textContent === "20"))
+    );
     await waitFor(() => {
       const and = must(callsOf(calls, "events").at(-1)).variables.where.AND;
       expect(and[0].dates.some.AND[0].date.gte).toBe(local(2030, 3, 20));
     });
-    expect(must(callsOf(calls, "events").at(-1)).variables.where.AND[0].dates.some.AND[1].date.lt).toBe(
-      local(2030, 3, 21)
-    );
+    expect(
+      must(callsOf(calls, "events").at(-1)).variables.where.AND[0].dates.some
+        .AND[1].date.lt
+    ).toBe(local(2030, 3, 21));
   });
 });

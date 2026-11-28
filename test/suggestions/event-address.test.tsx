@@ -62,12 +62,19 @@ const T = {
   },
 } as const;
 
-const submit = (l: Locale) => fireEvent.click(screen.getByRole("button", { name: T[l].submit }));
-const title = () => document.querySelector('input[name="title"]') as HTMLInputElement;
+const submit = (l: Locale) =>
+  fireEvent.click(screen.getByRole("button", { name: T[l].submit }));
+const title = () =>
+  document.querySelector('input[name="title"]') as HTMLInputElement;
 
 const fill = (
   l: Locale,
-  o: { street?: string; houseNumber?: string; postCode?: string; directions?: string } = {}
+  o: {
+    street?: string;
+    houseNumber?: string;
+    postCode?: string;
+    directions?: string;
+  } = {}
 ) => {
   const m = T[l];
   fireEvent.change(title(), { target: { value: "Sommerfest" } });
@@ -92,115 +99,145 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe.each(["de", "en"] as const)("event suggestion: address fields (%s)", (l) => {
-  const m = T[l];
+describe.each(["de", "en"] as const)(
+  "event suggestion: address fields (%s)",
+  (l) => {
+    const m = T[l];
 
-  it("shows street, house number, post code, city and directions, and no free-text address", async () => {
-    await renderApp({ Component: Form, locale: l });
-    for (const re of [m.street, m.houseNumber, m.postCode, m.city, m.directions]) {
-      expect(screen.getByLabelText(re)).toBeTruthy();
-    }
-    expect(screen.queryByLabelText(m.oldAddress)).toBeNull();
-    expect(document.querySelector('[name="address"]')).toBeNull();
-  });
-
-  it("pre-fills the city with Berlin, like the venue form", async () => {
-    await renderApp({ Component: Form, locale: l });
-    expect((screen.getByLabelText(m.city) as HTMLInputElement).value).toBe("Berlin");
-  });
-
-  it("requires street, house number and post code, and nothing else of the address", async () => {
-    await renderApp({ Component: Form, locale: l });
-    submit(l);
-    await waitFor(() => expect(errorOf(screen.getByLabelText(m.street))).toBe(m.required));
-    expect(errorOf(screen.getByLabelText(m.houseNumber))).toBe(m.required);
-    expect(errorOf(screen.getByLabelText(m.postCode))).toBe(m.postcodeMessage);
-    expect(errorOf(screen.getByLabelText(m.city))).toBe("");
-    expect(errorOf(screen.getByLabelText(m.directions))).toBe("");
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
-
-  it("requires the city once it is emptied", async () => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l);
-    typeInto(m.city, "");
-    submit(l);
-    await waitFor(() => expect(errorOf(screen.getByLabelText(m.city))).toBe(m.required));
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
-
-  it("refuses a post code that is not made of digits", async () => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l, { postCode: "10A65" });
-    submit(l);
-    await waitFor(() => expect(errorOf(screen.getByLabelText(m.postCode))).toBe(m.postcodeMessage));
-    expect(mutationSpy).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ["10365", "10365"],
-    ["01067", "01067"],
-    ["12 345", "12345"],
-  ])("sends the post code %j as the text %j", async (typed, sent) => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l, { postCode: typed });
-    submit(l);
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().fullAddress.postCode).toBe(sent);
-    expect(typeof lastData().fullAddress.postCode).toBe("string");
-  });
-
-  it("sends fullAddress with the four fields and an empty co, empty directions as a text, and no address", async () => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l);
-    submit(l);
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().fullAddress).toEqual({
-      co: "",
-      street1: "Siegfriedstr.",
-      houseNumber: "11",
-      postCode: "10365",
-      city: "Berlin",
+    it("shows street, house number, post code, city and directions, and no free-text address", async () => {
+      await renderApp({ Component: Form, locale: l });
+      for (const re of [
+        m.street,
+        m.houseNumber,
+        m.postCode,
+        m.city,
+        m.directions,
+      ]) {
+        expect(screen.getByLabelText(re)).toBeTruthy();
+      }
+      expect(screen.queryByLabelText(m.oldAddress)).toBeNull();
+      expect(document.querySelector('[name="address"]')).toBeNull();
     });
-    expect(lastData().directions).toBe("");
-    expect("address" in lastData()).toBe(false);
-  });
 
-  it("sends the directions as typed", async () => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l, { directions: "U2 bis Alexanderplatz,\nHinterhof links" });
-    submit(l);
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().directions).toBe("U2 bis Alexanderplatz,\nHinterhof links");
-  });
-});
+    it("pre-fills the city with Berlin, like the venue form", async () => {
+      await renderApp({ Component: Form, locale: l });
+      expect((screen.getByLabelText(m.city) as HTMLInputElement).value).toBe(
+        "Berlin"
+      );
+    });
 
-describe.each(["de", "en"] as const)("event suggestion: directions limit and counter (%s)", (l) => {
-  const m = T[l];
+    it("requires street, house number and post code, and nothing else of the address", async () => {
+      await renderApp({ Component: Form, locale: l });
+      submit(l);
+      await waitFor(() =>
+        expect(errorOf(screen.getByLabelText(m.street))).toBe(m.required)
+      );
+      expect(errorOf(screen.getByLabelText(m.houseNumber))).toBe(m.required);
+      expect(errorOf(screen.getByLabelText(m.postCode))).toBe(
+        m.postcodeMessage
+      );
+      expect(errorOf(screen.getByLabelText(m.city))).toBe("");
+      expect(errorOf(screen.getByLabelText(m.directions))).toBe("");
+      expect(mutationSpy).not.toHaveBeenCalled();
+    });
 
-  it("shows the counter, with no native cap", async () => {
-    await renderApp({ Component: Form, locale: l });
-    const field = screen.getByLabelText(m.directions) as HTMLTextAreaElement;
-    const ids = (field.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
-    const counter = ids
-      .map((id) => document.getElementById(id))
-      .find((n) => n && n.getAttribute("data-part") !== "error-text");
-    expect(counter?.textContent).toBe(m.counter(0));
-    expect(field.hasAttribute("maxlength")).toBe(false);
-    typeInto(m.directions, "Hallo");
-    expect(counter?.textContent).toBe(m.counter(5));
-  });
+    it("requires the city once it is emptied", async () => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l);
+      typeInto(m.city, "");
+      submit(l);
+      await waitFor(() =>
+        expect(errorOf(screen.getByLabelText(m.city))).toBe(m.required)
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
+    });
 
-  it("refuses 2001 characters on submit with the message, 2000 pass", async () => {
-    await renderApp({ Component: Form, locale: l });
-    fill(l, { directions: "x".repeat(2001) });
-    submit(l);
-    await waitFor(() => expect(errorOf(screen.getByLabelText(m.directions))).toBe(m.max2000));
-    expect(mutationSpy).not.toHaveBeenCalled();
+    it("refuses a post code that is not made of digits", async () => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l, { postCode: "10A65" });
+      submit(l);
+      await waitFor(() =>
+        expect(errorOf(screen.getByLabelText(m.postCode))).toBe(
+          m.postcodeMessage
+        )
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
+    });
 
-    typeInto(m.directions, "x".repeat(2000));
-    submit(l);
-    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
-    expect(lastData().directions).toBe("x".repeat(2000));
-  });
-});
+    it.each([
+      ["10365", "10365"],
+      ["01067", "01067"],
+      ["12 345", "12345"],
+    ])("sends the post code %j as the text %j", async (typed, sent) => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l, { postCode: typed });
+      submit(l);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().fullAddress.postCode).toBe(sent);
+      expect(typeof lastData().fullAddress.postCode).toBe("string");
+    });
+
+    it("sends fullAddress with the four fields and an empty co, empty directions as a text, and no address", async () => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l);
+      submit(l);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().fullAddress).toEqual({
+        co: "",
+        street1: "Siegfriedstr.",
+        houseNumber: "11",
+        postCode: "10365",
+        city: "Berlin",
+      });
+      expect(lastData().directions).toBe("");
+      expect("address" in lastData()).toBe(false);
+    });
+
+    it("sends the directions as typed", async () => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l, { directions: "U2 bis Alexanderplatz,\nHinterhof links" });
+      submit(l);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().directions).toBe(
+        "U2 bis Alexanderplatz,\nHinterhof links"
+      );
+    });
+  }
+);
+
+describe.each(["de", "en"] as const)(
+  "event suggestion: directions limit and counter (%s)",
+  (l) => {
+    const m = T[l];
+
+    it("shows the counter, with no native cap", async () => {
+      await renderApp({ Component: Form, locale: l });
+      const field = screen.getByLabelText(m.directions) as HTMLTextAreaElement;
+      const ids = (field.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean);
+      const counter = ids
+        .map((id) => document.getElementById(id))
+        .find((n) => n && n.getAttribute("data-part") !== "error-text");
+      expect(counter?.textContent).toBe(m.counter(0));
+      expect(field.hasAttribute("maxlength")).toBe(false);
+      typeInto(m.directions, "Hallo");
+      expect(counter?.textContent).toBe(m.counter(5));
+    });
+
+    it("refuses 2001 characters on submit with the message, 2000 pass", async () => {
+      await renderApp({ Component: Form, locale: l });
+      fill(l, { directions: "x".repeat(2001) });
+      submit(l);
+      await waitFor(() =>
+        expect(errorOf(screen.getByLabelText(m.directions))).toBe(m.max2000)
+      );
+      expect(mutationSpy).not.toHaveBeenCalled();
+
+      typeInto(m.directions, "x".repeat(2000));
+      submit(l);
+      await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+      expect(lastData().directions).toBe("x".repeat(2000));
+    });
+  }
+);

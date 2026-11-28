@@ -4,7 +4,10 @@ import { print } from "@apollo/client/utilities";
 import type { DocumentNode } from "@apollo/client";
 import { operationKey } from "./operation-key.mjs";
 import { settingsQuery, settingsQueryPartial } from "~/graphql/settings";
-import { locationsIdsQuery, locationsQuery } from "~/components/modules/locationsShared";
+import {
+  locationsIdsQuery,
+  locationsQuery,
+} from "~/components/modules/locationsShared";
 import { locationsSearchGQL } from "~/components/modules/locationEmbedCodeSelect";
 import { imageStatusGQL } from "~/hooks/useImageStatusPoll";
 import { tourQuery } from "~/components/modules/tourShared";
@@ -14,7 +17,9 @@ import { locationCreateMutationGQL } from "~/components/modules/suggest-location
 
 // The key is what Apollo sends: the printed document, plus operationName when the document has one.
 const sent = (doc: DocumentNode, variables: Record<string, unknown> = {}) => {
-  const def = doc.definitions.find((d) => d.kind === "OperationDefinition") as any;
+  const def = doc.definitions.find(
+    (d) => d.kind === "OperationDefinition"
+  ) as any;
   return operationKey({
     operationName: def?.name?.value,
     query: print(doc),
@@ -43,7 +48,9 @@ describe("mock API operation key, for the app's real documents", () => {
         event(slug: $slug) { id dates { begin } locations { id title } }
       }`;
     expect(operationKey({ query })).toBe("frontendSettings+event");
-    expect(operationKey({ query: query.replace("event(", "location(") })).toBe("frontendSettings+location");
+    expect(operationKey({ query: query.replace("event(", "location(") })).toBe(
+      "frontendSettings+location"
+    );
   });
 
   it("tells the two documents named locations apart by whether $pageIndex is declared", () => {
@@ -52,7 +59,9 @@ describe("mock API operation key, for the app's real documents", () => {
   });
 
   it("does not depend on the variables sent, only on the declared signature", () => {
-    expect(sent(locationsSearchGQL, { where: { fullText: "x" } })).toBe("locations:embedSearch");
+    expect(sent(locationsSearchGQL, { where: { fullText: "x" } })).toBe(
+      "locations:embedSearch"
+    );
     expect(sent(locationsQuery, { where: {} })).toBe("locations");
   });
 
@@ -71,7 +80,12 @@ describe("mock API operation key, for the app's real documents", () => {
   });
 
   it("prefers operationName over the document, and names a document without operations 'unknown'", () => {
-    expect(operationKey({ operationName: "events", query: "query events { events { totalCount } }" })).toBe("events");
+    expect(
+      operationKey({
+        operationName: "events",
+        query: "query events { events { totalCount } }",
+      })
+    ).toBe("events");
     expect(operationKey({ query: "" })).toBe("unknown");
   });
 });

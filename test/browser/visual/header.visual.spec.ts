@@ -15,7 +15,9 @@ import { SHOT_TIMEOUT, shoot } from "./helpers";
 // The window is resized before the page loads, so the page decides its layout at that width. The header is a clip of the page.
 // English once at the narrowest and once at the widest desktop width, where the longer labels need the most room.
 
-const WIDTHS = [335, 336, 719, 720, 991, 992, 1199, 1200, 1360, 1361, 1919, 1920];
+const WIDTHS = [
+  335, 336, 719, 720, 991, 992, 1199, 1200, 1360, 1361, 1919, 1920,
+];
 const HEIGHT = 800;
 
 test.use({ clock: "fixed" });
@@ -24,7 +26,9 @@ test.beforeEach(async ({ context }) => {
   await declineTracking(context);
 });
 
-test.describe("visual: header at the widths where it changes", { tag: ["@desktop"] }, () => {
+test.describe("visual: header at the widths where it changes", {
+  tag: ["@desktop"],
+}, () => {
   for (const width of WIDTHS) {
     test(`de ${width} px`, async ({ page, map }) =>
       shoot(page, {

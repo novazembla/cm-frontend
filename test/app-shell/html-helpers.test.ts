@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getMetaDescriptionContent, htmlToString, htmlToText, htmlToTrimmedString } from "~/utils/htmlHelpers";
+import {
+  getMetaDescriptionContent,
+  htmlToString,
+  htmlToText,
+  htmlToTrimmedString,
+} from "~/utils/htmlHelpers";
 
 // The helper behind every page's meta description: HTML in, plain text with line breaks out.
 
@@ -9,14 +14,19 @@ describe("htmlToText", () => {
   });
 
   it("turns every paragraph end and every line break into a line break, not only the first", () => {
-    expect(htmlToText("<p>Eins</p><p>Zwei</p><p>Drei</p>")).toBe("Eins\n\nZwei\n\nDrei");
+    expect(htmlToText("<p>Eins</p><p>Zwei</p><p>Drei</p>")).toBe(
+      "Eins\n\nZwei\n\nDrei"
+    );
     expect(htmlToText("<p>a<br>b<br>c<br/>d</p>")).toBe("a\nb\nc\nd");
   });
 });
 
 describe("getMetaDescriptionContent", () => {
   it("builds the description of a text with several paragraphs without leftover markers", () => {
-    const text = getMetaDescriptionContent("", "<p>Erster Absatz.</p><p>Zweiter Absatz.</p><p>Dritter Absatz.</p>");
+    const text = getMetaDescriptionContent(
+      "",
+      "<p>Erster Absatz.</p><p>Zweiter Absatz.</p><p>Dritter Absatz.</p>"
+    );
     expect(text).not.toMatch(/PPPPPP|BBBRRR/);
   });
 });
@@ -30,12 +40,18 @@ describe("htmlToString, browser branch", () => {
   });
 
   it("drops the tags and decodes the entities", () => {
-    expect(htmlToString("<p>Tom &amp; <strong>Jerry</strong></p>")).toBe("Tom & Jerry");
+    expect(htmlToString("<p>Tom &amp; <strong>Jerry</strong></p>")).toBe(
+      "Tom & Jerry"
+    );
   });
 
   it("puts one space at every paragraph end and line break", () => {
-    expect(htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")).toBe("Lorem ipsums sit amed. Dolor emus temus.");
-    expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe("Zeile eins Zeile zwei");
+    expect(
+      htmlToString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>")
+    ).toBe("Lorem ipsums sit amed. Dolor emus temus.");
+    expect(htmlToString("<p>Zeile eins<br>Zeile zwei</p>")).toBe(
+      "Zeile eins Zeile zwei"
+    );
   });
 });
 
@@ -52,11 +68,18 @@ describe("htmlToTrimmedString, browser branch", () => {
 
   it("cuts a longer text at the limit and keeps the word it ends in", () => {
     const text = `${"a".repeat(195)} abcdefghij klm`;
-    expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(`${"a".repeat(195)} abcdefghij`);
+    expect(htmlToTrimmedString(`<p>${text}</p>`, 200)).toBe(
+      `${"a".repeat(195)} abcdefghij`
+    );
   });
 
   it("keeps a space between the paragraphs of the cut text", () => {
-    expect(htmlToTrimmedString("<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>", 200)).toBe("Lorem ipsums sit amed. Dolor emus temus.");
+    expect(
+      htmlToTrimmedString(
+        "<p>Lorem ipsums sit amed.</p><p>Dolor emus temus.</p>",
+        200
+      )
+    ).toBe("Lorem ipsums sit amed. Dolor emus temus.");
   });
 
   it("cuts a text with a line break before the limit at the limit", () => {

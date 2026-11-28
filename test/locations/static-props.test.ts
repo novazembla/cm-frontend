@@ -8,8 +8,11 @@ import { itSendsPreviewHeaderOnlyOnPreviewReads } from "../pages/previewMatrix";
 // getStaticProps and getStaticPaths of both location routes, with the recorded API.
 afterEach(() => vi.restoreAllMocks());
 
-const ctx = (locale: string, slug: string, extra: Record<string, unknown> = {}) =>
-  ({ locale, params: { slug }, ...extra }) as never;
+const ctx = (
+  locale: string,
+  slug: string,
+  extra: Record<string, unknown> = {}
+) => ({ locale, params: { slug }, ...extra }) as never;
 
 describe.each([
   ["ort (de)", ort, "de", "location-complete-de"],
@@ -56,7 +59,9 @@ describe("the route twins agree", () => {
   it("both routes give the same props for the same location", async () => {
     stubWorldClient();
     const a: any = await ort.getStaticProps(ctx("de", "location-complete-de"));
-    const b: any = await location.getStaticProps(ctx("de", "location-complete-de"));
+    const b: any = await location.getStaticProps(
+      ctx("de", "location-complete-de")
+    );
     expect(b.props.location).toEqual(a.props.location);
     expect(b.revalidate).toBe(a.revalidate);
   });

@@ -8,10 +8,17 @@ import { tr } from "../pages/locale";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { seoProps, lastSeo } from "../pages/seoRecorder";
 
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
-vi.mock("next-head-seo", async () => (await import("../pages/seoRecorder")).seoModule);
+vi.mock(
+  "~/services/CultureMap",
+  async () => (await import("../pages/mapRecorder")).cultureMapModule
+);
+vi.mock(
+  "next-head-seo",
+  async () => (await import("../pages/seoRecorder")).seoModule
+);
 
-const homepage = (world.answer("homepage+frontendSettings", {}) as any).data.homepage;
+const homepage = (world.answer("homepage+frontendSettings", {}) as any).data
+  .homepage;
 const Home = (props: any) => <HomeRoute {...props} />;
 
 const NOW = new Date("2030-03-28T10:37:00+01:00");
@@ -36,14 +43,21 @@ beforeEach(() => {
 describe("home page: highlights", () => {
   it("lists the locations, the events still to come and the tours as cards", async () => {
     await render();
-    for (const title of ["Location: complete (DE)", "Event: homepage highlight (DE)", "Tour: complete (DE)", "Schloss Friedrichsfelde"]) {
+    for (const title of [
+      "Location: complete (DE)",
+      "Event: homepage highlight (DE)",
+      "Tour: complete (DE)",
+      "Schloss Friedrichsfelde",
+    ]) {
       expect(screen.getAllByText(title).length).toBeGreaterThan(0);
     }
   });
 
   it("leaves out an event that is over", async () => {
     await render();
-    expect(screen.queryByText("Event: expired homepage highlight (DE)")).toBeNull();
+    expect(
+      screen.queryByText("Event: expired homepage highlight (DE)")
+    ).toBeNull();
   });
 
   it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its venue", async () => {
@@ -51,7 +65,10 @@ describe("home page: highlights", () => {
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
     // location 81, event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
     expect(highlights.map((h) => h.id)).toEqual([81, 81, 59]);
-    expect(highlights[2]).toMatchObject({ lat: 52.502674, slug: { de: "schloss-friedrichsfelde" } });
+    expect(highlights[2]).toMatchObject({
+      lat: 52.502674,
+      slug: { de: "schloss-friedrichsfelde" },
+    });
     expect(callsTo("setInitallyFitToBounds").at(-1)).toEqual([false]);
   });
 
@@ -85,8 +102,12 @@ describe("home page: the mission statement", () => {
 
   it("the link leads to the page under its language's route name (seite, not page)", async () => {
     await render("de");
-    const link = screen.getByTitle(tr("de", "mission.statement.read")).closest("a[href]");
-    expect(link?.getAttribute("href")).toMatch(/^\/seite\/kultur-in-lichtenberg\/?$/);
+    const link = screen
+      .getByTitle(tr("de", "mission.statement.read"))
+      .closest("a[href]");
+    expect(link?.getAttribute("href")).toMatch(
+      /^\/seite\/kultur-in-lichtenberg\/?$/
+    );
   });
 
   it("without a statement page there is no link", async () => {

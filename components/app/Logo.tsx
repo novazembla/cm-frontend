@@ -21,7 +21,9 @@ export const Logo = ({ layout }: { layout: string }) => {
           href={`${config.baseUrl}${i18n.language === "en" ? "/en" : "/"}`}
           target={layout === "light" ? "_blank" : undefined}
         >
-          <chakra.span letterSpacing="1px">{t("logo.culturemap1", "CULTURE MAP")}</chakra.span>{" "}
+          <chakra.span letterSpacing="1px">
+            {t("logo.culturemap1", "CULTURE MAP")}
+          </chakra.span>{" "}
           <chakra.span fontWeight="normal">
             {t("logo.culturemap2", "Lichtenberg")}
           </chakra.span>

@@ -68,10 +68,11 @@ export const Footer = ({
             mb="1.5"
             aria-label={t("menu.button.backToTop", "Back to top")}
             icon={
-              
               <SVG
                 type="arrow-up"
-                wrapped width={isMobile ? 17 : 22} height={isMobile ? 30 : 40}
+                wrapped
+                width={isMobile ? 17 : 22}
+                height={isMobile ? 30 : 40}
                 fill
               />
             }
@@ -119,7 +120,7 @@ export const Footer = ({
             pr={isMobile ? "20px" : undefined}
             minW={isMobile ? "66.66%" : undefined}
             role="navigation"
-            aria-label={t('navigation.secondary', "secondary navigation")}
+            aria-label={t("navigation.secondary", "secondary navigation")}
           >
             <Flex
               direction="column"
@@ -163,8 +164,13 @@ export const Footer = ({
         </Flex>
       </Flex>
       <chakra.nav
-        aria-label={t('navigation.sponsors', "project commissioners and sponsors")}
-        w={isMobile ? "66.66%" : "66.66%"} mt={isMobile ? "3em" : "5em"}>
+        aria-label={t(
+          "navigation.sponsors",
+          "project commissioners and sponsors"
+        )}
+        w={isMobile ? "66.66%" : "66.66%"}
+        mt={isMobile ? "3em" : "5em"}
+      >
         <VStack alignItems="flex-start">
           <chakra.a
             className="svgHover tabbedFocus"
@@ -235,7 +241,9 @@ export const Footer = ({
             target="_blank"
             rel="noreferrer nofollow"
             title={`${
-              i18n.language === "de" ? "In Kooperation mit" : "In cooperation with"
+              i18n.language === "de"
+                ? "In Kooperation mit"
+                : "In cooperation with"
             } Visit Berlin`}
           >
             <chakra.span
@@ -254,10 +262,9 @@ export const Footer = ({
                 alt="Logo Visit Berlin"
                 css={{
                   _hover: {
-                    opacity: 0.5
-                  }
+                    opacity: 0.5,
+                  },
                 }}
-
               />
             </chakra.span>
           </chakra.a>

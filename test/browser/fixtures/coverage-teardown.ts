@@ -12,7 +12,10 @@ export default async function coverageTeardown() {
   try {
     const pidDir = process.env.CM_COVERAGE_V8_PIDS ?? "";
     // the e2e run has no production server to ask: only the client data the workers collected
-    const pids = pidDir && existsSync(join(pidDir, "pids")) ? readdirSync(join(pidDir, "pids")).map(Number) : [];
+    const pids =
+      pidDir && existsSync(join(pidDir, "pids"))
+        ? readdirSync(join(pidDir, "pids")).map(Number)
+        : [];
     let signalled = 0;
     for (const pid of pids) {
       try {
@@ -31,12 +34,16 @@ export default async function coverageTeardown() {
     const { CoverageReport } = await import("monocart-coverage-reports");
     const { mcrOptions } = await import("../../support/coverage-mcr.mjs");
     const mcr = new CoverageReport(mcrOptions());
-    for (const dir of (process.env.CM_COVERAGE_V8_DIRS ?? "").split(",").filter(Boolean)) {
+    for (const dir of (process.env.CM_COVERAGE_V8_DIRS ?? "")
+      .split(",")
+      .filter(Boolean)) {
       if (existsSync(dir)) await mcr.addFromDir(dir);
     }
     const results = await mcr.generate();
     if (!results) console.log("coverage: no report was generated (no data)");
   } catch (error) {
-    console.log(`coverage: the report failed: ${error instanceof Error ? error.stack : error}`);
+    console.log(
+      `coverage: the report failed: ${error instanceof Error ? error.stack : error}`
+    );
   }
 }

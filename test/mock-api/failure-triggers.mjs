@@ -9,7 +9,9 @@ export const FAILURE_SLUGS = {
   drop: "__fail-drop",
 };
 
-const KINDS = new Map(Object.entries(FAILURE_SLUGS).map(([kind, slug]) => [slug, kind]));
+const KINDS = new Map(
+  Object.entries(FAILURE_SLUGS).map(([kind, slug]) => [slug, kind])
+);
 
 /** The values of the variables, nested objects and lists included (`where: { slug: ... }`), without a depth limit. */
 function* values(variables) {

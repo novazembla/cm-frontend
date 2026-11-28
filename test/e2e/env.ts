@@ -19,7 +19,9 @@ export type E2eMode = "source" | "url";
 export function e2eMode(): E2eMode {
   const mode = process.env.CM_E2E_MODE;
   if (mode !== "source" && mode !== "url") {
-    throw new Error("CM_E2E_MODE is not set: start the e2e tests with `npm run test:e2e` or `npm run test:e2e:url`");
+    throw new Error(
+      "CM_E2E_MODE is not set: start the e2e tests with `npm run test:e2e` or `npm run test:e2e:url`"
+    );
   }
   return mode;
 }
@@ -27,15 +29,24 @@ export function e2eMode(): E2eMode {
 /** The API's origin: `http://127.0.0.1:<port>` and nothing else. */
 export function apiOrigin(): string {
   const raw = process.env.CM_E2E_API_URL;
-  if (!raw) throw new Error("CM_E2E_API_URL is not set: start the e2e tests with `npm run test:e2e` or `npm run test:e2e:url`");
+  if (!raw)
+    throw new Error(
+      "CM_E2E_API_URL is not set: start the e2e tests with `npm run test:e2e` or `npm run test:e2e:url`"
+    );
   let url: URL;
   try {
     url = new URL(raw);
   } catch {
     throw new Error(`CM_E2E_API_URL is not a URL: ${JSON.stringify(raw)}`);
   }
-  if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || url.port === "") {
-    throw new Error(`CM_E2E_API_URL must be http://127.0.0.1:<port> (the API allows only that origin), not ${raw}`);
+  if (
+    url.protocol !== "http:" ||
+    url.hostname !== "127.0.0.1" ||
+    url.port === ""
+  ) {
+    throw new Error(
+      `CM_E2E_API_URL must be http://127.0.0.1:<port> (the API allows only that origin), not ${raw}`
+    );
   }
   return url.origin;
 }

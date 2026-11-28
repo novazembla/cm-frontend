@@ -15,14 +15,21 @@ const execCommand = vi.fn(() => true);
 beforeEach(() => {
   input.primary = "mouse";
   execCommand.mockClear();
-  Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true, writable: true });
+  Object.defineProperty(document, "execCommand", {
+    value: execCommand,
+    configurable: true,
+    writable: true,
+  });
 });
 afterEach(() => {
   delete (document as { execCommand?: unknown }).execCommand;
 });
 
 async function show(title: string, url: string, locale: Locale = "en") {
-  await renderApp({ Component: () => <ShareIcons title={title} url={url} />, locale });
+  await renderApp({
+    Component: () => <ShareIcons title={title} url={url} />,
+    locale,
+  });
 }
 
 const links = () => screen.getAllByRole("link");
@@ -50,7 +57,9 @@ describe("ShareIcons", () => {
     expect(screen.getByTitle("Share with Whatsapp").getAttribute("href")).toBe(
       "whatsapp://send?text=https%3A%2F%2Fculturemap.test%2Fort%2Fmuseum"
     );
-    expect(screen.getByTitle("Share with facebook messenger").getAttribute("href")).toBe(
+    expect(
+      screen.getByTitle("Share with facebook messenger").getAttribute("href")
+    ).toBe(
       "fb-messenger://share?link=https%3A%2F%2Fculturemap.test%2Fort%2Fmuseum"
     );
   });
@@ -71,7 +80,10 @@ describe("ShareIcons", () => {
   });
 
   it("encodes the url and decodes HTML entities of the title for Facebook", async () => {
-    await show("Tom &amp; Jerry: Café", "https://culturemap.test/ort/a b?x=1&y=2");
+    await show(
+      "Tom &amp; Jerry: Café",
+      "https://culturemap.test/ort/a b?x=1&y=2"
+    );
     expect(screen.getByTitle("Share on Facebook").getAttribute("href")).toBe(
       "http://www.facebook.com/sharer.php?u=https%3A%2F%2Fculturemap.test%2Fort%2Fa%20b%3Fx%3D1%26y%3D2&t=Tom%20%26%20Jerry%3A%20Caf%C3%A9"
     );
@@ -86,7 +98,11 @@ describe("ShareIcons", () => {
 
   it("no link goes to Twitter or X", async () => {
     await show("Museum", "https://culturemap.test/x");
-    expect(links().filter((a) => /twitter\.com|x\.com/.test(a.getAttribute("href") ?? ""))).toEqual([]);
+    expect(
+      links().filter((a) =>
+        /twitter\.com|x\.com/.test(a.getAttribute("href") ?? "")
+      )
+    ).toEqual([]);
   });
 
   it("the external share links open in a new tab without referrer", async () => {
@@ -100,7 +116,9 @@ describe("ShareIcons", () => {
 
   it("the copy link copies and does not navigate", async () => {
     await show("Museum", "https://culturemap.test/x");
-    const notPrevented = fireEvent.click(screen.getByTitle("Copy url to clipboard"));
+    const notPrevented = fireEvent.click(
+      screen.getByTitle("Copy url to clipboard")
+    );
     expect(notPrevented).toBe(false);
     expect(execCommand).toHaveBeenCalledWith("copy");
   });
