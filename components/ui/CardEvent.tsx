@@ -180,14 +180,19 @@ export const CardEvent = ({
               }`}
             >
               <NextLink
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(event.slug)}/`}
+                href={`${
+                  i18n.language === "en" ? "/en" : ""
+                }/${type}/${getMultilangValue(event.slug)}/`}
               >
-              <MultiLangValue json={event.title} />
+                <MultiLangValue json={event.title} />
               </NextLink>
-            </LinkOverlay>            
+            </LinkOverlay>
           </chakra.h2>
+          {event?.hasOwnPlace === true && (
+            <Box textStyle="card">
+              {t("card.event.otherPlace", "At another place")}
+            </Box>
+          )}
         </Box>
       </Flex>
 

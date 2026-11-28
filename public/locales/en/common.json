@@ -12,6 +12,9 @@
     "showMore": "Show all"
   },
   "card": {
+    "event": {
+      "otherPlace": "At another place"
+    },
     "meta": {
       "event": "Event",
       "location": "Location",
@@ -62,6 +65,7 @@
       "dateFrom": "From",
       "dateFromVon": "From",
       "dateUntil": "Until",
+      "directions": "Directions",
       "eventAddmissionFee": "Addmission Fee",
       "eventDatesMultiple": "Upcoming dates",
       "eventLocation": "Event Location",
@@ -74,7 +78,8 @@
       "eventLocation": "TBD"
     },
     "title": {
-      "location": "Location"
+      "location": "Location",
+      "organisingInstitution": "Organising institution"
     }
   },
   "events": {

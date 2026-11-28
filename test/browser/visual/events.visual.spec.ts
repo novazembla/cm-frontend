@@ -1,4 +1,5 @@
 import { test } from "../fixtures";
+import { recordedData } from "../content/helpers";
 import { PATHS, declineTracking } from "../events/helpers";
 import { SHOT_TIMEOUT, shoot } from "./helpers";
 
@@ -46,6 +47,29 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
         await p.getByText("Outlook legt", { exact: false }).waitFor({ state: "visible" });
       },
     }));
+});
+
+// An event with its own place: no recorded event has one, so the recorded answer is changed by hand. The visual
+// projects are serial: the override reaches the Next.js server too.
+test.describe("visual: event page with an own place", { tag: ["@desktop"] }, () => {
+  test("/veranstaltung/<slug> with an own place, a full address and directions", async ({ page, mock, map }) => {
+    const data = recordedData("frontendSettings+event", (v) => v.slug === "event-complete-de");
+    Object.assign(data.event, {
+      hasOwnPlace: true,
+      lat: 52.5208,
+      lng: 13.4094,
+      fullAddress: { street1: "Karl-Marx-Allee", houseNumber: "1", postCode: "10178", city: "Berlin" },
+      directions: "Ab U-Bahnhof Schillingstraße zwei Minuten nach links,\ndann durch den Hof zum Eingang im Seitenflügel.",
+    });
+    await mock.override("frontendSettings+event", { data });
+    await shoot(page, {
+      path: PATHS.detailDe("event-complete"),
+      name: "event-detail-own-place",
+      map,
+      fullPage: true,
+      ready: (p) => p.getByText("Anfahrt / Wegbeschreibung").waitFor({ state: "visible" }),
+    });
+  });
 });
 
 test.describe("visual: event pages in English", { tag: ["@desktop"] }, () => {

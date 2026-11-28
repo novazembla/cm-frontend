@@ -81,6 +81,7 @@ const locationQuery = gql`
         slug
         title
         description
+        hasOwnPlace
         heroImage {
           id
           status

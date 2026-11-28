@@ -78,6 +78,7 @@ const eventsQuery: TypedDocumentNode<any, any> = gql`
         firstEventDate
         lastEventDate
         address
+        fullAddress
         terms {
           id
           taxonomyId

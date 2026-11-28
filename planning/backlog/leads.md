@@ -88,3 +88,7 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 - **Calendar file nits:** the entry's `URL` is not percent-encoded (slugs are ASCII today); no test asserts that the blob address is revoked; an event without `id` would give a UID starting with "-"; `ORGANIZER` is left out on purpose; folding at exactly 10 or 11 dates is not pinned.
 - **English select-all name:** "Select all dates" could start with the visible word ("All dates").
 - **Not tried:** real imports in Outlook, Apple Calendar, Google Calendar and in-app browsers; VoiceOver and NVDA on the dialog.
+
+### Event place: places that still read the free-text address
+- **Context:** the event page, the list and the venue page read the full address and own place (round `event-place`). Not changed: `utils/ics.ts` and `components/modules/eventIcsExport.tsx` still put `address` into the calendar file, so an event with only a full address has no place there. The inline event links in `components/ui/ListedEvent.tsx`, `components/ui/CardEvent.tsx` and `components/ui/QuickSearchItem.tsx` build their paths by hand and could use `utils/detailPath.ts`.
+- **What to do:** the ics file should take the formatted full address (and the own point as geo) first; the links can move to `detailPath`.

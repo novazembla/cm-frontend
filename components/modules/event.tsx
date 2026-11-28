@@ -1,4 +1,4 @@
-import { useState, useEffect, Key } from "react";
+import { useState, useEffect, useRef, Key } from "react";
 import { gql } from "@apollo/client";
 
 import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
@@ -46,6 +46,7 @@ import { getSafeHref } from "~/utils/safeHref";
 import { hasCredit } from "~/utils/hasCredit";
 import { eventPageUrl } from "~/utils/ics";
 import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
+import { formatAddress } from "~/utils/formatAddress";
 
 const eventQuery = gql`
   query ($slug: String!) {
@@ -55,6 +56,11 @@ const eventQuery = gql`
       title
       slug
       address
+      fullAddress
+      directions
+      hasOwnPlace
+      lat
+      lng
       organiser
       socialMedia
       isFree
@@ -176,7 +182,13 @@ const getUpcomingDates = (
 
 // One row per date; the space between the cells keeps the row's text readable as "<day> <time>".
 const DateRows = ({ dates }: { dates: UpcomingDate[] }) => (
-  <Box display="grid" gridTemplateColumns="auto auto" columnGap="30px" justifyContent="start" alignItems="baseline">
+  <Box
+    display="grid"
+    gridTemplateColumns="auto auto"
+    columnGap="30px"
+    justifyContent="start"
+    alignItems="baseline"
+  >
     {dates.map((d, i) => (
       <Box key={`${d.begin}-${i}`} display="contents">
         <chakra.span>{d.dateText}</chakra.span>{" "}
@@ -211,6 +223,7 @@ export const ModuleComponentEvent = ({
   const today = new Date(new Date().setHours(0, 0, 0, 0));
 
   const [highlight, setHighlight] = useState<MapHighlightType | null>(null);
+  const pannedTo = useRef<string | null>(null);
 
   const taxonomies =
     event?.terms?.reduce((acc: any, term: any) => {
@@ -244,7 +257,14 @@ export const ModuleComponentEvent = ({
     if (typeof window !== "undefined" && highlight && cultureMap) {
       cultureMap.setInitallyFitToBounds(false);
       cultureMap.setHighlights([highlight]);
-      cultureMap.panTo(highlight.lng, highlight.lat, true);
+      // a highlight that only changes its colour (the pin's colour arrives
+      // after the map's data) keeps the map where it is
+      const point = `${highlight.lng},${highlight.lat}`;
+      if (pannedTo.current !== point)
+        cultureMap.panTo(highlight.lng, highlight.lat, true);
+      pannedTo.current = point;
+    } else {
+      pannedTo.current = null;
     }
 
     return () => {
@@ -254,7 +274,57 @@ export const ModuleComponentEvent = ({
 
   useEffect(() => {
     if (event && settings) {
+      // an event with its own place is shown at its own point; lat and lng
+      // are only meant when the flag is on, 0 is not a point
       if (
+        event?.hasOwnPlace &&
+        typeof event?.lat === "number" &&
+        typeof event?.lng === "number" &&
+        (event.lat !== 0 || event.lng !== 0)
+      ) {
+        // the colour of the event's own pin on the map; when the map's data
+        // is not there yet or has no such pin, the linked venue's colour,
+        // and the default colour without a venue
+        const colorNow = () => {
+          const pinColor = cultureMap?.geoJsonAllData?.features?.find(
+            (feature: any) => feature?.properties?.id === `evt-${event.id}`
+          )?.properties?.color;
+          return typeof pinColor === "string" && pinColor !== ""
+            ? pinColor
+            : getLocationColors(event?.locations?.[0] ?? {}, settings).color;
+        };
+        setHighlight({
+          id: event.id,
+          lng: event.lng,
+          lat: event.lat,
+          title: event.title,
+          slug: event.slug,
+          color: colorNow(),
+          type: "event",
+        });
+
+        // on a direct load the map's data comes after the page: look the pin
+        // up again then, and change the colour only when it differs
+        let cancelled = false;
+        const baseData = cultureMap?.baseData;
+        if (typeof baseData?.then === "function") {
+          baseData.then(() => {
+            if (cancelled) return;
+            const color = colorNow();
+            setHighlight((current) =>
+              current &&
+              current.type === "event" &&
+              current.id === event.id &&
+              current.color !== color
+                ? { ...current, color }
+                : current
+            );
+          });
+        }
+        return () => {
+          cancelled = true;
+        };
+      } else if (
         event?.locations?.length &&
         event?.locations[0]?.lat &&
         event?.locations[0]?.lng
@@ -270,7 +340,14 @@ export const ModuleComponentEvent = ({
         });
       }
     }
-  }, [event, setHighlight, settings]);
+  }, [event, setHighlight, settings, cultureMap]);
+
+  const addressLines = formatAddress(event?.fullAddress);
+  const hasOwnPlace = !!event?.hasOwnPlace;
+  const directions =
+    hasOwnPlace && typeof event?.directions === "string"
+      ? event.directions.trim()
+      : "";
 
   const upcomingDates = getUpcomingDates(
     event?.dates,
@@ -321,7 +398,10 @@ export const ModuleComponentEvent = ({
   }
 
   const links: String[] = [];
-  if ((event as any)?.socialMedia?.website && (event as any).socialMedia.website.trim()) {
+  if (
+    (event as any)?.socialMedia?.website &&
+    (event as any).socialMedia.website.trim()
+  ) {
     links.push(event?.socialMedia?.website ?? "");
   }
   if (event?.socialMedia?.facebook && event.socialMedia.facebook.trim()) {
@@ -333,7 +413,7 @@ export const ModuleComponentEvent = ({
 
   let admissionFee = t("event.info.adminssionFee.unknown", "Not specified");
   if (!event?.isFree) {
-    const ticketFee = (event?.ticketFee ?? "").trim()
+    const ticketFee = (event?.ticketFee ?? "").trim();
     if (!!ticketFee) {
       admissionFee = ticketFee;
     }
@@ -435,7 +515,9 @@ export const ModuleComponentEvent = ({
                     color="cm.accentDark"
                     textTransform="uppercase"
                   >
-                    {links.length > 1 ? t("event.label.websites", "Websites") : t("event.label.website", "Website")}
+                    {links.length > 1
+                      ? t("event.label.websites", "Websites")
+                      : t("event.label.website", "Website")}
                   </Box>
                   <Box textStyle="card">
                     {links.map((link) => {
@@ -464,16 +546,11 @@ export const ModuleComponentEvent = ({
                         </Box>
                       );
                     })}
-                    
                   </Box>
                 </Box>
               )}
 
-              <SimpleGrid
-                columns={1}
-                columnGap="0.5em"
-                rowGap="1em"
-              >
+              <SimpleGrid columns={1} columnGap="0.5em" rowGap="1em">
                 <Box className="item">
                   <Box
                     textStyle="categories"
@@ -483,11 +560,11 @@ export const ModuleComponentEvent = ({
                   >
                     {t("event.label.eventAddmissionFee", "Addmission Fee")}
                   </Box>
-                  <Box textStyle="card">
-                    {admissionFee}
-                  </Box>
+                  <Box textStyle="card">{admissionFee}</Box>
                 </Box>
-                {!isEmptyHtml(event?.address ?? "") && (
+                {(addressLines.length > 0 ||
+                  !isEmptyHtml(event?.address ?? "") ||
+                  directions !== "") && (
                   <Box className="item">
                     <Box
                       textStyle="categories"
@@ -498,9 +575,29 @@ export const ModuleComponentEvent = ({
                       {t("event.label.eventLocation", "Event Location")}
                     </Box>
                     <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{ __html: event?.address }}
-                      />
+                      {addressLines.length > 0
+                        ? addressLines.map((line, i) => (
+                            <Box key={`address-${i}`}>{line}</Box>
+                          ))
+                        : !isEmptyHtml(event?.address ?? "") && (
+                            <Box
+                              dangerouslySetInnerHTML={{
+                                __html: event?.address,
+                              }}
+                            />
+                          )}
+                      {directions !== "" && (
+                        <Box mt="0.75em">
+                          <Box
+                            textStyle="categories"
+                            mb="0.25em"
+                            color="cm.accentDark"
+                          >
+                            {t("event.label.directions", "Directions")}
+                          </Box>
+                          <Box whiteSpace="pre-line">{directions}</Box>
+                        </Box>
+                      )}
                     </Box>
                   </Box>
                 )}
@@ -545,9 +642,7 @@ export const ModuleComponentEvent = ({
                 )}
 
                 {accessibilityTerms.length > 0 && (
-                  <AccessibilityInformation
-                    terms={accessibilityTerms}
-                  />
+                  <AccessibilityInformation terms={accessibilityTerms} />
                 )}
               </SimpleGrid>
 
@@ -623,7 +718,14 @@ export const ModuleComponentEvent = ({
           {event.locations && event.locations.length > 0 && (
             <Box p="20px">
               <PageTitle
-                title={t("event.title.location", "Location")}
+                title={
+                  hasOwnPlace
+                    ? t(
+                        "event.title.organisingInstitution",
+                        "Organising institution"
+                      )
+                    : t("event.title.location", "Location")
+                }
                 type="short"
               />
 
@@ -646,7 +748,6 @@ export const ModuleEventGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleEventGetStaticProps: GetStaticProps = async (context) => {
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
   const data = await queryForBuild({

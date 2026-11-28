@@ -6,6 +6,27 @@ import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { SVG } from "~/components/ui/SVG";
 import { useSettingsContext } from "~/provider";
+import { formatAddress } from "~/utils/formatAddress";
+
+// The place of an event in a list: the full address when it has a part, else the free text, else the fallback.
+const EventPlace = ({ event }: { event: any }) => {
+  const { t } = useAppTranslations();
+  const lines = formatAddress(event?.fullAddress);
+
+  if (lines.length > 0) {
+    return (
+      <>
+        {lines.map((line, i) => (
+          <Box key={`address-${i}`}>{line}</Box>
+        ))}
+      </>
+    );
+  }
+  if (event?.address) {
+    return <Box dangerouslySetInnerHTML={{ __html: event.address }} />;
+  }
+  return <>{t("event.missingData.eventLocation", "TBD")}</>;
+};
 
 export const ListedEvent = ({ event }: { event: any }) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
@@ -37,14 +58,20 @@ export const ListedEvent = ({ event }: { event: any }) => {
               {begin.toLocaleDateString(
                 i18n.language === "de" ? "de-DE" : "en-GB"
               )}
-              {
-                isMobile ? <>
-                  <chakra.span textTransform="lowercase"> {t("event.label.dateUntil", "Until")} </chakra.span>
-                </> : 
+              {isMobile ? (
                 <>
-                  <br/>{t("event.label.dateUntil", "Until")}{" "}
+                  <chakra.span textTransform="lowercase">
+                    {" "}
+                    {t("event.label.dateUntil", "Until")}{" "}
+                  </chakra.span>
                 </>
-              }{end.toLocaleDateString(
+              ) : (
+                <>
+                  <br />
+                  {t("event.label.dateUntil", "Until")}{" "}
+                </>
+              )}
+              {end.toLocaleDateString(
                 i18n.language === "de" ? "de-DE" : "en-GB"
               )}
             </>
@@ -69,25 +96,35 @@ export const ListedEvent = ({ event }: { event: any }) => {
     }
   }
 
-  const eventTermIds = settings?.taxonomies?.eventType?.terms?.map((term: any) => term.id) ?? [];
+  const eventTermIds =
+    settings?.taxonomies?.eventType?.terms?.map((term: any) => term.id) ?? [];
 
-  const terms = event?.terms?.filter((term: any) => eventTermIds.includes(term.id))
+  const terms = event?.terms?.filter((term: any) =>
+    eventTermIds.includes(term.id)
+  );
 
-  return isMobile ? 
-    <ContentMobile dateInfo={dateInfo} timeInfo={timeInfo} event={event} terms={terms}/> :
-    <ContentTablet dateInfo={dateInfo} timeInfo={timeInfo} event={event} terms={terms}/>
-
+  return isMobile ? (
+    <ContentMobile
+      dateInfo={dateInfo}
+      timeInfo={timeInfo}
+      event={event}
+      terms={terms}
+    />
+  ) : (
+    <ContentTablet
+      dateInfo={dateInfo}
+      timeInfo={timeInfo}
+      event={event}
+      terms={terms}
+    />
+  );
 };
 
-function ContentTablet({
-  dateInfo,
-  timeInfo,
-  event,
-  terms
-}) {
+function ContentTablet({ dateInfo, timeInfo, event, terms }) {
   const { t, i18n, getMultilangValue } = useAppTranslations();
-  
-  return <LinkBox
+
+  return (
+    <LinkBox
       as="article"
       mb="1em"
       pb="1em"
@@ -113,10 +150,10 @@ function ContentTablet({
             >
               <NextLink
                 href={`${i18n.language === "en" ? "/en" : ""}/${
-                i18n.language === "de" ? "veranstaltung" : "event"
-              }/${getMultilangValue(event?.slug)}`}
+                  i18n.language === "de" ? "veranstaltung" : "event"
+                }/${getMultilangValue(event?.slug)}`}
               >
-              <MultiLangValue json={event?.title} />
+                <MultiLangValue json={event?.title} />
               </NextLink>
             </LinkOverlay>
           </chakra.h2>
@@ -128,12 +165,8 @@ function ContentTablet({
         color="cm.accentDark"
         textTransform="uppercase"
       >
-        <Box w="33.33%">
-          {t("event.label.category", "Category")}
-        </Box>
-        <Box w="66.66%">
-          {t("event.label.eventLocation", "Event Location")}
-        </Box>
+        <Box w="33.33%">{t("event.label.category", "Category")}</Box>
+        <Box w="66.66%">{t("event.label.eventLocation", "Event Location")}</Box>
       </Flex>
       <Flex textStyle="card">
         <Box w="33.33%" pr="3">
@@ -151,33 +184,22 @@ function ContentTablet({
         </Box>
         <Flex w="66.66%">
           <Box w="calc(100% - 30px)">
-            {event?.address ? (
-              <Box dangerouslySetInnerHTML={{ __html: event?.address }} />
-            ) : (
-              <>{t("event.missingData.eventLocation", "TBD")}</>
-            )}
+            <EventPlace event={event} />
           </Box>
           <Box alignSelf="flex-end">
-            <SVG
-              type="arrow-right"
-              width={40}
-              height={22}
-            />
+            <SVG type="arrow-right" width={40} height={22} />
           </Box>
         </Flex>
       </Flex>
     </LinkBox>
+  );
 }
 
-function ContentMobile({
-  dateInfo,
-  timeInfo,
-  event,
-  terms
-}) {
+function ContentMobile({ dateInfo, timeInfo, event, terms }) {
   const { t, i18n, getMultilangValue } = useAppTranslations();
-  
-  return <LinkBox
+
+  return (
+    <LinkBox
       as="article"
       mb="1em"
       pb="1em"
@@ -186,7 +208,7 @@ function ContentMobile({
       _last={{
         border: "none",
       }}
-    > 
+    >
       <Box textStyle="card" pb="0.5em">
         {dateInfo} {timeInfo}
       </Box>
@@ -200,10 +222,10 @@ function ContentMobile({
           >
             <NextLink
               href={`${i18n.language === "en" ? "/en" : ""}/${
-              i18n.language === "de" ? "veranstaltung" : "event"
-            }/${getMultilangValue(event?.slug)}`}
+                i18n.language === "de" ? "veranstaltung" : "event"
+              }/${getMultilangValue(event?.slug)}`}
             >
-            <MultiLangValue json={event?.title} />
+              <MultiLangValue json={event?.title} />
             </NextLink>
           </LinkOverlay>
         </chakra.h2>
@@ -218,16 +240,16 @@ function ContentMobile({
       </Box>
       <Box mb="1em">
         {terms?.length > 0 ? (
-            terms
-              .map((t: any) => {
-                if (!t) return "";
+          terms
+            .map((t: any) => {
+              if (!t) return "";
 
-                return getMultilangValue(t?.name);
-              })
-              .join(", ")
-          ) : (
-            <></>
-          )}
+              return getMultilangValue(t?.name);
+            })
+            .join(", ")
+        ) : (
+          <></>
+        )}
       </Box>
       <Flex
         textStyle="categories"
@@ -235,25 +257,16 @@ function ContentMobile({
         color="cm.accentDark"
         textTransform="uppercase"
       >
-        <Box w="66.66%">
-          {t("event.label.eventLocation", "Event Location")}
-        </Box>
+        <Box w="66.66%">{t("event.label.eventLocation", "Event Location")}</Box>
       </Flex>
       <Flex>
         <Box w="calc(100% - 30px)">
-          {event?.address ? (
-            <Box dangerouslySetInnerHTML={{ __html: event?.address }} />
-          ) : (
-            <>{t("event.missingData.eventLocation", "TBD")}</>
-          )}
+          <EventPlace event={event} />
         </Box>
         <Box alignSelf="flex-end">
-          <SVG
-            type="arrow-right"
-            width={30}
-            height={17}
-          />
+          <SVG type="arrow-right" width={30} height={17} />
         </Box>
       </Flex>
     </LinkBox>
+  );
 }

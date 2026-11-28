@@ -12,6 +12,9 @@
     "showMore": "Alle anzeigen"
   },
   "card": {
+    "event": {
+      "otherPlace": "An einem anderen Ort"
+    },
     "meta": {
       "event": "Veranstaltung",
       "location": "Ort",
@@ -62,6 +65,7 @@
       "dateFrom": "Ab",
       "dateFromVon": "Von",
       "dateUntil": "Bis",
+      "directions": "Anfahrt / Wegbeschreibung",
       "eventAddmissionFee": "Tickets",
       "eventDatesMultiple": "Weitere Termine",
       "eventLocation": "Veranstaltungsort",
@@ -74,7 +78,8 @@
       "eventLocation": "Wird zu einem späteren Zeitpunkt bekannt gegeben"
     },
     "title": {
-      "location": "Ort"
+      "location": "Ort",
+      "organisingInstitution": "Veranstaltende Einrichtung"
     }
   },
   "events": {

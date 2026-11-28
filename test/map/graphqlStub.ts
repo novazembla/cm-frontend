@@ -127,6 +127,7 @@ export const eventRow = (id: number) => ({
   firstEventDate: "2030-04-01T00:00:00.000Z",
   lastEventDate: "2030-04-01T00:00:00.000Z",
   address: null,
+  fullAddress: {},
   terms: [],
   dates: [],
 });

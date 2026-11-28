@@ -23,6 +23,15 @@ The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTu
 **An event without accessibility terms shows its venues' ones**
 The event page shows the event's own accessibility terms. An event without any shows the accessibility terms of its venues, each term once (terms only, not the venue's accessibility text). The filters of the event list, the map and the embedded map look at the event's own terms only.
 
+**An event shows its place, its own or its venue's**
+The "Veranstaltungsort" block of the event page shows the full address (street with house number, and post code with city, one line each) when street, house number, post code or city is filled in, else the free-text address, else nothing. An event with an own place also shows its directions under the address, as plain text with the line breaks kept, under the label "Anfahrt / Wegbeschreibung" / "Directions". The map then shows the event's own point and moves to it, not to the venue; the pin has the colour of the event's own pin on the map when the map has it (the page looks again when the map's data arrives, and does not move the map a second time), else the venue's colour, else the default colour. A venue linked to an event with an own place is the organising institution: its section reads "Veranstaltende Einrichtung" / "Organising institution". An event without an own place reads as before.
+
+**A venue's events at another place say so**
+On the venue page, the card of an event with an own place carries the note "An einem anderen Ort" / "At another place". The same card elsewhere (the home page) is unchanged.
+
+**Event lists show the full address**
+Each entry of the event list shows the full address (as on the event page) when street, house number, post code or city is filled in, else the free-text address, else the text "Wird zu einem späteren Zeitpunkt bekannt gegeben" / "TBD".
+
 ## The map
 
 **Events with an own place are pins on the map**

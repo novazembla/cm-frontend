@@ -12,6 +12,7 @@
       },
       "properties": {
         "id": "loc-1",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -35,6 +36,7 @@
       },
       "properties": {
         "id": "loc-2",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -58,6 +60,7 @@
       },
       "properties": {
         "id": "loc-3",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -81,6 +84,7 @@
       },
       "properties": {
         "id": "loc-4",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -104,6 +108,7 @@
       },
       "properties": {
         "id": "loc-5",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -127,6 +132,7 @@
       },
       "properties": {
         "id": "loc-6",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -150,6 +156,7 @@
       },
       "properties": {
         "id": "loc-7",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -173,6 +180,7 @@
       },
       "properties": {
         "id": "loc-8",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -196,6 +204,7 @@
       },
       "properties": {
         "id": "loc-9",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -219,6 +228,7 @@
       },
       "properties": {
         "id": "loc-10",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -242,6 +252,7 @@
       },
       "properties": {
         "id": "loc-11",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -265,6 +276,7 @@
       },
       "properties": {
         "id": "loc-12",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -288,6 +300,7 @@
       },
       "properties": {
         "id": "loc-13",
+        "type": "location",
         "color": "#6F6F6E",
         "primaryTermId": 3,
         "slug": {
@@ -311,6 +324,7 @@
       },
       "properties": {
         "id": "loc-14",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -334,6 +348,7 @@
       },
       "properties": {
         "id": "loc-15",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -357,6 +372,7 @@
       },
       "properties": {
         "id": "loc-16",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -380,6 +396,7 @@
       },
       "properties": {
         "id": "loc-17",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -403,6 +420,7 @@
       },
       "properties": {
         "id": "loc-18",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -426,6 +444,7 @@
       },
       "properties": {
         "id": "loc-19",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -449,6 +468,7 @@
       },
       "properties": {
         "id": "loc-20",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -472,6 +492,7 @@
       },
       "properties": {
         "id": "loc-21",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -495,6 +516,7 @@
       },
       "properties": {
         "id": "loc-22",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -518,6 +540,7 @@
       },
       "properties": {
         "id": "loc-23",
+        "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
         "slug": {
@@ -541,6 +564,7 @@
       },
       "properties": {
         "id": "loc-24",
+        "type": "location",
         "color": "#6F6F6E",
         "primaryTermId": 3,
         "slug": {
@@ -564,6 +588,7 @@
       },
       "properties": {
         "id": "loc-25",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -587,6 +612,7 @@
       },
       "properties": {
         "id": "loc-26",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -610,6 +636,7 @@
       },
       "properties": {
         "id": "loc-27",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -633,6 +660,7 @@
       },
       "properties": {
         "id": "loc-28",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -656,6 +684,7 @@
       },
       "properties": {
         "id": "loc-29",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -679,6 +708,7 @@
       },
       "properties": {
         "id": "loc-30",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -702,6 +732,7 @@
       },
       "properties": {
         "id": "loc-31",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -725,6 +756,7 @@
       },
       "properties": {
         "id": "loc-32",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -748,6 +780,7 @@
       },
       "properties": {
         "id": "loc-33",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -771,6 +804,7 @@
       },
       "properties": {
         "id": "loc-34",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -794,6 +828,7 @@
       },
       "properties": {
         "id": "loc-35",
+        "type": "location",
         "color": "#8B5A2B",
         "primaryTermId": 5,
         "slug": {
@@ -817,6 +852,7 @@
       },
       "properties": {
         "id": "loc-37",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -840,6 +876,7 @@
       },
       "properties": {
         "id": "loc-38",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -863,6 +900,7 @@
       },
       "properties": {
         "id": "loc-39",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -886,6 +924,7 @@
       },
       "properties": {
         "id": "loc-41",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -909,6 +948,7 @@
       },
       "properties": {
         "id": "loc-42",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -932,6 +972,7 @@
       },
       "properties": {
         "id": "loc-43",
+        "type": "location",
         "color": "#6F6F6E",
         "primaryTermId": 3,
         "slug": {
@@ -955,6 +996,7 @@
       },
       "properties": {
         "id": "loc-44",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -978,6 +1020,7 @@
       },
       "properties": {
         "id": "loc-45",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -1001,6 +1044,7 @@
       },
       "properties": {
         "id": "loc-46",
+        "type": "location",
         "color": "#BE9E55",
         "primaryTermId": 9,
         "slug": {
@@ -1024,6 +1068,7 @@
       },
       "properties": {
         "id": "loc-47",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -1047,6 +1092,7 @@
       },
       "properties": {
         "id": "loc-49",
+        "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
         "slug": {
@@ -1070,6 +1116,7 @@
       },
       "properties": {
         "id": "loc-50",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -1093,6 +1140,7 @@
       },
       "properties": {
         "id": "loc-51",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -1116,6 +1164,7 @@
       },
       "properties": {
         "id": "loc-52",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -1139,6 +1188,7 @@
       },
       "properties": {
         "id": "loc-53",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1162,6 +1212,7 @@
       },
       "properties": {
         "id": "loc-54",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1185,6 +1236,7 @@
       },
       "properties": {
         "id": "loc-55",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1208,6 +1260,7 @@
       },
       "properties": {
         "id": "loc-56",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1231,6 +1284,7 @@
       },
       "properties": {
         "id": "loc-57",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1254,6 +1308,7 @@
       },
       "properties": {
         "id": "loc-58",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1277,6 +1332,7 @@
       },
       "properties": {
         "id": "loc-59",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1300,6 +1356,7 @@
       },
       "properties": {
         "id": "loc-60",
+        "type": "location",
         "color": "#3AAA35",
         "primaryTermId": 10,
         "slug": {
@@ -1323,6 +1380,7 @@
       },
       "properties": {
         "id": "loc-61",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -1346,6 +1404,7 @@
       },
       "properties": {
         "id": "loc-62",
+        "type": "location",
         "color": "#8B5A2B",
         "primaryTermId": 5,
         "slug": {
@@ -1369,6 +1428,7 @@
       },
       "properties": {
         "id": "loc-63",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -1392,6 +1452,7 @@
       },
       "properties": {
         "id": "loc-64",
+        "type": "location",
         "color": "#BE9E55",
         "primaryTermId": 9,
         "slug": {
@@ -1415,6 +1476,7 @@
       },
       "properties": {
         "id": "loc-66",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -1438,6 +1500,7 @@
       },
       "properties": {
         "id": "loc-67",
+        "type": "location",
         "color": "#F39200",
         "primaryTermId": 2,
         "slug": {
@@ -1461,6 +1524,7 @@
       },
       "properties": {
         "id": "loc-68",
+        "type": "location",
         "color": "#8B5A2B",
         "primaryTermId": 5,
         "slug": {
@@ -1484,6 +1548,7 @@
       },
       "properties": {
         "id": "loc-69",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -1507,6 +1572,7 @@
       },
       "properties": {
         "id": "loc-70",
+        "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
         "slug": {
@@ -1530,6 +1596,7 @@
       },
       "properties": {
         "id": "loc-71",
+        "type": "location",
         "color": "#BE9E55",
         "primaryTermId": 9,
         "slug": {
@@ -1553,6 +1620,7 @@
       },
       "properties": {
         "id": "loc-72",
+        "type": "location",
         "color": "#00A19A",
         "primaryTermId": 11,
         "slug": {
@@ -1576,6 +1644,7 @@
       },
       "properties": {
         "id": "loc-73",
+        "type": "location",
         "color": "#E30613",
         "primaryTermId": 8,
         "slug": {
@@ -1599,6 +1668,7 @@
       },
       "properties": {
         "id": "loc-74",
+        "type": "location",
         "color": "#8B5A2B",
         "primaryTermId": 5,
         "slug": {
@@ -1622,6 +1692,7 @@
       },
       "properties": {
         "id": "loc-75",
+        "type": "location",
         "color": "#8B5A2B",
         "primaryTermId": 5,
         "slug": {
@@ -1645,6 +1716,7 @@
       },
       "properties": {
         "id": "loc-76",
+        "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
         "slug": {
@@ -1668,6 +1740,7 @@
       },
       "properties": {
         "id": "loc-77",
+        "type": "location",
         "color": "#3AAA35",
         "primaryTermId": 10,
         "slug": {
@@ -1691,6 +1764,7 @@
       },
       "properties": {
         "id": "loc-78",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1714,6 +1788,7 @@
       },
       "properties": {
         "id": "loc-80",
+        "type": "location",
         "color": "#3AAA35",
         "primaryTermId": 10,
         "slug": {
@@ -1737,6 +1812,7 @@
       },
       "properties": {
         "id": "loc-81",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1760,6 +1836,7 @@
       },
       "properties": {
         "id": "loc-82",
+        "type": "location",
         "color": "#660D36",
         "primaryTermId": null,
         "slug": {
@@ -1783,6 +1860,7 @@
       },
       "properties": {
         "id": "loc-86",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1806,6 +1884,7 @@
       },
       "properties": {
         "id": "loc-91",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1829,6 +1908,7 @@
       },
       "properties": {
         "id": "loc-92",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1852,6 +1932,7 @@
       },
       "properties": {
         "id": "loc-93",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1875,6 +1956,7 @@
       },
       "properties": {
         "id": "loc-94",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1898,6 +1980,7 @@
       },
       "properties": {
         "id": "loc-95",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1921,6 +2004,7 @@
       },
       "properties": {
         "id": "loc-96",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1944,6 +2028,7 @@
       },
       "properties": {
         "id": "loc-97",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1967,6 +2052,7 @@
       },
       "properties": {
         "id": "loc-98",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -1990,6 +2076,7 @@
       },
       "properties": {
         "id": "loc-99",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -2013,6 +2100,7 @@
       },
       "properties": {
         "id": "loc-101",
+        "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
         "slug": {
@@ -2036,6 +2124,7 @@
       },
       "properties": {
         "id": "loc-102",
+        "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
         "slug": {
@@ -2059,6 +2148,7 @@
       },
       "properties": {
         "id": "loc-103",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -2082,6 +2172,7 @@
       },
       "properties": {
         "id": "loc-104",
+        "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
         "slug": {
@@ -2105,6 +2196,7 @@
       },
       "properties": {
         "id": "loc-105",
+        "type": "location",
         "color": "#660D36",
         "primaryTermId": null,
         "slug": {
@@ -2128,6 +2220,7 @@
       },
       "properties": {
         "id": "loc-106",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -2151,6 +2244,7 @@
       },
       "properties": {
         "id": "loc-107",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -2174,6 +2268,7 @@
       },
       "properties": {
         "id": "loc-108",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
@@ -2197,6 +2292,7 @@
       },
       "properties": {
         "id": "loc-109",
+        "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
         "slug": {
