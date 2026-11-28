@@ -10,7 +10,6 @@ test.describe("event suggestion form limits", { tag: ["@desktop"] }, () => {
 
   for (const [name, label] of [
     ["organiser", /^Veranstalter/],
-    ["address", /^Veranstaltungsort/],
   ] as const) {
     test(`the ${name} field holds at most 500 characters, typed or pasted`, async ({ page, context }) => {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);

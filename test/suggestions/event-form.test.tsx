@@ -25,7 +25,10 @@ const L = {
   en: {
     description: /^Description/,
     organiser: /^Organiser/,
-    address: /^Address/,
+    street: /^Street/,
+    houseNumber: /^House number/,
+    postCode: /^Post code/,
+    directions: /^Directions/,
     free: /The event is free/,
     fee: /^Admission Cost/,
     website: /^Website/,
@@ -51,7 +54,10 @@ const L = {
   de: {
     description: /^Beschreibung/,
     organiser: /^Veranstalter/,
-    address: /^Veranstaltungsort/,
+    street: /^Straße/,
+    houseNumber: /^Hausnummer/,
+    postCode: /^Postleitzahl/,
+    directions: /^Anfahrt/,
     free: /kostenfrei/,
     fee: /^Veranstaltungskosten/,
     website: /^Webseite/,
@@ -96,6 +102,9 @@ const fillRequired = (l: Locale) => {
   setTitle("Sommerfest Süd");
   typeInto(L[l].description, "Eins\n\nZwei");
   fireEvent.click(screen.getByLabelText(L[l].free));
+  typeInto(L[l].street, "Marktplatz");
+  typeInto(L[l].houseNumber, "1");
+  typeInto(L[l].postCode, "10115");
   typeInto(L[l].name, "Ada Example");
   typeInto(L[l].email, "ada@example.com");
   fireEvent.click(screen.getByLabelText(L[l].tAndC));
@@ -179,7 +188,7 @@ describe("event form submit payload", () => {
     await renderApp({ Component: Form, locale: l });
     fillRequired(l);
     typeInto(L[l].organiser, "Verein e.V.");
-    typeInto(L[l].address, "Marktplatz 1");
+    typeInto(L[l].directions, "Hinterhof links");
     typeInto(L[l].website, "https://example.com");
     typeInto(L[l].phone, "030 123");
     submit(l);
@@ -190,7 +199,14 @@ describe("event form submit payload", () => {
       title: { de: "Sommerfest Süd", en: "Sommerfest Süd" },
       slug: { de: `sommerfest-sued-${now}`, en: `sommerfest-sued-en-${now}` },
       description: { de: "<p>Eins</p><p>Zwei</p>", en: "" },
-      address: "Marktplatz 1",
+      fullAddress: {
+        co: "",
+        street1: "Marktplatz",
+        houseNumber: "1",
+        postCode: "10115",
+        city: "Berlin",
+      },
+      directions: "Hinterhof links",
       organiser: "Verein e.V.",
       isFree: true,
       ticketFee: "",
@@ -227,6 +243,9 @@ describe("event form submit payload", () => {
     setTitle("Konzert");
     typeInto(L.en.description, "Text");
     typeInto(L.en.fee, "8 EUR");
+    typeInto(L.en.street, "Marktplatz");
+    typeInto(L.en.houseNumber, "1");
+    typeInto(L.en.postCode, "10115");
     typeInto(L.en.name, "Ada");
     typeInto(L.en.email, "a@example.com");
     fireEvent.click(screen.getByLabelText(L.en.tAndC));

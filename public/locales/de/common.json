@@ -107,8 +107,8 @@
         "toggleLabel": "Diese Veranstaltung ist kostenfrei"
       },
       "label": {
-        "address": "Veranstaltungsort",
         "description": "Beschreibung",
+        "directions": "Anfahrt / Wegbeschreibung",
         "facebook": "Facebook",
         "instagram": "Instagram",
         "organiser": "Veranstalter",
@@ -117,8 +117,8 @@
         "website": "Webseite"
       },
       "placeholder": {
-        "address": "Wo findet die Veranstaltung statt?\nStrasse Hausnummer\nPLZ Berlin\nggf. Telefonnummer oder Email",
         "description": "Bitte beschreiben Sie die Veranstaltung kurz (max. 2000 Zeichen)",
+        "directions": "Wie kommt man zur Veranstaltung? z. B. öffentliche Verkehrsmittel oder der Weg durch den Hof",
         "organiser": "Wer organisiert die Veranstaltung?\nggf. Ansprechpartner\nStrasse Hausnummer\nPLZ Berlin\nggf. Telefonnummer oder Email",
         "ticketFee": "Bitte geben Sie einen Ticketpreis oder eine Preisspanne von/bis an.",
         "title": "Bitte geben Sie den Titel der Veranstaltung an",

@@ -29,6 +29,9 @@ const fillAndSubmit = () => {
   fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Sommerfest Süd" } });
   typeInto(/^Beschreibung/, "Eins");
   fireEvent.click(screen.getByLabelText(/kostenfrei/));
+  typeInto(/^Straße/, "Siegfriedstr.");
+  typeInto(/^Hausnummer/, "11");
+  typeInto(/^Postleitzahl/, "10365");
   typeInto(/^Ihr Name/, "Ada Example");
   typeInto(/^Ihre Emailadresse/, "ada@example.com");
   fireEvent.click(screen.getByLabelText(/Datenverarbeitung/));

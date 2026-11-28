@@ -46,19 +46,23 @@ import {
   useSettingsContext,
 } from "~/provider";
 import { SuggestEventDates } from "./suggest-event-dates";
+import {
+  SuggestionAddressFields,
+  suggestionAddressShape,
+} from "./suggest-address-fields";
 import { slugify } from "~/utils/slugify";
 
 export const EventSuggestionSchema = object().shape({
   title: string().required(),
   description: string().max(2000).required(),
-  address: string().max(500),
+  ...suggestionAddressShape,
+  directions: string().max(2000),
   organiser: string().max(500),
   isFree: boolean(),
   // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
   ticketFee: string().when("isFree", {
     is: (value: any) => !!!value,
-    then: (schema) =>
-      schema.required("suggestion.ticketFee.required").max(100),
+    then: (schema) => schema.required("suggestion.ticketFee.required").max(100),
     otherwise: (schema) => schema,
   }),
   alt: string().when("heroImage", {
@@ -144,11 +148,12 @@ export const ModuleComponentSuggestEvent = () => {
     handleSubmit,
     reset,
     watch,
-    formState: { isDirty }
+    formState: { isDirty },
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
+    newData: yup.InferType<typeof extendedValidationSchema> &
+      Record<string, any>
   ) => {
     // The image is not part of the data yet: wait for the upload.
     if (activeUploadCounter > 0) return;
@@ -204,7 +209,14 @@ export const ModuleComponentSuggestEvent = () => {
               de: convertToHtml(newData.description),
               en: "",
             },
-            address: newData?.address ?? "",
+            fullAddress: {
+              co: "",
+              street1: newData.street1,
+              houseNumber: newData.houseNumber,
+              postCode: newData.postCode ? `${newData.postCode}` : "",
+              city: newData.city,
+            },
+            directions: newData?.directions ?? "",
             organiser: newData?.organiser ?? "",
             isFree: !!newData?.isFree,
             ticketFee: newData?.ticketFee ?? "",
@@ -212,11 +224,7 @@ export const ModuleComponentSuggestEvent = () => {
               create: newData.dates,
             },
             socialMedia: {
-              ...pick(newData, [
-                "facebook",
-                "instagram",
-                "website"
-              ]),
+              ...pick(newData, ["facebook", "instagram", "website"]),
             },
             meta: {
               ...pick(newData, [
@@ -354,7 +362,9 @@ export const ModuleComponentSuggestEvent = () => {
                       <SVG
                         type="ok"
                         fill
-                        wrapped width={70} height={70}
+                        wrapped
+                        width={70}
+                        height={70}
                         className="svg-dark"
                       />
                     </Box>
@@ -464,7 +474,6 @@ export const ModuleComponentSuggestEvent = () => {
                               "eventSuggestion.field.placeholder.description",
                               "Please describe the event briefly"
                             ),
-
                           }}
                         />
                       </FieldRow>
@@ -487,21 +496,22 @@ export const ModuleComponentSuggestEvent = () => {
                           }}
                         />
                       </FieldRow>
+                      <SuggestionAddressFields />
                       <FieldRow>
                         <FieldTextArea
-                          name="address"
-                          id="address"
-                          maxLength={500}
+                          name="directions"
+                          id="directions"
+                          counterLimit={2000}
                           label={t(
-                            "eventSuggestion.field.label.address",
-                            "Address"
+                            "eventSuggestion.field.label.directions",
+                            "Directions"
                           )}
                           isRequired={false}
                           settings={{
                             hideLabel: false,
                             placeholder: t(
-                              "eventSuggestion.field.placeholder.address",
-                              "Where takes the event place"
+                              "eventSuggestion.field.placeholder.directions",
+                              "How to get to the event, e.g. public transport or the way through the courtyard"
                             ),
                           }}
                         />
@@ -527,25 +537,27 @@ export const ModuleComponentSuggestEvent = () => {
                         />
                       </Flex>
 
-                      {!isFree && <FieldRow>
-                        <FieldInput
-                          name="ticketFee"
-                          id="ticketFee"
-                          type="text"
-                          label={t(
-                            "eventSuggestion.field.label.ticketFee",
-                            "Admission Cost"
-                          )}
-                          isRequired={!isFree}
-                          settings={{
-                            hideLabel: false,
-                            placeholder: t(
-                              "eventSuggestion.field.placeholder.ticketFee",
-                              "8 - 12 Euro"
-                            ),
-                          }}
-                        />
-                      </FieldRow>}
+                      {!isFree && (
+                        <FieldRow>
+                          <FieldInput
+                            name="ticketFee"
+                            id="ticketFee"
+                            type="text"
+                            label={t(
+                              "eventSuggestion.field.label.ticketFee",
+                              "Admission Cost"
+                            )}
+                            isRequired={!isFree}
+                            settings={{
+                              hideLabel: false,
+                              placeholder: t(
+                                "eventSuggestion.field.placeholder.ticketFee",
+                                "8 - 12 Euro"
+                              ),
+                            }}
+                          />
+                        </FieldRow>
+                      )}
                     </Box>
 
                     <Box

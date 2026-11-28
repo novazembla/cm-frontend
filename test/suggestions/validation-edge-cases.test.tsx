@@ -52,6 +52,9 @@ const EV = {
   de: {
     description: /^Beschreibung/,
     free: /kostenfrei/,
+    street: /^Straße/,
+    houseNumber: /^Hausnummer/,
+    postCode: /^Postleitzahl/,
     website: /^Webseite/,
     facebook: /^Facebook/,
     name: /^Ihr Name/,
@@ -63,6 +66,9 @@ const EV = {
   en: {
     description: /^Description/,
     free: /The event is free/,
+    street: /^Street/,
+    houseNumber: /^House number/,
+    postCode: /^Post code/,
     website: /^Website/,
     facebook: /^Facebook/,
     name: /^Your name/,
@@ -94,6 +100,9 @@ const fillEvent = (l: Locale, overrides: Partial<Record<"email" | "website" | "f
   fireEvent.change(titleInput(), { target: { value: "Sommerfest" } });
   typeInto(m.description, "Text");
   fireEvent.click(by(m.free));
+  typeInto(m.street, "Siegfriedstr.");
+  typeInto(m.houseNumber, "11");
+  typeInto(m.postCode, "10365");
   typeInto(m.name, "Ada Example");
   typeInto(m.email, overrides.email ?? "ada@example.com");
   if (overrides.website !== undefined) typeInto(m.website, overrides.website);

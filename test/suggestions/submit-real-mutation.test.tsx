@@ -71,6 +71,9 @@ const L = {
     },
     event: {
       description: /^Beschreibung/,
+      street: /^Straße/,
+      houseNumber: /^Hausnummer/,
+      postCode: /^Postleitzahl/,
       free: /kostenfrei/,
       name: /^Ihr Name/,
       email: /^Ihre Emailadresse/,
@@ -97,6 +100,9 @@ const L = {
     },
     event: {
       description: /^Description/,
+      street: /^Street/,
+      houseNumber: /^House number/,
+      postCode: /^Post code/,
       free: /The event is free/,
       name: /^Your name/,
       email: /^Your email address/,
@@ -129,6 +135,9 @@ function fillEvent(l: Locale) {
   fireEvent.change(titleInput(), { target: { value: "Sommerfest" } });
   typeInto(m.description, "Text");
   fireEvent.click(screen.getByLabelText(m.free));
+  typeInto(m.street, "Siegfriedstr.");
+  typeInto(m.houseNumber, "11");
+  typeInto(m.postCode, "10365");
   typeInto(m.name, "Ada Example");
   typeInto(m.email, "ada@example.com");
   fireEvent.click(screen.getByLabelText(m.tAndC));

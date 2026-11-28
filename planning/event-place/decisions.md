@@ -10,3 +10,19 @@ The owner's decisions for both repos are recorded in the monorepo, in `planning/
 - **D10:** while the owner is away, screenshots are checked by the orchestrator, committed on their own and reviewed by the owner later.
 
 Decisions made in this round get the numbers `W1`, `W2`, … here.
+
+### W1 Event pins follow the list's filter logic
+- **What:** on a filtered map, event pins match the filter as the location list does: text AND terms (any term without `and=1`, every term with it), the text only when longer than 2 characters, and the reduced-visibility rule on the pin's term. The website asks `/geojson` for the event ids (two requests and their intersection for text with any term) and keeps the locations on `locationIds`.
+- **Alternatives:** one `/geojson` request per filter and accept the API's "text OR terms" for events only.
+- **Why:** events and locations on one map agree with each other and with the list; D8 says "as for locations", and the website's location filter has always been text AND terms.
+- **Who:** orchestrator (owner away, design note WP3 O1), to confirm by the owner. **Kind:** rule. **Undo:** send one request.
+
+### W2 The event pin popup shows the dates
+- **What:** the popup of an event pin shows the title, the date or date range in Berlin time, and "Veranstaltung ansehen" / "View event".
+- **Alternatives:** the title only, as for locations.
+- **Why:** the API sends the first and last date for the popup (monorepo design §4.2), and a pin without a date tells the visitor little (D1).
+- **Who:** orchestrator (design note WP3 O2), reviewed by the owner with the screenshots (D10). **Kind:** rule. **Undo:** drop the date line.
+
+### W3 Event pins in tests are written by hand
+- **What:** WP3 adds event features to `/geojson` per test, in the API's shape; the recorded world is not re-recorded for WP3, because the monorepo seed has no event with an own place.
+- **Who:** orchestrator. **Kind:** round. **Undo:** re-record after a seed change.

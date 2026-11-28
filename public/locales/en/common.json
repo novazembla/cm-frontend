@@ -107,8 +107,8 @@
         "toggleLabel": "The event is free"
       },
       "label": {
-        "address": "Address",
         "description": "Description",
+        "directions": "Directions",
         "facebook": "Facebook",
         "instagram": "Instagram",
         "organiser": "Organiser",
@@ -117,8 +117,8 @@
         "website": "Website"
       },
       "placeholder": {
-        "address": "Where takes the event place",
         "description": "Please describe the event briefly",
+        "directions": "How to get to the event, e.g. public transport or the way through the courtyard",
         "organiser": "Who organises the event",
         "ticketFee": "Please specify the admission fee(s) in the format \"Adminssion *,00 €\" or \"Admission from *,00 € to *,00 €\"",
         "title": "Please enter the name of the suggested event",

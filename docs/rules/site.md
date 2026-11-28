@@ -68,6 +68,9 @@ The calendar of the date filter and the one of the suggestion form are a grid of
 
 ## Suggestion forms
 
+**The event form asks for a full address**
+The event suggestion form asks for the street, the house number, the post code and the city, with the labels, placeholders and rules of the venue form: street, house number and post code are required, the city is pre-filled with Berlin and required, and the post code is digits only (blanks are dropped) and sent as text, so a leading zero stays. They go to the API as `fullAddress` with an empty `co`; the free-text address field is gone. An optional "Anfahrt / Wegbeschreibung" field (directions) follows the address, takes at most 2000 characters and has the counter of the description fields; it is sent as text, `""` when empty.
+
 **Admission costs are required**
 The event suggestion form requires the admission costs as free text (so ranges fit) unless the event is marked free, although the API accepts events without them.
 
@@ -78,4 +81,4 @@ The email fields of the suggestion forms use the same check as the admin app: yu
 Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip other accents (`utils/slugify.ts`).
 
 **Description limits and counter**
-The description fields of both suggestion forms take at most 2000 characters and show a counter inside the field at its bottom right ("N/2000 Zeichen"): plain text, gray within the limit, the error text's red above it, no background; it stays visible while the field has the focus, and the last line of text never runs under it. Typing past the limit is allowed; the form refuses it on submit. The event's organiser and address fields stop at 500 characters, without a counter. The comment fields have no limit.
+The description fields of both suggestion forms and the event form's directions field take at most 2000 characters and show a counter inside the field at its bottom right ("N/2000 Zeichen"): plain text, gray within the limit, the error text's red above it, no background; it stays visible while the field has the focus, and the last line of text never runs under it. Typing past the limit is allowed; the form refuses it on submit. The event's organiser field stops at 500 characters, without a counter. The comment fields have no limit.

@@ -144,6 +144,9 @@ describe("image upload over time", () => {
     fireEvent.change(document.querySelector('input[name="title"]')!, { target: { value: "Fest" } });
     typeInto(/^Beschreibung/, "Text");
     fireEvent.click(screen.getByLabelText(/kostenfrei/));
+    typeInto(/^Straße/, "Siegfriedstr.");
+    typeInto(/^Hausnummer/, "11");
+    typeInto(/^Postleitzahl/, "10365");
     typeInto(/^Ihr Name/, "Ada");
     typeInto(/^Ihre Emailadresse/, "a@example.com");
     fireEvent.click(screen.getByLabelText(/Datenverarbeitung/));

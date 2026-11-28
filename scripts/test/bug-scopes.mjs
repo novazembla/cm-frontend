@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "bugs-1";
+export const CURRENT_ROUND = "event-place";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [

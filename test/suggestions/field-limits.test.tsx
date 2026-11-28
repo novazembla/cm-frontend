@@ -10,8 +10,8 @@ import {
   type as typeInto,
 } from "./helpers";
 
-// The length rules of the suggestion forms: the descriptions take 2000 characters and show a counter, the event's
-// organiser and address are capped at 500 characters by the field and show none. (That the browser really stops
+// The length rules of the suggestion forms: the descriptions take 2000 characters and show a counter and the event's
+// directions the same, the event's organiser is capped at 500 characters by the field and shows none. (That the browser really stops
 // typing and pasting at the cap is the browser's own work: here the cap is read from the field.)
 
 vi.mock("@apollo/client/react", async (orig) => ({
@@ -35,7 +35,9 @@ const T = {
     locComments: /^Further comments/,
     eventDescription: /^Description/,
     organiser: /^Organiser/,
-    address: /^Address/,
+    street: /^Street/,
+    houseNumber: /^House number/,
+    postCode: /^Post code/,
     comments: /^Further comments/,
   },
   de: {
@@ -47,7 +49,9 @@ const T = {
     locComments: /^Weitere Anmerkungen/,
     eventDescription: /^Beschreibung/,
     organiser: /^Veranstalter/,
-    address: /^Veranstaltungsort/,
+    street: /^Straße/,
+    houseNumber: /^Hausnummer/,
+    postCode: /^Postleitzahl/,
     comments: /^Weitere Anmerkungen/,
   },
 } as const;
@@ -85,6 +89,9 @@ const fillEvent = (l: Locale) => {
   };
   typeInto(T[l].eventDescription, "Kurz");
   fireEvent.click(screen.getByLabelText(text[l].free));
+  typeInto(T[l].street, "Siegfriedstr.");
+  typeInto(T[l].houseNumber, "11");
+  typeInto(T[l].postCode, "10365");
   typeInto(text[l].name, "Ada Example");
   typeInto(text[l].email, "ada@example.com");
   fireEvent.click(screen.getByLabelText(text[l].tc));
@@ -215,26 +222,20 @@ describe.each(["de", "en"] as const)("suggestion forms: description limit and co
   });
 });
 
-describe.each(["de", "en"] as const)("event suggestion: organiser and address (%s)", (l) => {
+describe.each(["de", "en"] as const)("event suggestion: organiser (%s)", (l) => {
   const t = T[l];
 
-  it.each([
-    ["organiser", t.organiser],
-    ["address", t.address],
-  ] as const)("%s: the field itself stops at 500 characters and shows no counter", async (_name, label) => {
+  it.each([["organiser", t.organiser]] as const)("%s: the field itself stops at 500 characters and shows no counter", async (_name, label) => {
     await renderApp({ Component: EventForm, locale: l });
     const field = screen.getByLabelText(label) as HTMLTextAreaElement;
     expect(field.maxLength).toBe(500);
     expect(counterOf(field)).toBeNull();
     typeInto(label, "abc");
-    expect(screen.queryByText(/\d+\/\d+ (Zeichen|characters)/)).not.toBeNull(); // only the description counter
+    expect(screen.queryAllByText(/\d+\/\d+ (Zeichen|characters)/)).toHaveLength(2); // only the description and directions counters
     expect(counterOf(field)).toBeNull();
   });
 
-  it.each([
-    ["organiser", t.organiser],
-    ["address", t.address],
-  ] as const)("%s: 501 characters set past the cap are refused on submit (the guard behind the cap), 500 pass", async (_name, label) => {
+  it.each([["organiser", t.organiser]] as const)("%s: 501 characters set past the cap are refused on submit (the guard behind the cap), 500 pass", async (_name, label) => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     await renderApp({ Component: EventForm, locale: l });
     fillEvent(l);

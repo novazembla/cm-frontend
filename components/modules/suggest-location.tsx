@@ -47,19 +47,15 @@ import pick from "lodash/pick";
 import { useRouter } from "next/router";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { slugify } from "~/utils/slugify";
+import {
+  SuggestionAddressFields,
+  suggestionAddressShape,
+} from "./suggest-address-fields";
 
 export const SuggestionSchema = object().shape({
   title: string().required(),
   description: string().max(2000).required(),
-  street1: string().required(),
-  houseNumber: string().required(),
-  // t("validation.error.postcode", "Please provide a valid postcode")
-  // Kept as text so a leading zero survives; blanks inside are dropped.
-  postCode: string()
-    .transform((value) => (typeof value === "string" ? value.replace(/\s/g, "") : value))
-    .matches(/^\d+$/, "validation.error.postcode")
-    .required("validation.error.postcode"),
-  city: string().required(),
+  ...suggestionAddressShape,
   description_other: string().max(2000),
   phone1: string(),
   alt: string().when("heroImage", {
@@ -105,7 +101,6 @@ export const locationCreateMutationGQL = gql`
   }
 `;
 
-
 export const ModuleComponentSuggestLocation = () => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
 
@@ -144,7 +139,8 @@ export const ModuleComponentSuggestLocation = () => {
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema> & Record<string, any>
+    newData: yup.InferType<typeof extendedValidationSchema> &
+      Record<string, any>
   ) => {
     // The image is not part of the data yet: wait for the upload.
     if (activeUploadCounter > 0) return;
@@ -181,7 +177,9 @@ export const ModuleComponentSuggestLocation = () => {
           return [
             ...accTerms,
             ...(Array.isArray(newData?.[tax])
-              ? (newData[tax] as string[]).map((id: string) => ({id: parseInt(id)}))
+              ? (newData[tax] as string[]).map((id: string) => ({
+                  id: parseInt(id),
+                }))
               : []),
           ];
         }, []);
@@ -370,7 +368,9 @@ export const ModuleComponentSuggestLocation = () => {
                       <SVG
                         type="ok"
                         fill
-                        wrapped width={70} height={70}
+                        wrapped
+                        width={70}
+                        height={70}
                         className="svg-dark"
                       />
                     </Box>
@@ -540,77 +540,7 @@ export const ModuleComponentSuggestLocation = () => {
                           "Please enter the address of the location. We will use this information to place the location on the map"
                         )}
                       </Text>
-                      <TwoColFieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="street1"
-                            id="street1"
-                            label={t("suggestion.field.label.street", "Street")}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.street1",
-                                "Siegfriedstr."
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="houseNumber"
-                            id="houseNumber"
-                            label={t(
-                              "suggestion.field.label.houseNumber",
-                              "House number"
-                            )}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.houseNumber",
-                                "11"
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                      </TwoColFieldRow>
-                      <TwoColFieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="postCode"
-                            id="postCode"
-                            label={t(
-                              "suggestion.field.label.postcode",
-                              "Post code"
-                            )}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.postcode",
-                                "12345"
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="city"
-                            id="city"
-                            label={t("suggestion.field.label.city", "City")}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              defaultValue: "Berlin",
-                            }}
-                          />
-                        </FieldRow>
-                      </TwoColFieldRow>
+                      <SuggestionAddressFields />
                     </Box>
                     <Box
                       mb="2em"
