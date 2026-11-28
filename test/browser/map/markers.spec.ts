@@ -23,6 +23,7 @@ import {
   routesSeen,
   SAME_A,
   SAME_B,
+  SAME_NEXT,
   spiderfy,
   watchRoutes,
 } from "./helpers";
@@ -34,7 +35,7 @@ import {
 // clustered view's listeners; their browser twins M4-3, M4-7, M5-4 and M5-5 are dropped.
 
 const COMPLETE = "loc-81"; // "Location: complete"
-const SAME_NEXT = "loc-103"; // five metres from A and B: one cluster with them up to zoom 18, apart from zoom 19
+// SAME_NEXT is five metres from A and B: one cluster with them up to zoom 18, apart from zoom 19
 
 const titleDe = (id: string) => geoPin(id).properties.title.de;
 const arrow = (page: Page) => popupOf(page).locator("a.arrow"); // the popup has no roles

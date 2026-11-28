@@ -128,8 +128,11 @@ describe("photo credits on the tour pages", () => {
   });
 
   it("a stop shows the credit of its own image", async () => {
-    await renderStop("1");
-    expect(screen.getByText(new RegExp(complete.tourStops[0].heroImage.credits.de))).toBeTruthy();
+    // the recorded stop image may carry the same credit as the tour's image: give the stop its own, so one match is its
+    const tour = structuredClone(complete);
+    tour.tourStops[0].heroImage.credits = { de: "Bildautor des Stopps", en: "Author of the stop image" };
+    await renderStop("1", "de", tour);
+    expect(screen.getByText(new RegExp(tour.tourStops[0].heroImage.credits.de))).toBeTruthy();
   });
 
   it("a stop that shows its location's image names that image's credit", async () => {

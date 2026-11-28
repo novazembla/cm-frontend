@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import type { MapHelper } from "../fixtures/map";
 import type { MockApi } from "../fixtures/mock-api";
-import { POINT_LAYER, WHERE_TOI_3, bringIntoView, geoPin, holdMapData, isTouch, recordedIds, releaseMapData } from "../map/helpers";
+import { POINT_LAYER, WHERE_TOI_3, bringIntoView, geoPin, holdMapData, isTouch, recordedEventPinIds, recordedIds, releaseMapData } from "../map/helpers";
 import { featureId, tourStops } from "../content/helpers";
 import { NEXT_ORIGIN, clickPin, countPlaceNavigations, declineTracking, openPinInNewTab } from "./helpers";
 
@@ -38,7 +38,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
       await map.waitForCanvas();
       await map.waitForMapReady();
       // only places of the filter are drawn, not every place of the map
-      const allowed = recordedIds(WHERE_TOI_3).map((id) => `loc-${id}`);
+      const allowed = recordedIds(WHERE_TOI_3).map((id) => `loc-${id}`).concat(recordedEventPinIds());
       await expect.poll(async () => (await map.uniqueFeatures(POINT_LAYER)).length).toBeGreaterThan(0);
       const drawn = (await map.uniqueFeatures(POINT_LAYER)).map((f) => String(f.properties.id));
       expect(drawn.filter((id) => !allowed.includes(id))).toEqual([]);

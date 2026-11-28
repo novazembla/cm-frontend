@@ -1,14 +1,17 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
-import { renderApp } from "../support/renderApp";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen, within } from "@testing-library/react";
+import { createTestRouter, renderApp } from "../support/renderApp";
+import OrtRoute from "~/pages/ort/[slug]";
+import LocationRoute from "~/pages/location/[slug]";
 import { resetViewport, setViewport } from "../support/viewport";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 import { CardEvent } from "~/components/ui/CardEvent";
 import { world } from "../fixtures/world";
+import { mapCalls } from "../pages/mapRecorder";
 
 // The place of an event in the event list (full address, else the free text, else the fallback) and the note on a
-// venue's event card for an event at another place. The data is written by hand: no recorded event has a full
-// address or an own place.
+// venue's event card for an event at another place. The list entries are written by hand; the venue pages at the
+// end read the recorded seed (a host location and a regular venue with an own-place event).
 
 const listed = (over: Record<string, unknown>) => ({
   __typename: "Event",
@@ -28,6 +31,8 @@ afterEach(() => {
   vi.useRealTimers();
   resetViewport();
 });
+
+vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
 
 describe.each(["mobile", "desktop"] as const)("event list entry, %s layout", (band) => {
   const show = async (event: any, locale: "de" | "en" = "de") => {
@@ -89,5 +94,48 @@ describe("venue page: the card of an event at another place", () => {
   it.each([[false], [null], [undefined]])("an event with hasOwnPlace %s carries no note", async (flag) => {
     await card(flag);
     expect(screen.queryByText("An einem anderen Ort")).toBeNull();
+  });
+});
+
+describe("venue pages of the recorded seed: the note on the cards", () => {
+  const locationOf = (slug: string) => (world.answer("frontendSettings+location", { slug }) as any).data.location;
+  const NOTE = { de: "An einem anderen Ort", en: "At another place" };
+  const showLocation = async (location: any, locale: "de" | "en") => {
+    setViewport("desktop");
+    const Page = (props: any) => (locale === "de" ? <OrtRoute {...props} /> : <LocationRoute {...props} />);
+    await renderApp({
+      Component: Page,
+      locale,
+      pageProps: { frontendSettings: world.settings, location },
+      router: createTestRouter(locale, {
+        query: { slug: location.slug[locale] },
+        asPath: `${locale === "en" ? "/en/location" : "/ort"}/${location.slug[locale]}`,
+      }),
+    });
+  };
+  const cardOf = (title: string) => screen.getByRole("heading", { level: 2, name: title }).parentElement as HTMLElement;
+
+  beforeEach(() => {
+    mapCalls.length = 0;
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
+  });
+
+  it.each(["de", "en"] as const)("the host location shows its three own-place events, each with the note (%s)", async (locale) => {
+    const location = locationOf(`location-hosts-own-place-events-${locale}`);
+    expect(location.events.map((e: any) => e.hasOwnPlace)).toEqual([true, true, true]);
+    await showLocation(location, locale);
+    expect(screen.getAllByText(NOTE[locale])).toHaveLength(3);
+    for (const event of location.events) {
+      expect(within(cardOf(event.title[locale])).getByText(NOTE[locale])).toBeTruthy();
+    }
+  });
+
+  it.each(["de", "en"] as const)("the regular venue shows the note only on the own-place event (%s)", async (locale) => {
+    const location = locationOf("kulturhaus-karlshorst");
+    const own = location.events.filter((e: any) => e.hasOwnPlace === true);
+    expect(own.map((e: any) => e.title.de)).toEqual(["Event: own place and venue (DE)"]);
+    await showLocation(location, locale);
+    expect(screen.getAllByText(NOTE[locale])).toHaveLength(1);
+    expect(within(cardOf(own[0].title[locale])).getByText(NOTE[locale])).toBeTruthy();
   });
 });

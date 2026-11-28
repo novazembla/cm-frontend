@@ -114,13 +114,21 @@
             {
               "id": 100,
               "title": {
+                "de": "Location: hosts own-place events (DE)",
+                "en": "Location: hosts own-place events (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 101,
+              "title": {
                 "de": "Location: no coordinates (DE)",
                 "en": "Location: no coordinates (EN)"
               },
               "__typename": "Location"
             },
             {
-              "id": 101,
+              "id": 102,
               "title": {
                 "de": "Location: same address A (DE)",
                 "en": "Location: same address A (EN)"
@@ -128,7 +136,7 @@
               "__typename": "Location"
             },
             {
-              "id": 102,
+              "id": 103,
               "title": {
                 "de": "Location: same address B (DE)",
                 "en": "Location: same address B (EN)"
@@ -136,7 +144,7 @@
               "__typename": "Location"
             },
             {
-              "id": 103,
+              "id": 104,
               "title": {
                 "de": "Location: next to another (DE)",
                 "en": "Location: next to another (EN)"
@@ -144,7 +152,7 @@
               "__typename": "Location"
             },
             {
-              "id": 104,
+              "id": 105,
               "title": {
                 "de": "Location: 3 institution types (DE)",
                 "en": "Location: 3 institution types (EN)"
@@ -152,7 +160,7 @@
               "__typename": "Location"
             },
             {
-              "id": 105,
+              "id": 106,
               "title": {
                 "de": "Location: no terms (DE)",
                 "en": "Location: no terms (EN)"
@@ -160,7 +168,7 @@
               "__typename": "Location"
             },
             {
-              "id": 106,
+              "id": 107,
               "title": {
                 "de": "Location: owned by contributor (DE)",
                 "en": "Location: owned by contributor (EN)"
@@ -168,7 +176,7 @@
               "__typename": "Location"
             },
             {
-              "id": 107,
+              "id": 108,
               "title": {
                 "de": "Location: image processing failed (DE)",
                 "en": "Location: image processing failed (EN)"
@@ -176,7 +184,7 @@
               "__typename": "Location"
             },
             {
-              "id": 108,
+              "id": 109,
               "title": {
                 "de": "Location: many images (DE)",
                 "en": "Location: many images (EN)"
@@ -184,7 +192,7 @@
               "__typename": "Location"
             },
             {
-              "id": 109,
+              "id": 110,
               "title": {
                 "de": "Location: edge of the area (DE)",
                 "en": "Location: edge of the area (EN)"
@@ -192,7 +200,7 @@
               "__typename": "Location"
             }
           ],
-          "totalCount": 22,
+          "totalCount": 23,
           "__typename": "LocationQueryResult"
         }
       }

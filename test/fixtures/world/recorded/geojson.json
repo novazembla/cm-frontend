@@ -2093,13 +2093,37 @@
       "type": "Feature",
       "geometry": {
         "coordinates": [
+          13.49895,
+          52.51389
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-100",
+        "type": "location",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-hosts-own-place-events-de",
+          "en": "location-hosts-own-place-events-en"
+        },
+        "title": {
+          "de": "Location: hosts own-place events (DE)",
+          "en": "Location: hosts own-place events (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
           13.513189,
           52.504127
         ],
         "type": "Point"
       },
       "properties": {
-        "id": "loc-101",
+        "id": "loc-102",
         "type": "location",
         "color": "#E5007D",
         "primaryTermId": 1,
@@ -2123,7 +2147,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-102",
+        "id": "loc-103",
         "type": "location",
         "color": "#009EE3",
         "primaryTermId": 7,
@@ -2147,7 +2171,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-103",
+        "id": "loc-104",
         "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
@@ -2171,7 +2195,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-104",
+        "id": "loc-105",
         "type": "location",
         "color": "#951B81",
         "primaryTermId": 4,
@@ -2195,7 +2219,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-105",
+        "id": "loc-106",
         "type": "location",
         "color": "#660D36",
         "primaryTermId": null,
@@ -2219,7 +2243,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-106",
+        "id": "loc-107",
         "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
@@ -2243,7 +2267,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-107",
+        "id": "loc-108",
         "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
@@ -2267,7 +2291,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-108",
+        "id": "loc-109",
         "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
@@ -2291,7 +2315,7 @@
         "type": "Point"
       },
       "properties": {
-        "id": "loc-109",
+        "id": "loc-110",
         "type": "location",
         "color": "#0069B4",
         "primaryTermId": 6,
@@ -2303,6 +2327,136 @@
           "de": "Location: edge of the area (DE)",
           "en": "Location: edge of the area (EN)"
         }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.495,
+          52.5105
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-107",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": null,
+        "slug": {
+          "de": "event-own-place-host-1-de",
+          "en": "event-own-place-host-1-en"
+        },
+        "title": {
+          "de": "Event: own place, host 1 (DE)",
+          "en": "Event: own place, host 1 (EN)"
+        },
+        "firstEventDate": "2030-04-20T22:00:00.000Z",
+        "lastEventDate": "2030-04-20T22:00:00.000Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.499,
+          52.514
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-108",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": null,
+        "slug": {
+          "de": "event-own-place-host-2-de",
+          "en": "event-own-place-host-2-en"
+        },
+        "title": {
+          "de": "Event: own place, host 2 (DE)",
+          "en": "Event: own place, host 2 (EN)"
+        },
+        "firstEventDate": "2030-04-21T22:00:00.000Z",
+        "lastEventDate": "2030-04-21T22:00:00.000Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.49,
+          52.515
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-109",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": null,
+        "slug": {
+          "de": "event-own-place-host-3-de",
+          "en": "event-own-place-host-3-en"
+        },
+        "title": {
+          "de": "Event: own place, host 3 (DE)",
+          "en": "Event: own place, host 3 (EN)"
+        },
+        "firstEventDate": "2030-04-22T22:00:00.000Z",
+        "lastEventDate": "2030-04-24T22:00:00.000Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.4965,
+          52.5165
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-110",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": null,
+        "slug": {
+          "de": "event-own-place-no-venue-de",
+          "en": "event-own-place-no-venue-en"
+        },
+        "title": {
+          "de": "Event: own place, no venue (DE)",
+          "en": "Event: own place, no venue (EN)"
+        },
+        "firstEventDate": "2030-04-25T22:00:00.000Z",
+        "lastEventDate": "2030-04-25T22:00:00.000Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.5262,
+          52.4835
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-111",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": null,
+        "slug": {
+          "de": "event-own-place-and-venue-de",
+          "en": "event-own-place-and-venue-en"
+        },
+        "title": {
+          "de": "Event: own place and venue (DE)",
+          "en": "Event: own place and venue (EN)"
+        },
+        "firstEventDate": "2030-04-26T22:00:00.000Z",
+        "lastEventDate": "2030-04-26T22:00:00.000Z"
       }
     }
   ]

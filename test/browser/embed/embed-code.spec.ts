@@ -1,7 +1,7 @@
 import type { Frame, Page, Response } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { MapHelper } from "../fixtures/map";
-import { POINT_LAYER, WHERE_TOI_3, bringIntoView, focusPin, geoPin, holdMapData, hoverOn, popupOf, recordedIds, releaseMapData } from "../map/helpers";
+import { POINT_LAYER, WHERE_TOI_3, bringIntoView, focusPin, geoPin, holdMapData, hoverOn, popupOf, recordedEventPinIds, recordedIds, releaseMapData } from "../map/helpers";
 import { recordedTour, tourStops } from "../content/helpers";
 import { NEXT_ORIGIN, codeBox, declineTracking, iframeCode } from "./helpers";
 
@@ -137,7 +137,7 @@ test.describe("embed code in another page", { tag: ["@desktop"] }, () => {
     const drawn = await drawnIn(map, POINT_LAYER);
     await expectEmbedded(page, seen, frame, src);
     await expectEmbedLayout(page);
-    const allowed = recordedIds(WHERE_TOI_3).map((id) => `loc-${id}`);
+    const allowed = recordedIds(WHERE_TOI_3).map((id) => `loc-${id}`).concat(recordedEventPinIds());
     expect(drawn.length).toBeGreaterThan(0);
     expect(drawn.filter((id) => !allowed.includes(id))).toEqual([]);
 

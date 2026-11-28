@@ -7,8 +7,9 @@ import { world } from "../fixtures/world";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { getLocationColors } from "~/utils";
 
-// The event page with an own place and a full address. No recorded event has them: the events are clones of recorded
-// ones with the fields set. The map stand-in is the recorder with a base data the test can set.
+// The event page with an own place and a full address. The first tests set the fields on a clone of a recorded event
+// to try each case; the last two describes read the seed's own-place events and the accessibility event as recorded.
+// The map stand-in is the recorder with a base data the test can set.
 const baseData: { current: any; promise: any } = vi.hoisted(() => ({ current: null, promise: undefined }));
 vi.mock("~/services/CultureMap", async () => {
   const { cultureMapModule } = await import("../pages/mapRecorder");
@@ -204,5 +205,65 @@ describe("event page: the map", () => {
     const event = ownPlace({ lat: 0, lng: 0 });
     await show(event);
     expect(highlights().at(-1)[0].id).toBe(event.locations[0].id);
+  });
+});
+
+describe("event page: the recorded own-place events", () => {
+  const recorded = (name: string, locale: "de" | "en") => eventOf(`event-own-place-${name}-${locale}`);
+
+  it.each([
+    ["de", "Veranstaltende Einrichtung", "Anfahrt / Wegbeschreibung", "Veranstaltungsort"],
+    ["en", "Organising institution", "Directions", "Event Location"],
+  ] as const)("host 1 shows the full address, the directions and the host as organising institution (%s)", async (locale, heading, directions, place) => {
+    const event = recorded("host-1", locale);
+    await show(event, locale);
+    const address = event.fullAddress;
+    const block = screen.getByText(place, { exact: true }).nextElementSibling as HTMLElement;
+    expect(block.textContent).toContain(`${address.street1} ${address.houseNumber}`);
+    expect(block.textContent).toContain(`${address.postCode} ${address.city}`);
+    const text = screen.getByText(directions, { exact: true }).nextElementSibling as HTMLElement;
+    expect(text.textContent).toBe(event.directions);
+    expect(screen.getByText(heading)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: event.locations[0].title[locale] })).toBeTruthy();
+  });
+
+  it("host 2 has no directions, so no directions block", async () => {
+    await show(recorded("host-2", "de"));
+    expect(screen.queryByText("Anfahrt / Wegbeschreibung")).toBeNull();
+    expect(screen.getByText("Veranstaltende Einrichtung")).toBeTruthy();
+  });
+
+  it.each(["de", "en"] as const)("an own place without a venue shows no venue section (%s)", async (locale) => {
+    const event = recorded("no-venue", locale);
+    expect(event.locations).toEqual([]);
+    await show(event, locale);
+    expect(screen.queryByText("Veranstaltende Einrichtung")).toBeNull();
+    expect(screen.queryByText("Organising institution")).toBeNull();
+    expect(screen.queryByText("Ort", { exact: true })).toBeNull();
+    expect(screen.queryByText("Location", { exact: true })).toBeNull();
+    expect(screen.getByText(event.fullAddress.street1, { exact: false })).toBeTruthy();
+  });
+
+  it("an own place with a regular venue names that venue as the organising institution", async () => {
+    const event = recorded("and-venue", "de");
+    await show(event);
+    expect(screen.getByText("Veranstaltende Einrichtung")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: event.locations[0].title.de })).toBeTruthy();
+  });
+});
+
+describe("event page: the accessibility terms of the venue, as recorded", () => {
+  it.each(["de", "en"] as const)("an event without terms of its own shows the nine accessibility terms of its venue (%s)", async (locale) => {
+    const event = eventOf(`event-accessibility-from-venue-${locale}`);
+    const accessibility = Number(world.settings.taxMapping.accessibility);
+    expect(event.terms.filter((t: any) => t.taxonomyId === accessibility)).toEqual([]);
+    const keys = event.locations[0].terms.filter((t: any) => t.taxonomyId === accessibility).map((t: any) => t.iconKey);
+    expect(keys).toHaveLength(9);
+    await show(event, locale);
+    const sources = screen
+      .queryAllByRole("img")
+      .map((i) => i.getAttribute("src"))
+      .filter((src) => src?.startsWith("/accessibility/"));
+    expect(sources).toEqual(keys.map((k: string) => `/accessibility/${k}`));
   });
 });

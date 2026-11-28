@@ -30,7 +30,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 82,
@@ -4086,7 +4086,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 38,
@@ -6191,6 +6191,48 @@
               "__typename": "Event"
             },
             {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 16,
               "title": {
                 "de": "Von der Kostbarkeit der Natur ",
@@ -6238,6 +6280,48 @@
                   "date": "2030-04-20T22:00:00.000Z",
                   "begin": "2030-04-21T10:00:00.000Z",
                   "end": "2030-04-21T11:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -8378,6 +8462,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -8414,13 +8552,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -8499,6 +8637,48 @@
               "__typename": "Event"
             },
             {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 58,
               "title": {
                 "de": "Jazz Treff Karlshorst: Swinging Advent - TOUCHDOWN",
@@ -8528,6 +8708,118 @@
                   "date": "2030-04-25T22:00:00.000Z",
                   "begin": "2030-04-26T17:00:00.000Z",
                   "end": "2030-04-26T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (de) page 2",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 103,
+          "events": [
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -8637,7 +8929,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 82,
@@ -12693,7 +12985,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 38,
@@ -14798,6 +15090,48 @@
               "__typename": "Event"
             },
             {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 16,
               "title": {
                 "de": "Von der Kostbarkeit der Natur ",
@@ -14845,6 +15179,48 @@
                   "date": "2030-04-20T22:00:00.000Z",
                   "begin": "2030-04-21T10:00:00.000Z",
                   "end": "2030-04-21T11:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -16985,6 +17361,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -17021,13 +17451,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -17106,6 +17536,48 @@
               "__typename": "Event"
             },
             {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 58,
               "title": {
                 "de": "Jazz Treff Karlshorst: Swinging Advent - TOUCHDOWN",
@@ -17135,6 +17607,118 @@
                   "date": "2030-04-25T22:00:00.000Z",
                   "begin": "2030-04-26T17:00:00.000Z",
                   "end": "2030-04-26T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (en) page 2",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 103,
+          "events": [
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -24522,7 +25106,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 82,
@@ -28582,7 +29166,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 38,
@@ -30687,6 +31271,48 @@
               "__typename": "Event"
             },
             {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 16,
               "title": {
                 "de": "Von der Kostbarkeit der Natur ",
@@ -30734,6 +31360,48 @@
                   "date": "2030-04-20T22:00:00.000Z",
                   "begin": "2030-04-21T10:00:00.000Z",
                   "end": "2030-04-21T11:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -32874,6 +33542,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -32910,13 +33632,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -32995,6 +33717,48 @@
               "__typename": "Event"
             },
             {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 58,
               "title": {
                 "de": "Jazz Treff Karlshorst: Swinging Advent - TOUCHDOWN",
@@ -33024,6 +33788,122 @@
                   "date": "2030-04-25T22:00:00.000Z",
                   "begin": "2030-04-26T17:00:00.000Z",
                   "end": "2030-04-26T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only page 2",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 103,
+          "events": [
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -43690,7 +44570,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 14,
+          "totalCount": 16,
           "events": [
             {
               "id": 82,
@@ -45732,6 +46612,48 @@
                   "date": "2030-04-16T22:00:00.000Z",
                   "begin": "2030-04-17T17:00:00.000Z",
                   "end": "2030-04-17T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -47799,6 +48721,41 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -47848,7 +48805,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 6,
+          "totalCount": 7,
           "events": [
             {
               "id": 83,
@@ -48428,6 +49385,48 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -48951,7 +49950,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 17,
+          "totalCount": 18,
           "events": [
             {
               "id": 1,
@@ -50369,6 +51368,48 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -51533,7 +52574,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 16,
+          "totalCount": 17,
           "events": [
             {
               "id": 79,
@@ -52366,6 +53407,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -52402,13 +53497,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -58100,7 +59195,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 10,
+          "totalCount": 11,
           "events": [
             {
               "id": 11,
@@ -58852,6 +59947,48 @@
                   "date": "2030-04-18T22:00:00.000Z",
                   "begin": "2030-04-19T09:00:00.000Z",
                   "end": "2030-04-19T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -71368,7 +72505,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 82,
@@ -75428,7 +76565,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 97,
+          "totalCount": 103,
           "events": [
             {
               "id": 38,
@@ -77533,6 +78670,48 @@
               "__typename": "Event"
             },
             {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 16,
               "title": {
                 "de": "Von der Kostbarkeit der Natur ",
@@ -77580,6 +78759,48 @@
                   "date": "2030-04-20T22:00:00.000Z",
                   "begin": "2030-04-21T10:00:00.000Z",
                   "end": "2030-04-21T11:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -79720,6 +80941,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -79756,13 +81031,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -79841,6 +81116,48 @@
               "__typename": "Event"
             },
             {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 58,
               "title": {
                 "de": "Jazz Treff Karlshorst: Swinging Advent - TOUCHDOWN",
@@ -79870,6 +81187,122 @@
                   "date": "2030-04-25T22:00:00.000Z",
                   "begin": "2030-04-26T17:00:00.000Z",
                   "end": "2030-04-26T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only (en) page 2",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 103,
+          "events": [
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -90536,7 +91969,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 14,
+          "totalCount": 16,
           "events": [
             {
               "id": 82,
@@ -92578,6 +94011,48 @@
                   "date": "2030-04-16T22:00:00.000Z",
                   "begin": "2030-04-17T17:00:00.000Z",
                   "end": "2030-04-17T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 107,
+              "title": {
+                "de": "Event: own place, host 1 (DE)",
+                "en": "Event: own place, host 1 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-1-de",
+                "en": "event-own-place-host-1-en"
+              },
+              "firstEventDate": "2030-04-20T22:00:00.000Z",
+              "lastEventDate": "2030-04-20T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Weitlingstraße",
+                "street2": "",
+                "postCode": "10317",
+                "houseNumber": "30"
+              },
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-20T22:00:00.000Z",
+                  "begin": "2030-04-21T16:00:00.000Z",
+                  "end": "2030-04-21T18:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -94645,6 +96120,41 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 112,
+              "title": {
+                "de": "Event: accessibility from venue (DE)",
+                "en": "Event: accessibility from venue (EN)"
+              },
+              "slug": {
+                "de": "event-accessibility-from-venue-de",
+                "en": "event-accessibility-from-venue-en"
+              },
+              "firstEventDate": "2030-04-27T22:00:00.000Z",
+              "lastEventDate": "2030-04-27T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {},
+              "terms": [
+                {
+                  "id": 20,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-27T22:00:00.000Z",
+                  "begin": "2030-04-28T16:00:00.000Z",
+                  "end": "2030-04-28T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -94694,7 +96204,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 6,
+          "totalCount": 7,
           "events": [
             {
               "id": 83,
@@ -95274,6 +96784,48 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "Event: own place, host 2 (DE)",
+                "en": "Event: own place, host 2 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-2-de",
+                "en": "event-own-place-host-2-en"
+              },
+              "firstEventDate": "2030-04-21T22:00:00.000Z",
+              "lastEventDate": "2030-04-21T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gudrunstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-21T22:00:00.000Z",
+                  "begin": "2030-04-22T16:00:00.000Z",
+                  "end": "2030-04-22T18:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -95797,7 +97349,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 17,
+          "totalCount": 18,
           "events": [
             {
               "id": 1,
@@ -97215,6 +98767,48 @@
                 }
               ],
               "__typename": "Event"
+            },
+            {
+              "id": 111,
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Gundelfinger Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "20"
+              },
+              "terms": [
+                {
+                  "id": 23,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-26T22:00:00.000Z",
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
             }
           ],
           "__typename": "EventQueryResult"
@@ -98379,7 +99973,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 16,
+          "totalCount": 17,
           "events": [
             {
               "id": 79,
@@ -99212,6 +100806,60 @@
               "__typename": "Event"
             },
             {
+              "id": 109,
+              "title": {
+                "de": "Event: own place, host 3 (DE)",
+                "en": "Event: own place, host 3 (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-host-3-de",
+                "en": "event-own-place-host-3-en"
+              },
+              "firstEventDate": "2030-04-22T22:00:00.000Z",
+              "lastEventDate": "2030-04-24T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Herzbergstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "40"
+              },
+              "terms": [
+                {
+                  "id": 25,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-22T22:00:00.000Z",
+                  "begin": "2030-04-23T15:00:00.000Z",
+                  "end": "2030-04-23T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-23T22:00:00.000Z",
+                  "begin": "2030-04-24T15:00:00.000Z",
+                  "end": "2030-04-24T17:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "date": "2030-04-24T22:00:00.000Z",
+                  "begin": "2030-04-25T15:00:00.000Z",
+                  "end": "2030-04-25T17:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 56,
               "title": {
                 "de": "Weihnachten mit Astrid Lindgren - Schülerkonzert",
@@ -99248,13 +100896,13 @@
               "dates": [
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T09:30:00.000Z",
+                  "begin": "2030-04-23T08:00:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-04-22T22:00:00.000Z",
-                  "begin": "2030-04-23T08:00:00.000Z",
+                  "begin": "2030-04-23T09:30:00.000Z",
                   "end": "2030-04-23T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -104946,7 +106594,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 10,
+          "totalCount": 11,
           "events": [
             {
               "id": 11,
@@ -105698,6 +107346,48 @@
                   "date": "2030-04-18T22:00:00.000Z",
                   "begin": "2030-04-19T09:00:00.000Z",
                   "end": "2030-04-19T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 110,
+              "title": {
+                "de": "Event: own place, no venue (DE)",
+                "en": "Event: own place, no venue (EN)"
+              },
+              "slug": {
+                "de": "event-own-place-no-venue-de",
+                "en": "event-own-place-no-venue-en"
+              },
+              "firstEventDate": "2030-04-25T22:00:00.000Z",
+              "lastEventDate": "2030-04-25T22:00:00.000Z",
+              "address": "",
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Siegfriedstraße",
+                "street2": "",
+                "postCode": "10365",
+                "houseNumber": "100"
+              },
+              "terms": [
+                {
+                  "id": 35,
+                  "taxonomyId": 4,
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "dates": [
+                {
+                  "date": "2030-04-25T22:00:00.000Z",
+                  "begin": "2030-04-26T13:00:00.000Z",
+                  "end": "2030-04-26T15:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],

@@ -1,9 +1,9 @@
 {
-  "monorepoCommit": "ba0a8bf56b42a6a139a0115da377122d231177ba",
+  "monorepoCommit": "007054c18be83f242f57a1c2a4f3ea9ba93eacd4",
   "pin": "2030-03-28T10:37:00+01:00",
   "dateMode": "preload",
   "shiftDays": 0,
-  "recordSet": "f991ddb7f1ce13c0b3936f0cc4c0da91d123037a3664a7eb1b11faf68189dbff",
+  "recordSet": "533844bcce1b3ec432c54a97dfbff6d59ca97405a90f98b2047d48b9306756ed",
   "documents": {
     "frontendSettings": "ac0682e9ceed65a2c92ae19a9451860ca679ade0dbf4fc797110d582c60883c6",
     "homepage+frontendSettings": "e52ce86648e3247fa2ea1b0a9cb4c5ba9927bda31ea574c119ecde09200154c5",
@@ -39,7 +39,6 @@
     "17-2010-03-18-lichtenberg-bornitzstrasse-angela-m-arn.jpg",
     "18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
     "19-2010-06-18-lichtenberg-angela-m-arnold-fec-25-kiel.jpg",
-    "20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
     "21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
     "22-2011-2-12-lbg-16a-ama-fec.jpg",
     "23-200806-berlin-675.jpg",
@@ -52,7 +51,6 @@
     "30-museum-lichtenberg-im-stadthaus-2021.jpg",
     "31-knife-sharpener-by-harras.jpg",
     "32-qr-stein-2017-03-04-ama-fec.jpg",
-    "33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
     "34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
     "35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg"
   ]

@@ -483,7 +483,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 104,
+                "id": 105,
                 "title": {
                   "de": "Location: 3 institution types (DE)",
                   "en": "Location: 3 institution types (EN)"
@@ -588,7 +588,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 109,
+                "id": 110,
                 "title": {
                   "de": "Location: edge of the area (DE)",
                   "en": "Location: edge of the area (EN)"
@@ -609,7 +609,28 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 107,
+                "id": 100,
+                "title": {
+                  "de": "Location: hosts own-place events (DE)",
+                  "en": "Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
                 "title": {
                   "de": "Location: image processing failed (DE)",
                   "en": "Location: image processing failed (EN)"
@@ -672,7 +693,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 108,
+                "id": 109,
                 "title": {
                   "de": "Location: many images (DE)",
                   "en": "Location: many images (EN)"
@@ -693,7 +714,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 103,
+                "id": 104,
                 "title": {
                   "de": "Location: next to another (DE)",
                   "en": "Location: next to another (EN)"
@@ -714,7 +735,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 105,
+                "id": 106,
                 "title": {
                   "de": "Location: no terms (DE)",
                   "en": "Location: no terms (EN)"
@@ -735,7 +756,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 106,
+                "id": 107,
                 "title": {
                   "de": "Location: owned by contributor (DE)",
                   "en": "Location: owned by contributor (EN)"
@@ -749,27 +770,6 @@
                 "geopoint": {
                   "lat": 52.504228,
                   "lng": 13.494428,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 86,
-                "title": {
-                  "de": "Location: published (DE)",
-                  "en": "Location: published (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-published-de",
-                  "en": "location-published-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.50906,
-                  "lng": 13.517983,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -1098,7 +1098,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 21,
+            "totalCount": 22,
             "items": [
               {
                 "id": 92,
@@ -1122,7 +1122,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 104,
+                "id": 105,
                 "title": {
                   "de": "Location: 3 institution types (DE)",
                   "en": "Location: 3 institution types (EN)"
@@ -1227,7 +1227,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 109,
+                "id": 110,
                 "title": {
                   "de": "Location: edge of the area (DE)",
                   "en": "Location: edge of the area (EN)"
@@ -1248,7 +1248,28 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 107,
+                "id": 100,
+                "title": {
+                  "de": "Location: hosts own-place events (DE)",
+                  "en": "Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
                 "title": {
                   "de": "Location: image processing failed (DE)",
                   "en": "Location: image processing failed (EN)"
@@ -1311,7 +1332,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 108,
+                "id": 109,
                 "title": {
                   "de": "Location: many images (DE)",
                   "en": "Location: many images (EN)"
@@ -1353,7 +1374,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 103,
+                "id": 104,
                 "title": {
                   "de": "Location: next to another (DE)",
                   "en": "Location: next to another (EN)"
@@ -1374,7 +1395,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 105,
+                "id": 106,
                 "title": {
                   "de": "Location: no terms (DE)",
                   "en": "Location: no terms (EN)"
@@ -1395,7 +1416,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 106,
+                "id": 107,
                 "title": {
                   "de": "Location: owned by contributor (DE)",
                   "en": "Location: owned by contributor (EN)"
@@ -1437,7 +1458,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 101,
+                "id": 102,
                 "title": {
                   "de": "Location: same address A (DE)",
                   "en": "Location: same address A (EN)"
@@ -1458,7 +1479,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 102,
+                "id": 103,
                 "title": {
                   "de": "Location: same address B (DE)",
                   "en": "Location: same address B (EN)"
@@ -1563,7 +1584,7 @@
         "quickSearch": [
           {
             "module": "event",
-            "totalCount": 21,
+            "totalCount": 25,
             "items": [
               {
                 "id": 91,
@@ -1788,6 +1809,42 @@
                 "geopoint": null,
                 "dates": null,
                 "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 112,
+                "title": {
+                  "de": "Event: accessibility from venue (DE)",
+                  "en": "Event: accessibility from venue (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-accessibility-from-venue-de",
+                  "en": "event-accessibility-from-venue-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.512337,
+                  "lng": 13.482621,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 81,
+                    "slug": {
+                      "de": "location-complete-de",
+                      "en": "location-complete-en"
+                    },
+                    "title": {
+                      "de": "Location: complete (DE)",
+                      "en": "Location: complete (EN)"
+                    },
+                    "lat": 52.512337,
+                    "lng": 13.482621,
+                    "__typename": "Location"
+                  }
+                ],
                 "__typename": "SearchResultItem"
               },
               {
@@ -2103,6 +2160,171 @@
                 "__typename": "SearchResultItem"
               },
               {
+                "id": 111,
+                "title": {
+                  "de": "Event: own place and venue (DE)",
+                  "en": "Event: own place and venue (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-own-place-and-venue-de",
+                  "en": "event-own-place-and-venue-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.4835,
+                  "lng": 13.5262,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "Event: own place, host 1 (DE)",
+                  "en": "Event: own place, host 1 (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-own-place-host-1-de",
+                  "en": "event-own-place-host-1-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5105,
+                  "lng": 13.495,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 100,
+                    "slug": {
+                      "de": "location-hosts-own-place-events-de",
+                      "en": "location-hosts-own-place-events-en"
+                    },
+                    "title": {
+                      "de": "Location: hosts own-place events (DE)",
+                      "en": "Location: hosts own-place events (EN)"
+                    },
+                    "lat": 52.51389,
+                    "lng": 13.49895,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "Event: own place, host 2 (DE)",
+                  "en": "Event: own place, host 2 (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-own-place-host-2-de",
+                  "en": "event-own-place-host-2-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514,
+                  "lng": 13.499,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 100,
+                    "slug": {
+                      "de": "location-hosts-own-place-events-de",
+                      "en": "location-hosts-own-place-events-en"
+                    },
+                    "title": {
+                      "de": "Location: hosts own-place events (DE)",
+                      "en": "Location: hosts own-place events (EN)"
+                    },
+                    "lat": 52.51389,
+                    "lng": 13.49895,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "Event: own place, host 3 (DE)",
+                  "en": "Event: own place, host 3 (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-own-place-host-3-de",
+                  "en": "event-own-place-host-3-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.515,
+                  "lng": 13.49,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 100,
+                    "slug": {
+                      "de": "location-hosts-own-place-events-de",
+                      "en": "location-hosts-own-place-events-en"
+                    },
+                    "title": {
+                      "de": "Location: hosts own-place events (DE)",
+                      "en": "Location: hosts own-place events (EN)"
+                    },
+                    "lat": 52.51389,
+                    "lng": 13.49895,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 110,
+                "title": {
+                  "de": "Event: own place, no venue (DE)",
+                  "en": "Event: own place, no venue (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-own-place-no-venue-de",
+                  "en": "event-own-place-no-venue-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5165,
+                  "lng": 13.4965,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
                 "id": 83,
                 "title": {
                   "de": "Event: past and upcoming (DE)",
@@ -2184,78 +2406,6 @@
                 "slug": {
                   "de": "event-this-weekend-de",
                   "en": "event-this-weekend-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.511744,
-                  "lng": 13.488627,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": [
-                  {
-                    "id": 99,
-                    "slug": {
-                      "de": "location-many-events-de",
-                      "en": "location-many-events-en"
-                    },
-                    "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
-                    },
-                    "lat": 52.511744,
-                    "lng": 13.488627,
-                    "__typename": "Location"
-                  }
-                ],
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 86,
-                "title": {
-                  "de": "Event: ticket fee (DE)",
-                  "en": "Event: ticket fee (EN)"
-                },
-                "type": "event",
-                "slug": {
-                  "de": "event-ticket-fee-de",
-                  "en": "event-ticket-fee-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.511744,
-                  "lng": 13.488627,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": [
-                  {
-                    "id": 99,
-                    "slug": {
-                      "de": "location-many-events-de",
-                      "en": "location-many-events-en"
-                    },
-                    "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
-                    },
-                    "lat": 52.511744,
-                    "lng": 13.488627,
-                    "__typename": "Location"
-                  }
-                ],
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 79,
-                "title": {
-                  "de": "Event: today (DE)",
-                  "en": "Event: today (EN)"
-                },
-                "type": "event",
-                "slug": {
-                  "de": "event-today-de",
-                  "en": "event-today-en"
                 },
                 "countTourStops": null,
                 "geopoint": {
@@ -3898,7 +4048,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 21,
+            "totalCount": 22,
             "items": [
               {
                 "id": 91,
@@ -3922,7 +4072,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 104,
+                "id": 105,
                 "title": {
                   "de": "Location: 3 institution types (DE)",
                   "en": "Location: 3 institution types (EN)"
@@ -4027,7 +4177,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 109,
+                "id": 110,
                 "title": {
                   "de": "Location: edge of the area (DE)",
                   "en": "Location: edge of the area (EN)"
@@ -4048,7 +4198,28 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 107,
+                "id": 100,
+                "title": {
+                  "de": "Location: hosts own-place events (DE)",
+                  "en": "Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
                 "title": {
                   "de": "Location: image processing failed (DE)",
                   "en": "Location: image processing failed (EN)"
@@ -4111,7 +4282,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 108,
+                "id": 109,
                 "title": {
                   "de": "Location: many images (DE)",
                   "en": "Location: many images (EN)"
@@ -4153,7 +4324,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 103,
+                "id": 104,
                 "title": {
                   "de": "Location: next to another (DE)",
                   "en": "Location: next to another (EN)"
@@ -4174,7 +4345,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 105,
+                "id": 106,
                 "title": {
                   "de": "Location: no terms (DE)",
                   "en": "Location: no terms (EN)"
@@ -4195,7 +4366,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 106,
+                "id": 107,
                 "title": {
                   "de": "Location: owned by contributor (DE)",
                   "en": "Location: owned by contributor (EN)"
@@ -4237,7 +4408,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 101,
+                "id": 102,
                 "title": {
                   "de": "Location: same address A (DE)",
                   "en": "Location: same address A (EN)"
@@ -4258,7 +4429,7 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 102,
+                "id": 103,
                 "title": {
                   "de": "Location: same address B (DE)",
                   "en": "Location: same address B (EN)"

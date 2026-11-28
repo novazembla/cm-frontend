@@ -30,7 +30,7 @@ import {
 
 // Event pins on the map: the API's `/geojson` carries events with an own place, and the map draws them next to the locations.
 // Browser-only reason: the pins, the popup anchored on them, the camera and the spiderfy legs belong to the real map (WebGL).
-// The events are written by hand in the API's shape (`eventPinWorld`); the recorded world has none with an own place.
+// The events are written by hand in the API's shape (`eventPinWorld`); the recorded world's own-place events are checked in test/map/world-event-pins.test.ts.
 
 const ALONE_TITLE = EVENT_TITLE[EVENT_ALONE.id];
 

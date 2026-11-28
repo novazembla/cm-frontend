@@ -184,6 +184,15 @@ export function recordedIds(where: unknown): number[] {
   return entry.data.locationIds.ids;
 }
 
+/**
+ * The ids of the event pins in the recorded `/geojson`. A filtered map asks the feed for the event pins of its filter; the
+ * mock answers every such request with the whole recorded feed, so all of these pins are drawn next to the filtered places.
+ */
+export const recordedEventPinIds = (): string[] =>
+  geojsonFeatures()
+    .filter((f) => f.properties.type === "event")
+    .map((f) => f.properties.id);
+
 /** `where` of the location filter with institution term 3 ("Erinnerungsorte") and nothing else. */
 export const WHERE_TOI_3 = { AND: [{ OR: [{ terms: { some: { id: { in: [3] } } } }] }] };
 
@@ -417,9 +426,15 @@ export async function drawnTotal(map: MapHelper): Promise<number> {
 // ---- spiderfy ------------------------------------------------------------------------------------------------
 
 /** The recorded same-address pins: two places at one address, and a third five metres away. */
-export const SAME_A = "loc-101";
-export const SAME_B = "loc-102";
-export const SAME_NEXT = "loc-103";
+// the ids follow the seed's insertion order, so they are looked up by the seed title
+const pinIdOf = (title: string): string => {
+  const found = geojsonFeatures().find((f) => f.properties.title?.de === title);
+  if (!found) throw new Error(`the recorded geojson has no point titled ${title}`);
+  return found.properties.id;
+};
+export const SAME_A = pinIdOf("Location: same address A (DE)");
+export const SAME_B = pinIdOf("Location: same address B (DE)");
+export const SAME_NEXT = pinIdOf("Location: next to another (DE)");
 const SAME_AT: LngLat = geoPin(SAME_A).geometry.coordinates;
 
 export const legs = (page: Page) => page.locator(".spider-leg-container");

@@ -178,7 +178,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -318,7 +318,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -437,7 +437,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -515,7 +515,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -536,7 +536,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -578,7 +578,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -620,7 +620,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -830,7 +830,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -1011,7 +1011,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -1260,7 +1260,7 @@
             ]
           },
           "heroImage": {
-            "id": 124,
+            "id": 125,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -1345,189 +1345,189 @@
               },
               "images": [
                 {
-                  "id": 126,
-                  "status": 4,
-                  "meta": {
-                    "availableSizes": {
-                      "original": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 1600,
-                        "height": 1252,
-                        "isWebP": false
-                      },
-                      "480-376-jpg": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 480,
-                        "height": 376,
-                        "isWebP": false
-                      },
-                      "1080-845-jpg": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 1080,
-                        "height": 845,
-                        "isWebP": false
-                      },
-                      "480-376-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 480,
-                        "height": 376,
-                        "isWebP": true
-                      },
-                      "720-563-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 720,
-                        "height": 563,
-                        "isWebP": true
-                      },
-                      "1080-845-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 1080,
-                        "height": 845,
-                        "isWebP": true
-                      }
-                    },
-                    "mimeType": "image/jpeg",
-                    "size": 282299,
-                    "imageType": "normal"
-                  },
-                  "alt": {
-                    "de": "2010-06-29 - Lichtenberg - Angela M. Arnold fec - Postamt Dottistraße",
-                    "en": "2010-06-29 - Lichtenberg - Angela M. Arnold fec - Postamt Dottistraße"
-                  },
-                  "credits": {
-                    "de": "Angela M. Arnold, Berlin (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
-                    "en": "Angela M. Arnold, Berlin (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
-                  },
-                  "__typename": "Image"
-                },
-                {
                   "id": 127,
                   "status": 4,
                   "meta": {
                     "availableSizes": {
                       "original": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 1600,
-                        "height": 1052,
+                        "height": 881,
                         "isWebP": false
                       },
-                      "480-316-jpg": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "480-264-jpg": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 480,
-                        "height": 316,
+                        "height": 264,
                         "isWebP": false
                       },
-                      "1080-710-jpg": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "1080-595-jpg": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 1080,
-                        "height": 710,
+                        "height": 595,
                         "isWebP": false
                       },
-                      "480-316-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "480-264-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 480,
-                        "height": 316,
+                        "height": 264,
                         "isWebP": true
                       },
-                      "720-473-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "720-396-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 720,
-                        "height": 473,
+                        "height": 396,
                         "isWebP": true
                       },
-                      "1080-710-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "1080-595-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 1080,
-                        "height": 710,
+                        "height": 595,
                         "isWebP": true
                       }
                     },
                     "mimeType": "image/jpeg",
-                    "size": 264457,
+                    "size": 293756,
                     "imageType": "normal"
                   },
                   "alt": {
-                    "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                    "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
+                    "de": "2011-2-12 Lbg (16a) AMA fec",
+                    "en": "2011-2-12 Lbg (16a) AMA fec"
                   },
                   "credits": {
-                    "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                    "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                    "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                    "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                  },
+                  "__typename": "Image"
+                },
+                {
+                  "id": 128,
+                  "status": 4,
+                  "meta": {
+                    "availableSizes": {
+                      "original": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 1600,
+                        "height": 1067,
+                        "isWebP": false
+                      },
+                      "480-320-jpg": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 480,
+                        "height": 320,
+                        "isWebP": false
+                      },
+                      "1080-720-jpg": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 1080,
+                        "height": 720,
+                        "isWebP": false
+                      },
+                      "480-320-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 480,
+                        "height": 320,
+                        "isWebP": true
+                      },
+                      "720-480-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 720,
+                        "height": 480,
+                        "isWebP": true
+                      },
+                      "1080-720-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 1080,
+                        "height": 720,
+                        "isWebP": true
+                      }
+                    },
+                    "mimeType": "image/jpeg",
+                    "size": 216631,
+                    "imageType": "normal"
+                  },
+                  "alt": {
+                    "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628",
+                    "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628"
+                  },
+                  "credits": {
+                    "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                    "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                   },
                   "__typename": "Image"
                 }
               ],
               "heroImage": {
-                "id": 125,
+                "id": 126,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
-                      "width": 1200,
-                      "height": 1600,
+                      "width": 1600,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "360-480-jpg": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
-                      "width": 360,
-                      "height": 480,
+                      "width": 480,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "360-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": false,
-                      "width": 360,
-                      "height": 480,
-                      "isWebP": true
-                    },
-                    "540-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": false,
-                      "width": 540,
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1080,
                       "height": 720,
-                      "isWebP": true
-                    },
-                    "810-1080-jpg": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": true,
-                      "width": 810,
-                      "height": 1080,
                       "isWebP": false
                     },
-                    "810-1080-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
-                      "width": 810,
-                      "height": 1080,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 240625,
+                  "size": 216631,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
-                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -1873,64 +1873,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 128,
+                "id": 129,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 884,
+                      "height": 921,
                       "isWebP": false
                     },
-                    "480-265-jpg": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "480-276-jpg": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 265,
+                      "height": 276,
                       "isWebP": false
                     },
-                    "1080-597-jpg": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "1080-622-jpg": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 597,
+                      "height": 622,
                       "isWebP": false
                     },
-                    "480-265-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "480-276-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 265,
+                      "height": 276,
                       "isWebP": true
                     },
-                    "720-398-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "720-414-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 398,
+                      "height": 414,
                       "isWebP": true
                     },
-                    "1080-597-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "1080-622-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 597,
+                      "height": 622,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 247234,
+                  "size": 202456,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
-                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 02",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 02"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -2108,64 +2108,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 129,
+                "id": 130,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1068,
+                      "height": 1052,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "480-316-jpg": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 316,
                       "isWebP": false
                     },
-                    "1080-721-jpg": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "1080-710-jpg": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 721,
+                      "height": 710,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "480-316-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 316,
                       "isWebP": true
                     },
-                    "720-481-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "720-473-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 481,
+                      "height": 473,
                       "isWebP": true
                     },
-                    "1080-721-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "1080-710-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 721,
+                      "height": 710,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 130053,
+                  "size": 264457,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Knife sharpener by HARRAS",
-                  "en": "Knife sharpener by HARRAS"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
                 },
                 "credits": {
-                  "de": "Museum Lichtenberg, CC BY 4.0, via Wikimedia Commons",
-                  "en": "Museum Lichtenberg, CC BY 4.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -2343,64 +2343,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 130,
+                "id": 131,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1143,
+                      "width": 1104,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-343-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "331-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 343,
+                      "width": 331,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-772-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 772,
-                      "isWebP": false
-                    },
-                    "480-343-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "331-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 343,
+                      "width": 331,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "720-514-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "497-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 720,
-                      "height": 514,
+                      "width": 497,
+                      "height": 720,
                       "isWebP": true
                     },
-                    "1080-772-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "745-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "isJpg": true,
+                      "width": 745,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "745-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 1080,
-                      "height": 772,
+                      "width": 745,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289305,
+                  "size": 289286,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Skulptur Fanningerstr 32 (Liber) Oskar",
-                  "en": "Skulptur Fanningerstr 32 (Liber) Oskar"
+                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01",
+                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -2644,7 +2644,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2784,7 +2784,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2903,7 +2903,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2981,7 +2981,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -3002,7 +3002,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -3044,7 +3044,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -3086,7 +3086,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -3296,7 +3296,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -3477,7 +3477,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -3726,7 +3726,7 @@
             ]
           },
           "heroImage": {
-            "id": 124,
+            "id": 125,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -3811,189 +3811,189 @@
               },
               "images": [
                 {
-                  "id": 126,
-                  "status": 4,
-                  "meta": {
-                    "availableSizes": {
-                      "original": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 1600,
-                        "height": 1252,
-                        "isWebP": false
-                      },
-                      "480-376-jpg": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 480,
-                        "height": 376,
-                        "isWebP": false
-                      },
-                      "1080-845-jpg": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": true,
-                        "width": 1080,
-                        "height": 845,
-                        "isWebP": false
-                      },
-                      "480-376-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 480,
-                        "height": 376,
-                        "isWebP": true
-                      },
-                      "720-563-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 720,
-                        "height": 563,
-                        "isWebP": true
-                      },
-                      "1080-845-webp": {
-                        "url": "http://127.0.0.1:4580/images/20-2010-06-29-lichtenberg-angela-m-arnold-fec-postamt.jpg",
-                        "isJpg": false,
-                        "width": 1080,
-                        "height": 845,
-                        "isWebP": true
-                      }
-                    },
-                    "mimeType": "image/jpeg",
-                    "size": 282299,
-                    "imageType": "normal"
-                  },
-                  "alt": {
-                    "de": "2010-06-29 - Lichtenberg - Angela M. Arnold fec - Postamt Dottistraße",
-                    "en": "2010-06-29 - Lichtenberg - Angela M. Arnold fec - Postamt Dottistraße"
-                  },
-                  "credits": {
-                    "de": "Angela M. Arnold, Berlin (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
-                    "en": "Angela M. Arnold, Berlin (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
-                  },
-                  "__typename": "Image"
-                },
-                {
                   "id": 127,
                   "status": 4,
                   "meta": {
                     "availableSizes": {
                       "original": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 1600,
-                        "height": 1052,
+                        "height": 881,
                         "isWebP": false
                       },
-                      "480-316-jpg": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "480-264-jpg": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 480,
-                        "height": 316,
+                        "height": 264,
                         "isWebP": false
                       },
-                      "1080-710-jpg": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "1080-595-jpg": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": true,
                         "width": 1080,
-                        "height": 710,
+                        "height": 595,
                         "isWebP": false
                       },
-                      "480-316-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "480-264-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 480,
-                        "height": 316,
+                        "height": 264,
                         "isWebP": true
                       },
-                      "720-473-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "720-396-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 720,
-                        "height": 473,
+                        "height": 396,
                         "isWebP": true
                       },
-                      "1080-710-webp": {
-                        "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "1080-595-webp": {
+                        "url": "http://127.0.0.1:4580/images/22-2011-2-12-lbg-16a-ama-fec.jpg",
                         "isJpg": false,
                         "width": 1080,
-                        "height": 710,
+                        "height": 595,
                         "isWebP": true
                       }
                     },
                     "mimeType": "image/jpeg",
-                    "size": 264457,
+                    "size": 293756,
                     "imageType": "normal"
                   },
                   "alt": {
-                    "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                    "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
+                    "de": "2011-2-12 Lbg (16a) AMA fec",
+                    "en": "2011-2-12 Lbg (16a) AMA fec"
                   },
                   "credits": {
-                    "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                    "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                    "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                    "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                  },
+                  "__typename": "Image"
+                },
+                {
+                  "id": 128,
+                  "status": 4,
+                  "meta": {
+                    "availableSizes": {
+                      "original": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 1600,
+                        "height": 1067,
+                        "isWebP": false
+                      },
+                      "480-320-jpg": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 480,
+                        "height": 320,
+                        "isWebP": false
+                      },
+                      "1080-720-jpg": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": true,
+                        "width": 1080,
+                        "height": 720,
+                        "isWebP": false
+                      },
+                      "480-320-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 480,
+                        "height": 320,
+                        "isWebP": true
+                      },
+                      "720-480-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 720,
+                        "height": 480,
+                        "isWebP": true
+                      },
+                      "1080-720-webp": {
+                        "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                        "isJpg": false,
+                        "width": 1080,
+                        "height": 720,
+                        "isWebP": true
+                      }
+                    },
+                    "mimeType": "image/jpeg",
+                    "size": 216631,
+                    "imageType": "normal"
+                  },
+                  "alt": {
+                    "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628",
+                    "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628"
+                  },
+                  "credits": {
+                    "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                    "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                   },
                   "__typename": "Image"
                 }
               ],
               "heroImage": {
-                "id": 125,
+                "id": 126,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
-                      "width": 1200,
-                      "height": 1600,
+                      "width": 1600,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "360-480-jpg": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
-                      "width": 360,
-                      "height": 480,
+                      "width": 480,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "360-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": false,
-                      "width": 360,
-                      "height": 480,
-                      "isWebP": true
-                    },
-                    "540-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": false,
-                      "width": 540,
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1080,
                       "height": 720,
-                      "isWebP": true
-                    },
-                    "810-1080-jpg": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
-                      "isJpg": true,
-                      "width": 810,
-                      "height": 1080,
                       "isWebP": false
                     },
-                    "810-1080-webp": {
-                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
-                      "width": 810,
-                      "height": 1080,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 240625,
+                  "size": 216631,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
-                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -4339,64 +4339,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 128,
+                "id": 129,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 884,
+                      "height": 921,
                       "isWebP": false
                     },
-                    "480-265-jpg": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "480-276-jpg": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 265,
+                      "height": 276,
                       "isWebP": false
                     },
-                    "1080-597-jpg": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "1080-622-jpg": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 597,
+                      "height": 622,
                       "isWebP": false
                     },
-                    "480-265-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "480-276-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 265,
+                      "height": 276,
                       "isWebP": true
                     },
-                    "720-398-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "720-414-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 398,
+                      "height": 414,
                       "isWebP": true
                     },
-                    "1080-597-webp": {
-                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                    "1080-622-webp": {
+                      "url": "http://127.0.0.1:4580/images/05-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 597,
+                      "height": 622,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 247234,
+                  "size": 202456,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
-                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 02",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 02"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -4574,64 +4574,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 129,
+                "id": 130,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1068,
+                      "height": 1052,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "480-316-jpg": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 316,
                       "isWebP": false
                     },
-                    "1080-721-jpg": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "1080-710-jpg": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 721,
+                      "height": 710,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "480-316-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 316,
                       "isWebP": true
                     },
-                    "720-481-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "720-473-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 481,
+                      "height": 473,
                       "isWebP": true
                     },
-                    "1080-721-webp": {
-                      "url": "http://127.0.0.1:4580/images/31-knife-sharpener-by-harras.jpg",
+                    "1080-710-webp": {
+                      "url": "http://127.0.0.1:4580/images/06-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 721,
+                      "height": 710,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 130053,
+                  "size": 264457,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Knife sharpener by HARRAS",
-                  "en": "Knife sharpener by HARRAS"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
                 },
                 "credits": {
-                  "de": "Museum Lichtenberg, CC BY 4.0, via Wikimedia Commons",
-                  "en": "Museum Lichtenberg, CC BY 4.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -4809,64 +4809,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 130,
+                "id": 131,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1143,
+                      "width": 1104,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-343-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "331-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 343,
+                      "width": 331,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-772-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 772,
-                      "isWebP": false
-                    },
-                    "480-343-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "331-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 343,
+                      "width": 331,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "720-514-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "497-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 720,
-                      "height": 514,
+                      "width": 497,
+                      "height": 720,
                       "isWebP": true
                     },
-                    "1080-772-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "745-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "isJpg": true,
+                      "width": 745,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "745-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
                       "isJpg": false,
-                      "width": 1080,
-                      "height": 772,
+                      "width": 745,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289305,
+                  "size": 289286,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Skulptur Fanningerstr 32 (Liber) Oskar",
-                  "en": "Skulptur Fanningerstr 32 (Liber) Oskar"
+                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01",
+                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -5110,7 +5110,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5250,7 +5250,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5369,7 +5369,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5447,7 +5447,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -5468,7 +5468,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -5510,7 +5510,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -5552,7 +5552,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -5762,7 +5762,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -5943,7 +5943,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -6338,7 +6338,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6478,7 +6478,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6597,7 +6597,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6675,7 +6675,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -6696,7 +6696,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -6738,7 +6738,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -6780,7 +6780,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -6990,7 +6990,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -7171,7 +7171,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -7566,7 +7566,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7706,7 +7706,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7825,7 +7825,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7903,7 +7903,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -7924,7 +7924,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -7966,7 +7966,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -8008,7 +8008,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -8218,7 +8218,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -8399,7 +8399,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -8644,7 +8644,7 @@
             ]
           },
           "heroImage": {
-            "id": 131,
+            "id": 132,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -8729,60 +8729,60 @@
               },
               "images": [],
               "heroImage": {
-                "id": 132,
+                "id": 133,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
-                      "width": 1104,
-                      "height": 1600,
+                      "width": 1600,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "331-480-jpg": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
-                      "width": 331,
-                      "height": 480,
+                      "width": 480,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "331-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": false,
-                      "width": 331,
-                      "height": 480,
-                      "isWebP": true
-                    },
-                    "497-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": false,
-                      "width": 497,
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": true,
+                      "width": 1080,
                       "height": 720,
-                      "isWebP": true
-                    },
-                    "745-1080-jpg": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": true,
-                      "width": 745,
-                      "height": 1080,
                       "isWebP": false
                     },
-                    "745-1080-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
-                      "width": 745,
-                      "height": 1080,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289286,
+                  "size": 177546,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04"
                 },
                 "credits": {
                   "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
@@ -9374,7 +9374,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9514,7 +9514,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9633,7 +9633,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9711,7 +9711,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -9732,7 +9732,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -9774,7 +9774,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -9816,7 +9816,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -10026,7 +10026,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -10207,7 +10207,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -10452,7 +10452,7 @@
             ]
           },
           "heroImage": {
-            "id": 131,
+            "id": 132,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -10537,60 +10537,60 @@
               },
               "images": [],
               "heroImage": {
-                "id": 132,
+                "id": 133,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
-                      "width": 1104,
-                      "height": 1600,
+                      "width": 1600,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "331-480-jpg": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": true,
-                      "width": 331,
-                      "height": 480,
+                      "width": 480,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "331-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": false,
-                      "width": 331,
-                      "height": 480,
-                      "isWebP": true
-                    },
-                    "497-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": false,
-                      "width": 497,
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": true,
+                      "width": 1080,
                       "height": 720,
-                      "isWebP": true
-                    },
-                    "745-1080-jpg": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
-                      "isJpg": true,
-                      "width": 745,
-                      "height": 1080,
                       "isWebP": false
                     },
-                    "745-1080-webp": {
-                      "url": "http://127.0.0.1:4580/images/13-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
                       "isJpg": false,
-                      "width": 745,
-                      "height": 1080,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289286,
+                  "size": 177546,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04"
                 },
                 "credits": {
                   "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
@@ -11182,7 +11182,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11322,7 +11322,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11441,7 +11441,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11519,7 +11519,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -11540,7 +11540,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -11582,7 +11582,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -11624,7 +11624,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -11834,7 +11834,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -12015,7 +12015,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -12296,7 +12296,7 @@
             ]
           },
           "heroImage": {
-            "id": 133,
+            "id": 134,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -12381,64 +12381,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 134,
+                "id": 135,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1075,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "480-322-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 322,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "1080-726-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 726,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "480-322-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 322,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "720-484-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 484,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "1080-726-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 726,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 177546,
+                  "size": 241954,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04"
+                  "de": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec",
+                  "en": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -12804,64 +12804,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 135,
+                "id": 136,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1143,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "480-343-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 343,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "1080-772-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 772,
+                      "height": 720,
                       "isWebP": false
                     },
-                    "480-343-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 343,
+                      "height": 320,
                       "isWebP": true
                     },
-                    "720-514-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 514,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "1080-772-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 772,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289305,
+                  "size": 298902,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Skulptur Fanningerstr 32 (Liber) Oskar",
-                  "en": "Skulptur Fanningerstr 32 (Liber) Oskar"
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -13219,64 +13219,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 136,
+                "id": 137,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1200,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "480-360-jpg": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 360,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-810-jpg": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 810,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "480-360-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 360,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "720-540-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 540,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-810-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 810,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 286640,
+                  "size": 291573,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Freichlichtbühne Stadtpark Lichtenberg Berlin",
-                  "en": "Freichlichtbühne Stadtpark Lichtenberg Berlin"
+                  "de": "QR-Stein 2017-03-04 ama fec",
+                  "en": "QR-Stein 2017-03-04 ama fec"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -13688,64 +13688,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 137,
+                "id": 138,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 760,
+                      "height": 884,
                       "isWebP": false
                     },
-                    "480-228-jpg": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "480-265-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 228,
+                      "height": 265,
                       "isWebP": false
                     },
-                    "1080-513-jpg": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "1080-597-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 513,
+                      "height": 597,
                       "isWebP": false
                     },
-                    "480-228-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "480-265-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 228,
+                      "height": 265,
                       "isWebP": true
                     },
-                    "720-342-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "720-398-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 342,
+                      "height": 398,
                       "isWebP": true
                     },
-                    "1080-513-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "1080-597-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 513,
+                      "height": 597,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 186067,
+                  "size": 247234,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Gedenktafel Möllendorffstr 6 (Liber) Buddy Bär3",
-                  "en": "Gedenktafel Möllendorffstr 6 (Liber) Buddy Bär3"
+                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
+                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -14247,7 +14247,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14387,7 +14387,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14506,7 +14506,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14584,7 +14584,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -14605,7 +14605,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -14647,7 +14647,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -14689,7 +14689,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -14899,7 +14899,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -15080,7 +15080,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -15361,7 +15361,7 @@
             ]
           },
           "heroImage": {
-            "id": 133,
+            "id": 134,
             "meta": {
               "availableSizes": {
                 "original": {
@@ -15446,64 +15446,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 134,
+                "id": 135,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1075,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "480-322-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 322,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "1080-726-jpg": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 726,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "480-322-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 322,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "720-484-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 484,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "1080-726-webp": {
+                      "url": "http://127.0.0.1:4580/images/25-das-weite-theater-3-parkaue-2018-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 726,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 177546,
+                  "size": 241954,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04"
+                  "de": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec",
+                  "en": "Das Weite Theater (3), Parkaue, 2018-03-04, ama fec"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -15869,64 +15869,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 135,
+                "id": 136,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1143,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "480-343-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 343,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "1080-772-jpg": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 772,
+                      "height": 720,
                       "isWebP": false
                     },
-                    "480-343-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 343,
+                      "height": 320,
                       "isWebP": true
                     },
-                    "720-514-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 514,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "1080-772-webp": {
-                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 772,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 289305,
+                  "size": 298902,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Skulptur Fanningerstr 32 (Liber) Oskar",
-                  "en": "Skulptur Fanningerstr 32 (Liber) Oskar"
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -16284,64 +16284,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 136,
+                "id": 137,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1200,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "480-360-jpg": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 360,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-810-jpg": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 810,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "480-360-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 360,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "720-540-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 540,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/28-freichlichtbuehne-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-810-webp": {
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 810,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 286640,
+                  "size": 291573,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Freichlichtbühne Stadtpark Lichtenberg Berlin",
-                  "en": "Freichlichtbühne Stadtpark Lichtenberg Berlin"
+                  "de": "QR-Stein 2017-03-04 ama fec",
+                  "en": "QR-Stein 2017-03-04 ama fec"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -16753,64 +16753,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 137,
+                "id": 138,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 760,
+                      "height": 884,
                       "isWebP": false
                     },
-                    "480-228-jpg": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "480-265-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 228,
+                      "height": 265,
                       "isWebP": false
                     },
-                    "1080-513-jpg": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "1080-597-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 513,
+                      "height": 597,
                       "isWebP": false
                     },
-                    "480-228-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "480-265-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 228,
+                      "height": 265,
                       "isWebP": true
                     },
-                    "720-342-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "720-398-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 342,
+                      "height": 398,
                       "isWebP": true
                     },
-                    "1080-513-webp": {
-                      "url": "http://127.0.0.1:4580/images/33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
+                    "1080-597-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 513,
+                      "height": 597,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 186067,
+                  "size": 247234,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Gedenktafel Möllendorffstr 6 (Liber) Buddy Bär3",
-                  "en": "Gedenktafel Möllendorffstr 6 (Liber) Buddy Bär3"
+                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
+                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
                 },
                 "credits": {
-                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -17312,7 +17312,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17452,7 +17452,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17571,7 +17571,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17649,7 +17649,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -17670,7 +17670,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -17712,7 +17712,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -17754,7 +17754,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -17964,7 +17964,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -18145,7 +18145,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -18417,60 +18417,60 @@
               },
               "images": [],
               "heroImage": {
-                "id": 138,
+                "id": 139,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 744,
+                      "height": 1054,
                       "isWebP": false
                     },
-                    "480-223-jpg": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "480-316-jpg": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 223,
+                      "height": 316,
                       "isWebP": false
                     },
-                    "1080-502-jpg": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-711-jpg": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 502,
+                      "height": 711,
                       "isWebP": false
                     },
-                    "480-223-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "480-316-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 223,
+                      "height": 316,
                       "isWebP": true
                     },
-                    "720-335-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "720-474-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 335,
+                      "height": 474,
                       "isWebP": true
                     },
-                    "1080-502-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-711-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 502,
+                      "height": 711,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 218836,
+                  "size": 268335,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Graffitimauer Stadtpark Lichtenberg Berlin",
-                  "en": "Graffitimauer Stadtpark Lichtenberg Berlin"
+                  "de": "Mauer mit Schmuckvase Mildred-Harnack-Schule Schulze-Boysen-Straße 18-20 Berlin-Lichtenberg",
+                  "en": "Mauer mit Schmuckvase Mildred-Harnack-Schule Schulze-Boysen-Straße 18-20 Berlin-Lichtenberg"
                 },
                 "credits": {
                   "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
@@ -18910,47 +18910,47 @@
               },
               "images": [],
               "heroImage": {
-                "id": 139,
+                "id": 140,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
                       "height": 1200,
                       "isWebP": false
                     },
                     "480-360-jpg": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
                       "height": 360,
                       "isWebP": false
                     },
                     "1080-810-jpg": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
                       "height": 810,
                       "isWebP": false
                     },
                     "480-360-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
                       "height": 360,
                       "isWebP": true
                     },
                     "720-540-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
                       "height": 540,
                       "isWebP": true
                     },
                     "1080-810-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
                       "height": 810,
@@ -18958,16 +18958,16 @@
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 290477,
+                  "size": 291573,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)",
-                  "en": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)"
+                  "de": "QR-Stein 2017-03-04 ama fec",
+                  "en": "QR-Stein 2017-03-04 ama fec"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -19297,7 +19297,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19437,7 +19437,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19556,7 +19556,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19634,7 +19634,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -19655,7 +19655,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -19697,7 +19697,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -19739,7 +19739,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -19949,7 +19949,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -20130,7 +20130,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -20402,60 +20402,60 @@
               },
               "images": [],
               "heroImage": {
-                "id": 138,
+                "id": 139,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 744,
+                      "height": 1054,
                       "isWebP": false
                     },
-                    "480-223-jpg": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "480-316-jpg": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 223,
+                      "height": 316,
                       "isWebP": false
                     },
-                    "1080-502-jpg": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-711-jpg": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 502,
+                      "height": 711,
                       "isWebP": false
                     },
-                    "480-223-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "480-316-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 223,
+                      "height": 316,
                       "isWebP": true
                     },
-                    "720-335-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "720-474-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 335,
+                      "height": 474,
                       "isWebP": true
                     },
-                    "1080-502-webp": {
-                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                    "1080-711-webp": {
+                      "url": "http://127.0.0.1:4580/images/10-mauer-mit-schmuckvase-mildred-harnack-schule-schul.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 502,
+                      "height": 711,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 218836,
+                  "size": 268335,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Graffitimauer Stadtpark Lichtenberg Berlin",
-                  "en": "Graffitimauer Stadtpark Lichtenberg Berlin"
+                  "de": "Mauer mit Schmuckvase Mildred-Harnack-Schule Schulze-Boysen-Straße 18-20 Berlin-Lichtenberg",
+                  "en": "Mauer mit Schmuckvase Mildred-Harnack-Schule Schulze-Boysen-Straße 18-20 Berlin-Lichtenberg"
                 },
                 "credits": {
                   "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
@@ -20895,47 +20895,47 @@
               },
               "images": [],
               "heroImage": {
-                "id": 139,
+                "id": 140,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1600,
                       "height": 1200,
                       "isWebP": false
                     },
                     "480-360-jpg": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 480,
                       "height": 360,
                       "isWebP": false
                     },
                     "1080-810-jpg": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": true,
                       "width": 1080,
                       "height": 810,
                       "isWebP": false
                     },
                     "480-360-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 480,
                       "height": 360,
                       "isWebP": true
                     },
                     "720-540-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 720,
                       "height": 540,
                       "isWebP": true
                     },
                     "1080-810-webp": {
-                      "url": "http://127.0.0.1:4580/images/27-zentralfriedhof-2017-05-19-brunnen-im-urnensenkgar.jpg",
+                      "url": "http://127.0.0.1:4580/images/32-qr-stein-2017-03-04-ama-fec.jpg",
                       "isJpg": false,
                       "width": 1080,
                       "height": 810,
@@ -20943,16 +20943,16 @@
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 290477,
+                  "size": 291573,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)",
-                  "en": "Zentralfriedhof 2017-05-19 Brunnen im Urnensenkgarten ama fec(3)"
+                  "de": "QR-Stein 2017-03-04 ama fec",
+                  "en": "QR-Stein 2017-03-04 ama fec"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine), CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -21282,7 +21282,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21422,7 +21422,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21541,7 +21541,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21619,7 +21619,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -21640,7 +21640,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -21682,7 +21682,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -21724,7 +21724,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -21934,7 +21934,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -22115,7 +22115,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -23167,64 +23167,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 142,
+                "id": 143,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1298,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-389-jpg": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 389,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "1080-876-jpg": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 876,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-389-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 389,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "720-584-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 584,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "1080-876-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 876,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 286568,
+                  "size": 249595,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 03"
+                  "de": "Museum Lichtenberg im Stadthaus 2021",
+                  "en": "Museum Lichtenberg im Stadthaus 2021"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -23600,64 +23600,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 143,
+                "id": 144,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1025,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "480-307-jpg": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 307,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "1080-692-jpg": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 692,
+                      "height": 720,
                       "isWebP": false
                     },
-                    "480-307-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 307,
+                      "height": 320,
                       "isWebP": true
                     },
-                    "720-461-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 461,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "1080-692-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 692,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 205947,
+                  "size": 210869,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "2010-05-17 Lichtenberg J-O-Str Bärensiegel 1",
-                  "en": "2010-05-17 Lichtenberg J-O-Str Bärensiegel 1"
+                  "de": "Graffiti Landschaftspark Herzberge Berlin-Lichtenberg 01",
+                  "en": "Graffiti Landschaftspark Herzberge Berlin-Lichtenberg 01"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -23979,7 +23979,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24119,7 +24119,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24238,7 +24238,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24316,7 +24316,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -24337,7 +24337,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -24379,7 +24379,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -24421,7 +24421,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -24631,7 +24631,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -24812,7 +24812,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -25864,64 +25864,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 142,
+                "id": 143,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1067,
+                      "height": 1298,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-389-jpg": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 320,
+                      "height": 389,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "1080-876-jpg": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 720,
+                      "height": 876,
                       "isWebP": false
                     },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "480-389-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 320,
+                      "height": 389,
                       "isWebP": true
                     },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "720-584-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 480,
+                      "height": 584,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/11-sculptures-landschaftspark-herzberge-berlin-lichte.jpg",
+                    "1080-876-webp": {
+                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 720,
+                      "height": 876,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 286568,
+                  "size": 249595,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                  "en": "Sculptures Landschaftspark Herzberge Berlin-Lichtenberg 03"
+                  "de": "Museum Lichtenberg im Stadthaus 2021",
+                  "en": "Museum Lichtenberg im Stadthaus 2021"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -26297,64 +26297,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 143,
+                "id": 144,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1025,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "480-307-jpg": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 307,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "1080-692-jpg": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 692,
+                      "height": 720,
                       "isWebP": false
                     },
-                    "480-307-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 307,
+                      "height": 320,
                       "isWebP": true
                     },
-                    "720-461-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 461,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "1080-692-webp": {
-                      "url": "http://127.0.0.1:4580/images/21-2010-05-17-lichtenberg-j-o-str-baerensiegel-1.jpg",
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/07-graffiti-landschaftspark-herzberge-berlin-lichtenb.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 692,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 205947,
+                  "size": 210869,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "2010-05-17 Lichtenberg J-O-Str Bärensiegel 1",
-                  "en": "2010-05-17 Lichtenberg J-O-Str Bärensiegel 1"
+                  "de": "Graffiti Landschaftspark Herzberge Berlin-Lichtenberg 01",
+                  "en": "Graffiti Landschaftspark Herzberge Berlin-Lichtenberg 01"
                 },
                 "credits": {
-                  "de": "Angela M. Arnold, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -26676,7 +26676,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -26816,7 +26816,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 34,
+                    "locations": 35,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -26935,7 +26935,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 47,
+                    "locations": 48,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -27013,7 +27013,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 14
+                    "events": 16
                   },
                   "__typename": "Term"
                 },
@@ -27034,7 +27034,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 6
+                    "events": 7
                   },
                   "__typename": "Term"
                 },
@@ -27076,7 +27076,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -27118,7 +27118,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 17
+                    "events": 18
                   },
                   "__typename": "Term"
                 },
@@ -27328,7 +27328,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 10
+                    "events": 11
                   },
                   "__typename": "Term"
                 },
@@ -27509,7 +27509,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 40,
+                    "locations": 41,
                     "events": 21
                   },
                   "__typename": "Term"
@@ -27773,64 +27773,64 @@
               },
               "images": [],
               "heroImage": {
-                "id": 144,
+                "id": 145,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1600,
-                      "height": 1298,
+                      "height": 1067,
                       "isWebP": false
                     },
-                    "480-389-jpg": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 480,
-                      "height": 389,
+                      "height": 320,
                       "isWebP": false
                     },
-                    "1080-876-jpg": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": true,
                       "width": 1080,
-                      "height": 876,
+                      "height": 720,
                       "isWebP": false
                     },
-                    "480-389-webp": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 480,
-                      "height": 389,
+                      "height": 320,
                       "isWebP": true
                     },
-                    "720-584-webp": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 720,
-                      "height": 584,
+                      "height": 480,
                       "isWebP": true
                     },
-                    "1080-876-webp": {
-                      "url": "http://127.0.0.1:4580/images/30-museum-lichtenberg-im-stadthaus-2021.jpg",
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
                       "isJpg": false,
                       "width": 1080,
-                      "height": 876,
+                      "height": 720,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 249595,
+                  "size": 216631,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Museum Lichtenberg im Stadthaus 2021",
-                  "en": "Museum Lichtenberg im Stadthaus 2021"
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4628"
                 },
                 "credits": {
-                  "de": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons",
-                  "en": "Sciureto, CC BY-SA 4.0, via Wikimedia Commons"
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"

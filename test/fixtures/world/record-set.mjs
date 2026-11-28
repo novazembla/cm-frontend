@@ -126,7 +126,7 @@ const titles = (kind, list) => list.map((t) => (typeof t === "string" ? { kind, 
 const LOCATIONS = titles("location", [
   "Location: complete", "Location: minimal", "Location: DE only", "Location: EN only", "Location: HTML description",
   "Location: many events", "Location: many images", "Location: image processing failed", "Location: no coordinates",
-  "Location: next to another", { title: "Location: Umlaute", prefix: true }, { title: "Location: long title", prefix: true },
+  "Location: next to another", "Location: hosts own-place events", { title: "Location: Umlaute", prefix: true }, { title: "Location: long title", prefix: true },
   "Location: visible from next week", "Location: visible until yesterday", "Location: used by tour stop",
   { locationOfImported: true, label: "venue of an imported berlin.de event" },
   { title: "Location: draft", expectNotFound: true },
@@ -136,7 +136,8 @@ const EVENTS = titles("event", [
   "Event: complete", "Event: 1 date", "Event: 12 dates", "Event: today", "Event: this weekend", "Event: multi-day",
   "Event: past", "Event: past and upcoming", "Event: next year", "Event: free", "Event: ticket fee",
   "Event: price range text", "Event: ends at midnight", "Event: organiser", "Event: no location (address only)",
-  "Event: 3 locations", "Event: DE only", "Event: EN only", "Event: HTML description",
+  "Event: 3 locations", "Event: own place, host 1", "Event: own place, host 2", "Event: own place, host 3",
+  "Event: own place, no venue", "Event: own place and venue", "Event: accessibility from venue", "Event: DE only", "Event: EN only", "Event: HTML description",
   { title: "Event: long title", prefix: true }, "Event: homepage highlight", "Event: imported from berlin.de",
   { csvImported: true, label: "event imported from a CSV file" },
   { title: "Event: draft", expectNotFound: true },
@@ -170,6 +171,8 @@ export function buildIntents({ pin = readPin(), nav = readNavPageSlugs() } = {})
     add({ key, label: `${NOT_FOUND}`, variables: { slug: NOT_FOUND } });
   };
   bySlug("frontendSettings+location", LOCATIONS);
+  // an imported venue with the same slug in both languages: one request serves both
+  add({ key: "frontendSettings+location", label: "Kulturhaus Karlshorst (venue of an own-place event)", by: { kind: "location", title: "Kulturhaus Karlshorst" }, lang: "de" });
   for (const suffix of ["a-de", "a-en", "b-de", "b-en"]) {
     add({ key: "frontendSettings+location", label: `same address ${suffix}`, variables: { slug: `location-same-address-${suffix}` } });
   }
