@@ -92,3 +92,7 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 ### Event place: places that still read the free-text address
 - **Context:** the event page, the list and the venue page read the full address and own place (round `event-place`). Not changed: `utils/ics.ts` and `components/modules/eventIcsExport.tsx` still put `address` into the calendar file, so an event with only a full address has no place there. The inline event links in `components/ui/ListedEvent.tsx`, `components/ui/CardEvent.tsx` and `components/ui/QuickSearchItem.tsx` build their paths by hand and could use `utils/detailPath.ts`.
 - **What to do:** the ics file should take the formatted full address (and the own point as geo) first; the links can move to `detailPath`.
+
+### Event place: map details (round `event-place`)
+- **Context:** the event page takes its highlight colour from the event's pin in the map's data, once that data is there; until then it shows the venue colour. A spider leg of a mixed cluster moves the map to the cluster's point, not to the leaf's own point (the legs carry only the leaf's properties). The monorepo's dev seed has no event with an own place, so the recorded world shows none; own-place cases are hand-written per test.
+- **What to do:** add an own-place event to the monorepo's dev seed and re-record; pass the leaf's own point to the spider legs.
