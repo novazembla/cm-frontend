@@ -50,7 +50,7 @@ Of the 72 shots retaken in WP5 (`9739a4e`), the owner approved the three venue-p
     - `embedded-map-event-place`.
   - **Changed by the step:** `event-detail-own-place`, which now shows host 1 with HTML directions.
   - **Data shift:** the new term appears in the Einrichtungsart lists of the location form, the map filter and the search creator, and in the filtered map shots.
-- **Not built (owner's question, website backlog `embed-own-place-events.md`):**
+- **Not built (owner's question, website backlog `embed-event-category.md`, section "Later: hand-picked events"):**
   - embedding hand-picked events;
   - the event page showing an event's place terms (the event query does not ask for them).
 - **Observation for the owner:** on the filtered map the list says "0 Orte gefunden" while five event pins show, because the list counts locations only.

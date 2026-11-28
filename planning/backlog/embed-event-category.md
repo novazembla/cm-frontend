@@ -1,6 +1,6 @@
 # Backlog: event embed for event categories (e.g. "Lange Nacht der Bilder")
 
-Status: backlog, not planned. The owner brought the requirement in the partner round `event-place` (2026-11-28). Related: `embed-own-place-events.md` (hand-picked events).
+Status: backlog, not planned. The owner brought the requirement in the partner round `event-place` (2026-11-28). It also holds the hand-picked case (section "Later: hand-picked events").
 
 ## The requirement
 - An embed code for event categories, for example "Lange Nacht der Bilder", so event categories become a filter of the embed.
@@ -40,3 +40,14 @@ A location record per event with an own place was weighed against the current de
 ## Likely work
 - Monorepo: the feed filter (both cases above), contract rule and tests.
 - Website: event embed with listing mode, creator, rule text in `docs/rules/site.md`, tests and shots.
+
+## Later: hand-picked events
+The owner's first aim for events with an own place was that they can be embedded. The category embed above covers that by category. Picking single events by hand is a separate, later step.
+- **Today:** the select embed (`/embed/search/ids=<location ids>`, made with `components/modules/locationEmbedCodeSelect.tsx`) takes location ids only, and `components/modules/locationsEmbed.tsx` asks for no events when a list of ids is given (rule: "An embed with a list of location ids shows no events"). Tour stops are locations; an event cannot be a stop.
+- **Open questions:**
+  1. Events only, or a mix of locations and events in one embed?
+  2. URL: a second parameter next to `ids` (for example `eventIds=`), or prefixed ids (`loc-12,evt-34`, like the feed's ids)? The old `ids=` must keep working, since embeds are public on partner sites.
+  3. Past events: disappear, stay with a note, or show their last date? (Same question as the category embed's.)
+  4. Search in the creator: today it searches locations; it would also need events (the quick search answers events with `geopoint`, see the monorepo `docs/rules/contract.md`).
+  5. Whether the picked events appear in the list beside the map (the listing mode above) or as pins only.
+- **Likely work:** website select creator and `locationsEmbed.tsx`; API probably none if the feed can be filtered by event id, else a small filter on `/geojson` (a monorepo contract change).
