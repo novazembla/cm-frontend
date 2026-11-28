@@ -6,8 +6,6 @@ Open points the owner kept when the round closed. The round's full record: `git 
 - **Tour map layer.** Should a tour map (tour page and embedded tour) show the layer of all places under its stops? Today it depends on which answer arrives first. Recommendation: no, only stops and path. The tests force "map data after the page"; X4-1 checks that both pages agree.
 
 ## Bugs to record (bug policy: a `[BUG]` test and an entry)
-- **Zero count on the location list:** "0 Ort gefunden" has the same singular as FE-1002 on the event list (pattern `count-zero-singular` names `components/modules/locations.tsx`). A separate entry with its own test.
-- **Event links without a scheme check (lead):** the event page puts event links into `href` unchecked, so a `javascript:` link could get through. FE-709 asks for http and https only on the location page. Check, then record with a security bullet if it holds.
 - **Other `debounce` calls in component bodies (lead):** `MainContent`, `LayoutLight`, `LayoutFull`, `TrimmedTextWithBottomEdge`, `modules/tour.tsx`, `pages/index.tsx`; check them for `debounce-recreated-per-call`.
 - **FE-906 elsewhere (lead):** the tour page and the home page highlight were not checked for the missing fit.
 - **Quick search items with shared ids across modules (lead):** with the same `__typename` the Apollo cache may merge them.

@@ -13,7 +13,7 @@ This file is self-contained: it cites nothing in `work/`.
 | Open bug entries | 95 | 7 |
 | `check-bugs --final` | – | 0 errors, 0 warnings |
 | `security-view --check` | – | up to date |
-| `typecheck`, `lint` | clean, warnings only | clean, warnings only |
+| `typecheck`, `lint` | clean, 32 lint warnings | clean, 34 lint warnings (new ones in `components/modules/tourIntroduction.tsx` and `pages/index.tsx`, fewer in `event.tsx` and `events.tsx`; no errors) |
 | `npm run test:build` (seeded API, monorepo `staging`) | OK, 32 static pages (`4615da9f`) | OK, 32 static pages (`921412ca`) |
 | `npm run test:e2e` (same checkout) | 23 passed | 23 passed |
 | `test:visual` | 122 passed, 3 differ (before the round) | 122 passed, the same 3 differ |
@@ -44,7 +44,7 @@ None. `docs/known-security-issues.md` lists no high or medium issue.
 | WP4 detail pages | `807b7ae` | FE-705, 706, 707, 708, 711, 712, 713, 714, 715, 3502, 716, 718, 703, 704, FE-4801 |
 | WP6 map | `54dbcf6`, `f3ecd16` | FE-901, 902, 903, 904, 913, 907, 1204 |
 | WP9 forms, embed | `cb6a650`, `5f21e9e` | FE-601, 604, 605, 606, 608, 2901, 717, 1206, FE-5301, 602, 603, 2401, 2902, 2001 |
-| WP8 app shell | `2dda32e`, `776da03` | FE-401, 406, 407, 408, 409, 410, 411, 412, 403, 801, 802, 803, 804, 805, 2301, 910 |
+| WP8 app shell | `2dda32e`, `776da03` | FE-401, 406, 407, 408, 409, 410, 411, 412, 403, 801, 802, 803, 804, 805 (route names only; the slug part of its entry is now FE-5201), 2301, 910 |
 | WP7 homepage, tours | `f1ffa58`, `36e28d1` | FE-719, 1101, 1102, 1105, 702, 1103, 1104, 1106 |
 
 These pattern rows are gone, because their last bug closed: `detail-error-as-not-found`, `settings-error-ignored`, `revalidate-in-props`, `search-term-in-url`, `keyword-untrimmed`, `accordion-index-fixed`, `count-zero-singular`, `debounce-recreated-per-call`, `canonical-tour-prefix`, `taxonomy-reduce-undefined`, `rel-no-referral`, `credits-compared-to-string`, `submit-ignores-upload`, `event-key-split-on-dash`, `card-index-from-places`, `hard-coded-route-name`, `title-id-clash`.
@@ -66,7 +66,11 @@ These pattern rows are gone, because their last bug closed: `detail-error-as-not
 ## 6. Commits
 In order: `b92887e` WP0, `154779b` WP1, `23ebd24` WP2, `65e790c` WP3, `b360e11` WP5, `807b7ae` WP4, `9621363` FLAKE-1 guard, `54dbcf6` WP6 part 1, `cb6a650` WP9 part 1, `2dda32e` WP8 part 1, `f1ffa58` WP7, `5f21e9e` WP9 part 2, `f3ecd16` WP6 part 2, `776da03` WP8 part 2, `36e28d1` WP7 part 2, `28b4a45` FE-5201 and test comments, then this handover.
 
-Every step commit was gated alone with `verify:step` (`RESULT: OK`, 0 regressions). While another step was uncommitted in the tree, the gate ran in a gate worktree holding only that step's diff (D15).
+Every step commit was gated alone with `verify:step` (`RESULT: OK`, 0 regressions), with three exceptions that shared a gate run:
+- the FLAKE-1 guard `9621363` (test-only) was gated together with WP4 (`bugs-1-wp4`);
+- `36e28d1` and `28b4a45` shared the final gate `bugs-1-wp10`.
+
+While another step was uncommitted in the tree, the gate ran in a gate worktree holding only that step's diff (D15).
 
 ## 7. Dependency versions
 No change. `package.json` and the lockfile are untouched.
@@ -136,6 +140,11 @@ To confirm by the owner: the two assertion changes above.
 - **Context:** the result count is now announced in the page's language (FE-2001). "No results" and "loading" stay zag's English: translating them makes the visible text appear twice, which breaks `test/embed/place-search-keys.test.tsx`.
 - **Options:** (a) change that test to expect the text twice; (b) other wording for the announcement.
 - **Recommendation:** (b).
+
+### Q6 A NOT_FOUND answer stays a 404 (D16)
+- **Context:** D5 says every build-time API error throws (500). The API answers an unknown or unpublished slug with a GraphQL error coded `NOT_FOUND`, so D5 alone would have turned every unknown slug into a 500. The orchestrator decided overnight that an answer whose errors are all `NOT_FOUND` counts as no data (404), and wrote it into `docs/architecture.md`. A rule change is the owner's decision.
+- **Options:** (a) keep it; (b) another rule (for example, map further codes such as an expired preview token).
+- **Recommendation:** (a).
 
 ## 13. Leads for the next round
 - Re-record the world with calendar-day bounds, then apply the FE-512/513 fix in `components/modules/events.tsx`.

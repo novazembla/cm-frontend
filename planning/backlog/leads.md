@@ -47,7 +47,6 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 
 
 ### Errors: what the round left open
-- **FE-1313** (the quick search's filter ids: a GraphQL error shows no message) is still open; FE-1312 and FE-1314 were closed by the shared error policy without a route-twin variant test. Add one when the list code is next touched.
 - **Not verified:** a non-2xx API answer that carries both `data` and `errors` now rejects (`ServerError`) and the build keeps the old page; under Apollo 3 it resolved. It matters only if the API answers that way; check with the monorepo.
 
 ### Bluesky profile links in the suggestion forms
