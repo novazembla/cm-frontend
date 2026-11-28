@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
 import { boolean, object, string } from "yup";
@@ -141,7 +141,7 @@ export const ModuleComponentSuggestLocation = () => {
   const {
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { isDirty },
   } = formMethods;
 
@@ -341,10 +341,11 @@ export const ModuleComponentSuggestLocation = () => {
     }
   }, [settings?.taxonomies, settings?.eventPlaceTermId, reset]);
 
-  const heroImage = watch("heroImage");
-  const suggestionSubmittersImageRightsConfirmation = watch(
-    "suggestionSubmittersImageRightsConfirmation"
-  );
+  const heroImage = useWatch({ control, name: "heroImage" });
+  const suggestionSubmittersImageRightsConfirmation = useWatch({
+    control,
+    name: "suggestionSubmittersImageRightsConfirmation",
+  });
 
   // t("suggestion.writeError", "We could unfortunately not save your suggestion at the moment. Please try again later.")
   return (

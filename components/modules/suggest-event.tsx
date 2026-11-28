@@ -5,7 +5,7 @@ import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import NextHeadSeo from "next-head-seo";
 import { useEffect, useState } from "react";
-import { FormProvider, useFieldArray, useForm } from "react-hook-form";
+import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import type * as yup from "yup";
 import { boolean, object, string } from "yup";
 import {
@@ -147,7 +147,7 @@ export const ModuleComponentSuggestEvent = () => {
   const {
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { isDirty },
   } = formMethods;
 
@@ -308,12 +308,13 @@ export const ModuleComponentSuggestEvent = () => {
     }
   }, [settings?.taxonomies, reset]);
 
-  const heroImage = watch("heroImage");
-  const suggestionSubmittersImageRightsConfirmation = watch(
-    "suggestionSubmittersImageRightsConfirmation"
-  );
+  const heroImage = useWatch({ control, name: "heroImage" });
+  const suggestionSubmittersImageRightsConfirmation = useWatch({
+    control,
+    name: "suggestionSubmittersImageRightsConfirmation",
+  });
 
-  const isFree = watch("isFree");
+  const isFree = useWatch({ control, name: "isFree" });
   // t("eventSuggestion.writeErrorEvent", "We could unfortunately not save your suggestion at the moment. Please try again later.")
   return (
     <MainContent isDrawer>

@@ -10,23 +10,22 @@ type ActiveLinkProps = {
   onClick?: (event: MouseEvent) => void;
   props?: any;
   style?: any;
+  ref?: React.Ref<HTMLAnchorElement>;
 };
 
 // A link that is given the class `active` on its own page. It takes a ref, because a library component that renders it
 // as its child (`asChild`) hands it one.
-export const ActiveLink = React.forwardRef<HTMLAnchorElement, ActiveLinkProps>(function ActiveLink(
-  {
-    children,
-    activeClassName = "active",
-    href,
-    target,
-    style = {
-      textDecoration: "none",
-    },
-    ...props
+export function ActiveLink({
+  children,
+  activeClassName = "active",
+  href,
+  target,
+  style = {
+    textDecoration: "none",
   },
-  ref
-) {
+  ref,
+  ...props
+}: ActiveLinkProps) {
   const { asPath } = useRouter();
 
   // pages/index.js will be matched via props.href
@@ -43,6 +42,6 @@ export const ActiveLink = React.forwardRef<HTMLAnchorElement, ActiveLinkProps>(f
       {children}
     </NextLink>
   );
-});
+}
 
 export default ActiveLink;

@@ -23,7 +23,7 @@ import { FieldInput } from "~/components/forms/FieldInput";
 import { FieldSwitch } from "~/components/forms/FieldSwitch";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { boolean, object, mixed, number } from "yup";
 import { MainContent } from "~/components/app/MainContent";
@@ -159,7 +159,7 @@ export const ModuleComponentLocations = ({
     },
   });
 
-  const { handleSubmit, reset, watch } = formMethods;
+  const { handleSubmit, reset, getValues, control } = formMethods;
 
   const onSubmit = async () => {};
 
@@ -354,9 +354,9 @@ export const ModuleComponentLocations = ({
     eventFilterKey,
   ]);
 
-  const watchVariables = JSON.stringify(watch());
+  const watchVariables = JSON.stringify(useWatch({ control }));
   useEffect(() => {
-    const allVars = watch();
+    const allVars = getValues();
 
     let where: any = [];
     let termsWhere: any = [];
@@ -655,7 +655,7 @@ export const ModuleComponentLocations = ({
   }, [
     watchVariables,
     cultureMap,
-    watch,
+    getValues,
     refetch,
     settings.reducedVisibilityTermIds,
     layzLocationIdsQuery,

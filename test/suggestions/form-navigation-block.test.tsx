@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp, type Locale } from "../support/renderApp";
 import { installBrowserStubs, mutationSpy, type as typeInto } from "./helpers";
 
@@ -158,6 +158,7 @@ describe("FormNavigationBlock inside the forms", () => {
     fireEvent.click(screen.getByRole("button", { name: "Submit suggestion" }));
 
     await screen.findByText("Thank you! Your suggestion has been successfully submitted");
-    expect(closeTab().defaultPrevented).toBe(false);
+    // The block lets go in its effect cleanup, which React runs after the success text is drawn.
+    await waitFor(() => expect(closeTab().defaultPrevented).toBe(false));
   });
 });

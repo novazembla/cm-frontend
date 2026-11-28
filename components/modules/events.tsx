@@ -28,7 +28,7 @@ import { FieldRadioGroup } from "~/components/forms/FieldRadioGroup";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { object } from "yup";
 
 import NextHeadSeo from "next-head-seo";
@@ -173,7 +173,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     resolver: yupResolver(extendedValidationSchema),
   });
 
-  const { handleSubmit, reset, getValues, setValue, watch } = formMethods;
+  const { handleSubmit, reset, getValues, setValue, control } = formMethods;
 
   const onSubmit = async () => {};
 
@@ -292,9 +292,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     setIsFiltered(aDI.length > 0);
   }, [filter]);
 
-  const watchVariables = JSON.stringify(watch());
+  const watchVariables = JSON.stringify(useWatch({ control }));
   useEffect(() => {
-    const allVars = watch();
+    const allVars = getValues();
 
     const where: any = [];
     const termsEventType = allVars?.eventType?.map((id: string) =>
@@ -541,7 +541,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     }
   }, [
     watchVariables,
-    watch,
+    getValues,
     refetch,
     currentQueryState,
     i18n?.language,

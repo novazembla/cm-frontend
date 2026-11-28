@@ -16,7 +16,7 @@ import { useRouter } from "next/router";
 import { useConfigContext, useMapContext } from "~/provider";
 import { getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 
 export const ModuleComponentToursEmbedCode = ({
   tours,
@@ -39,14 +39,14 @@ export const ModuleComponentToursEmbedCode = ({
     },
   });
 
-  const { handleSubmit, watch } = formMethods;
+  const { handleSubmit, control } = formMethods;
   const onSubmit = async () => {};
 
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
 
-  const slug = watch("tour");
+  const slug = useWatch({ control, name: "tour" });
 
   const src = `${config.baseUrl}/embed/tour/${slug}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;

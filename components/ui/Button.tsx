@@ -1,10 +1,10 @@
-import React, { forwardRef } from "react";
+import React from "react";
 import { chakra, useChakraContext, useRecipe, type ButtonProps } from "@chakra-ui/react";
 
 // The button of the theme. In Chakra UI 2 a state style on the call site (`_hover`, `_focus`, `_active`, ...) replaced the
 // theme's style of the same state as a whole; Chakra UI 3 lays the two over each other, so what the theme draws for a state
 // would show through. The theme's styles of the states a call site sets itself are left out here, which is what it looked like.
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(props, ref) {
+export function Button({ ref, ...props }: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) {
   const system = useChakraContext();
   const recipe = useRecipe({ key: "button" });
   const [variantProps, rest] = recipe.splitVariantProps(props);
@@ -24,7 +24,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...(others as object)}
     />
   );
-});
+}
 
 export type { ButtonProps };
 export default Button;

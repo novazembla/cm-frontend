@@ -45,3 +45,13 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Cause:** a lost click, not a slow update. A checkbox's click handler reads the input's `checked` flag, and that flag follows the state a moment later (see FLAKE-5). The test cleared all dates, waited for the button's name only, and clicked a row box whose flag still said "ticked": the click reported "cleared" for a date that was cleared already, the count stayed 0, and no timeout could help. Proven by setting the stale flag by hand: the same error after the same 3.3 s
 - **Guard:** the test waits for the row boxes' own flags before the click, and the wait for the new name is back at the default; the assertions are unchanged
 - **Status:** fixed (2026-11-28)
+
+### FLAKE-7 The suggestion form still blocked closing the tab right after the success text
+- **Test:** `test/suggestions/form-navigation-block.test.tsx › FormNavigationBlock inside the forms stops blocking once the suggestion was sent`
+- **Error:** `AssertionError: expected true to be false` at `expect(closeTab().defaultPrevented).toBe(false)`
+- **First seen:** round `lint`, 2026-11-28, in a full jsdom run while another agent ran tests; the file passed three times in a row alone right after
+- **Times seen:** 1
+- **Cause:** the block removes its `beforeunload` listener in an effect cleanup, which React runs after the commit that draws the success text; the test read the event straight after `findByText` and could come first under load
+- **Guard:** the test waits for the block to let go (`waitFor` around the same assertion)
+- **Status:** guarded
+

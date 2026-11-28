@@ -29,6 +29,14 @@ const EventPlace = ({ event }: { event: any }) => {
   return <>{t("event.missingData.eventLocation", "TBD")}</>;
 };
 
+
+// An unreadable date gives an invalid Date, not an error; it throws here so the card falls back to its "to be determined" text.
+const readDate = (value: string | number | Date): Date => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new RangeError("unreadable date");
+  return date;
+};
+
 export const ListedEvent = ({ event }: { event: any }) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const settings = useSettingsContext();
@@ -37,63 +45,63 @@ export const ListedEvent = ({ event }: { event: any }) => {
   let dateInfo: any = t("event.missingData.eventDate", "TBD");
   let timeInfo: any = "";
 
+  const locale = i18n.language === "de" ? "de-DE" : "en-GB";
+
   if (event?.dates?.length) {
     if (event?.dates?.length > 1) {
+      // Only the reading and formatting of the dates can throw; the markup is built from the plain values afterwards.
+      let beginText: string | null = null;
+      let endText = "";
+      let notBegun = false;
       try {
-        const begin = new Date(event.firstEventDate);
-        const end = new Date(event.lastEventDate);
+        const begin = readDate(event.firstEventDate);
+        const end = readDate(event.lastEventDate);
+        beginText = begin.toLocaleDateString(locale);
+        endText = end.toLocaleDateString(locale);
+        notBegun = new Date() < begin;
+      } catch (err) {
+        beginText = null;
+      }
 
-        if (new Date() < begin) {
-          dateInfo = (
-            <>
-              {t("event.label.dateFrom", "From")}{" "}
-              {begin.toLocaleDateString(
-                i18n.language === "de" ? "de-DE" : "en-GB"
-              )}
-            </>
-          );
-        } else {
-          dateInfo = (
-            <>
-              {t("event.label.dateFromVon", "From")}{" "}
-              {begin.toLocaleDateString(
-                i18n.language === "de" ? "de-DE" : "en-GB"
-              )}
-              {isMobile ? (
-                <>
-                  <chakra.span textTransform="lowercase">
-                    {" "}
-                    {t("event.label.dateUntil", "Until")}{" "}
-                  </chakra.span>
-                </>
-              ) : (
-                <>
-                  <br />
+      if (beginText !== null) {
+        dateInfo = notBegun ? (
+          <>
+            {t("event.label.dateFrom", "From")} {beginText}
+          </>
+        ) : (
+          <>
+            {t("event.label.dateFromVon", "From")} {beginText}
+            {isMobile ? (
+              <>
+                <chakra.span textTransform="lowercase">
+                  {" "}
                   {t("event.label.dateUntil", "Until")}{" "}
-                </>
-              )}
-              {end.toLocaleDateString(
-                i18n.language === "de" ? "de-DE" : "en-GB"
-              )}
-            </>
-          );
-        }
-      } catch (err) {}
+                </chakra.span>
+              </>
+            ) : (
+              <>
+                <br />
+                {t("event.label.dateUntil", "Until")}{" "}
+              </>
+            )}
+            {endText}
+          </>
+        );
+      }
     } else {
       try {
-        dateInfo = `${new Date(event.firstEventDate).toLocaleDateString(
-          i18n.language === "de" ? "de-DE" : "en-GB"
+        dateInfo = `${readDate(event.firstEventDate).toLocaleDateString(
+          locale
         )}`;
 
-        const begin = new Date(event?.dates[0].begin);
-        timeInfo = `${begin.toLocaleTimeString(
-          i18n.language === "de" ? "de-DE" : "en-GB",
-          {
-            hour: "2-digit",
-            minute: "2-digit",
-          }
-        )}${i18n.language === "de" ? " UHR" : ""}`;
-      } catch (err) {}
+        const begin = readDate(event?.dates[0].begin);
+        timeInfo = `${begin.toLocaleTimeString(locale, {
+          hour: "2-digit",
+          minute: "2-digit",
+        })}${i18n.language === "de" ? " UHR" : ""}`;
+      } catch (err) {
+        // a date that cannot be read leaves the "to be determined" text, or no time of day
+      }
     }
   }
 
