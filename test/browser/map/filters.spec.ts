@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { appConfig } from "../../../config";
 import { expect, test } from "../fixtures";
+import type { MapHelper } from "../fixtures/map";
 import {
   WHERE_TOI_3,
   areFree,
@@ -123,13 +124,30 @@ test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@de
     await expect.poll(hidden, { message: "filtered locations that are off the screen or under the drawer" }).toEqual([]);
   });
 
-  // the places are fitted only after a real filter; an unfiltered map keeps the configured centre and zoom
-  test("M8-10 the first view of an unfiltered /karte is the configured centre at zoom 13", async ({ page, map }, info) => {
-    await openMap(page, map, "/karte", "fitted");
-    await closeDrawerBelow992(page, info);
+  // the configured centre at zoom 13, in the part of the screen the drawer leaves free
+  const expectFirstView = async (page: Page, map: MapHelper) => {
     await map.waitForMapReady();
     expect(await map.zoom()).toBeCloseTo(appConfig.zoom, 1);
     const at = await map.screenPoint(appConfig.lng, appConfig.lat);
     expect(await areFree(page, [at], 40), `the configured centre at ${JSON.stringify(at)} is clear of the drawer and the edges`).toEqual([true]);
+  };
+
+  // the places are fitted only after a real filter; an unfiltered map keeps the configured centre and zoom
+  test("M8-10 the first view of an unfiltered /karte is the configured centre at zoom 13", async ({ page, map }, info) => {
+    await openMap(page, map, "/karte", "fitted");
+    await closeDrawerBelow992(page, info);
+    await expectFirstView(page, map);
+  });
+
+  // a filter with no place leaves the view as it is: the first view still shows, not held back for a fit that has nothing to fit
+  test("M8-11 a cold load of a filtered /karte address that matches no place shows the configured centre at zoom 13", async ({ page, map, mock }, info) => {
+    // no place and no event pin matches: the list of ids and the feed of the event pins both answer with nothing
+    await mock.override("locationsIds", { data: { locationIds: { ids: [], __typename: "LocationIDsQueryResult" } } });
+    await page.route(/\/geojson\?terms=/, (route) =>
+      route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ type: "FeatureCollection", features: [] }) })
+    );
+    await openMap(page, map, "/karte/toi=3", "fitted");
+    await closeDrawerBelow992(page, info);
+    await expectFirstView(page, map);
   });
 });

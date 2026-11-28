@@ -69,6 +69,8 @@ The owner's answers are in `work/cluster-zoom-questions.md` (Q1–Q12, 2026-11-2
 - **Why:** same file and tests as the map package; the screenshots are checked once for both.
 - **Who:** owner, 2026-11-28. **Kind:** rule (the view after a filter). **Undo:** `git revert` of WP5.
 
+- **Note (2026-11-28, after the late review):** the first view keeps the configured centre and zoom 13, but from 992 px to 1919 px it now sits further right, in the part of the screen the drawer leaves free (it took its offset from the old fit padding of 160/400 px, which put the centre under the drawer at 992–1199 px). The approved `karte` and `map-en` baselines show the new place.
+
 ### D13 One final gate and one screenshot review
 - **What:** WP7 runs the full gate, a full `test:visual` run and one review page with every changed shot of WP2–WP6.
 - **Who:** owner, 2026-11-28. **Kind:** round.

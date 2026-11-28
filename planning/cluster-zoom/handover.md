@@ -1,13 +1,13 @@
 # Handover: round `cluster-zoom`
 
-Range: `f80d98b` (approved plan) to `6cc42c0`, branch `fix/cluster-zoom`.
+Range: `f80d98b` (approved plan) to the handover's last commit, branch `fix/cluster-zoom`.
 Kind: fix batch (map behaviour, FE-906, FE-909, and the backlog item "values from the API through safe sinks"). Plan and decisions: `planning/cluster-zoom/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/cluster-zoom`.
 
 ## 1. Result in one table
-| | Baseline (before the round, `0bbe1a6`) | Now (`2c3286d`, the tree of the last gate) |
+| | Baseline (before the round, `0bbe1a6`) | Now (the follow-up commit after the handover, the tree of the last gate) |
 |---|---|---|
-| Normal tests passed | 2022 | 2083 |
+| Normal tests passed | 2022 | 2086 |
 | `[BUG]` tests failing by assertion | 22 | 7 |
 | Regressions | – | 0 (baseline: 1, FLAKE-6, passed alone) |
 | `check-bugs --final` | – | ok, 0 errors, 0 warnings |
@@ -16,9 +16,10 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 
 Count check:
 - `[BUG]`: 22 − 15 turned normal (FE-906 9, as M8-1 runs on three bands; FE-912 1; FE-909 1; FE-5501 1; FE-5502 2; FE-5503 1) + 0 new = 7. The 7 open: FE-2911 (2), FE-512, FE-513, FE-5201, FE-5601 (2).
-- passed: 2022 + 15 turned normal + 1 (the FLAKE-6 test, failing at the baseline) + 45 new tests net of deleted = 2083.
+- passed: 2022 + 15 turned normal + 1 (FLAKE-6, a jsdom test failing at the baseline) + 34 new page-test runs + 14 new jsdom tests net = 2086.
+- per layer (passed + `[BUG]` + other): page tests main 420 + 12 = 432 → 464 + 2 = 466, +34 = ZC/AO/EG 28 runs + M8-10 and M8-11 on three bands each; no page test deleted (every title missing from the baseline's list is a rename that dropped `[BUG] FE-9xx` or M6-9's new title). jsdom 1525 + 10 + 1 = 1536 → 1545 + 5 = 1550, +14 net (new map-services, sanitiser and geometry cases). Dev pass 77 → 77.
 
-Commits after the last full run, and what was re-run for them: the gate ran on the working tree that became `9760096` + `2c3286d`, apart from the 60 screenshot baselines, which were copied byte for byte from the approved shots of the run after the gate. `6cc42c0` is a backlog file only. Nothing re-run.
+Commits after the last full run, and what was re-run for them: none. The last gate (`verify:step`, `RESULT: OK`), `check-bugs --final`, `security-view --check` and a full `test:visual` (all shots equal to the approved baselines) ran on the tree of the follow-up commit; the earlier commits' baselines are the owner-approved shots, copied byte for byte.
 
 ## 2. Security
 ### Closed
@@ -39,6 +40,7 @@ Unchanged by the round; see `docs/known-security-issues.md` (generated).
 ## 4. Bugs found and fixed in steps
 - The fit after a filter left places under the drawer from 992 px on (the left padding was 160/400 px against a drawer of two thirds of the width/725 px). Found by M8-1, which stayed red after the first fix; fixed in `CultureMap.getBoundsPadding`.
 - An unfiltered `/karte` was fitted to every place (about zoom 11) instead of the first view (zoom 13, Q13): the reduced-visibility clause made every load count as a filter. Fixed in `locations.tsx` (fit only for a filter of the visitor); pinned by M8-10. The broken fit on `staging` had hidden it (it floored at 13), so M8-10 passes on `staging` on desktop and mobile.
+- These two fixes were made by the orchestrator after the map package's review and reviewed afterwards by a fresh reviewer (sign-off, no blocker). Its should-fix items are done in the follow-up commit: the first view from 992 px to 1919 px now sits in the part the drawer leaves free (it took its offset from the old fit padding, which put it under the drawer at 992–1199 px; note in D12; the approved `karte`/`map-en` shots show it); and a cold filtered link that matches no place no longer holds back the first view (`CultureMap.fitToCurrentViewBounds` releases its flag when there is nothing to fit), pinned by M8-11.
 - The owner's trial found a lag of about 2 s before the groups open at 18 (fixed: opening is driven by the map's render), and FE-909 on a cold filtered link (taken into the round, D14).
 
 ## 5. New IDs
@@ -66,18 +68,23 @@ None changed (no change to `package.json` or the lockfile).
 - selector or setup changes with unchanged assertions: `test/events/api-html-safety.test.tsx` (the list-card check scoped to the address box: the card's own icon was flagged); `test/app-shell/multilang-*.test.tsx` (rename).
 - rewritten at behaviour level: `test/map/map-services.test.ts` (per-group spiderfiers), `test/app-shell/multilang-html.test.tsx` (external link: new-tab target instead of `window.open`; mailto/tel without target).
 - owner-decided behaviour changes: M6-9 rests at 18 (D2); the FE-912 test (D9); `test/app-shell/culture-map-geometry.test.ts` padding (D12, FE-906); `test/events/sanitize-html.test.ts` (rule widened, D17, D18).
-- new tests: `test/browser/map/zoom-cap.spec.ts` (ZC-1..4), `test/browser/map/spiderfy-auto.spec.ts` (AO-1..10, AO-4b, AO-6b, AO-6c), `test/browser/embed/embed-groups.spec.ts` (EG-1), M8-10 in `filters.spec.ts`, sanitiser unit tests. All except M8-10 proven red on `staging` (AO and EG at "legs open by themselves", the behaviour under test).
+- new tests: M8-11 in `filters.spec.ts` (a cold filtered link with no place keeps the first view; red without the fix by reasoning, on the wide bands), `test/browser/map/zoom-cap.spec.ts` (ZC-1..4), `test/browser/map/spiderfy-auto.spec.ts` (AO-1..10, AO-4b, AO-6b, AO-6c), `test/browser/embed/embed-groups.spec.ts` (EG-1), M8-10 in `filters.spec.ts`, sanitiser unit tests. All except M8-10 proven red on `staging` (AO and EG at "legs open by themselves", the behaviour under test).
 
-To confirm by the owner: the external-link test now checks the mechanism of the new tab (target) rather than a `window.open` call.
+To confirm by the owner: the external-link test now checks the mechanism of the new tab (target) rather than a `window.open` call; D17 (§12).
 
 ## 10. Deploy notes for the owner
 - No `npm ci` needed, no new environment variable, no deploy together with the API.
 
 ## 11. Flakes and noise
 - FLAKE-6 at the baseline (passed alone); not seen in the final gate.
-- Workers once ran jsdom and page tests at the same time; the overlapped runs were discarded and every band re-run alone. Lesson for the orchestrator file at close: one test command at a time on the machine, no jsdom beside a page-test run.
+- Workers once ran jsdom and page tests at the same time; the overlapped runs were discarded and every band re-run alone.
+- Lessons for the orchestrator file at close: (1) one test command at a time on the machine, no jsdom run beside a page-test run, written into every brief; (2) `Agent` with `isolation: "worktree"` bases the worktree on `main`, not `staging`: create worktrees by hand from `staging` and name them in the brief; (3) the production build of the page tests type-checks the jsdom tests too, so a red proof on `staging` swaps in `staging`'s copy of a jsdom test that calls code `staging` lacks.
 
 ## 12. Open points for the owner
+### D17 Links and headings in rich text from the API (rule text committed, not yet confirmed by the owner)
+- **Context:** the backlog's rule named http, https, mailto and tel links and "headings". Taken in the step: links to the site's own pages (`/…`, not `//`) stay links and go through the router; absolute http(s) links get a new-tab target (`rel="noopener noreferrer nofollow"`); mailto and tel get no target; `h2`–`h6` are kept and an editor's `h1` is unwrapped to its text. Committed in `docs/rules/site.md` and `utils/sanitizeHtml.ts`.
+- **Options:** (a) confirm as committed; (b) change a part (name it): e.g. keep `h1`, or no new-tab target for links to the site's own host.
+- **Recommendation:** (a).
 ### Backlog: missing style images (`planning/backlog/map-missing-style-images.md`)
 - **Options:** placeholder empty or a dot; the names reported only in the dev console, or also checked in the page tests.
 - The map repo's own entry (`../map/planning/backlog/map-style-icons.md`) is uncommitted there.

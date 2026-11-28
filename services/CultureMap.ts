@@ -258,7 +258,7 @@ export class CultureMap {
           {
             center: map.getCenter(),
             zoom: map.getZoom(),
-            // the first view keeps its place of old: only the drawer counts, not the controls on the right
+            // the configured centre in the part the drawer leaves free: only the drawer counts, not the controls on the right
             offset: [
               (padding.left - Math.min(padding.right, 40)) / 2,
               (padding.top - padding.bottom) / 2,
@@ -469,6 +469,8 @@ export class CultureMap {
         self.popup.hide();
         self.clusterDetail.hideAll();
         self.views[self.currentView].fitToBounds();
+        // nothing to fit (a filter with no place): the first view is not held back
+        if (!self.views[self.currentView].hasPlaces) self.fitRequested = false;
         if (typeof resolve !== "undefined") resolve(true);
       };
 
@@ -857,7 +859,7 @@ export class CultureMap {
         left: 120,
       };
     } else if (isTabletWide) {
-      // the drawer covers two thirds of the width (see getCenterOffset)
+      // the drawer covers two thirds of the width, and its chevron 25 px more (components/app/MainContent.tsx)
       return {
         top: 80,
         right,
@@ -865,7 +867,7 @@ export class CultureMap {
         left: window.innerWidth * (2 / 3) + 40,
       };
     } else if (isDesktop) {
-      // the drawer's right edge is at 725 px (see getCenterOffset)
+      // the drawer's right edge is at 725 px, its chevron 25 px more (components/app/MainContent.tsx)
       return {
         top: 80,
         right,
