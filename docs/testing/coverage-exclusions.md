@@ -13,10 +13,6 @@ Commands: `CM_TEST_RUN_ID=<id> npm run test:coverage` (jsdom) and `test:coverage
 ### Type declarations
 - `**/*.d.ts` – declarations only, no statements.
 
-### Dead code (no importer in the app or the tests)
-- `components/forms/FieldHiddenShow.tsx` – no importer.
-- `hooks/useLocalStorage.tsx` – no importer.
-
 ## Not excluded
 
 - **Barrels** (`index.ts` that only re-export) – no statements in v8; they show "–" in the report.

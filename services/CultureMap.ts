@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-class-member -- called from the modules through the map context and by name in tests; fallow does not follow the context value.
 import { AttributionControl, Map as MapLibreMap, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { NextRouter } from "next/router";

@@ -1,4 +1,4 @@
-import { isObject } from ".";
+import { isObject } from "./isObject";
 
 export const getMultilangSortedList = (arr: any[], accessor: string, getMultilangValue: (...args: any[]) => any): any[] => {
   if (!Array.isArray(arr) || arr.length === 0) return arr;

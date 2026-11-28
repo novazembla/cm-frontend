@@ -169,22 +169,6 @@ export class MapHighlights {
     }
   }
 
-  hide() {
-    if (!this.isVisible) return;
-    
-    this.cultureMap.toggleLayersVisibility(this.layers, "none");
-
-    this.isVisible = false;
-  }
-
-  show() {
-    if (this.isVisible) return;
-
-    this.cultureMap.toggleLayersVisibility(this.layers, "visible");
-
-    this.isVisible = true;
-  }
-
   clear() {
     if (this.cultureMap?.map) {
       this.isVisible = false;

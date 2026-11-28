@@ -27,14 +27,6 @@ export interface AppConfig {
   eventLookAheadDays: number;
 }
 
-export interface MapPin {
-  id: number;
-  type: string;
-  slug: Record<string, string>;
-  lat: number;
-  lng: number;
-}
-
 export interface QuickSearchResult {
   items: QuickSearchResultItem[];
   totalCount: number;

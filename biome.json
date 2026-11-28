@@ -21,7 +21,6 @@
       "types/**",
       "test/**",
       "scripts/**",
-      "_middleware.ts",
       "i18next.config.ts",
       "playwright.config.ts",
       "vitest.config.mts",
@@ -79,7 +78,6 @@
       "types/**",
       "test/**",
       "scripts/**",
-      "_middleware.ts",
       "i18next.config.ts",
       "playwright.config.ts",
       "vitest.config.mts",
@@ -154,8 +152,7 @@
         "types/**",
         "test/**/*.ts",
         "test/**/*.tsx",
-        "test/**/*.mts",
-        "_middleware.ts"
+        "test/**/*.mts"
       ],
       "linter": {
         "rules": {
@@ -524,8 +521,7 @@
         "theme/**",
         "config/**",
         "graphql/**",
-        "types/**",
-        "_middleware.ts"
+        "types/**"
       ],
       "linter": {
         "rules": {

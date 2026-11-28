@@ -236,14 +236,6 @@ export class MapViewUnclustered {
     }
   }
 
-  setFilter(filter: any) {
-    if (this.cultureMap?.map) {
-      if (this.cultureMap.map?.getLayer("unclustered-locations"))
-        this.cultureMap.map.setFilter("unclustered-locations", filter);
-      //["match", ["get", "id"], ["loc-1", "loc-2", "loc-3", "loc-4", "loc-5", "loc-8", "loc-10"], true, false]
-    }
-  }
-
   fitToBounds() {
     if (this.cultureMap?.map && this.hasPlaces) {
       this.cultureMap.fitToBounds(this.bounds, {

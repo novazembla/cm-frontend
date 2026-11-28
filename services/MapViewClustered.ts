@@ -494,18 +494,11 @@ export class MapViewClustered {
   }
 
   // The bubbles of these groups are drawn in the colour of an open group.
+  // fallow-ignore-next-line unused-class-member -- called by MapClusterDetail through `views[...]`, which fallow cannot follow.
   setOpenGroups(ids: number[]) {
     const map = this.cultureMap?.map;
     if (!map?.getLayer(OPEN_LAYER)) return;
     map.setFilter(OPEN_LAYER, openGroupsFilter(ids));
-  }
-
-  setFilter(filter: any) {
-    if (this.cultureMap?.map) {
-      if (this.cultureMap.map?.getLayer("unclustered-locations"))
-        this.cultureMap.map.setFilter("unclustered-locations", filter);
-      //["match", ["get", "id"], ["loc-1", "loc-2", "loc-3", "loc-4", "loc-5", "loc-8", "loc-10"], true, false]
-    }
   }
 
   fitToBounds() {

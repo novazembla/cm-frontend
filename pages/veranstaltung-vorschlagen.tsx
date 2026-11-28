@@ -6,7 +6,7 @@ import LayoutFull from "~/components/app/LayoutFull";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
 import { useRouter } from "next/router";
 
-const SuggestLocation = ({ page }: { page: any }) => {
+const SuggestLocation = () => {
   const router = useRouter()
   return <ModuleComponentSuggestEvent key={`kpv-${router.asPath}`}  />;
 };

@@ -1,3 +1,4 @@
+// fallow-ignore-file unused-file -- vocabulary for `mock.override`, kept for tests that need an error answer; nothing imports it yet.
 // Named error answers for `mock.override(key, spec)`: a GraphQL error in a 200 answer, and a network-level failure.
 // GraphQL errors in a 200 answer are not retried by the app's RetryLink; HTTP errors other than 400, 403, 404 are.
 

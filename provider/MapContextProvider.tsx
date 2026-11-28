@@ -1,6 +1,7 @@
 import React from "react";
 import type { NextRouter } from "next/router";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useConfigContext } from "./ConfigContext";
+import { useSettingsContext } from "./SettingsContext";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { CultureMap } from "~/services";

@@ -1,7 +1,7 @@
 import { I18n } from "next-i18next/pages";
 import { useCallback } from "react";
 import { useTranslation } from "next-i18next/pages";
-import { useConfigContext } from "~/provider";
+import { useConfigContext } from "~/provider/ConfigContext";
 import { isEmptyHtml } from "~/utils";
 
 export type AppTranslationHelper = {

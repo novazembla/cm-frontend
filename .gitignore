@@ -42,3 +42,6 @@ yarn-error.log*
 work
 test-results
 *.tsbuildinfo
+
+# fallow cache
+/.fallow/

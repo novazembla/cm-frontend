@@ -1,0 +1,63 @@
+{
+  // fallow (https://fallow.tools) – dead code, unused files, unused and unlisted dependencies.
+  //
+  //   npm run fallow:dead-code          one full run: everything incl. tests, test helpers and devDependencies
+  //
+  // Code kept on purpose (owner decision) is marked in the code: `/** @public */` at the export or
+  // `// fallow-ignore-file <rule>` with a one-line reason.
+  "$schema": "./node_modules/fallow/schema.json",
+
+  "entry": [
+    // Loaded by Next.js by convention.
+    "next.config.mjs",
+    // Loaded by next-i18next and the i18next-cli tool by name.
+    "next-i18next.config.js",
+    "i18next.config.ts",
+    // Loaded by the test tools by name.
+    "playwright.config.ts",
+    "test/e2e/playwright.config.ts",
+    "vitest.config.mts",
+    "mcr.config.mjs",
+    // Style sheets read by path (`join(__dirname, ...)`) and handed to Playwright screenshots, invisible to the import graph.
+    "test/browser/visual/*.css",
+    // Preloaded into node and Next through NODE_OPTIONS (--require), invisible to the import graph.
+    "test/browser/*.cjs",
+    "scripts/test/record-clock-preload.cjs",
+    // Run by `package.json` scripts.
+    "scripts/test/*.mjs",
+    "scripts/visual-review/*.mjs"
+  ],
+
+  "ignoreDependencies": [
+    // Loaded by name as the coverage provider in vitest.config.mts (`customProviderModule`).
+    "vitest-monocart-coverage",
+    // Replaced by Biome format in a later step of the lint round; the package stays until then.
+    "prettier"
+  ],
+
+  // An export that is also used inside its own file is not dead.
+  "ignoreExportsUsedInFile": true,
+
+  "ignoreExports": [
+    // Fixture files are read as whole modules (`import * as`), so the same helper name in two files is not a clash.
+    { "file": "test/fixtures/**", "exports": ["*"] }
+  ],
+
+  "rules": {
+    "unused-files": "error",
+    "unused-exports": "error",
+    "unused-types": "error",
+    "unused-enum-members": "error",
+    "unused-class-members": "error",
+    "unused-dependencies": "error",
+    "unused-dev-dependencies": "error",
+    "unused-optional-dependencies": "error",
+    "unlisted-dependencies": "error",
+    "unlisted-binaries": "error",
+    "unresolved-imports": "error",
+    "duplicate-exports": "error",
+    "stale-suppressions": "error",
+    // `export function X` plus `export default X` is the house style for components.
+    "duplicate-export-aliases": "off"
+  }
+}

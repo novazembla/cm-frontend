@@ -4,7 +4,6 @@ import type { CultureMap } from "./CultureMap";
 export class MapUserLocation {
   cultureMap: CultureMap;
 
-  events: Record<string, any> = {};
   lat: number | null = null;
   lng: number | null = null;
 

@@ -325,28 +325,6 @@ export class MapTour {
     }
   }
 
-  hide() {
-    if (!this.isVisible) return;
-
-    this.cultureMap.toggleLayersVisibility(
-      [...this.layers, "tourPath"],
-      "none"
-    );
-
-    this.isVisible = false;
-  }
-
-  show() {
-    if (this.isVisible) return;
-
-    this.cultureMap.toggleLayersVisibility(
-      [...this.layers, "tourPath"],
-      "visible"
-    );
-
-    this.isVisible = true;
-  }
-
   clear() {
     this.clearPath();
     this.clearStops();

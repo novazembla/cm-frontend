@@ -19,9 +19,6 @@ export const include = [
 export const exclude = [
   // type declarations only
   "**/*.d.ts",
-  // dead code: no importer anywhere
-  "components/forms/FieldHiddenShow.tsx",
-  "hooks/useLocalStorage.tsx",
 ];
 
 const toRegExps = (globs) => globs.map(globToRegExp);

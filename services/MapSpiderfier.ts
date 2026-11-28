@@ -6,7 +6,6 @@ import { Map as MapLibreMap, Marker } from "maplibre-gl";
 
 export class MapSpiderfier {
   map: MapLibreMap;
-  util: any;
   options: any;
   twoPi: number;
   previousSpiderLegs: any;
@@ -48,6 +47,7 @@ export class MapSpiderfier {
     }
   }
 
+  // fallow-ignore-next-line unused-class-member -- called by MapClusterDetail on a value fallow cannot type.
   spiderfy(latLng: any, features: any) {
     const spiderLegParams = this.generateSpiderLegParams(features.length);
     const spiderLegs: any = features.map((feature: any, index: number) => {
@@ -191,16 +191,6 @@ export class MapSpiderfier {
     (arr ?? this.previousSpiderLegs).forEach(callback);
   }
 
-  eachFn(arr: any, iterator: any) {
-    let i = 0;
-    if (!arr || !arr.length) {
-      return [];
-    }
-    for (i = 0; i < arr.length; i++) {
-      iterator(arr[i], i);
-    }
-  }
-
   eachTimesFn(count: any, iterator: any) {
     if (!count) {
       return [];
@@ -208,14 +198,6 @@ export class MapSpiderfier {
     for (let i = 0; i < count; i++) {
       iterator(i);
     }
-  }
-
-  mapFn(arr: any, iterator: any) {
-    const result: any = [];
-    this.eachFn(arr, function (item: any, i: any) {
-      result.push(iterator(item, i));
-    });
-    return result;
   }
 
   mapTimes(count: any, iterator: any) {

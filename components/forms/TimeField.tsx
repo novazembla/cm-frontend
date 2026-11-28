@@ -78,6 +78,7 @@ interface State {
 }
 
 export class TimeField extends React.Component<Props, State> {
+  // fallow-ignore-next-line unused-class-member -- React reads defaultProps by name; fallow sees no code that does.
   static defaultProps: Props = {
     showSeconds: false,
     input: null,
