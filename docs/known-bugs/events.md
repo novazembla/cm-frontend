@@ -14,7 +14,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-512 every window ends at a local midnight, also when a clock change lies inside it`
 - **Also:** FE-513
-- **Fix attempts:** round `bugs-1` fixed this and reverted it (decision D17 of that round). The fix counts days on the calendar: one helper sets today's midnight and moves it with `setDate(getDate() + n)`, and every window steps from day to day that way instead of adding `ONE_DAY`. The code was right, but on the page tests' pinned day it changes the `lt` and `gte` values sent to the API by one hour, and the recorded world answers only the old values, so the event list page tests failed as "not recorded". **To pick it up:** apply the calendar-day arithmetic, re-record the world from a monorepo commit (owner decision if that needs `--allow-commit`), and run the event list page tests. FE-513 is the same change and goes with it. The world was re-recorded after the round; whether the new recording already answers the calendar-day values is unchecked.
+- **Fix attempts:** round `bugs-1` fixed this and reverted it. The fix counts days on the calendar: one helper sets today's midnight and moves it with `setDate(getDate() + n)`, and every window steps from day to day that way instead of adding `ONE_DAY`. The code was right, but on the page tests' pinned day it changes the `lt` and `gte` values sent to the API by one hour, and the recorded world answers only the old values, so the event list page tests failed as "not recorded". **To pick it up:** apply the calendar-day arithmetic, re-record the world from a monorepo commit (owner decision if that needs `--allow-commit`), and run the event list page tests. FE-513 is the same change and goes with it. The world was re-recorded after the round; whether the new recording already answers the calendar-day values is unchecked.
 
 ### FE-513 The 100-day look-ahead window drifts by an hour across a clock change
 - **Severity:** low
@@ -26,7 +26,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Where:** `components/modules/events.tsx › ModuleComponentEvents`
 - **Proven by:** `test/events/events-date-ranges.test.tsx › event date ranges across a clock change [BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change`
 - **Also:** FE-512
-- **Fix attempts:** reverted together with FE-512 in round `bugs-1` (decision D17): `lt` becomes today's midnight moved by `eventLookAheadDays` calendar days. The values sent to the API change on the pinned test day, and the recorded world did not answer them. Same pick-up as FE-512. The location page's look-ahead (`location.tsx`) already counts calendar days; it filters on the client, so no API value changed there.
+- **Fix attempts:** reverted together with FE-512 in round `bugs-1`: `lt` becomes today's midnight moved by `eventLookAheadDays` calendar days. The values sent to the API change on the pinned test day, and the recorded world did not answer them. Same pick-up as FE-512. The location page's look-ahead (`location.tsx`) already counts calendar days; it filters on the client, so no API value changed there.
 
 
 ## API HTML

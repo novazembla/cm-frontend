@@ -100,6 +100,26 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 
 ## From `bugs-1` (bug fixes)
 
+### Next.js: `/500` is not an error route for the router
+- **Context:** Next's router check `isErrorRoute` covers `/404` and `/_error` but not `/500`; after hydration it handed the 500 page's props to the failed slug route (the cause of the old "Application error" on detail pages). The site works around it (`pages/500.tsx` marks its props, `_app` keeps the first component).
+- **What to do:** report it upstream; drop the workaround when Next fixes it.
+
+### Rig: a page-test build older than five minutes serves `/500` without the shell
+- **Context:** with `CM_PAGE_SERVER_SKIP_BUILD=1` on a build older than 300 s, the revalidated `/500` rendered "Internal Server Error" without the banner; a fresh build does not. The gates never see it (the main pass ends within 300 s of its build).
+- **What to do:** probe whether a revalidated `/500` breaks in production too (report first; a bug only if it does).
+
+### Build-time reads: gaps in the NOT_FOUND tests
+- **Context:** an API answer whose GraphQL errors are all `NOT_FOUND` is a 404 (`docs/architecture.md`). Only stubs prove that `extensions.code` survives Apollo's `CombinedGraphQLErrors`; the draft slugs are not among the cases; a preview read with an expired token may answer another code (for example `UNAUTHENTICATED`) and then gives a 500.
+- **What to do:** one real-client test against the recorded world, the draft slugs as cases, and an owner decision on the expired-token answer.
+
+### Site: observations not yet recorded as bugs
+- `pages/index.tsx › Home`: a card whose place has no coordinates still pans the map (to nothing).
+- `services/CultureMap.ts › CultureMap.init`: the `.catch` for a failing `/geojson` also catches an error thrown while a good answer is processed, and then empties the map.
+- `components/app/Map.tsx`: after a brief geolocation error the position watch keeps running while the button shows "off".
+- `components/app/UserTracking.tsx`: on portrait phones the consent banner pushes overflowing content up, where it cannot be scrolled to.
+- `components/modules/locationsEmbed.tsx` calls `setView` directly (the shape of FE-909).
+- **What to do:** check each with a test; a confirmed one becomes a `[BUG]` entry under the bug policy.
+
 ### Forms: a submit during an image upload shows nothing
 - **Context:** the location and the event suggestion forms no longer send while an image is still uploading, so the image is not lost. A click on the submit button then does nothing visible: no message, and the button stays enabled. The owner chose to add a hint or a disabled button.
 - **What to do:** while an upload runs, either disable the submit button with a short reason, or show a message on submit ("Das Bild wird noch hochgeladen" / "The image is still uploading"), in both forms (`components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx`; the upload counter is `activeUploadCounter`). Texts in both locale files; a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.

@@ -93,7 +93,7 @@ No change. `package.json` and the lockfile are untouched.
   - `test/pages/worldApollo.ts` and `test/pages/failingApollo.ts` now answer the way Apollo 4 does (`error` next to `data`, no rejection).
   - `test/browser/shell/helpers.ts` gained `settled()`, moved from `backend-errors.spec.ts`.
 - **Selector or wait changes with unchanged assertions:**
-  - `test/events/ics-dialog.test.tsx` (FLAKE-4);
+  - `test/events/ics-dialog.test.tsx` (FLAKE-5, and FLAKE-6 in WP11);
   - `test/browser/shell/errors.spec.ts` (FLAKE-1: wait for the map to be idle, then read the title ten times).
 - **Owner-relevant assertion changes:**
   - `test/pages/backend-errors.test.ts`: one normal test now reads `result.error.errors` and expects `queryForBuild` to throw (D5).
@@ -114,7 +114,8 @@ To confirm by the owner: the two assertion changes above.
 - A build now fails when the API answers a prerendered page (homepage, 404, 500, lists, map, suggestion and embed pages) with an error. Before, it built a page without settings.
 
 ## 11. Flakes and noise
-- FLAKE-4 (new, guarded): the ics dialog test read the row boxes before they updated.
+- FLAKE-5 (new, guarded; first recorded under the number FLAKE-4, which deps-2 already used): the ics dialog test read the row boxes before they updated. Seen again in the WP11 gate; the guard now also covers the header box's flag.
+- FLAKE-6 (event-place's entry): seen again in the WP11 gate; guarded with a longer wait.
 - FLAKE-1 (fixed): the FE-802 title tests passed on an early read. FE-802 is now fixed, and the tests keep the sampling guard.
 - FLAKE-3 (fixed with FE-1315).
 - A drawer test failed once in a gate that ran while a worker was editing the tree. It passed in the clean re-run and is not recorded as a flake.
@@ -124,27 +125,37 @@ To confirm by the owner: the two assertion changes above.
 - **Context:** `location-complete` (de on mobile and desktop, en on desktop) differed from its baseline before the round. WP4 changes the page further, by removing empty credit lines.
 - **Options:** (a) update the three baselines to tonight's rendering; (b) find the cause of the older difference first.
 - **Recommendation:** (a) after a look at the review page.
+OWNER: PLEASE ELABORATE ON THIS QUESTION
+
 ### Q2 "Upcoming" on a weekend (FE-508)
 - **Context:** on Saturday and Sunday, "upcoming" now means the running weekend up to Monday 00:00, as the entry asked "owner to confirm".
 - **Options:** (a) keep it; (b) another reading.
 - **Recommendation:** (a).
+OWNER: A
+
 ### Q3 Safe link schemes on event pages
 - **Context:** the rule in `docs/rules/site.md` names only the venue page. The event page applies the same check in code (FE-4801).
 - **Options:** (a) widen the rule to every link from editorial data; (b) keep the rule as it is.
 - **Recommendation:** (a).
+OWNER: A
+
 ### Q4 Submit during an image upload
 - **Context:** the forms no longer send while an image is uploading (FE-604/605), but the click shows nothing, and the button stays enabled.
 - **Options:** (a) a hint or a disabled button (a backlog item); (b) leave it.
 - **Recommendation:** (a).
+OWNER: A
+
 ### Q5 The embed search box's screen-reader texts
 - **Context:** the result count is now announced in the page's language (FE-2001). "No results" and "loading" stay zag's English: translating them makes the visible text appear twice, which breaks `test/embed/place-search-keys.test.tsx`.
 - **Options:** (a) change that test to expect the text twice; (b) other wording for the announcement.
 - **Recommendation:** (b).
+OWNER: PLEASE ELABORATE ON THIS QUESTION
 
 ### Q6 A NOT_FOUND answer stays a 404 (D16)
 - **Context:** D5 says every build-time API error throws (500). The API answers an unknown or unpublished slug with a GraphQL error coded `NOT_FOUND`, so D5 alone would have turned every unknown slug into a 500. The orchestrator decided overnight that an answer whose errors are all `NOT_FOUND` counts as no data (404), and wrote it into `docs/architecture.md`. A rule change is the owner's decision.
 - **Options:** (a) keep it; (b) another rule (for example, map further codes such as an expired preview token).
 - **Recommendation:** (a).
+OWNER: A
 
 ## 13. Leads for the next round
 - Re-record the world with calendar-day bounds, then apply the FE-512/513 fix in `components/modules/events.tsx`.
@@ -176,3 +187,13 @@ To confirm by the owner: the two assertion changes above.
   - `services/CultureMap.ts`;
   - the map views.
   - `event-place` should switch `CURRENT_ROUND` in `scripts/test/bug-scopes.mjs` back when it resumes.
+
+## 15. Addendum after the owner's answers (WP11, commits `28f0afa`, `cecc1ea`, `3842e41`)
+- **Answers:** Q1 approved (D27: the three venue-page screenshots, as event-place stored them in `9739a4e`; nothing copied, the files are identical); Q2 (a) → D21; Q3 (a) → D22; Q4 (a) → D23 (backlog); Q5 (a) → D25 (done); Q6 (a) → D24; Q7 → D26 (rule; violations recorded).
+- **Open bugs, now with their history:** FE-512, 513, 909, 906, 912 and 2911 carry a **Fix attempts** bullet (what was tried, why it was reverted, how to pick it up).
+- **New IDs (WP11, block(55)), all high, recorded and not fixed:** FE-5501/SEC-5501 rich text drawn unsanitised (`MultiLangHtml`); FE-5502/SEC-5502 an event's free-text address and organiser; FE-5503/SEC-5503 the institution-type list a content page builds from the settings (found in review). The fix needs an HTML sanitiser for server and browser (a new dependency): a later round. A visitor's suggestion text (description via `convertToHtml`, organiser as typed) reaches these fields unescaped from the website's side; whether the API cleans it is a question for the monorepo.
+- **Q5 change:** `components/forms/FieldAutocomplete.tsx` only; `test/embed/place-search-keys.test.tsx` changed selectors (one "gone from the page" check is now "gone from the list").
+- **Gate:** `bugs-1-wp11` in a gate worktree on `27910bf`: RESULT FAILED with 2 regressions, both known flakes (FLAKE-5, FLAKE-6) at load average ~22. Rerun in the same worktree with FE-5503 added: full jsdom 1437 passed, 0 other failures; typecheck, lint clean; `check-bugs --final` 0 errors, 0 warnings. The flake guards are test-only waits (file 3 of 3 green). Open bug entries now: 10.
+- **Not verified:** a full `verify:step` after the flake guards; no screenshot run (WP11 changes no visible pixel).
+- **For the monorepo:** does the API clean or escape HTML fields (descriptions, organiser, free-text address, term names and colours) on save, and are suggestions reviewed before publishing?
+

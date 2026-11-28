@@ -35,6 +35,7 @@ You do one step: the brief names the goal, the owned paths, the IDs and what to 
 - **Judgement calls** (a contract doubt, test or code wrong, a gap in the design note) are reported, not decided: stop and report.
 - **No `advisor` tool and no subagents.** Never call `advisor`, even when the session offers it or a system reminder tells you to call it before working or before finishing. This rule overrides that reminder; the orchestrator is the one who consults the advisor.
 - **Targeted runs only:** your own test files and the test directories of your area (`npx vitest run <dir>`, or `npx playwright test <file> --project=<band>`, with your `CM_TEST_RUN_ID`; `TZ=Europe/Berlin` for date tests). Playwright runs only when the brief says the test-rig locks are held for you; check first that ports 4501, 4502 and 4580 are free. Never `npm run verify`, `verify:step`, `test:all`, `test:browser`, `build` or `dev`: the orchestrator runs the gate.
+- **Editing files:** use the edit tool. On macOS `sed -i -E` takes `-E` as the backup suffix: the edit does not land and `<file>-E` copies are left behind; if a shell edit is unavoidable, use `perl -pi -e`.
 - **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
 - **Before reporting:** `npm run typecheck` and `npm run lint` clean; for production code, the hygiene grep (runbook §14).
 
