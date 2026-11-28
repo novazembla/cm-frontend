@@ -53,6 +53,9 @@ None. FLAKE-6 (ics dialog guard) updated: seen 3 times, open.
 | WP2+WP4+WP5+WP5b (D15) | `9760096` | map package, its tests and rule text, 60 approved baselines |
 | WP6 | `2c3286d` | safe sinks for API values, rule and code rule, security view |
 | – | `6cc42c0` | backlog: missing style images on the map |
+| Handover | `210e067` | handover |
+| Late review | `f13c103` | a filter with no place keeps the first view (M8-11), comments, D12 note, handover counts |
+| Close | the tagged commit | lessons into the orchestrator file, follow-ups into `planning/backlog/leads.md` |
 
 ## 7. Dependency versions
 None changed (no change to `package.json` or the lockfile).
@@ -81,7 +84,7 @@ To confirm by the owner: the external-link test now checks the mechanism of the 
 - Lessons for the orchestrator file at close: (1) one test command at a time on the machine, no jsdom run beside a page-test run, written into every brief; (2) `Agent` with `isolation: "worktree"` bases the worktree on `main`, not `staging`: create worktrees by hand from `staging` and name them in the brief; (3) the production build of the page tests type-checks the jsdom tests too, so a red proof on `staging` swaps in `staging`'s copy of a jsdom test that calls code `staging` lacks.
 
 ## 12. Open points for the owner
-### D17 Links and headings in rich text from the API (rule text committed, not yet confirmed by the owner)
+### D17 Links and headings in rich text from the API (rule text committed; the owner accepted the handover without a separate answer)
 - **Context:** the backlog's rule named http, https, mailto and tel links and "headings". Taken in the step: links to the site's own pages (`/…`, not `//`) stay links and go through the router; absolute http(s) links get a new-tab target (`rel="noopener noreferrer nofollow"`); mailto and tel get no target; `h2`–`h6` are kept and an editor's `h1` is unwrapped to its text. Committed in `docs/rules/site.md` and `utils/sanitizeHtml.ts`.
 - **Options:** (a) confirm as committed; (b) change a part (name it): e.g. keep `h1`, or no new-tab target for links to the site's own host.
 - **Recommendation:** (a).

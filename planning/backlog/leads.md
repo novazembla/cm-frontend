@@ -123,3 +123,9 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 ### Forms: a submit during an image upload shows nothing
 - **Context:** the location and the event suggestion forms no longer send while an image is still uploading, so the image is not lost. A click on the submit button then does nothing visible: no message, and the button stays enabled. The owner chose to add a hint or a disabled button.
 - **What to do:** while an upload runs, either disable the submit button with a short reason, or show a message on submit ("Das Bild wird noch hochgeladen" / "The image is still uploading"), in both forms (`components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx`; the upload counter is `activeUploadCounter`). Texts in both locale files; a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.
+
+### Safe sinks: follow-ups (round `cluster-zoom`)
+- `components/ui/SafeHtmlMultiLang.tsx` repeats the condition of a missing translation from `hooks/useAppTranslations.ts › getMultilangHtml`; let the hook return the notice apart, and use it in both.
+- `utils/sanitizeHtml.ts › skipContent`: a void `<embed>` or `<frame>` drops everything after it, now on every description; pin it with a unit test, then decide whether only the tag goes.
+- Absolute links to the site's own host get `target="_blank"` from the cleaner; the click handling routes them in the page, but before hydration and for crawlers they open a new tab as `nofollow`. Rewrite own-host links to site paths in the cleaner (it would need the host) or accept.
+- **What to do:** each with a jsdom test first.
