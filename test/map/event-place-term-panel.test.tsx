@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
-import { locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "./graphqlStub";
+import { callsOf, locationRow, resetApolloCache, settingsWithTaxonomies, stubGraphql } from "./graphqlStub";
 import KarteFilterPage from "~/pages/karte/[filter]";
 
-// The filter panel offers a term only when a location carries it, except the event place term, which no location carries.
+// The filter panel offers a term only when a location carries it, except the event place term, which no location carries:
+// it is offered only while the map has an event with an own place. The map is a stand-in here; the recorded world's own
+// feed (with event pins) is pinned in the page tests, and the states "no event pins", "feed fails" and "feed pending" need
+// a controlled answer, so the feed's answer is mocked.
+
+const feed = vi.hoisted(() => ({ answer: () => Promise.resolve(true) as Promise<boolean> }));
 
 vi.mock("~/services/CultureMap", () => {
   const noop = () => {};
@@ -16,6 +21,7 @@ vi.mock("~/services/CultureMap", () => {
       setFilteredViewData = noop;
       fitToCurrentViewBounds = noop;
       loadEventPinIds = () => Promise.resolve([]);
+      hasEventPins = () => feed.answer();
     },
   };
 });
@@ -33,27 +39,69 @@ const settingsWith = (eventPlaceTermId: number | null) => ({
   })),
 });
 
+let calls: ReturnType<typeof stubGraphql>;
+
 beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
+  feed.answer = () => Promise.resolve(true);
   await resetApolloCache();
   window.history.replaceState(null, "", "/");
-  stubGraphql({
+  calls = stubGraphql({
     locations: () => ({ locations: { __typename: "LocationList", totalCount: 1, locations: [locationRow(1)] } }),
     locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [1] } }),
   });
 });
 
+const render = (filter: string, eventPlaceTermId: number | null = 11) =>
+  renderApp({ Component: Karte, locale: "de", pageProps: { filter, frontendSettings: settingsWith(eventPlaceTermId) } });
+
 describe("location filter: the event place term", () => {
-  it("is offered although no location carries it, and another term without locations stays out", async () => {
-    await renderApp({ Component: Karte, locale: "de", pageProps: { filter: "", frontendSettings: settingsWith(11) } });
+  it("is offered once the map has event pins although no location carries it, and another term without locations stays out", async () => {
+    await render("");
     expect(await screen.findByText("Galerie de")).toBeTruthy();
     expect(screen.queryByText("Versteckt de")).toBeNull();
     expect(screen.queryByText("Museum de")).not.toBeNull();
   });
 
-  it("is not offered when no term is named by the setting", async () => {
-    await renderApp({ Component: Karte, locale: "de", pageProps: { filter: "", frontendSettings: settingsWith(null) } });
+  it("is not offered while the map has no event pin", async () => {
+    feed.answer = () => Promise.resolve(false);
+    await render("");
     expect(await screen.findByText("Museum de")).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText("Galerie de")).toBeNull();
+  });
+
+  it("is not offered when the feed fails", async () => {
+    feed.answer = () => Promise.reject(new Error("feed"));
+    await render("");
+    expect(await screen.findByText("Museum de")).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText("Galerie de")).toBeNull();
+  });
+
+  it("is not offered while the feed has not answered, and appears when it does", async () => {
+    let answer: (has: boolean) => void = () => {};
+    feed.answer = () => new Promise<boolean>((resolve) => (answer = resolve));
+    await render("");
+    expect(await screen.findByText("Museum de")).toBeTruthy();
+    expect(screen.queryByText("Galerie de")).toBeNull();
+    answer(true);
+    expect(await screen.findByText("Galerie de")).toBeTruthy();
+  });
+
+  it("is not offered when no term is named by the setting", async () => {
+    await render("", null);
+    expect(await screen.findByText("Museum de")).toBeTruthy();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByText("Galerie de")).toBeNull();
+  });
+
+  it("still filters when the address selects it, although the map has no event pin", async () => {
+    feed.answer = () => Promise.resolve(false);
+    await render("toi=11");
+    await waitFor(() =>
+      expect(JSON.stringify(callsOf(calls, "locations").at(-1)!.variables.where)).toContain('"id":{"in":[11]}')
+    );
     expect(screen.queryByText("Galerie de")).toBeNull();
   });
 });

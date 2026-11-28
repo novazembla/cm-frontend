@@ -11,7 +11,12 @@ import { MapClusterDetail } from "./MapClusterDetail";
 import { MapUserLocation } from "./MapUserLocation";
 import { MapHighlights, MapHighlightType } from "./MapHighlights";
 import { MapTour, MapTourType } from "./MapTour";
-import { type EventPinFilter, eventPinIdsOf, eventPinRequests } from "./mapPins";
+import {
+  type EventPinFilter,
+  eventPinIdsOf,
+  eventPinRequests,
+  pinKind,
+} from "./mapPins";
 
 // The worker is a file of the package; the bundler turns this URL into a served asset.
 setWorkerUrl(
@@ -436,6 +441,18 @@ export class CultureMap {
         run();
       }
     }
+  }
+
+  /**
+   * Whether the map's base data holds at least one event with an own place. It
+   * waits for the feed; a feed that fails answers false, one that never answers
+   * never resolves.
+   */
+  async hasEventPins(): Promise<boolean> {
+    await this.baseData;
+    return (this.geoJsonAllData?.features ?? []).some(
+      (feature: any) => pinKind(feature?.properties) === "event"
+    );
   }
 
   /**

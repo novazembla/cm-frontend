@@ -30,6 +30,7 @@ vi.mock("~/services/CultureMap", () => {
       setCurrentViewData = rec("setCurrentViewData");
       setFilteredViewData = rec("setFilteredViewData");
       fitToCurrentViewBounds = rec("fitToCurrentViewBounds");
+      hasEventPins = () => Promise.resolve(false);
       loadEventPinIds = (filter: unknown) => {
         mapCalls.list.push(["loadEventPinIds", [filter]]);
         return mapCalls.holdEvents

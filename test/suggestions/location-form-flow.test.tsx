@@ -17,6 +17,7 @@ const Form = () => <ModuleComponentSuggestLocation />;
 const settings: any = world.settings;
 const termsOf = (kind: "typeOfInstitution" | "targetAudience" | "typeOfOrganisation" | "accessibility") =>
   settings.taxonomies.find((t: { id: number }) => t.id === Number(settings.taxMapping[kind])).terms as {
+    id: number;
     name: { de: string; en: string };
   }[];
 
@@ -34,10 +35,19 @@ describe("location form with the recorded settings", () => {
     await renderApp({ Component: Form, locale: "de" });
     expect(screen.getByText(/Sie kennen einen Kulturort in Lichtenberg/)).toBeTruthy();
     for (const kind of ["typeOfInstitution", "targetAudience", "typeOfOrganisation", "accessibility"] as const) {
-      for (const term of termsOf(kind)) {
+      for (const term of termsOf(kind).filter((t) => t.id !== settings.eventPlaceTermId)) {
         expect(screen.getByRole("checkbox", { name: term.name.de }), `${kind}: ${term.name.de}`).toBeTruthy();
       }
     }
+  });
+
+  it("does not offer the event place term, which stands for events and not for a location", async () => {
+    const eventPlace = termsOf("typeOfInstitution").find((t) => t.id === settings.eventPlaceTermId);
+    expect(eventPlace?.name.de).toBe("Veranstaltungsort");
+    await renderApp({ Component: Form, locale: "de" });
+    expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("checkbox", { name: "Veranstaltungsort" })).toBeNull();
+    expect(screen.queryByText("Veranstaltungsort")).toBeNull();
   });
 
   it("the intro text is in English on an English page", async () => {

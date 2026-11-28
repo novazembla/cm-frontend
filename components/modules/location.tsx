@@ -46,7 +46,6 @@ import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 
-
 const locationQuery = gql`
   query ($slug: String!) {
     ${settingsQueryPartial}
@@ -126,7 +125,8 @@ export const ModuleComponentLocation = ({
 }) => {
   const router = useRouter();
   const cultureMap = useMapContext();
-  const { isMobile, isTablet, isTabletWide, isDesktopAndUp } = useIsBreakPoint();
+  const { isMobile, isTablet, isTabletWide, isDesktopAndUp } =
+    useIsBreakPoint();
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, getMultilangHtml, i18n } = useAppTranslations();
@@ -202,7 +202,11 @@ export const ModuleComponentLocation = ({
 
   const taxonomies =
     location?.terms?.reduce((acc: any, term: any) => {
-      if (settings?.terms?.[term.id]?.taxonomyId) {
+      // The event place term belongs to events, not to a location's own terms.
+      if (
+        settings?.terms?.[term.id]?.taxonomyId &&
+        Number(term.id) !== Number(settings?.eventPlaceTermId)
+      ) {
         const tax = Object.keys(settings?.taxMapping).find(
           (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
         );
@@ -228,12 +232,14 @@ export const ModuleComponentLocation = ({
   const hasAddress = addressLines.some((line) => line.trim().length > 0);
 
   const contactData = location?.contactInfo;
-  const contactTexts: string[] = [contactData?.phone1, contactData?.phone2].filter(
-    (value) => !!value
-  );
-  const contactMails: string[] = [contactData?.email1, contactData?.email2].filter(
-    (value) => !!value
-  );
+  const contactTexts: string[] = [
+    contactData?.phone1,
+    contactData?.phone2,
+  ].filter((value) => !!value);
+  const contactMails: string[] = [
+    contactData?.email1,
+    contactData?.email2,
+  ].filter((value) => !!value);
   const hasContact = contactTexts.length > 0 || contactMails.length > 0;
 
   const linkValues: string[] = [
@@ -479,8 +485,6 @@ export const ModuleComponentLocation = ({
               </Box>
             )}
 
-            
-
             <SimpleGrid
               columns={isTablet || isTabletWide || isDesktopAndUp ? 2 : 1}
               columnGap="0.5em"
@@ -623,10 +627,7 @@ export const ModuleComponentLocation = ({
                   const begin = new Date(e.firstEventDate);
                   const end = new Date(e.lastEventDate);
 
-                  return (
-                    end >= new Date() &&
-                    begin <= lookAheadLimit
-                  );
+                  return end >= new Date() && begin <= lookAheadLimit;
                 })
                 .sort((a: any, b: any) => {
                   const aBegin = new Date(a.firstEventDate);
@@ -662,7 +663,6 @@ export const ModuleLocationGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleLocationGetStaticProps: GetStaticProps = async (context) => {
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
   const data = await queryForBuild({

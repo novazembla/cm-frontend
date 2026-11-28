@@ -140,3 +140,37 @@ describe("CultureMap.loadEventPinIds: failures give no events", () => {
     expect(await (await makeMap()).loadEventPinIds(filter({ s: "kunst", terms: [4] }))).toEqual([]);
   });
 });
+
+describe("CultureMap.hasEventPins: the event place term is listed only while the map has an own-place event", () => {
+  const typed = (id: string, type: string) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [13.4, 52.5] },
+    properties: { id, type },
+  });
+
+  it("is true when the base data holds an event feature", async () => {
+    const map: any = await makeMap();
+    baseIsThere(map, collection(typed("loc-1", "location"), typed("evt-1", "event")));
+    expect(await map.hasEventPins()).toBe(true);
+  });
+
+  it("is false for locations only, and for an empty or failed feed", async () => {
+    const map: any = await makeMap();
+    baseIsThere(map, collection(typed("loc-1", "location"), feature("loc-2")));
+    expect(await map.hasEventPins()).toBe(false);
+    const empty: any = await makeMap();
+    baseIsThere(empty, collection());
+    expect(await empty.hasEventPins()).toBe(false);
+  });
+
+  it("does not answer before the feed has", async () => {
+    const map: any = await makeMap();
+    const answer = vi.fn();
+    map.hasEventPins().then(answer);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(answer).not.toHaveBeenCalled();
+    baseIsThere(map, collection(typed("evt-1", "event")));
+    await vi.waitFor(() => expect(answer).toHaveBeenCalledWith(true));
+  });
+});

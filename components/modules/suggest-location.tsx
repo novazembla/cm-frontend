@@ -52,6 +52,13 @@ import {
   suggestionAddressShape,
 } from "./suggest-address-fields";
 
+// The event place term stands for events with an own place; a location is never suggested with it.
+const withoutEventPlaceTerm = (eventPlaceTermId: unknown, terms: any[]): any =>
+  terms.filter(
+    (term) =>
+      eventPlaceTermId == null || Number(term.id) !== Number(eventPlaceTermId)
+  );
+
 export const SuggestionSchema = object().shape({
   title: string().required(),
   description: string().max(2000).required(),
@@ -269,7 +276,12 @@ export const ModuleComponentSuggestLocation = () => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        setActiveTermsToI(settings?.taxonomies?.typeOfInstitution?.terms);
+        setActiveTermsToI(
+          withoutEventPlaceTerm(
+            settings?.eventPlaceTermId,
+            settings?.taxonomies?.typeOfInstitution?.terms
+          )
+        );
 
         if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
           resetVars = {
@@ -279,7 +291,12 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.typeOfOrganisation?.terms) {
-        setActiveTermsToO(settings?.taxonomies?.typeOfOrganisation?.terms);
+        setActiveTermsToO(
+          withoutEventPlaceTerm(
+            settings?.eventPlaceTermId,
+            settings?.taxonomies?.typeOfOrganisation?.terms
+          )
+        );
 
         if (settings?.taxonomies?.typeOfOrganisation?.terms?.length) {
           resetVars = {
@@ -289,7 +306,12 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.targetAudience?.terms) {
-        setActiveTermsTA(settings?.taxonomies?.targetAudience?.terms);
+        setActiveTermsTA(
+          withoutEventPlaceTerm(
+            settings?.eventPlaceTermId,
+            settings?.taxonomies?.targetAudience?.terms
+          )
+        );
 
         if (settings?.taxonomies?.targetAudience?.terms?.length) {
           resetVars = {
@@ -300,7 +322,12 @@ export const ModuleComponentSuggestLocation = () => {
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        setActiveTermsAccessibility(settings?.taxonomies?.accessibility?.terms);
+        setActiveTermsAccessibility(
+          withoutEventPlaceTerm(
+            settings?.eventPlaceTermId,
+            settings?.taxonomies?.accessibility?.terms
+          )
+        );
 
         if (settings?.taxonomies?.accessibility?.terms?.length) {
           resetVars = {
@@ -312,7 +339,7 @@ export const ModuleComponentSuggestLocation = () => {
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, reset]);
+  }, [settings?.taxonomies, settings?.eventPlaceTermId, reset]);
 
   const heroImage = watch("heroImage");
   const suggestionSubmittersImageRightsConfirmation = watch(

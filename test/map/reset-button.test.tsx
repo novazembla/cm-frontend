@@ -15,6 +15,7 @@ vi.mock("~/services/CultureMap", () => {
       setFilteredViewData = noop;
       fitToCurrentViewBounds = noop;
       loadEventPinIds = () => Promise.resolve([]);
+      hasEventPins = () => Promise.resolve(false);
     },
   };
 });

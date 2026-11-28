@@ -53,10 +53,13 @@ const LocationEmbedCodeSearch = dynamic(
 export const LocationsFilterSchema = object().shape({});
 
 // A term is offered in the filter when a location carries it. The event place term is the exception: no location
-// carries it, it stands for the events with an own place, so it is always offered.
+// carries it, it stands for the events with an own place, so it is a candidate; it is shown only while the map has
+// such an event (see `shownTerms`).
+const isEventPlaceTerm = (term: any, eventPlaceTermId: unknown) =>
+  eventPlaceTermId != null && Number(term.id) === Number(eventPlaceTermId);
+
 const isListedTerm = (term: any, eventPlaceTermId: unknown) =>
-  term._count?.locations > 0 ||
-  (eventPlaceTermId != null && Number(term.id) === Number(eventPlaceTermId));
+  term._count?.locations > 0 || isEventPlaceTerm(term, eventPlaceTermId);
 
 export const ModuleComponentLocations = ({
   filter,
@@ -100,6 +103,28 @@ export const ModuleComponentLocations = ({
   );
 
   const settings = useSettingsContext();
+
+  // Whether the map has an event with an own place. Unknown, failed or none: the event place term is not listed.
+  const [mapHasEventPins, setMapHasEventPins] = useState(false);
+  useEffect(() => {
+    let current = true;
+    if (!cultureMap) return;
+    Promise.resolve(cultureMap.hasEventPins())
+      .then((has) => {
+        if (current) setMapHasEventPins(has === true);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [cultureMap]);
+
+  // The terms the panel shows. The form is not reset when the feed answers, so a term chosen by the URL stays chosen.
+  const shownTerms = (terms: any[]) =>
+    terms.filter(
+      (term) =>
+        mapHasEventPins || !isEventPlaceTerm(term, settings?.eventPlaceTermId)
+    );
 
   const { data, loading, error, fetchMore, refetch } = useQuery(
     locationsQuery,
@@ -740,7 +765,7 @@ export const ModuleComponentLocations = ({
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>
-                    {activeTermsToI?.length > 0 && (
+                    {shownTerms(activeTermsToI).length > 0 && (
                       <FilterAccordionItem value="institution">
                         <h2>
                           <FilterAccordionTrigger
@@ -779,7 +804,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsToI.map((term: any) => ({
+                                shownTerms(activeTermsToI).map((term: any) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -791,7 +816,7 @@ export const ModuleComponentLocations = ({
                         </FilterAccordionContent>
                       </FilterAccordionItem>
                     )}
-                    {activeTermsTA?.length > 0 && (
+                    {shownTerms(activeTermsTA).length > 0 && (
                       <FilterAccordionItem value="audience">
                         <h2>
                           <FilterAccordionTrigger
@@ -830,7 +855,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsTA.map((term: any) => ({
+                                shownTerms(activeTermsTA).map((term: any) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -842,7 +867,7 @@ export const ModuleComponentLocations = ({
                         </FilterAccordionContent>
                       </FilterAccordionItem>
                     )}
-                    {activeTermsToO?.length > 0 && (
+                    {shownTerms(activeTermsToO).length > 0 && (
                       <FilterAccordionItem value="organisation">
                         <h2>
                           <FilterAccordionTrigger
@@ -881,7 +906,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsToO.map((term: any) => ({
+                                shownTerms(activeTermsToO).map((term: any) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -894,7 +919,7 @@ export const ModuleComponentLocations = ({
                       </FilterAccordionItem>
                     )}
 
-                    {activeTermsAccessibility?.length > 0 && (
+                    {shownTerms(activeTermsAccessibility).length > 0 && (
                       <FilterAccordionItem value="accessibility">
                         <h2>
                           <FilterAccordionTrigger
@@ -933,10 +958,12 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsAccessibility.map((term: any) => ({
-                                  label: term.name,
-                                  id: term.id,
-                                })),
+                                shownTerms(activeTermsAccessibility).map(
+                                  (term: any) => ({
+                                    label: term.name,
+                                    id: term.id,
+                                  })
+                                ),
                                 "label",
                                 getMultilangValue
                               )}

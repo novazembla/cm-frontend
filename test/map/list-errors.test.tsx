@@ -22,6 +22,9 @@ vi.mock("~/services/CultureMap", () => ({
     loadEventPinIds() {
       return Promise.resolve([]);
     }
+    hasEventPins() {
+      return Promise.resolve(false);
+    }
   },
 }));
 
