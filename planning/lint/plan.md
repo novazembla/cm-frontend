@@ -27,7 +27,7 @@ Source: `planning/backlog/tooling.md` §1–§5.
 | `prettier` | 3.10.1 | removed | WP10 |
 
 ## 4. Steps
-Every step: one commit, tree green, gate `CM_TEST_RUN_ID=lint-wpN npm run verify:step` (alone, test-rig locks). `node work/lint/check.mjs <owned paths>` prints nothing for the rules the step owns. Behaviour stays; a normal test that fails is a regression of the step. Fixes that change *when* code runs (effects, refs) get a test that pins today's timing first, green on today's code.
+Every step: one commit, tree green, **short step check** (D8): typecheck, `TZ=Europe/Berlin npm test`, the step's own page-test specs where it changes browser-tested behaviour. Full gate only at the end. Three attempts per failure, then an Opus review (D9). `node work/lint/check.mjs <owned paths>` prints nothing for the rules the step owns. Behaviour stays; a normal test that fails is a regression of the step. Fixes that change *when* code runs (effects, refs) get a test that pins today's timing first, green on today's code.
 
 ### WP0 Baseline
 - `CURRENT_ROUND = "lint"`, scopes `lint-wp0`…`lint-wp12` with `block(64)`…`block(76)` in `scripts/test/bug-scopes.mjs`.

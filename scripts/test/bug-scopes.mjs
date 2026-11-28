@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "cluster-zoom";
+export const CURRENT_ROUND = "lint";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -117,6 +117,21 @@ export const SCOPES = {
   "cluster-zoom-wp5": { ids: ["FE-906"], ranges: block(61) },
   "cluster-zoom-wp6": { ids: ["FE-5501", "FE-5502", "FE-5503"], ranges: block(62) },
   "cluster-zoom-wp7": { ranges: block(63) },
+
+  /* ---- round lint: WPn uses block(64 + n) ---- */
+  "lint-wp0": { ranges: block(64) },
+  "lint-wp1": { ranges: block(65) },
+  "lint-wp2": { ranges: block(66) },
+  "lint-wp3": { ranges: block(67) },
+  "lint-wp4": { ranges: block(68) },
+  "lint-wp5": { ranges: block(69) },
+  "lint-wp6": { ranges: block(70) },
+  "lint-wp7": { ranges: block(71) },
+  "lint-wp8": { ranges: block(72) },
+  "lint-wp9": { ranges: block(73) },
+  "lint-wp10": { ranges: block(74) },
+  "lint-wp11": { ranges: block(75) },
+  "lint-wp12": { ranges: block(76) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

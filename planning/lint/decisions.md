@@ -50,3 +50,7 @@
 - **What:** every vitest, typecheck, target-lint and Playwright run of any agent holds `/tmp/fe-lint-run.lock`; workers run only their own test files, never the full suite; the orchestrator runs the full jsdom suite once per step, and the gates alone.
 - **Why:** the owner: "you know that subagtent can't run test suites in parallel. this kills the system". The first briefs let three workers run `npm test` next to the baseline gate.
 - **Who:** owner, 2026-11-28. **Kind:** process (goes into `.claude/agents/orchestrator.md` and `worker.md` at the close).
+
+### D12 Baseline: map failures under load, `test:build` only at the end
+- **What:** the baseline `verify:step` (run `lint-wp0`) ended with 10 map page tests failing outside `[BUG]` (real style, labels, spiderfy legs, a popup after the language switch) while three workers ran jsdom suites at the same time; the same five spec files run alone passed 41 of 41. They count as load failures, not regressions or flakes of the code; the final gate runs alone and decides. Baseline numbers: jsdom 1546 passed, 5 `[BUG]` failing; page tests main 454 + 10 load failures, 2 `[BUG]` failing; dev 77; check-bugs 5 entries proven. `npm run test:build` runs once, in final verification (D8), not at the baseline.
+- **Who:** orchestrator. **Kind:** round.
