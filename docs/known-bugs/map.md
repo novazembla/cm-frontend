@@ -14,15 +14,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Proven by:** `test/map/filter-map-order.test.tsx › location filter: the map and the list [BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer`
 
 
-### FE-907 When `/geojson` fails the map never becomes ready
-- **Severity:** medium
-- **Class:** MAP
-- **Module:** map
-- **What the code does:** the request for the points has no error handling: a failed answer (or one that is not a feature collection) leaves `baseDataLoaded` false, so the map never becomes ready, `setIsLoaded` is never called and the control column stays at opacity 0.
-- **What it should do:** treat a failed request as an empty map: become ready, show the controls, and let the visitor use the map and the list.
-- **Where:** `services/CultureMap.ts › CultureMap.init`
-- **Proven by:** `test/browser/map/controls.spec.ts › map without points [BUG] FE-907 M1-3 when /geojson fails, the map is still usable: the control column appears`
-
 ### FE-910 Every later position pans the map back to the visitor
 - **Severity:** medium
 - **Class:** MAP

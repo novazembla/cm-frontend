@@ -174,35 +174,46 @@ export class CultureMap {
     });
 
     if (typeof window !== "undefined") {
-      fetch(`${self.config.apiUrl}/geojson`).then(async (response) => {
-        if (response.ok) {
-          const data = await response.json();
-          
+      const useEmptyData = () => {
+        const empty = { type: "FeatureCollection", features: [] } as any;
+        self.geoJsonAllData = empty;
+        self.geoJsonAllDataWithoutReducedVisibility = {
+          type: "FeatureCollection",
+          features: [],
+        } as any;
+        self.baseDataLoaded = true;
+        maybeProcess();
+      };
+
+      fetch(`${self.config.apiUrl}/geojson`)
+        .then(async (response) => {
+          const data = response.ok ? await response.json() : null;
+
           if (
             data &&
-            data?.type &&
-            data?.features &&
             data.type === "FeatureCollection" &&
             Array.isArray(data.features)
           ) {
             self.geoJsonAllData = data;
 
-
             self.geoJsonAllDataWithoutReducedVisibility = {
-              type: data?.type,
-              features: data.features.filter((feature: any) =>
-                !this.reducedVisibilityTermIds.includes(
-                  feature?.properties?.primaryTermId ?? 0
-                )
+              type: data.type,
+              features: data.features.filter(
+                (feature: any) =>
+                  !this.reducedVisibilityTermIds.includes(
+                    feature?.properties?.primaryTermId ?? 0
+                  )
               ),
-            }; 
+            };
 
             self.baseDataLoaded = true;
 
             maybeProcess();
+          } else {
+            useEmptyData();
           }
-        }
-      });
+        })
+        .catch(useEmptyData);
     }
   }
 
@@ -426,7 +437,7 @@ export class CultureMap {
     self.popup.hide();
 
     if (self.isEmbed && typeof window !== "undefined") {
-      window.open(`${self.config.baseUrl}${slug}`, "_ blank");
+      window.open(`${self.config.baseUrl}${slug}`, "_blank");
     } else {
       self.router.push(slug);
     }

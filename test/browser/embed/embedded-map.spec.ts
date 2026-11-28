@@ -82,7 +82,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
 
   // The new tab opens by the name "_ blank" (with a space): a window of that name, which the next click reuses, not a
   // new tab. Only a browser counts tabs.
-  test("[BUG] FE-1204 every click on a place opens a tab of its own", async ({ page, map, context }, info) => {
+  test("every click on a place opens a tab of its own", async ({ page, map, context }, info) => {
     await page.goto("/embed/search");
     await map.waitForCanvas();
     await map.waitForMapReady();

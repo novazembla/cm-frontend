@@ -74,7 +74,7 @@ test.describe("control column per band", { tag: ["@mobile", "@phablet-landscape"
 test.describe("map without points", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("[BUG] FE-907 M1-3 when /geojson fails, the map is still usable: the control column appears", async ({ page, map, mock }, info) => {
+  test("M1-3 when /geojson fails, the map is still usable: the control column appears", async ({ page, map, mock }, info) => {
     await mock.override("GET /geojson", { status: 500, body: "boom" });
     await page.goto("/karte");
     await map.waitForCanvas();
