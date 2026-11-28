@@ -6,7 +6,7 @@
  *
  *   browser : the page tests of the main pass on a coverage build (.next-pagecov), all of them including [BUG] tests;
  *             client code from the pages, server code from the V8 dumps of `next build` and `next start`.
- *   e2e     : the end-to-end tests in source mode (monorepo API in Docker, checkout from --monorepo as for test:e2e), client code only (`next dev` modules).
+ *   e2e     : the end-to-end tests in source mode (monorepo API in Docker, checkout from --monorepo as for test:e2e), client code only (a production coverage build in .next-e2ecov, as for the browser layer).
  *   total   : the jsdom tests once more under the Monocart provider (raw data), then one merge of that and the raw data of
  *             the browser and e2e runs of the same run id. It stops when a raw folder is missing: Monocart would skip it silently.
  *

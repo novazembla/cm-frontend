@@ -267,7 +267,7 @@ Once the owner has accepted the handover and no run of the round is still going:
 5. **Delete** `planning/<round>/` in the next commit.
 6. **One line in `docs/rounds.md`:** name, kind, dates, goal, outcome, tag.
 7. `CURRENT_ROUND` in `bug-scopes.mjs` stays; the next round's WP0 switches it. The round's scopes stay too.
-8. **Clean up test results:** `node scripts/test/clean-results.mjs <round>` lists the round's `test-results/<round>…` folders (dry run); check the list, then run it again with `--yes`. `--except <prefix>` keeps another round whose name starts the same. Add `--builds` to delete the test build folders as well (`.next-pagetest`, `.next-pagecov`, `.next-e2e`; the next run builds them again), but only while no test run of any session is going.
+8. **Clean up test results:** `node scripts/test/clean-results.mjs <round>` lists the round's `test-results/<round>…` folders (dry run); check the list, then run it again with `--yes`. `--except <prefix>` keeps another round whose name starts the same. Add `--builds` to delete the test build folders as well (`.next-pagetest`, `.next-pagecov`, `.next-e2e`, `.next-e2ecov`; the next run builds them again), but only while no test run of any session is going.
 9. **Clean up work files:** `ls -la work/` and assign every entry; delete the round's entries (`work/<round>*` and unprefixed entries the round made or consumed), one direct `rm -rf <absolute path>` each; ask the owner about entries nobody's open round made. Agent worktrees: `git worktree list`, `git worktree remove --force <absolute path>`, `git branch -D <its branch>`. Check: `ls work/` and `git worktree list` show nothing of the round.
 
 To read an old round: `git show round/<round>:planning/<round>/handover.md`.

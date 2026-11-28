@@ -31,7 +31,8 @@ process.env.CM_NET_GUARD_LOG = resolve(root, "test-results", runId, "net-guard-s
 
 const verbose = !!process.env.CM_TEST_VERBOSE;
 
-// CM_COVERAGE=1 (npm run test:coverage:e2e): the client code the dev server serves is measured (docs/testing/README.md, "Coverage").
+// CM_COVERAGE=1 (npm run test:coverage:e2e): the client code of a production coverage build is measured, as in the page
+// tests (docs/testing/README.md, "Coverage"). Normal e2e runs stay on `next dev`.
 const coverage = process.env.CM_COVERAGE === "1";
 if (coverage) {
   process.env.CM_COVERAGE_LAYER = "e2e";
@@ -49,15 +50,22 @@ const appEnv = {
   NEXT_PUBLIC_TEST_HOOKS: "1", // the read-only map probe the specs wait on
   PREVIEW_SECRET,
   ANALYZE: "false",
-  NODE_ENV: "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
+  NODE_ENV: coverage ? "production" : "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1",
   TZ: "Europe/Berlin",
   // Read by next.config.js (distDir): the e2e server builds into its own folder, apart from the page tests' `.next/`.
-  NEXT_DIST_DIR: ".next-e2e",
+  // The coverage build has a folder of its own, so a dev server of a normal run and a coverage build never meet.
+  NEXT_DIST_DIR: coverage ? ".next-e2ecov" : ".next-e2e",
 };
 
 // Backstop beside the guard: the server side refuses every connection that is not loopback.
 const serverGuard = `--require ${resolve(root, "test/browser/net-guard-preload.cjs")}`;
+
+const nextBin = "node node_modules/next/dist/bin/next";
+// Coverage run: a production build that keeps client code readable (CM_COVERAGE_BUILD=1, next.config.js), then the server.
+const nextCommand = coverage
+  ? `CM_COVERAGE_BUILD=1 ${nextBin} build && ${nextBin} start -H 127.0.0.1 -p ${NEXT_PORT}`
+  : `${nextBin} dev -H 127.0.0.1 -p ${NEXT_PORT}`;
 
 export default defineConfig({
   testDir: __dirname,
@@ -106,12 +114,12 @@ export default defineConfig({
         ]
       : []),
     {
-      name: "next-dev",
-      command: `node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p ${NEXT_PORT}`,
+      name: coverage ? "next-prod" : "next-dev",
+      command: nextCommand,
       cwd: root,
       url: `${NEXT_ORIGIN}/favicon.ico`,
       reuseExistingServer: false,
-      timeout: 180_000,
+      timeout: coverage ? 900_000 : 180_000, // a build comes first in a coverage run
       gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
       stderr: "pipe",
       stdout: verbose ? "pipe" : "ignore",

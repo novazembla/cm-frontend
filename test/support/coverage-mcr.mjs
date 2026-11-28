@@ -17,11 +17,15 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..
 const SOURCE_DIRS = ["components", "pages", "hooks", "provider", "services", "utils", "config", "theme", "graphql"];
 
 /**
- * `webpack://_N_E/./components/X.tsx` (client build), `webpack://frontend/./components/X.tsx` (server build) →
- * `components/X.tsx`. Monocart has dropped the `webpack://` and the `./` by the time it calls this.
+ * `webpack://_N_E/./components/X.tsx` (client build), `webpack://frontend/./components/X.tsx` (server build),
+ * `turbopack:///[project]/components/X.tsx` (Turbopack) → `components/X.tsx`. Monocart may have dropped the scheme
+ * and the `./` by the time it calls this. Turbopack's own runtime (`[turbopack]/…`, `[next]/…`) is left as it is: it
+ * is not in the include set.
  */
 export const normalizeSourcePath = (p) =>
   p
+    .replace(/^turbopack:\/\/\//, "")
+    .replace(/^\[project\]\//, "")
     .replace(/^webpack:\/\/[^/]*\/(?:\.\/)?/, "")
     .replace(/^webpack-internal:\/\/\/(?:\([^)]*\)\/)?/, "")
     .replace(/^(?:_N_E|frontend)\//, "")
@@ -94,11 +98,9 @@ export function mcrOptions({
 }
 
 /**
- * A script of the app's own client code. Page tests (production build): the bundles, not the framework, the polyfills
- * or the webpack runtime. e2e (`next dev`): the modules the dev server evaluates one by one (`webpack-internal:///...`),
- * whose inline sourcemaps name the repo's files.
+ * A script of the app's own client code: the chunks of a production build (page tests and e2e coverage run alike),
+ * not the framework, the polyfills or the webpack runtime. Turbopack names its chunks by hash, so they all count;
+ * what is not the repo's code is dropped later by its source path.
  */
-export const isClientEntry = (layer, url) =>
-  layer === "e2e"
-    ? url.startsWith("webpack-internal:///") && !url.includes("/node_modules/")
-    : /\/_next\/static\/chunks\//.test(url) && !/\/(?:framework|main|polyfills|webpack)-[^/]*\.js$/.test(url);
+export const isClientEntry = (_layer, url) =>
+  /\/_next\/static\/chunks\//.test(url) && !/\/(?:framework|main|polyfills|webpack)-[^/]*\.js$/.test(url);
