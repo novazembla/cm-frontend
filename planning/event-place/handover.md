@@ -29,6 +29,32 @@ What changed:
 
 Of the 72 shots retaken in WP5 (`9739a4e`), the owner approved the three venue-page shots (`content.visual.spec.ts`: `location` desktop and mobile, `location-en` desktop) in the review of round `bugs-1`, as reported by that session; the other 69 wait for the owner.
 
+## 0b. WP7: directions as HTML, the event place term in the filter (owner requests, monorepo D15–D17)
+- **Commit `9606806`.** The world was re-recorded from monorepo `4ff47eec`. The seed now has the term "Veranstaltungsort", the setting `eventPlaceTermId`, and own-place events with HTML directions, place terms and accessibility terms.
+- **Directions:** the event page draws them through an allow-list cleaner (`utils/sanitizeHtml.ts`, no DOM, same string on the server and in the browser). It keeps paragraphs, line breaks, bold, italics, and links with http, https or mailto. Old plain text keeps its line breaks.
+  - **Review:** no path to a script, an event handler or an unsafe link was found.
+  - **Fixed in the step:** two inputs took 8 s and 18 s (deep nesting, unterminated tags). The cleaner now caps nesting at 32 and treats broken tags in a single pass.
+  - **FE-5501:** it can reuse the cleaner, with a wider allow-list.
+- **Map filter:** the panel listed only terms carried by a location, so "Veranstaltungsort" never appeared. This was found and fixed in the step: the settings query asks for `eventPlaceTermId`, and the panel lists that term even without locations (`docs/rules/site.md`). The `[BUG]` tests became normal tests, and the entry was deleted.
+- **New page tests:**
+  - the filtered map in DE and EN shows the five own-place event pins and no location;
+  - the filtered search embed shows the same pins;
+  - the panel offers the event place term and no other term without locations.
+- **Data-shift test updates:** term ids shifted by one, the directions are HTML, and host 2 now has directions.
+- **`[BUG] FE-5601`:** the host and venue cases still fail by assertion (host 2 and "own place and venue" have no own accessibility terms).
+- **Gate `ep7b-step2`:** RESULT OK, 0 regressions. After the last edit to the effect dependency in `locations.tsx`, `npm test` and the map, filter and embed page specs were run.
+- **Screenshots, baselines NOT updated:** the review page is `work/event-place-review-wp7/index.html`, with 17 shots.
+  - **New:**
+    - `karte-event-place-filtered`;
+    - `map-event-place-filtered-en`;
+    - `embedded-map-event-place`.
+  - **Changed by the step:** `event-detail-own-place`, which now shows host 1 with HTML directions.
+  - **Data shift:** the new term appears in the Einrichtungsart lists of the location form, the map filter and the search creator, and in the filtered map shots.
+- **Not built (owner's question, website backlog `embed-own-place-events.md`):**
+  - embedding hand-picked events;
+  - the event page showing an event's place terms (the event query does not ask for them).
+- **Observation for the owner:** on the filtered map the list says "0 Orte gefunden" while five event pins show, because the list counts locations only.
+
 ## 1. Result in one table
 | | Baseline (`9e98214`, run `event-place-wp0`) | Now (`9723fd5`, run `event-place-final`) |
 |---|---|---|
