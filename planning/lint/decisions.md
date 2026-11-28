@@ -30,3 +30,23 @@
 ### D7 fallow version
 - **What:** `fallow` 3.48.0, the monorepo's version (3.50.0 is out), so both repos read the same config the same way.
 - **Who:** orchestrator. **Kind:** round. **Undo:** bump later together with the monorepo.
+
+### D8 Short step check, one full gate at the end
+- **What:** steps are checked with typecheck, `node work/lint/check.mjs <owned paths>`, `TZ=Europe/Berlin npm test`, and a main-pass run of the step's own page-test specs only where the step changes browser-tested behaviour. The full `verify:step`, `test:build` and `test:visual` (with a review page for the owner) run once, in final verification; a breakage they find is bisected across the step commits. The baseline is the only other full run.
+- **Why:** the owner: "do not have full validation runs after each step, this would mean hours of test runs. I expect that the final step is fully gated and visually inspected."
+- **Who:** owner, 2026-11-28. **Kind:** round (the runbook's "short step check, owner's choice per round"). **Undo:** gate each step.
+
+### D9 Three attempts, then an Opus review
+- **What:** a working agent gets three attempts at a failing check or a finding. After the third it stops and reports. A fresh Opus `reviewer` then reviews the failed attempts and proposes the fix or the skip. A step that is still stuck is skipped and listed in the handover.
+- **Why:** the owner: "please give subagent 3 attempts to fix things (so they don't get stuck in an endless fixing loop). have a opus based subagent review failed fixing attempts."
+- **Who:** owner, 2026-11-28. **Kind:** round. **Undo:** none needed.
+
+### D10 Production bugs found on the way
+- **What:** a production bug found in the round is fixed in the step if the fix is local and safe (red-first normal test, "found and fixed" in the commit message); otherwise it is filed under the bug policy (`[BUG]` test and entry) and listed in the handover.
+- **Why:** the owner: "also if you note production bugs, fix them if you can otherwise file a bug."
+- **Who:** owner, 2026-11-28. **Kind:** round.
+
+### D11 One test or lint run at a time on the machine
+- **What:** every vitest, typecheck, target-lint and Playwright run of any agent holds `/tmp/fe-lint-run.lock`; workers run only their own test files, never the full suite; the orchestrator runs the full jsdom suite once per step, and the gates alone.
+- **Why:** the owner: "you know that subagtent can't run test suites in parallel. this kills the system". The first briefs let three workers run `npm test` next to the baseline gate.
+- **Who:** owner, 2026-11-28. **Kind:** process (goes into `.claude/agents/orchestrator.md` and `worker.md` at the close).
