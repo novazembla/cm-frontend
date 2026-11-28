@@ -23,6 +23,10 @@ vi.mock("maplibre-gl", () => {
     isOpen() {
       return true;
     }
+    // the popup's hide timer reads the element; it can fire after the test ended
+    getElement() {
+      return content.node;
+    }
   }
   return { Popup };
 });

@@ -61,6 +61,7 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Error:** `TypeError: this.popup.getElement is not a function` at `services/MapPopup.ts › hide` (inside a `setTimeout`), reported by Vitest as an unhandled error, so the run exits 1
 - **First seen:** round `lint`, 2026-11-28, in a full jsdom run that took three times its usual time while a coverage build ran next to it
 - **Times seen:** 1
-- **Cause:** not checked: the popup's fade-out timer outlives the test that started it, and under load it fires after the test's stand-in popup (which has no `getElement`) took over or the file ended
-- **Guard:** none yet
-- **Status:** open
+- **Cause:** the test's stand-in `Popup` had no `getElement`. Clicking the popup link calls `hide`, which starts a 60 ms fade-out timer; the test ends first, and under load the timer fires later against the stand-in. The production code is not at fault: the real `Popup` has `getElement`, `show` and `hide` clear the earlier timers, and the timer reads the element with `?.`.
+- **Guard:** the stand-in now has `getElement` (returns the content node), so a late timer finds a complete popup.
+- **Status:** guarded
+
