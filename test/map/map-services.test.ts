@@ -76,6 +76,10 @@ vi.mock("~/services/MapSpiderfier", () => ({
     constructor(_map: unknown, options: unknown) {
       rec.spiderOptions = options;
     }
+    spiderfy() {
+      return [];
+    }
+    unspiderfy() {}
   },
 }));
 
@@ -136,7 +140,7 @@ describe("cluster detail legs", () => {
     const show = vi.fn();
     const cultureMap: any = {
       map: { getZoom: () => 15 },
-      config: { colorDark: "#000" },
+      config: { colorDark: "#000", maxZoom: 18 },
       tHelper: { i18n: { language: "de" }, getMultilangValue: (v: any) => v?.de },
       popup: { show },
       isAnimating: false,
@@ -145,7 +149,8 @@ describe("cluster detail legs", () => {
       POPUP_OFFSET_MOUSE: [0, 0],
       POPUP_OFFSET_TOUCH: [0, 0],
     };
-    new MapClusterDetail(cultureMap).init();
+    // each group has its own spiderfier, made when the group opens
+    new MapClusterDetail(cultureMap).show(7, [13.5, 52.5], [{ properties: { id: "loc-1" } }], "click");
     const pin = document.createElement("div");
     rec.spiderOptions.initializeLeg({
       elements: { pin },
@@ -156,6 +161,73 @@ describe("cluster detail legs", () => {
     pin.dispatchEvent(new Event("mouseenter"));
     expect(show).toHaveBeenCalledTimes(1);
     expect(show.mock.calls[0][3]).toBe("/ort/ort-a-de");
+  });
+});
+
+describe("cluster detail: opening and closing", () => {
+  function setup(zoom: { now: number }) {
+    const onMapPointNavigate = vi.fn();
+    const cultureMap: any = {
+      map: { getZoom: () => zoom.now },
+      config: { colorDark: "#000", maxZoom: 18 },
+      tHelper: { i18n: { language: "de" }, getMultilangValue: (v: any) => v?.de },
+      popup: { show: () => {}, hide: () => {} },
+      isAtMaxZoom: (z: number) => z >= 18 - 1e-6,
+      onMapPointNavigate,
+      isAnimating: false,
+      clickBlock: false,
+      overlayZoomLevel: 0,
+      POPUP_OFFSET_MOUSE: [0, 0],
+      POPUP_OFFSET_TOUCH: [0, 0],
+    };
+    return { detail: new MapClusterDetail(cultureMap), onMapPointNavigate };
+  }
+  const leaves = [{ properties: { id: "loc-1" } }];
+
+  it("a click on a leg passes no point to move to: the page's highlight moves the map", () => {
+    const { detail, onMapPointNavigate } = setup({ now: 18 });
+    detail.show(7, [13.5, 52.5], leaves, "auto");
+    rec.spiderOptions.onClick({}, { feature: { id: "loc-1", slug: { de: "ort-a-de" } } });
+    expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
+    expect(onMapPointNavigate.mock.calls[0][0]).toBe("/ort/ort-a-de");
+    expect(onMapPointNavigate.mock.calls[0][1], "no point to fly to").toBeUndefined();
+    expect(onMapPointNavigate.mock.calls[0][2], "the group and the place of the leg").toEqual({ clusterId: 7, placeId: "loc-1" });
+  });
+
+  it("below 18 the groups that opened by themselves close, whatever the amount, and a group a click opened closes on any change of the zoom", () => {
+    vi.useFakeTimers();
+    const zoom = { now: 18 };
+    const { detail } = setup(zoom);
+    detail.show(1, [13.5, 52.5], leaves, "auto");
+    detail.show(2, [13.6, 52.5], leaves, "click");
+    detail.onZoom(18);
+    expect(detail.openIds(), "at 18 nothing closes").toEqual([1, 2]);
+    detail.onZoom(17.99);
+    expect(detail.openIds(), "below 18 both close: the one a click opened at 18 was opened at another zoom").toEqual([]);
+
+    zoom.now = 15;
+    detail.show(3, [13.5, 52.5], leaves, "auto");
+    detail.show(4, [13.6, 52.5], leaves, "click");
+    detail.onZoom(15);
+    expect(detail.openIds(), "the same zoom closes nothing opened by a click").toContain(4);
+    detail.onZoom(15.01);
+    expect(detail.openIds(), "the next change of the zoom closes it").toEqual([]);
+    vi.useRealTimers();
+  });
+
+  it("a group whose leg was clicked stays closed until the visitor moves the map or clicks the group", () => {
+    vi.useFakeTimers();
+    const { detail } = setup({ now: 18 });
+    detail.show(1, [13.5, 52.5], leaves, "auto");
+    detail.closeAfterLegClick(1, "loc-1");
+    expect(detail.isOpen(1)).toBe(false);
+    expect(detail.closedPlaces.has("loc-1"), "the place is remembered as closed").toBe(true);
+    detail.liftClosedMarks();
+    expect(detail.closedPlaces.has("loc-1"), "a move of the visitor lifts it").toBe(false);
+    detail.closeAfterLegClick(1, "loc-1");
+    detail.liftClosedMark(1, leaves);
+    expect(detail.closedPlaces.has("loc-1"), "a click on the group lifts it").toBe(false);
+    vi.useRealTimers();
   });
 });
 
@@ -182,7 +254,7 @@ describe("clustered view", () => {
       config: { lng: 13.5, lat: 52.5 },
       removeLayers: () => {},
       toggleLayersVisibility: () => {},
-      clusterDetail: { hide: () => {} },
+      clusterDetail: { openIds: () => [], reset: () => {}, hideAll: () => {}, hideClickOpened: () => {} },
       popup: { hide: () => {}, show: () => {} },
     };
     const view = new MapViewClustered(cultureMap);
@@ -193,7 +265,7 @@ describe("clustered view", () => {
   });
 
   // maplibre warns when a source's maxzoom is not above its clusterMaxZoom. Pins stay clustered up to the map's
-  // largest zoom, so only the source's maxzoom moves up.
+  // largest zoom (18), so only the source's maxzoom moves up.
   it("clusters pins up to the map's largest zoom on a source whose maxzoom lies above it", () => {
     const sources: Record<string, any> = {};
     const map: any = {
@@ -204,13 +276,14 @@ describe("clustered view", () => {
     };
     const cultureMap: any = {
       map,
-      config: { lng: 13.5, lat: 52.5, maxZoom: 20, clusterRadius: 50 },
+      config: { lng: 13.5, lat: 52.5, maxZoom: 18, clusterRadius: 50 },
       geoJsonAllDataWithoutReducedVisibility: { type: "FeatureCollection", features: [] },
+      clusterDetail: { reset: () => {} },
       toggleLayersVisibility: () => {},
     };
     new MapViewClustered(cultureMap).setData();
     const options = sources["clustered-locations"];
-    expect(options.clusterMaxZoom).toBe(20);
+    expect(options.clusterMaxZoom).toBe(18);
     expect(options.maxzoom).toBeGreaterThan(options.clusterMaxZoom);
   });
 });
@@ -280,7 +353,7 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     expect(map.count()).toBe(0);
   });
 
-  it.each(["cancelPending", "hide"] as const)("%s before the moveend leaves nothing to open", (how) => {
+  it.each(["cancelPending", "hideAll", "hideClickOpened"] as const)("%s before the moveend leaves nothing to open", (how) => {
     for (const phase of ["moveend", "idle"] as const) {
       const map = fakeMap();
       map.loadedNow = phase === "moveend";

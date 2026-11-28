@@ -78,8 +78,10 @@ describe("CultureMap.getCenterOffset", () => {
   });
 });
 
+// The right side keeps clear of the buttons on the right (their distance from the edge, their size and some air) and of the radius of
+// a group's bubble: 58 px on a phone (below 720 px), 75 px in between, 90 px from 992 px on, each plus 24.
 describe("CultureMap.getBoundsPadding", () => {
-  const phone = { top: 80, right: 40, bottom: 100, left: 80 };
+  const phone = { top: 80, right: 82, bottom: 100, left: 80 };
 
   it.each<BandName>(["xs", "mobile", "mobile-landscape"])("%s: phone padding", async (band) => {
     const map = await makeMap();
@@ -90,19 +92,21 @@ describe("CultureMap.getBoundsPadding", () => {
   it.each<BandName>(["phablet-landscape", "tablet"])("%s: tablet padding", async (band) => {
     const map = await makeMap();
     setViewport(band);
-    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 40, bottom: 40, left: 120 });
+    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 99, bottom: 40, left: 120 });
   });
 
-  it("wide tablet: more room on the left", async () => {
+  it("wide tablet: the drawer's two thirds of the width and a margin on the left", async () => {
     const map = await makeMap();
     setViewport("tablet-landscape");
-    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 40, bottom: 40, left: 160 });
+    const { left, ...rest } = map.getBoundsPadding();
+    expect(rest).toEqual({ top: 80, right: 114, bottom: 40 });
+    expect(left).toBeCloseTo(window.innerWidth * (2 / 3) + 40, 5);
   });
 
-  it.each<BandName>(["desktop", "desktop-l"])("%s: 400 px on the left", async (band) => {
+  it.each<BandName>(["desktop", "desktop-l"])("%s: the drawer's 725 px and a margin on the left", async (band) => {
     const map = await makeMap();
     setViewport(band);
-    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 40, bottom: 100, left: 400 });
+    expect(map.getBoundsPadding()).toEqual({ top: 80, right: 114, bottom: 100, left: 765 });
   });
 
   it("wide screens: the left padding follows the width", async () => {
@@ -113,16 +117,37 @@ describe("CultureMap.getBoundsPadding", () => {
   });
 
   it.each([
+    [719, 82],
+    [720, 99],
+    [991, 99],
+    [992, 114],
+    [1919, 114],
+  ])("at %i px the right padding is %i", async (width, right) => {
+    const map = await makeMap();
+    setViewport({ width, height: 800 });
+    expect(map.getBoundsPadding().right).toBe(right);
+  });
+
+  it("an embed has no drawer: a margin to the frame, and the room for the buttons on the right", async () => {
+    const map = await makeMap();
+    map.isEmbed = true;
+    setViewport("desktop");
+    expect(map.getBoundsPadding()).toEqual({ top: 40, right: 114, bottom: 40, left: 40 });
+    setViewport("mobile");
+    expect(map.getBoundsPadding()).toEqual({ top: 40, right: 82, bottom: 40, left: 40 });
+  });
+
+  it.each([
     [719, 80],
     [720, 120],
     [991, 120],
-    [992, 160],
-    [1199, 160],
-    [1200, 400],
-    [1919, 400],
-  ])("at %i px the left padding is %i", async (width, left) => {
+    [992, 992 * (2 / 3) + 40],
+    [1199, 1199 * (2 / 3) + 40],
+    [1200, 765],
+    [1919, 765],
+  ])("at %i px the left padding is %d", async (width, left) => {
     const map = await makeMap();
     setViewport({ width, height: 800 });
-    expect(map.getBoundsPadding().left).toBe(left);
+    expect(map.getBoundsPadding().left).toBeCloseTo(left, 5);
   });
 });

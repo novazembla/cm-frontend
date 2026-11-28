@@ -54,7 +54,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
   }
 
   // Every place of the filter lies on the screen (the map fits the filtered places into the view).
-  test("[BUG] FE-906 the embedded map shows every filtered place", async ({ page, map }) => {
+  test("the embedded map shows every filtered place", async ({ page, map }) => {
     await page.goto(`/embed/search/${FILTER}`);
     await map.waitForCanvas();
     await map.waitForMapReady();
@@ -68,7 +68,7 @@ test.describe("embedded map page", { tag: ["@desktop"] }, () => {
     expect(outside, "places outside the screen").toEqual([]);
   });
 
-  test("[BUG] FE-906 the embedded tour shows every stop", async ({ page, map, mock }) => {
+  test("the embedded tour shows every stop", async ({ page, map, mock }) => {
     await openTourMapLate(page, map, mock, `/embed/tour/${TOUR}`);
     await map.waitForMapReady("tourStops");
     const view = page.viewportSize()!;

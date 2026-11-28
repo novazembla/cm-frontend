@@ -213,7 +213,7 @@ test.describe("embed code in another page", { tag: ["@desktop"] }, () => {
 });
 
 // The code's frame is 300 px high, and the embedded map is meant to show all the places or stops it was made for in that
-// window (FE-906 pins the same for the full-height embed page). A place whose point lies outside the frame is not shown; a
+// window (embedded-map.spec.ts pins the same for the full-height embed page). A place whose point lies outside the frame is not shown; a
 // point on the frame's edge counts as inside.
 test.describe("embed code in another page: the whole choice is in the frame", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
@@ -229,7 +229,7 @@ test.describe("embed code in another page: the whole choice is in the frame", { 
     return outside;
   }
 
-  test("[BUG] FE-906 the embedded tour in the 300 px frame shows every stop", async ({ page, mock }) => {
+  test("the embedded tour in the 300 px frame shows every stop", async ({ page, mock }) => {
     const slug = `${TOUR}-de`;
     const src = `${NEXT_ORIGIN}/embed/tour/${slug}`;
     // The map's own data comes after the page (the order of a cold load, as in X4-1): in the other order the camera of the
@@ -244,7 +244,7 @@ test.describe("embed code in another page: the whole choice is in the frame", { 
     expect(await outsideFrame(page, map, points), "stops outside the frame").toEqual([]);
   });
 
-  test("[BUG] FE-906 the embedded map with a filter in the 300 px frame shows every filtered place", async ({ page }) => {
+  test("the embedded map with a filter in the 300 px frame shows every filtered place", async ({ page }) => {
     const src = `${NEXT_ORIGIN}/embed/search/toi=3`;
     const frame = await embedInHost(page, iframeCode(src), src);
     const map = new MapHelper(frame as unknown as Page);
@@ -253,7 +253,7 @@ test.describe("embed code in another page: the whole choice is in the frame", { 
     expect(await outsideFrame(page, map, points), "places outside the frame").toEqual([]);
   });
 
-  test("[BUG] FE-906 the embedded map of one chosen place in the 300 px frame shows that place", async ({ page, mock }) => {
+  test("the embedded map of one chosen place in the 300 px frame shows that place", async ({ page, mock }) => {
     await mock.override("locationsIds", { data: { locationIds: { ids: [81], __typename: "LocationIDsQueryResult" } } });
     const src = `${NEXT_ORIGIN}/embed/search/ids=81`;
     const frame = await embedInHost(page, iframeCode(src), src);

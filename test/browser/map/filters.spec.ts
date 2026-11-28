@@ -1,7 +1,9 @@
 import type { Page } from "@playwright/test";
+import { appConfig } from "../../../config";
 import { expect, test } from "../fixtures";
 import {
   WHERE_TOI_3,
+  areFree,
   closeDrawerBelow992,
   declineTracking,
   geoPin,
@@ -93,8 +95,8 @@ test.describe("filter sections", { tag: ["@desktop"] }, () => {
 test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  // FE-906: fitToBounds computes its camera and then eases to the raw options
-  test("[BUG] FE-906 M8-1 after a filter the map shows every filtered point, clear of the drawer, the controls and the edges", async ({ page, map }, info) => {
+  // the fit eases to the camera it computed; the padding it fits into leaves the filtered points under the drawer on the wide bands
+  test("M8-1 after a filter the map shows every filtered point, clear of the drawer, the controls and the edges", async ({ page, map }, info) => {
     await openMap(page, map, "/karte/toi=3", "fitted");
     await expect.poll(() => resultCount(page)).toBe(recordedIds(WHERE_TOI_3).length);
     await closeDrawerBelow992(page, info);
@@ -119,5 +121,15 @@ test.describe("map after a filter", { tag: ["@mobile", "@tablet-landscape", "@de
       }, coordinates);
     await map.waitForMapReady();
     await expect.poll(hidden, { message: "filtered locations that are off the screen or under the drawer" }).toEqual([]);
+  });
+
+  // the places are fitted only after a real filter; an unfiltered map keeps the configured centre and zoom
+  test("M8-10 the first view of an unfiltered /karte is the configured centre at zoom 13", async ({ page, map }, info) => {
+    await openMap(page, map, "/karte", "fitted");
+    await closeDrawerBelow992(page, info);
+    await map.waitForMapReady();
+    expect(await map.zoom()).toBeCloseTo(appConfig.zoom, 1);
+    const at = await map.screenPoint(appConfig.lng, appConfig.lat);
+    expect(await areFree(page, [at], 40), `the configured centre at ${JSON.stringify(at)} is clear of the drawer and the edges`).toEqual([true]);
   });
 });

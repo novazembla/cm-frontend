@@ -55,7 +55,7 @@ function answerIdsFirst() {
 }
 
 describe("location filter: the map and the list", () => {
-  it("[BUG] FE-909 the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer", async () => {
+  it("the filtered places are the last thing the map is asked to show, when the ids answer comes before the list answer", async () => {
     const release = answerIdsFirst();
     await renderApp({ Component: Karte, locale: "de", pageProps: { filter: "toi=10", frontendSettings: settingsWithTaxonomies } });
     await waitFor(() => expect(asked.list).toContain("filtered:loc-1,loc-2"));

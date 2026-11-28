@@ -5,6 +5,7 @@ export interface AppProps {
 export interface AppConfig {
   colorLight: string;
   colorDark: string;
+  colorClusterOpen: string;
   lat: number;
   lng: number;
   minZoom: number;

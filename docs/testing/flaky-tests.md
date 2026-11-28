@@ -60,7 +60,7 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Test:** `test/events/ics-dialog.test.tsx › event dates export: the dialog with no date ticked the export is disabled; the Outlook note stays, whatever is ticked`
 - **Error:** `TestingLibraryElementError: Unable to find role="button" and name "1 Termin exportieren"`
 - **First seen:** round `event-place`, 2026-11-28, in the gate `event-place-wp5b` (full run; the step changed only test data and tests elsewhere); it passed in the gate before (`event-place-wp5`) and 3 of 3 runs of the file alone right after
-- **Times seen:** 2 (again in step gate `bugs-1-wp11`, load average about 22)
+- **Times seen:** 3 (again in step gate `bugs-1-wp11`, load average about 22; in round `cluster-zoom`, 2026-11-28, the baseline gate on the untouched tree, 3.3 s, so past the 3 s guard; 3 of 3 runs of the file alone passed)
 - **Cause (suspected):** the test looks the button up by its new name right after ticking a date; under load the name updates a moment later (the same kind of race as the select-all case above). Not probed
-- **Guard:** the wait for the new name allows 3 s instead of the default 1 s of `waitFor`; the assertions are unchanged
-- **Status:** guarded
+- **Guard:** the wait for the new name allows 3 s instead of the default 1 s of `waitFor`; the assertions are unchanged. Not enough under load: it failed once more past the guard
+- **Status:** open

@@ -49,6 +49,27 @@ The map's filter panel lists a term only when a location carries it, except the 
 **The filters match event pins as they match locations**
 On a filtered map, the locations are the ones of the list. The event pins match the same filter: the text and the terms together (any term, or every term with "and"), the text only when it is longer than two characters, and without a chosen type of institution the events of reduced-visibility terms are hidden. An embed with a list of location ids shows no events. If the feed cannot be asked, the locations are drawn without events.
 
+**The map stops at zoom 18**
+Zoom 18 is the deepest zoom of the map, and the groups of places end there. The map does not zoom back after a move. With the grouping radius of 35 pixels, places up to about 6 metres apart share a group at zoom 18.
+
+**A click on a group**
+Below zoom 18 a click on a group that splits further zooms in to the level where it splits. A group that never splits (its places are within about 6 metres) opens its spiderfy at once, at the current zoom; the map only centres it. At zoom 18 a click on an open group does nothing; a click on a closed group opens it.
+
+**At zoom 18 every group is open**
+Once the map rests at zoom 18, every group on the screen opens its spiderfy by itself, and again after a pan for the groups that come into view. Several spiderfies are open at once. A filter, a change of the data or of the map view closes them and opens the groups of the new data. A group on the screen is open or closed, never half: the bubble of an open group is dark grey (#333) and every other bubble is burgundy; the number stays white.
+
+**Closing on zoom**
+The spiderfies that opened at zoom 18 close as soon as the zoom is below 18, by any amount. A spiderfy that a click opened below zoom 18 closes on the next change of the zoom. This holds for moves by the visitor and by the page alike.
+
+**A click on a spider leg**
+A click on a leg (on a touch screen: the link of the leg's popup) closes its group and opens the place's page. The map makes no move to the group's point; the page puts its highlight on the place's own point (a location's point; an event's own place, else its venue) and centres the map there. The group stays closed, and burgundy, until the visitor moves the map (a move by the page does not count) or clicks the group, which opens it again. The click on an event pin or a highlight keeps its own move to the pin's point. In the embed the page opens in a new window; the group closes and stays closed in the same way.
+
+**The same on every map with groups**
+The rules for groups hold on `/karte`, `/en/map` and the embeds that show groups. The embed with `cluster=0` shows no groups. The tour maps have their own pins and only share the limit of zoom 18.
+
+**The view after a filter**
+The first view of the map is the configured centre at zoom 13, placed in the part of the screen the drawer leaves free; it is not a fit to the places. After a filter, in an embed with a filter or chosen places, and for a tour the map fits the places (an embed without a filter shows the first view): every place is on the screen, clear of the drawer, the controls and the edges. The fit comes no closer than zoom 14 and no further out than the map's own limit (zoom 10), and it leaves no padding on the map, so the map cannot be dragged past its limits. A filter with no place leaves the view as it is. A reset of the filter brings back every place and leaves the view as it is. An embed has no drawer: its fit keeps only a margin to the frame.
+
 ## Languages
 
 **Two languages, German first**

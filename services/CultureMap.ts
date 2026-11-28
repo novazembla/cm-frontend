@@ -52,6 +52,9 @@ export class CultureMap {
   reducedVisibilityTermIds: number[] = [];
 
   intitiallyFitToBounds: boolean = true;
+  // Set once the map has been asked to fit the places (a filter, a tour, an embed): the first view then must not
+  // cut that fit off when the load job gets to it.
+  fitRequested = false;
   isEmbed = false;
   loaded = false;
   firstPanOrMove = true;
@@ -104,6 +107,7 @@ export class CultureMap {
     self.styleLoaded = false;
     self.loaded = false;
     self.onLoadJobs = [];
+    self.fitRequested = false;
 
     const testHooks = testHooksEnabled();
 
@@ -118,6 +122,8 @@ export class CultureMap {
       attributionControl: false,
       ...(testHooks ? { fadeDuration: 0 } : {}),
     });
+    // groups of an earlier map are gone with it
+    self.clusterDetail.reset();
     if (testHooks) installMapProbe(self.map);
     self.map.addControl(
       new AttributionControl({
@@ -126,15 +132,14 @@ export class CultureMap {
       }),
       "bottom-right"
     );
-    self.clusterDetail.init();
 
     self.onLoadJobs.push(async (resolve?: any) => {
       if (self.currentView in self.views) {
         self.views[self.currentView].setData();
         setTimeout(() => {
           self.views[self.currentView].render();
-          if (self.intitiallyFitToBounds) {
-            self.views[self.currentView].fitToBounds();
+          if (self.intitiallyFitToBounds && !self.fitRequested) {
+            self.showFirstView();
           }
           self.setInitallyFitToBounds(true);
           if (typeof resolve !== "undefined") resolve(true);
@@ -167,20 +172,13 @@ export class CultureMap {
 
       self?.map?.on("movestart", (e) => {
         self.isAnimating = (e as any)?.cmAnimation === true;
+        // A move of the visitor (drag, wheel, touch, keyboard, the map's own buttons) carries the DOM event; moves
+        // by the code and the map's own resize do not. Places whose leg was clicked may open their group again.
+        if ((e as any)?.originalEvent) self.clusterDetail.liftClosedMarks();
       });
 
-      self?.map?.on("moveend", (e) => {
-        if (!self.map) return;
+      self?.map?.on("moveend", () => {
         self.isAnimating = false;
-        if (self.map.getZoom() > self.config.maxZoom - 1) {
-          self.map.zoomTo(
-            self.config.maxZoom - 1.1,
-            {},
-            {
-              cmAnimation: true,
-            }
-          );
-        }
       });
       maybeProcess();
     });
@@ -245,28 +243,67 @@ export class CultureMap {
     return true;
   };
 
-  fitToBounds = (bounds: any, options: any = {}) => {
-    if (!this.map) return;
+  /**
+   * The map's first view: the configured centre and zoom, placed in the part of the screen that the drawer leaves
+   * free. It does not fit the places, and it leaves no padding on the map.
+   */
+  showFirstView() {
+    const self = this;
+    if (self.map) {
+      const run = async (resolve?: any) => {
+        const map = self.map;
+        if (!map) return;
+        const padding = self.getBoundsPadding();
+        map.easeTo(
+          {
+            center: map.getCenter(),
+            zoom: map.getZoom(),
+            // the first view keeps its place of old: only the drawer counts, not the controls on the right
+            offset: [
+              (padding.left - Math.min(padding.right, 40)) / 2,
+              (padding.top - padding.bottom) / 2,
+            ],
+          },
+          { cmAnimation: true }
+        );
+        if (typeof resolve !== "undefined") resolve(true);
+      };
 
-    const calculatedOptions: any = this.map.cameraForBounds(bounds, options);
-
-    if (!calculatedOptions) return;
-
-    for (const k in options) {
-      calculatedOptions[k] = options[k];
+      if (!self.ready) {
+        self.onLoadJobs.push(run);
+      } else {
+        run();
+      }
     }
+  }
 
-    calculatedOptions.zoom = Math.max(
-      calculatedOptions.zoom,
-      options?.minZoom ?? this.config.boundingBoxZoom
+  /**
+   * Eases to the camera that shows the bounds inside the padding, no closer than `options.maxZoom` and no further
+   * out than `options.minZoom` (the map's own limit unless given). The padding only places the fit: none stays on
+   * the map, as the map's limits do not count it.
+   */
+  fitToBounds = (bounds: any, options: any = {}) => {
+    const map = this.map;
+    if (!map) return;
+    this.fitRequested = true;
+
+    const { minZoom, animate, ...cameraOptions } = options;
+    // a frame too small for the padding has no camera: the fit then ignores the padding
+    const camera =
+      map.cameraForBounds(bounds, cameraOptions) ??
+      map.cameraForBounds(bounds, { maxZoom: cameraOptions.maxZoom });
+
+    if (!camera) return;
+
+    map.easeTo(
+      {
+        center: camera.center,
+        zoom: Math.max(camera.zoom ?? 0, minZoom ?? this.config.minZoom),
+        bearing: camera.bearing,
+        ...(animate === undefined ? {} : { animate }),
+      },
+      { cmAnimation: true }
     );
-
-    // Explictly remove the padding field because, calculatedOptions already accounts for padding by setting zoom and center accordingly.
-    if (calculatedOptions?.padding) delete calculatedOptions.padding;
-
-    if (calculatedOptions?.minZoom) delete calculatedOptions.minZoom;
-
-    this.map.easeTo(options);
   };
 
   clearOnloadJobs = () => (this.onLoadJobs = []);
@@ -291,7 +328,8 @@ export class CultureMap {
           }
         });
         self.popup.hide();
-        self.clusterDetail.hide();
+        // another view shows other groups
+        self.clusterDetail.reset();
         self.views[view].setData();
 
         setTimeout(() => {
@@ -319,7 +357,7 @@ export class CultureMap {
     if (self.map) {
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
+        self.clusterDetail.hideAll();
         self.views[self.currentView].hide();
         if (typeof resolve !== "undefined") resolve(true);
       };
@@ -335,8 +373,8 @@ export class CultureMap {
     const self = this;
     if (self.map) {
       const run = async (resolve?: any) => {
+        // the groups stay as they are: the page shows the view again on every navigation
         self.popup.hide();
-        self.clusterDetail.hide();
         self.views[self.currentView].show();
 
         if (typeof resolve !== "undefined") resolve(true);
@@ -354,7 +392,6 @@ export class CultureMap {
     if (self.map) {
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
         self.views[self.currentView].render();
         if (typeof resolve !== "undefined") resolve(true);
       };
@@ -371,7 +408,7 @@ export class CultureMap {
     if (self.map) {
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
+        // the view closes the groups when the data is another
         self.views[self.currentView].setData(data);
 
         if (show) {
@@ -395,7 +432,6 @@ export class CultureMap {
     if (self.map) {
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
 
         if (self.geoJsonAllData && self.geoJsonAllData?.features?.length) {
           self.views[self.currentView].setData({
@@ -428,9 +464,10 @@ export class CultureMap {
   fitToCurrentViewBounds() {
     const self = this;
     if (self.map) {
+      self.fitRequested = true;
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
+        self.clusterDetail.hideAll();
         self.views[self.currentView].fitToBounds();
         if (typeof resolve !== "undefined") resolve(true);
       };
@@ -502,14 +539,21 @@ export class CultureMap {
 
   /**
    * Opens the page of a pin. Off the embed, a point to fly to centres the map there
-   * before the page changes.
+   * before the page changes. `fromLeg` names the spider leg that was used (its group and its
+   * place): that group closes and stays closed until the visitor moves the map or clicks the group (also in an embed, where the page opens
+   * in a tab of its own).
    */
-  onMapPointNavigate(slug: any, flyTo?: [number, number]) {
+  onMapPointNavigate(
+    slug: any,
+    flyTo?: [number, number],
+    fromLeg?: { clusterId: number; placeId: string }
+  ) {
     const self = this;
 
     if (!slug) return null;
 
     self.popup.hide();
+    if (fromLeg) self.clusterDetail.closeAfterLegClick(fromLeg.clusterId, fromLeg.placeId);
 
     if (self.isEmbed && typeof window !== "undefined") {
       window.open(`${self.config.baseUrl}${slug}`, "_blank");
@@ -592,9 +636,10 @@ export class CultureMap {
   fitToCurrentTourBounds() {
     const self = this;
     if (self.map) {
+      self.fitRequested = true;
       const run = async (resolve?: any) => {
         self.popup.hide();
-        self.clusterDetail.hide();
+        self.clusterDetail.hideAll();
         self.tour.fitToBounds();
         if (typeof resolve !== "undefined") resolve(true);
       };
@@ -760,6 +805,14 @@ export class CultureMap {
     }
   }
 
+  /**
+   * Whether the map is at its deepest zoom, where every group is open. The map stops at exactly `maxZoom`; the margin
+   * only takes float noise, as a larger one would count zoom 17's groups, drawn up to there, as the deepest.
+   */
+  isAtMaxZoom(zoom: number | undefined = this.map?.getZoom()) {
+    return zoom !== undefined && zoom >= this.config.maxZoom - 1e-6;
+  }
+
   getBoundsPadding() {
     if (typeof window === "undefined")
       return {
@@ -768,6 +821,15 @@ export class CultureMap {
         bottom: 0,
         left: 0,
       };
+
+    const isMobileBand = window.matchMedia("(max-width: 44.9999em)").matches;
+    const isWideBand = window.matchMedia("(min-width: 62em)").matches;
+    // The buttons on the right (their distance from the edge, their size and some air), plus the radius of a group's
+    // bubble, as the fit places the centre of a point: the drawn pins and bubbles stay clear of the buttons.
+    const right = (isMobileBand ? 58 : isWideBand ? 90 : 75) + 24;
+
+    // an embed has no drawer: only a margin to the frame
+    if (this.isEmbed) return { top: 40, right, bottom: 40, left: 40 };
 
     const isMobile = window.matchMedia("(max-width: 44.9999em)").matches;
     const isTablet = window.matchMedia(
@@ -783,35 +845,37 @@ export class CultureMap {
     if (isMobile) {
       return {
         top: 80,
-        right: 40,
+        right,
         bottom: 100,
         left: 80,
       };
     } else if (isTablet && !isTabletWide) {
       return {
         top: 80,
-        right: 40,
+        right,
         bottom: 40,
         left: 120,
       };
     } else if (isTabletWide) {
+      // the drawer covers two thirds of the width (see getCenterOffset)
       return {
         top: 80,
-        right: 40,
+        right,
         bottom: 40,
-        left: 160,
+        left: window.innerWidth * (2 / 3) + 40,
       };
     } else if (isDesktop) {
+      // the drawer's right edge is at 725 px (see getCenterOffset)
       return {
         top: 80,
-        right: 40,
+        right,
         bottom: 100,
-        left: 400,
+        left: 725 + 40,
       };
     } else {
       return {
         top: 80,
-        right: 40,
+        right,
         bottom: 100,
         left: 695 + (window.innerWidth * 0.08 - 55) + 40,
       };
@@ -829,12 +893,16 @@ export class CultureMap {
       const run = async (resolve?: any) => {
         if (isNaN(lng) || isNaN(lat)) return;
         self.map?.stop();
-        self.map?.setPadding({
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-        });
+        // a move by the code, not the visitor's
+        self.map?.setPadding(
+          {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+          },
+          { cmAnimation: true }
+        );
         self.map?.panTo(
           [lng, lat],
           {
@@ -869,12 +937,16 @@ export class CultureMap {
       const run = async (resolve?: any) => {
         if (isNaN(lng) || isNaN(lat)) return;
         self.map?.stop();
-        self.map?.setPadding({
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-        });
+        // a move by the code, not the visitor's
+        self.map?.setPadding(
+          {
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+          },
+          { cmAnimation: true }
+        );
         self.map?.panTo(
           [lng, lat],
           {

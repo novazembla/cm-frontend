@@ -143,7 +143,7 @@ export class MapHighlights {
 
       self.events["click-highlights"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
+          self.cultureMap.clusterDetail.hideClickOpened();
           const feature = e?.features?.[0];
           const path = pinPath(feature?.properties, self.cultureMap.tHelper);
           if (path) {

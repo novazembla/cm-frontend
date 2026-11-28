@@ -71,10 +71,8 @@ export class MapTour {
         (self.cultureMap?.map?.getSource("tourStops") as any)?.setData(stops);
       }
 
-      self.bounds = new LngLatBounds(
-        [self.cultureMap.config.lng, self.cultureMap.config.lat],
-        [self.cultureMap.config.lng, self.cultureMap.config.lat]
-      );
+      // the bounds of the stops only: the configured centre is no part of a tour
+      let stopBounds: LngLatBounds | null = null;
 
       if (stops?.features?.length) {
         for (let i = 0; i < stops?.features?.length; i++) {
@@ -85,7 +83,8 @@ export class MapTour {
             ];
 
             if (self.cultureMap.inBounds(coordinates)) {
-              self.bounds.extend(coordinates);
+              if (stopBounds) stopBounds.extend(coordinates);
+              else stopBounds = new LngLatBounds(coordinates, coordinates);
             } else {
               const feature = stops?.features?.[i]?.features?.[i];
               console.warn(
@@ -100,6 +99,12 @@ export class MapTour {
           }
         }
       }
+      self.bounds =
+        stopBounds ??
+        new LngLatBounds(
+          [self.cultureMap.config.lng, self.cultureMap.config.lat],
+          [self.cultureMap.config.lng, self.cultureMap.config.lat]
+        );
       self.isTourStopDataSet = true;
       self.isDataSet = self.isTourStopDataSet && self.isPathDataSet;
     }
@@ -290,7 +295,7 @@ export class MapTour {
 
       self.events["click-tourStops"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
+          self.cultureMap.clusterDetail.hideAll();
           if (e?.features?.[0]?.properties?.slug) {
             try {
               self.cultureMap.onMapPointNavigate(

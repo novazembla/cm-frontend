@@ -123,6 +123,15 @@ Owner questions: `work/cluster-zoom-questions.md` (the file wins over §6)
 - **Built** together with WP2/WP4 before the owner's trial; committed as its own commit after the gate.
 - **Undo:** `git revert`.
 
+### WP5b FE-909: a cold-loaded filter link draws the filtered places (owner 2026-11-28, D14)
+- **Kind:** implementing (a test-rig change first, then the fix)
+- **Rig change:** the page-test worlds that replace the map's points (`spiderWorld` in `test/browser/map/helpers.ts`, the smoke scenario, any other found by grep) answer `locationIds` with their own points' ids, so a map that obeys the filter still draws them.
+- **Fix:** `components/modules/locations.tsx` and/or `services/CultureMap.ts › setView`: the filtered ids are the last thing the map is asked to show, whatever the order of the page, the filter answer and the map's readiness (the `bugs-1` attempt: send the filtered ids again after each `setView`); "Reset all filters" keeps the map following the ids (`mapFollowsIds`).
+- **Closes:** FE-909 (its `[BUG]` test in `test/map/filter-map-order.test.tsx` turns green and loses its prefix; the entry is deleted).
+- **Keeps:** spiderfy SG-2, SG-3, SG-5 and the map-style smoke test (the reason the `bugs-1` fix was reverted).
+- **Built** before the owner signs the package off in `npm run dev`; gated in WP7.
+- **Undo:** `git revert`.
+
 ### WP6 Values from the API through safe sinks (second package, owner 2026-11-28)
 - **Kind:** implementing (fix batch plus a rule, security)
 - **Source:** `planning/backlog/api-values-safe.md` (its §2 work, §3 rule text, §4 answers Q1/Q2); the backlog file is deleted when the step is committed.

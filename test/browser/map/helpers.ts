@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { inflateSync } from "node:zlib";
 import type { BrowserContext, Page, TestInfo } from "@playwright/test";
 import { expect } from "../fixtures";
 import { POINT_LAYER, type MapHelper, type RenderedFeature } from "../fixtures/map";
@@ -19,8 +20,8 @@ export type LngLat = [number, number];
 
 /** The map's limits: `config/index.ts` › `bounds` (the map's `maxBounds`). */
 export const LIMITS = { west: 12.583801, south: 52.154557, east: 14.117298, north: 52.869959 };
-/** The largest zoom the map comes to rest at: `CultureMap.init` zooms back from above `maxZoom - 1`. */
-export const REST_ZOOM = 19;
+/** The deepest zoom of the map: `config/index.ts` › `maxZoom`. The map stops there, and the groups of places end there. */
+export const REST_ZOOM = 18;
 
 // ---- the recorded world --------------------------------------------------------------------------------------
 
@@ -62,9 +63,11 @@ export async function releaseMapData(mock: MockApi, seen: number, times = 1) {
 /** A place far from every recorded point, where `spiderWorld` puts its many places at one address. */
 export const SPIDER_PLACE: LngLat = [13.6, 52.6];
 const SPIDER_COUNT = 12;
+/** The number of the first added place: a location id the recorded world does not use, so the list's ids can name the places. */
+const SPIDER_FIRST_ID = 90001;
 
-/** The ids of the places `spiderWorld` adds (their titles and slugs carry the number). */
-export const spiderIds = (count = SPIDER_COUNT) => Array.from({ length: count }, (_v, i) => `spider-${i + 1}`);
+/** The ids of the places `spiderWorld` adds (`loc-` and a number above the recorded ones; their titles carry the position). */
+export const spiderIds = (count = SPIDER_COUNT) => Array.from({ length: count }, (_v, i) => `loc-${SPIDER_FIRST_ID + i}`);
 
 /**
  * Makes the map's own data hold `SPIDER_COUNT` more places at one address (`SPIDER_PLACE`), for the spiral layout, which starts at
@@ -79,7 +82,16 @@ export async function spiderWorld(mock: MockApi, count = SPIDER_COUNT) {
     properties: { ...known[i % known.length].properties, id, title: { de: `Spider ${i + 1}`, en: `Spider ${i + 1}` } },
   }));
   await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: [...geojsonFeatures(), ...added] } });
+  // The map draws the places the list's ids name, so the ids answer holds the recorded places and the added ones.
+  await mock.override("locationsIds", { data: { locationIds: { ids: locationNumbers(added), __typename: "LocationIDsQueryResult" } } });
 }
+
+/** The numbers of the `loc-<n>` ids of the recorded points and of `extra` points. */
+const locationNumbers = (extra: { properties: { id: string } }[]): number[] =>
+  [...geojsonFeatures(), ...extra].flatMap((f) => {
+    const m = /^loc-(\d+)$/.exec(f.properties.id);
+    return m ? [Number(m[1])] : [];
+  });
 
 /**
  * Makes the page a browser without WebGL: a canvas gives no `webgl`, `webgl2` or `experimental-webgl` context (the 2d context
@@ -223,14 +235,18 @@ export const isTouch = (info: TestInfo) => bandOf(info).touch;
 
 // ---- opening and clearing ------------------------------------------------------------------------------------
 
-/** The camera every map test starts from (the config's centre and zoom): set once the first fit is done. */
+/** The camera every map test starts from (the config's centre and zoom): set once the page's own fit is done. */
 export const START = { lng: 13.493659, lat: 52.52559, zoom: 13 };
 
+/**
+ * Opens the page and waits for the map. "start": the camera is then put at the config's centre and zoom, with no padding on the
+ * map, so the centre is the middle of the canvas (under the drawer on a wide screen: `putAt` moves a point to where it can be reached).
+ * "fitted": the test looks at what the page's own fit to the bounds did, so it keeps that camera.
+ */
 export async function openMap(page: Page, map: MapHelper, path = "/karte", camera: "start" | "fitted" = "start") {
   await page.goto(path);
   await map.waitForCanvas();
   await map.waitForMapReady();
-  // "fitted": the test looks at what the page's own fit to the bounds did, so it keeps that camera
   if (camera === "start") await map.jumpTo(START.lng, START.lat, START.zoom);
 }
 
@@ -385,11 +401,11 @@ export async function bringIntoView(page: Page, map: MapHelper, c: LngLat, _touc
 
 /**
  * Brings the recorded point to free canvas, zoomed in until it is drawn as a single point of the point layer
- * (17, then 18, 19). Returns the point's place on the screen.
+ * (17, then 18, the deepest zoom). Returns the point's place on the screen.
  */
 export async function focusPin(page: Page, map: MapHelper, id: string, touch: boolean): Promise<Pt> {
   const c = geoPin(id).geometry.coordinates;
-  for (const zoom of [17, 18, REST_ZOOM]) {
+  for (const zoom of [17, REST_ZOOM]) {
     const at = await bringIntoView(page, map, c, touch, zoom);
     const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
     const mine = drawn.find((p) => p.feature.properties.id === id);
@@ -401,7 +417,7 @@ export async function focusPin(page: Page, map: MapHelper, id: string, touch: bo
 
 /** Brings the event to free canvas, zoomed in until it is the only thing drawn near it; returns where it is on the screen. */
 export async function focusEvent(page: Page, map: MapHelper, event: EventPin, touch: boolean): Promise<Pt> {
-  for (const zoom of [17, 18, REST_ZOOM]) {
+  for (const zoom of [17, REST_ZOOM]) {
     await bringIntoView(page, map, event.at, touch, zoom);
     const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
     const mine = drawn.find((p) => p.feature.properties.id === event.id);
@@ -454,7 +470,7 @@ const pinIdOf = (title: string): string => {
 export const SAME_A = pinIdOf("Location: same address A (DE)");
 export const SAME_B = pinIdOf("Location: same address B (DE)");
 export const SAME_NEXT = pinIdOf("Location: next to another (DE)");
-const SAME_AT: LngLat = geoPin(SAME_A).geometry.coordinates;
+export const SAME_AT: LngLat = geoPin(SAME_A).geometry.coordinates;
 
 export const legs = (page: Page) => page.locator(".spider-leg-container");
 export const legPin = (page: Page, id: string) => page.locator(`.spider-leg-container[data-id="${id}"] .spider-leg-pin`);
@@ -466,28 +482,144 @@ export async function legCenter(page: Page, id: string): Promise<Pt> {
 }
 
 /**
- * Clicks the cluster of the same-address pins at zoom 19, where it cannot split any further, so the click opens its legs.
- * The legs are drawn when the cluster's leaves come back from the data worker, which can be after the move's idle.
- * By default the cluster of the two recorded same-address pins (`SAME_A`, two legs); `at` and `count` name another one.
- * `count` is the points of the cluster that is clicked, `legCount` the legs that open: for the same-address cluster of two it is 3.
- * Returns the coordinates of the bubble that shows under the legs once the camera has stopped.
+ * Brings the cluster of the same-address pins to free canvas at the deepest zoom (18), where every group opens its legs by itself,
+ * and waits for them. By default the cluster of the two recorded same-address pins with the pin five metres away (`SAME_A`, three
+ * legs); `at` names another one. `count` is the points of that cluster and `legCount` the legs that open (by default the same).
+ * Returns the coordinates of the bubble the legs surround.
  */
-export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = SAME_AT, count = 2, legCount = 3) {
-  const target = at;
-  await bringIntoView(page, map, target, touch, REST_ZOOM);
+export async function spiderfy(page: Page, map: MapHelper, touch: boolean, at: LngLat = SAME_AT, count = 3, legCount = count) {
+  await bringIntoView(page, map, at, touch, REST_ZOOM);
   const near = (await freePlaced(page, map, "clusters")).filter(
-    (c) => Math.abs(c.feature.coordinates![0] - target[0]) < 3e-5 && Math.abs(c.feature.coordinates![1] - target[1]) < 3e-5
+    (c) => Math.abs(c.feature.coordinates![0] - at[0]) < 3e-5 && Math.abs(c.feature.coordinates![1] - at[1]) < 3e-5
   );
   expect(near.length, "a cluster at the same-address pins").toBe(1);
   expect(near[0].feature.properties.point_count, "the points of that cluster").toBe(count);
-  await map.afterMove(() => press(page, near[0].at, touch));
-  // The click eases the camera out a little, and from there the pin five metres away (`SAME_NEXT`) joins the cluster of the two
-  // same-address pins: the legs open for the cluster that shows then, so it has one leg more.
+  // the group opens by itself once the map rests, and the legs are drawn when its leaves come back from the data worker
   await expect(legs(page)).toHaveCount(legCount);
-  await map.waitForMapReady(); // the click also eases the camera, and the legs move with it until it stops
-  // The legs are anchored at the bubble that shows once the camera has stopped: the one nearest to where the clicked one was.
-  const clicked = await map.screenPoint(near[0].feature.coordinates![0], near[0].feature.coordinates![1]);
-  const now = (await placed(map, "clusters")).sort((a, b) => Math.hypot(a.at.x - clicked.x, a.at.y - clicked.y) - Math.hypot(b.at.x - clicked.x, b.at.y - clicked.y));
-  expect(now.length, "a bubble under the legs").toBeGreaterThan(0);
-  return now[0].feature.coordinates!;
+  await map.waitForMapReady();
+  return near[0].feature.coordinates!;
+}
+
+// ---- groups and their legs at the deepest zoom ---------------------------------------------------------------
+
+/** Waits for `n` frames of the page (a bounded wait for something that must not happen, with no timer). */
+export const frames = (page: Page, n = 30) =>
+  page.evaluate(
+    (count) =>
+      new Promise<void>((resolve) => {
+        let left = count;
+        const tick = () => (--left <= 0 ? resolve() : requestAnimationFrame(tick));
+        requestAnimationFrame(tick);
+      }),
+    n
+  );
+
+/** The ids of the groups drawn on the screen, and of those drawn as open (the layer of the open groups' bubbles). */
+export const drawnGroupIds = async (map: MapHelper) => (await map.uniqueFeatures("clusters")).map((f) => Number(f.properties.cluster_id)).sort((a, b) => a - b);
+export const openGroupIds = async (map: MapHelper) => (await map.uniqueFeatures("clusters-open")).map((f) => Number(f.properties.cluster_id)).sort((a, b) => a - b);
+
+/** Metres a pixel covers at `zoom` and `lat` (512 px tiles). */
+const metresPerPx = (lat: number, zoom: number) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+
+/** The point `dx` px to the right and `dy` px down of `from` on a screen at `zoom`. */
+export function offsetByPx(from: LngLat, dx: number, dy: number, zoom = REST_ZOOM): LngLat {
+  const mpp = metresPerPx(from[1], zoom);
+  return [from[0] + (dx * mpp) / (111320 * Math.cos((from[1] * Math.PI) / 180)), from[1] - (dy * mpp) / 110574];
+}
+
+/** The number of the first place `placesWorld` adds, above the recorded ids and those of `spiderWorld`. */
+const PLACES_FIRST_ID = 91001;
+
+export type PlaceSpec = { at: LngLat; /** the recorded place whose colour, slug and kind the new place carries (its page is the one a click opens) */ like?: string };
+
+/** The ids of the places `placesWorld` adds, in order. */
+export const placeIds = (count: number) => Array.from({ length: count }, (_v, i) => `loc-${PLACES_FIRST_ID + i}`);
+
+/**
+ * Makes the map's own data hold the given places (`placeIds` names them in order) next to the recorded ones: for several groups
+ * at the deepest zoom, or a place a leg lies over. Each new place carries the properties of the recorded place `like` (by default the
+ * recorded points in turn), so a click on it opens a page that exists. The answer to the list's ids names the recorded places and
+ * the new ones; `listed` false leaves the new ones out, and a list of location numbers names exactly those (as a filter does). Only the
+ * test that asks for it sees them. Call it before the page is opened.
+ */
+export async function placesWorld(mock: MockApi, places: PlaceSpec[], listed: boolean | number[] = true) {
+  const known = geojsonFeatures().filter((f) => f.geometry.coordinates[0] > 1 && f.properties.type !== "event");
+  const ids = placeIds(places.length);
+  const added = places.map((place, i) => ({
+    type: "Feature",
+    geometry: { coordinates: place.at, type: "Point" },
+    properties: { ...(place.like ? geoPin(place.like) : known[i % known.length]).properties, id: ids[i], title: { de: `Platz ${i + 1}`, en: `Place ${i + 1}` } },
+  }));
+  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: [...geojsonFeatures(), ...added] } });
+  const named = Array.isArray(listed) ? listed : locationNumbers(listed ? added : []);
+  await mock.override("locationsIds", { data: { locationIds: { ids: named, __typename: "LocationIDsQueryResult" } } });
+  return ids;
+}
+
+/** `count` places at one point. */
+export const groupOf = (at: LngLat, count: number, like?: string): PlaceSpec[] => Array.from({ length: count }, () => ({ at, like }));
+
+/**
+ * Puts the camera so that the point `c` stands at `target` on the screen at `zoom` (a jump, no animation). Returns where it is.
+ */
+export async function putAt(page: Page, map: MapHelper, c: LngLat, zoom: number, target: Pt): Promise<Pt> {
+  await map.jumpTo(c[0], c[1], zoom);
+  const at = await map.screenPoint(c[0], c[1]);
+  const [lng, lat] = await lngLatAt(page, map, { x: at.x - (target.x - at.x), y: at.y - (target.y - at.y) });
+  await map.jumpTo(lng, lat, zoom);
+  return map.screenPoint(c[0], c[1]);
+}
+
+/** The colour of the screen pixel at `p` (CSS pixels): the middle of the pixel's square on a screen with a higher density. */
+export async function pixelAt(page: Page, p: Pt): Promise<[number, number, number]> {
+  const png = await page.screenshot({ clip: { x: Math.round(p.x), y: Math.round(p.y), width: 1, height: 1 } });
+  const { width, height, bytesPerPixel, data } = decodePng(png);
+  const at = (Math.floor(height / 2) * width + Math.floor(width / 2)) * bytesPerPixel;
+  return [data[at], data[at + 1], data[at + 2]];
+}
+
+/** The pixels of an 8 bit RGB or RGBA PNG without interlacing, which is what a screenshot is. */
+function decodePng(png: Buffer) {
+  let width = 0;
+  let height = 0;
+  let colorType = 0;
+  const parts: Buffer[] = [];
+  for (let pos = 8; pos < png.length; ) {
+    const length = png.readUInt32BE(pos);
+    const type = png.toString("ascii", pos + 4, pos + 8);
+    const body = png.subarray(pos + 8, pos + 8 + length);
+    if (type === "IHDR") {
+      width = body.readUInt32BE(0);
+      height = body.readUInt32BE(4);
+      colorType = body[9];
+    } else if (type === "IDAT") parts.push(body);
+    pos += 12 + length;
+  }
+  if (colorType !== 2 && colorType !== 6) throw new Error(`a screenshot with colour type ${colorType} is not read`);
+  const bytesPerPixel = colorType === 6 ? 4 : 3;
+  const raw = inflateSync(Buffer.concat(parts));
+  const stride = width * bytesPerPixel;
+  const data = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const value = raw[y * (stride + 1) + 1 + x];
+      const left = x >= bytesPerPixel ? data[y * stride + x - bytesPerPixel] : 0;
+      const up = y > 0 ? data[(y - 1) * stride + x] : 0;
+      const upLeft = y > 0 && x >= bytesPerPixel ? data[(y - 1) * stride + x - bytesPerPixel] : 0;
+      let predicted = 0;
+      if (filter === 1) predicted = left;
+      else if (filter === 2) predicted = up;
+      else if (filter === 3) predicted = (left + up) >> 1;
+      else if (filter === 4) {
+        const estimate = left + up - upLeft;
+        const dl = Math.abs(estimate - left);
+        const du = Math.abs(estimate - up);
+        const dul = Math.abs(estimate - upLeft);
+        predicted = dl <= du && dl <= dul ? left : du <= dul ? up : upLeft;
+      }
+      data[y * stride + x] = (value + predicted) & 255;
+    }
+  }
+  return { width, height, bytesPerPixel, data };
 }

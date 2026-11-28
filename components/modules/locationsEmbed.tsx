@@ -258,7 +258,8 @@ export const ModuleComponentLocationsEmbed = ({
     } else {
       cultureMap?.setCurrentViewData(undefined, true);
       cultureMap?.renderCurrentView();
-      cultureMap?.fitToCurrentViewBounds();
+      // no filter: the map's first view, not a fit to every place
+      cultureMap?.showFirstView();
       setIsFiltered(false);
     }
     setIsInit(true);

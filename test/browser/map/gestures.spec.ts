@@ -7,6 +7,7 @@ import {
   dragBy,
   emptySpot,
   freePlaced,
+  frames,
   freeSpot,
   isTouch,
   lngLatAt,
@@ -54,24 +55,20 @@ test.describe("mouse zoom", { tag: ["@desktop"] }, () => {
     near(now.y, at.y);
   });
 
-  test("M6-9 zooming in as far as the wheel goes, the map comes to rest at its highest zoom", async ({ page, map }) => {
+  test("M6-9 zooming in as far as the wheel goes, the map comes to rest at 18", async ({ page, map }) => {
     await openMap(page, map);
     const at = await emptySpot(page, map);
-    // a few steps past the highest rest zoom: each step moves the map, and a move that ends above it is pulled back
-    for (let i = 0; i < 12 && (await map.zoom()) < REST_ZOOM - 0.5; i++) {
+    // steps up to the deepest zoom: the last one is cut off at 18, which the map does not leave
+    for (let i = 0; i < 12 && (await map.zoom()) < REST_ZOOM - 1e-6; i++) {
       await map.afterMove(async () => {
         await page.mouse.move(at.x, at.y);
         await page.mouse.wheel(0, -600);
       });
     }
-    for (let i = 0; i < 2; i++) {
-      await map.afterMove(async () => {
-        await page.mouse.move(at.x, at.y);
-        await page.mouse.wheel(0, -600);
-      });
-    }
-    expect(await map.zoom()).toBeLessThanOrEqual(REST_ZOOM);
-    expect(await map.zoom()).toBeGreaterThan(17);
+    // a step at the limit makes no move, so there is no idle to wait for
+    await page.mouse.wheel(0, -600);
+    await frames(page);
+    expect(await map.zoom()).toBeCloseTo(REST_ZOOM, 6);
   });
 });
 
@@ -134,7 +131,7 @@ test.describe("pan", { tag: ["@mobile", "@desktop"] }, () => {
 test.describe("limits", { tag: ["@mobile"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("[BUG] FE-906 M6-8 zoomed out, the map cannot be dragged out of its limits in any direction", async ({ page, map }, info) => {
+  test("M6-8 zoomed out, the map cannot be dragged out of its limits in any direction", async ({ page, map }, info) => {
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const touch = isTouch(info);

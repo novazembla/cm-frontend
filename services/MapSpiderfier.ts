@@ -163,6 +163,11 @@ export class MapSpiderfier {
     // , lineElem: any = document.createElement("div")
     containerElem.setAttribute("data-id", feature?.id);
     containerElem.className = "spider-leg-container";
+    // The legs lie in the map's canvas container: a click on a leg must not reach the map as a click on what
+    // lies under it (another pin or group), nor as a double click that zooms.
+    ["click", "dblclick"].forEach((type) =>
+      containerElem.addEventListener(type, (e: Event) => e.stopPropagation())
+    );
     // lineElem.className = "spider-leg-line";
     pinElem.className =
       "spider-leg-pin" + (self.options.customPin ? "" : " default-spider-pin");

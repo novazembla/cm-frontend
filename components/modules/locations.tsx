@@ -84,6 +84,11 @@ export const ModuleComponentLocations = ({
     ids: string[];
   } | null>(null);
   const [eventFilterKey, setEventFilterKey] = useState(0);
+  // What the map was last asked to show for the filter, so that a later change of its view can ask for it again.
+  const shownIdsRef = useRef<string[] | null>(null);
+  // Whether the places the map follows come from a filter of the visitor: only then does the map fit them. Without
+  // one (only the clause that hides reduced-visibility locations) the map keeps its first view.
+  const fitsFilterRef = useRef<boolean>(false);
   const eventFilterKeyRef = useRef(0);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
   const [currentMapView, setCurrentMapView] = useState("clustered");
@@ -320,10 +325,9 @@ export const ModuleComponentLocations = ({
   const applyFilteredIds = () => {
     const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
     if (!cultureMap || !ids || eventPins?.key !== eventFilterKey) return false;
-    cultureMap.setFilteredViewData([
-      ...ids.map((id: any) => `loc-${id}`),
-      ...eventPins.ids,
-    ]);
+    const shown = [...ids.map((id: any) => `loc-${id}`), ...eventPins.ids];
+    shownIdsRef.current = shown;
+    cultureMap.setFilteredViewData(shown);
     return true;
   };
 
@@ -336,7 +340,7 @@ export const ModuleComponentLocations = ({
       cultureMap &&
       applyFilteredIds()
     ) {
-      cultureMap?.fitToCurrentViewBounds();
+      if (fitsFilterRef.current) cultureMap?.fitToCurrentViewBounds();
       cultureMap?.showCurrentView();
     }
   }, [
@@ -530,12 +534,14 @@ export const ModuleComponentLocations = ({
       });
 
       setMapFollowsIds(where.length > 0);
+      fitsFilterRef.current = where.length > 1 || termsToI?.length > 0;
       if (where.length > 0) {
         if (type === "listing") {
           const key = eventFilterKeyRef.current + 1;
           eventFilterKeyRef.current = key;
           setEventFilterKey(key);
           setEventPins(null);
+          shownIdsRef.current = null;
           const eventFilter = {
             s: allVars?.s?.trim() ?? "",
             terms: allTerms,
@@ -556,6 +562,7 @@ export const ModuleComponentLocations = ({
           );
         }
       } else {
+        shownIdsRef.current = null;
         cultureMap?.setCurrentViewData(undefined, true);
         cultureMap?.showCurrentView();
       }
@@ -571,6 +578,10 @@ export const ModuleComponentLocations = ({
       setCurrentQueryState(newQueryState);
       setCurrentPageIndex(0);
     }
+
+    // Setting the view loads the data of every location. When the answer of the filter came first, the map is asked
+    // for the filtered places again, so they are the last thing it is asked to show.
+    if (shownIdsRef.current) cultureMap?.setFilteredViewData(shownIdsRef.current);
 
     const query: any = {
       s: allVars?.s?.trim() ?? "",

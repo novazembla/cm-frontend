@@ -128,7 +128,7 @@ The full rule is in `docs/runbook.md` §6 ("Choosing the test layer").
 - Guards and routes use `route.fallback()` only, never `route.continue()` or `route.abort()` in a test, so the network guard keeps seeing every request.
 - Map: the **flat** style (default) loads no tiles and draws the app's own points; **real** (`mapStyle: "real"`) uses the style, tiles and glyphs of the `cm-map` container. Use real only where tiles matter.
 - Map helpers (`test/browser/map/helpers.ts`):
-  - `spiderfy(page, map, touch, at?, count?, legCount?)` clicks the cluster of the same-address pins at the highest rest zoom and waits for its legs (`legs`, `legPin`, `legCenter` read them). `count` is the points of the clicked cluster, `legCount` the legs that open: the click eases the camera, and the legs open for the bubble drawn once it has stopped (by default the two recorded same-address pins, joined by the pin five metres away, so three legs). It returns that bubble's coordinates, where the legs are anchored.
+  - `spiderfy(page, map, touch, at?, count?, legCount?)` brings the place to free canvas at zoom 18 and waits for the legs, which open by themselves (no click); `count` is the group's points, `legCount` the legs.
   - `spiderWorld(mock, count?)` adds 12 places at one address (`SPIDER_PLACE`, far from the recorded points) to the map's own data for one test, for the spiral layout, which starts at 12 legs; the shared world and its counts stay.
   - `withoutWebGL(context)` makes canvases give no `webgl`, `webgl2` or `experimental-webgl` context, before the page opens.
   - The visual spec `spiderfy.visual.spec.ts` shoots each spiderfy state (circle, spiral, popup) with the canvas; where the legs sit is pinned by the geometry tests in `spiderfy.spec.ts`.

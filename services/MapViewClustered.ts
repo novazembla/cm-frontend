@@ -2,6 +2,25 @@ import { type GeoJSONSource, LngLatBounds } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
 import { pinDateText, pinKind, pinPath } from "./mapPins";
+import { LEG_LIMIT } from "./MapClusterDetail";
+
+// The layer that draws the bubbles of the open groups over the others.
+const OPEN_LAYER = "clusters-open";
+
+const openGroupsFilter = (ids: number[]): any =>
+  ids.length
+    ? ["in", ["get", "cluster_id"], ["literal", ids]]
+    : ["==", ["get", "cluster_id"], -1];
+
+// The legs of a group (as many as a spiderfy draws), or nothing when the source cannot tell.
+const getLeaves = async (source: GeoJSONSource, clusterId: number) => {
+  try {
+    const leafFeatures = await source.getClusterLeaves(clusterId, LEG_LIMIT, 0);
+    return leafFeatures?.length ? leafFeatures : null;
+  } catch {
+    return null;
+  }
+};
 
 export class MapViewClustered {
   cultureMap: CultureMap;
@@ -9,8 +28,17 @@ export class MapViewClustered {
   events: Record<string, any> = {};
   isVisible: boolean = false;
   isDataSet: boolean = false;
+  // whether the data holds a place to fit to
+  hasPlaces: boolean = false;
+  // the data the source shows: another one closes the open groups
+  currentData: any = null;
 
-  layers: string[] = ["clusters", "cluster-count", "clustered-locations"];
+  layers: string[] = [
+    "clusters",
+    OPEN_LAYER,
+    "cluster-count",
+    "clustered-locations",
+  ];
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
@@ -26,7 +54,15 @@ export class MapViewClustered {
       if (!self.cultureMap?.map) return;
 
       self.hide();
-      
+
+      const nextData =
+        data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {};
+      if (nextData !== self.currentData) {
+        // the groups of the old data are gone, and so is what was remembered about them
+        self.cultureMap.clusterDetail.reset();
+        self.currentData = nextData;
+      }
+
       if (!self.cultureMap.map.getSource("clustered-locations")) {
         self.cultureMap.map.addSource("clustered-locations", {
           type: "geojson",
@@ -77,6 +113,7 @@ export class MapViewClustered {
           }
         }
       }
+      self.hasPlaces = !!bounds;
       if (bounds) {
         self.bounds = bounds;
       } else {
@@ -139,6 +176,20 @@ export class MapViewClustered {
       });
 
       self.cultureMap.map.addLayer({
+        id: OPEN_LAYER,
+        type: "circle",
+        source: "clustered-locations",
+        filter: openGroupsFilter(self.cultureMap.clusterDetail.openIds()),
+        layout: {
+          visibility: "none",
+        },
+        paint: {
+          "circle-color": self.cultureMap.config.colorClusterOpen,
+          "circle-radius": 24,
+        },
+      });
+
+      self.cultureMap.map.addLayer({
         id: "cluster-count",
         type: "symbol",
         source: "clustered-locations",
@@ -179,18 +230,8 @@ export class MapViewClustered {
         },
       });
 
-      self.cultureMap.map.on("click", "clusters", (e) => {
-        if (self.cultureMap.clickBlock || !self.cultureMap.map) return;
-
-        const features = self.cultureMap.map.queryRenderedFeatures(e.point, {
-          layers: ["clusters"],
-        });
-        if (!features?.length) {
-          self.cultureMap.clusterDetail.hide();
-        }
-      });
-
-      // inspect a cluster on click
+      // a click on a group: below the deepest zoom it zooms to where the group splits; a group that never
+      // splits, or any group at the deepest zoom, opens its legs
       self.events["click-clusters"] = (e: any) => {
         if (!self.cultureMap?.map) return;
 
@@ -206,113 +247,93 @@ export class MapViewClustered {
 
         if (!clusterSource) return;
 
+        const detail = self.cultureMap.clusterDetail;
+        const clickedCoordinates: [number, number] = (
+          features[0].geometry as any
+        ).coordinates.slice();
+
         (async () => {
-          let children;
           let zoom: number;
           try {
-            children = await clusterSource.getClusterChildren(clusterId);
             zoom = await clusterSource.getClusterExpansionZoom(clusterId);
           } catch {
             return;
           }
           if (!self.cultureMap?.map) return;
+          const map = self.cultureMap.map;
 
-          if (
-            (children?.length > 1 && children[0].properties?.cluster) ||
-            Math.floor(zoom) < self.cultureMap.config.maxZoom - 2
-          ) {
-            self.cultureMap.map.easeTo(
-              {
-                center: (features[0].geometry as any).coordinates,
-                offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                zoom: Math.min(zoom, self.cultureMap.config.maxZoom - 2),
-              },
-              {
-                cmAnimation: true,
-              }
-            );
-            self.cultureMap.clusterDetail.hide();
-          } else {
-            const map = self.cultureMap.map;
-            const clickedCoordinates = (
-              features[0].geometry as any
-            ).coordinates.slice();
-            const targetZoom = Math.max(
-              17.5,
-              Math.min(map.getZoom(), self.cultureMap.config.maxZoom - 1.1)
-            );
-            // The legs open for the cluster that is drawn once the camera has
-            // stopped: from a lower zoom, pins close by join the clicked cluster,
-            // and legs anchored at the old position would not match the bubble.
-            const detail = self.cultureMap.clusterDetail;
-            const settle = async () => {
-              if (!self.cultureMap?.map) return;
-              // A zoom by the visitor that cuts the ease off still ends it with this ease's data, so the zoom
-              // tells it: the legs open only where the ease was meant to end. A pan-only ease that a drag cuts
-              // off opens them at the place it was cut off, which is fine.
-              if (Math.abs(map.getZoom() - targetZoom) > 0.01) return;
-
-              let drawnId: number = clusterId;
-              let coordinates: [number, number] = clickedCoordinates;
-              const at = map.project(clickedCoordinates);
-              const drawn = map
-                .queryRenderedFeatures(
-                  [
-                    [at.x - 40, at.y - 40],
-                    [at.x + 40, at.y + 40],
-                  ],
-                  { layers: ["clusters"] }
-                )
-                .filter(
-                  (f: any) =>
-                    f.properties?.cluster_id &&
-                    f.geometry?.type === "Point"
-                );
-              let nearest: any = null;
-              let nearestDistance = Infinity;
-              for (const f of drawn) {
-                const p = map.project((f.geometry as any).coordinates);
-                const d = Math.hypot(p.x - at.x, p.y - at.y);
-                if (d < nearestDistance) {
-                  nearest = f;
-                  nearestDistance = d;
-                }
-              }
-              if (nearest) {
-                drawnId = nearest.properties.cluster_id;
-                coordinates = (nearest.geometry as any).coordinates.slice();
-              }
-
-              let leafFeatures;
-              try {
-                leafFeatures = await clusterSource.getClusterLeaves(
-                  drawnId,
-                  100,
-                  0
-                );
-              } catch {
-                return;
-              }
-              if (!leafFeatures?.length) return;
-              // a newer click, a hide or an unmount came in while the leaves were fetched
-              if (detail.settleToken !== mine || !self.cultureMap?.map) return;
-              self.cultureMap.overlayZoomLevel = map.getZoom();
-              detail.show(coordinates, leafFeatures);
-            };
-            const mine = detail.waitForSettle(map, settle);
+          // The zoom where the group splits; a group that never splits is given a zoom above the deepest one.
+          if (zoom <= self.cultureMap.config.maxZoom) {
+            detail.hideClickOpened();
             map.easeTo(
               {
                 center: clickedCoordinates,
                 offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                zoom: targetZoom,
+                zoom,
               },
               {
                 cmAnimation: true,
-                // easeTo first ends the move that is running, which sends that move's moveend: this tag tells ours
-                cmSettle: mine,
               }
             );
+            return;
           }
+
+          // A click on an open group does nothing.
+          if (detail.isOpen(clusterId)) return;
+
+          const startZoom = map.getZoom();
+          if (self.cultureMap.isAtMaxZoom(startZoom)) {
+            self.cultureMap.overlayZoomLevel = startZoom;
+            const epoch = detail.autoEpoch;
+            const data = self.currentData;
+            const leafFeatures = await getLeaves(clusterSource, clusterId);
+            // a zoom change, a hide, new data or a second click came in while the leaves were fetched
+            if (
+              !leafFeatures ||
+              !self.cultureMap?.map ||
+              epoch !== detail.autoEpoch ||
+              data !== self.currentData ||
+              !self.cultureMap.isAtMaxZoom() ||
+              detail.isOpen(clusterId)
+            ) {
+              return;
+            }
+            detail.liftClosedMark(clusterId, leafFeatures);
+            detail.show(clusterId, clickedCoordinates, leafFeatures, "click");
+            return;
+          }
+
+          // Below the deepest zoom the map first centres the group, then its legs open: they would drift while
+          // the camera moves. The zoom stays.
+          detail.hideClickOpened();
+          const settle = async () => {
+            if (!self.cultureMap?.map) return;
+            // A zoom by the visitor that cuts the ease off still ends it with this ease's data, so the zoom
+            // tells it: the legs open only where the ease was meant to end. A pan-only ease that a drag cuts
+            // off opens them at the place it was cut off, which is fine.
+            if (Math.abs(map.getZoom() - startZoom) > 0.01) return;
+
+            const leafFeatures = await getLeaves(clusterSource, clusterId);
+            if (!leafFeatures) return;
+            // a newer click, a hide or an unmount came in while the leaves were fetched
+            if (detail.settleToken !== mine || !self.cultureMap?.map) return;
+            self.cultureMap.overlayZoomLevel = map.getZoom();
+            detail.liftClosedMark(clusterId, leafFeatures);
+            detail.show(clusterId, clickedCoordinates, leafFeatures, "click");
+          };
+          const mine = detail.waitForSettle(map, settle);
+          map.easeTo(
+            {
+              center: clickedCoordinates,
+              offset: self.cultureMap.getCenterOffset() ?? [0, 0],
+              zoom: startZoom,
+            },
+            {
+              cmAnimation: true,
+              // easeTo first ends the move that is running, which sends that move's moveend: this tag tells ours
+              cmSettle: mine,
+            }
+          );
         })();
       };
       self.cultureMap.map.on(
@@ -369,23 +390,41 @@ export class MapViewClustered {
       };
 
       self.events["zoom"] = () => {
+        if (!self.cultureMap.map) return;
+        // the rule for the legs holds for moves by the code too
+        self.cultureMap.clusterDetail.onZoom(self.cultureMap.map.getZoom());
+
         if (self.cultureMap.isAnimating) return;
 
         if (
-          self.cultureMap.map &&
-          (self.cultureMap.map.getZoom() <
+          self.cultureMap.map.getZoom() <
             self.cultureMap.overlayZoomLevel -
               self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
-            self.cultureMap.map.getZoom() >
-              self.cultureMap.overlayZoomLevel +
-                self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
+          self.cultureMap.map.getZoom() >
+            self.cultureMap.overlayZoomLevel +
+              self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR
         ) {
           self.cultureMap.overlayZoomLevel = 0;
-          self.cultureMap.clusterDetail.hide();
           self.cultureMap.popup.hide();
         }
       };
       self.cultureMap.map.on("zoom", self.events["zoom"]);
+
+      // At the deepest zoom every group on the screen opens. It does not wait for the base map: a move that ends or
+      // clusters that come in ask for a look, which happens on the frames that draw them; `idle` is the last word.
+      const detail = self.cultureMap.clusterDetail;
+      self.events["moveend"] = () => detail.requestOpen();
+      self.cultureMap.map.on("moveend", self.events["moveend"]);
+      self.events["sourcedata"] = (e: any) => {
+        if (e?.sourceId === "clustered-locations" && e?.isSourceLoaded) {
+          detail.requestOpen();
+        }
+      };
+      self.cultureMap.map.on("sourcedata", self.events["sourcedata"]);
+      self.events["render"] = () => detail.openIfWanted();
+      self.cultureMap.map.on("render", self.events["render"]);
+      self.events["idle"] = () => detail.openVisibleGroups(true);
+      self.cultureMap.map.on("idle", self.events["idle"]);
 
       if (primaryInput !== "touch") {
         self.events["mouseenter-clustered-locations"] = (e: any) => {
@@ -419,7 +458,7 @@ export class MapViewClustered {
 
       self.events["click-clustered-locations"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
+          self.cultureMap.clusterDetail.hideClickOpened();
           const feature = e?.features?.[0];
           const path = pinPath(feature?.properties, self.cultureMap.tHelper);
           if (path) {
@@ -452,6 +491,13 @@ export class MapViewClustered {
     }
   }
 
+  // The bubbles of these groups are drawn in the colour of an open group.
+  setOpenGroups(ids: number[]) {
+    const map = this.cultureMap?.map;
+    if (!map?.getLayer(OPEN_LAYER)) return;
+    map.setFilter(OPEN_LAYER, openGroupsFilter(ids));
+  }
+
   setFilter(filter: any) {
     const self = this;
     if (self.cultureMap?.map) {
@@ -463,7 +509,7 @@ export class MapViewClustered {
 
   fitToBounds() {
     const self = this;
-    if (self.cultureMap?.map) {
+    if (self.cultureMap?.map && self.hasPlaces) {
       self.cultureMap.fitToBounds(self.bounds, {
         maxZoom: self.cultureMap.MAX_BOUNDS_ZOOM,
         padding: self.cultureMap.getBoundsPadding(),

@@ -9,6 +9,8 @@ export class MapViewUnclustered {
   events: Record<string, any> = {};
   isVisible: boolean = false;
   isDataSet: boolean = false;
+  // whether the data holds a place to fit to
+  hasPlaces: boolean = false;
 
   layers: string[] = ["unclustered-locations"];
 
@@ -76,6 +78,7 @@ export class MapViewUnclustered {
         }
       }
       
+      self.hasPlaces = !!bounds;
       if (bounds) {
         self.bounds = bounds;
       } else {
@@ -203,7 +206,7 @@ export class MapViewUnclustered {
 
       self.events["click-unclustered-locations"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
+          self.cultureMap.clusterDetail.hideAll();
           const feature = e?.features?.[0];
           const path = pinPath(feature?.properties, self.cultureMap.tHelper);
           if (path) {
@@ -242,7 +245,7 @@ export class MapViewUnclustered {
 
   fitToBounds() {
     const self = this;
-    if (self.cultureMap?.map) {
+    if (self.cultureMap?.map && self.hasPlaces) {
       self.cultureMap.fitToBounds(self.bounds, {
         maxZoom: self.cultureMap.MAX_BOUNDS_ZOOM,
         padding: self.cultureMap.getBoundsPadding(),

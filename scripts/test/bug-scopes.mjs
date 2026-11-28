@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "event-place";
+export const CURRENT_ROUND = "cluster-zoom";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -109,6 +109,14 @@ export const SCOPES = {
   "bugs-1-wp11": { ranges: block(55) },
   /* ---- round event-place, WP7 (accessibility with an own place) = block(56) ---- */
   "event-place-wp7": { ranges: block(56) },
+  /* ---- round cluster-zoom: WP1 = block(57) … WP7 = block(63); ids = the planned closures ---- */
+  "cluster-zoom-wp1": { ranges: block(57) },
+  "cluster-zoom-wp2": { ids: ["FE-912"], ranges: block(58) },
+  "cluster-zoom-wp3": { ranges: block(59) },
+  "cluster-zoom-wp4": { ranges: block(60) },
+  "cluster-zoom-wp5": { ids: ["FE-906"], ranges: block(61) },
+  "cluster-zoom-wp6": { ids: ["FE-5501", "FE-5502", "FE-5503"], ranges: block(62) },
+  "cluster-zoom-wp7": { ranges: block(63) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

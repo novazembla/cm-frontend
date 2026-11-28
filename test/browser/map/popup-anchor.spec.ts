@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { SAME_A, closeDrawerBelow992, declineTracking, focusPin, geoPin, hoverOn, isTouch, legCenter, legs, openMap, popupOf, spiderfy, type Pt } from "./helpers";
+import { REST_ZOOM, SAME_A, closeDrawerBelow992, declineTracking, focusPin, geoPin, hoverOn, isTouch, legCenter, legs, openMap, popupOf, spiderfy, type Pt } from "./helpers";
 
 // Where the popup stands on the map: its tip is on the pin it belongs to, lifted by the map's popup offset
 // (`services/CultureMap.ts` POPUP_OFFSET_MOUSE and POPUP_OFFSET_TOUCH). Browser-only reason: the real map places the popup
@@ -92,7 +92,7 @@ test.describe("popup stays inside the map with touch", { tag: ["@mobile"] }, () 
     await closeDrawerBelow992(page, info);
     await spiderfy(page, map, true);
     await map.waitForMapReady();
-    // The click eases the cluster to the middle of the map, where a leg's popup still fits. Pan the legs to the right edge,
+    // The legs open where the map brought the cluster, where a leg's popup still fits. Pan the legs to the right edge,
     // the place where the touch offset pushes a popup out.
     const [lng, lat] = geoPin(SAME_A).geometry.coordinates;
     const at = await map.screenPoint(lng, lat);
@@ -110,11 +110,11 @@ test.describe("popup stays inside the map with touch", { tag: ["@mobile"] }, () 
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
     const [lng, lat] = geoPin(COMPLETE).geometry.coordinates;
-    await map.jumpTo(lng, lat, 19);
+    await map.jumpTo(lng, lat, REST_ZOOM);
     const at = await map.screenPoint(lng, lat);
     const width = page.viewportSize()!.width;
     const [[west], [east]] = await map.bounds();
-    await map.jumpTo(lng - ((width - 45 - at.x) / width) * (east - west), lat, 19);
+    await map.jumpTo(lng - ((width - 45 - at.x) / width) * (east - west), lat, REST_ZOOM);
     const pin = await map.screenPoint(lng, lat);
     await page.touchscreen.tap(pin.x, pin.y);
     expectInside(await boxes(page));

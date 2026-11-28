@@ -72,3 +72,33 @@ The owner's answers are in `work/cluster-zoom-questions.md` (Q1–Q12, 2026-11-2
 ### D13 One final gate and one screenshot review
 - **What:** WP7 runs the full gate, a full `test:visual` run and one review page with every changed shot of WP2–WP6.
 - **Who:** owner, 2026-11-28. **Kind:** round.
+
+### D14 FE-909 is fixed in this round
+- **What:** step WP5b fixes FE-909 (a cold load of a filtered address draws every location). First the page-test worlds that replace the map's points (`spiderWorld`, the smoke scenario, any other) answer `locationIds` with their own points (a test-rig change), then the map gets the filtered ids again after each `setView` (the fix of round `bugs-1`), keeping the map following the ids after "Reset all filters".
+- **Alternatives:** leave it open; the FE-906 fit then fits every location on a cold-loaded filter link.
+- **Why:** found in the owner's trial (point 15); the FE-906 fit makes it obvious on every shared filter link.
+- **Who:** owner (Q18), 2026-11-28. **Kind:** round. **Undo:** `git revert` of WP5b.
+
+### D15 One commit for the map package
+- **What:** WP2, WP4, WP5 and WP5b go into one commit (closing FE-912, FE-906 and FE-909 in its message); WP6 has its own commit.
+- **Alternatives:** one commit per step from hand-made partial patches.
+- **Why:** the steps were built in one go (D10) and share `services/CultureMap.ts` and `services/MapViewClustered.ts`; commits go by explicit path.
+- **Who:** owner (Q17), 2026-11-28. **Kind:** round. **Undo:** `git revert` of the one commit.
+
+### D16 The view after a reset of the filter
+- **What:** a click on "Filter zurücksetzen" brings back every place and leaves the view where it is; the map does not fit and does not go back to the first view. The rule "The view after a filter" in `docs/rules/site.md` says so.
+- **Alternatives:** back to the first view (configured centre, zoom 13).
+- **Why:** the visitor keeps the place they were looking at; nothing moves under them.
+- **Who:** owner (Q19), 2026-11-28. **Kind:** rule. **Undo:** edit the rule and `components/modules/locations.tsx`.
+
+### D17 Relative links in API rich text stay links (interpretation of the WP6 rule)
+- **What:** the sanitiser keeps links to the site's own pages (a path starting with `/`, not `//`) besides http, https, mailto and tel; the rule text says "links only to the site's own pages and for http, https, mailto and tel".
+- **Also:** absolute http and https links get `target="_blank"` with `rel="noopener noreferrer nofollow"` (the browser opens the new tab; a link to the site's own host is still routed inside the site by the click handling); mailto and tel links get no target, as before. Headings `h2`–`h6` are kept; an editor's `h1` is unwrapped to its text, as the page has its own `h1`.
+- **Why:** the backlog rule means to block other schemes; dropping site paths would break the internal links editors write today (the router handled them before).
+- **Who:** orchestrator, 2026-11-28, reported to the owner. **Kind:** rule (interpretation). **Undo:** edit the rule and `utils/sanitizeHtml.ts`.
+
+### D18 Block quotes stay in rich text from the API
+- **What:** the cleaner keeps `blockquote` (without attributes); the rule "Values from the API are drawn safely" names block quotes among what stays.
+- **Alternatives:** drop them (quotes lose their look).
+- **Why:** editors use them on location and content pages; a block quote carries no attributes and is as safe as a paragraph.
+- **Who:** owner (Q20), 2026-11-28. **Kind:** rule. **Undo:** edit the rule and `utils/sanitizeHtml.ts`.

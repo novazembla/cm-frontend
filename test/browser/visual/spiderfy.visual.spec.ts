@@ -27,7 +27,7 @@ async function stage(page: Page, map: MapHelper, mock: MockApi, info: TestInfo, 
   await closeDrawerBelow992(page, info);
   if (state === "spiral") await spiderfy(page, map, touch, SPIDER_PLACE, 12, 12);
   else await spiderfy(page, map, touch);
-  await map.waitForMapReady(); // the click also eases the camera in
+  await map.waitForMapReady(); // the legs open by themselves once the map rests at 18
   await expect(page.locator(".spider-leg-container.fadeIn")).toHaveCount(state === "spiral" ? spiderIds().length : 3);
   if (state === "popup") {
     const leg = await legCenter(page, SAME_A);

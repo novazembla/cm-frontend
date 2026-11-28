@@ -338,9 +338,13 @@ export const Map = ({ layout }: { layout: string }) => {
               w={buttonDiameter}
               h={buttonDiameter}
               bg="transparent"
-              onClick={() => {
+              onClick={(e) => {
+                // the DOM event tells the map this is the visitor's move
                 if (cultureMapRef?.current?.map)
-                  cultureMapRef.current.map.zoomIn({ duration: 1000 });
+                  cultureMapRef.current.map.zoomIn(
+                    { duration: 1000 },
+                    { originalEvent: e.nativeEvent }
+                  );
               }}
             />
           </Box>
@@ -371,9 +375,12 @@ export const Map = ({ layout }: { layout: string }) => {
               w={buttonDiameter}
               h={buttonDiameter}
               bg="transparent"
-              onClick={() => {
+              onClick={(e) => {
                 if (cultureMapRef?.current?.map)
-                  cultureMapRef.current.map.zoomOut({ duration: 1000 });
+                  cultureMapRef.current.map.zoomOut(
+                    { duration: 1000 },
+                    { originalEvent: e.nativeEvent }
+                  );
               }}
             />
           </Box>

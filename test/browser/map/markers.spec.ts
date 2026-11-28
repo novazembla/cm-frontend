@@ -10,6 +10,7 @@ import {
   emptySpot,
   focusPin,
   freePlaced,
+  freeSpot,
   geoPin,
   geojsonFeatures,
   hoverOn,
@@ -20,11 +21,13 @@ import {
   openMap,
   popupOf,
   press,
+  putAt,
   routesSeen,
   SAME_A,
   SAME_B,
   SAME_NEXT,
   spiderfy,
+  START,
   watchRoutes,
 } from "./helpers";
 
@@ -35,7 +38,7 @@ import {
 // clustered view's listeners; their browser twins M4-3, M4-7, M5-4 and M5-5 are dropped.
 
 const COMPLETE = "loc-81"; // "Location: complete"
-// SAME_NEXT is five metres from A and B: one cluster with them up to zoom 18, apart from zoom 19
+// SAME_NEXT is five metres from A and B: one cluster with them at every zoom the map has
 
 const titleDe = (id: string) => geoPin(id).properties.title.de;
 const arrow = (page: Page) => popupOf(page).locator("a.arrow"); // the popup has no roles
@@ -154,6 +157,8 @@ test.describe("clusters", { tag: ["@mobile", "@desktop"] }, () => {
     const touch = isTouch(info);
     await openMap(page, map);
     await closeDrawerBelow992(page, info);
+    // no padding stays on the map: the start camera's centre is the middle of the canvas, which the drawer covers on a wide screen
+    await putAt(page, map, [START.lng, START.lat], START.zoom, await freeSpot(page));
     const { cluster, members } = await splittableCluster(page, map);
     const z0 = await map.zoom();
     const [lng, lat] = cluster.feature.coordinates!;
@@ -216,11 +221,12 @@ test.describe("spiderfy legs by mouse", { tag: ["@desktop"] }, () => {
 test.describe("cluster of pins that cannot split", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  test("[BUG] FE-912 clicking a cluster of three pins within metres opens its legs", async ({ page, map }) => {
+  test("clicking a cluster of three pins within metres opens its legs", async ({ page, map }) => {
     await openMap(page, map);
     const target = geoPin(SAME_A).geometry.coordinates;
-    // zoom 18 is as far as a click on a cluster zooms in: the three pins are one cluster up to there
-    await bringIntoView(page, map, target, false, 18);
+    // below zoom 18 the three pins are one cluster that never splits: the click opens its legs (at once, or after an ease to zoom 18,
+    // where they open by themselves)
+    await bringIntoView(page, map, target, false, 17);
     const cluster = (await freePlaced(page, map, "clusters")).find(
       (c) => Math.abs(c.feature.coordinates![0] - target[0]) < 3e-4 && Math.abs(c.feature.coordinates![1] - target[1]) < 3e-4
     );

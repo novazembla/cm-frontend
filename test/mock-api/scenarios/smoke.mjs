@@ -79,7 +79,7 @@ export default {
     }),
     events: { events: { __typename: "EventQueryResult", totalCount: 0, events: [] } },
     locations: { locations: { __typename: "LocationQueryResult", totalCount: 0, locations: [] } },
-    locationsIds: { locationIds: { __typename: "LocationIDsQueryResult", ids: [] } },
+    locationsIds: { locationIds: { __typename: "LocationIDsQueryResult", ids: [1, 2, 3] } },
   },
   geojson: {
     type: "FeatureCollection",

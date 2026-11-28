@@ -28,15 +28,19 @@ export class MapPopup {
     path: string,
     offset?: any,
     kind: DetailKind = "location",
-    dateText?: string | null
+    dateText?: string | null,
+    leg?: { clusterId: number; placeId: string }
   ) {
     const self = this;
     if (!self?.cultureMap?.map) return;
 
     const hash = `${coordinates[0].toFixed(6)}-${coordinates[1].toFixed(6)}-${path}`;
-    // An event opened from its popup also moves the map to its point, as a click on its pin does.
+    // An event opened from its popup also moves the map to its point, as a click on its pin does. A popup of a
+    // spider leg has the point of the group, not of the place: the page centres the map on the place itself.
     const flyTo: [number, number] | undefined =
-      kind === "event" ? [coordinates[0], coordinates[1]] : undefined;
+      kind === "event" && !leg
+        ? [coordinates[0], coordinates[1]]
+        : undefined;
 
     // Pointing at the shown pin again keeps the popup open.
     clearTimeout(self.closeTimeout1);
@@ -67,6 +71,12 @@ export class MapPopup {
         : "title clampThreeLines";
       titleElem.innerText = title;
 
+      // a popup of a spider leg tells which group the leg belongs to
+      const navigate = () =>
+        leg
+          ? self.cultureMap.onMapPointNavigate(path, flyTo, leg)
+          : self.cultureMap.onMapPointNavigate(path, flyTo);
+
       const arrowElem: any = document.createElement("a");
       arrowElem.className = "arrow";
       arrowElem.setAttribute("href", "#");
@@ -77,7 +87,7 @@ export class MapPopup {
       arrowElem.addEventListener("click", (e: any) => {
         if (!this?.cultureMap?.map) return;
         e.preventDefault();
-        self.cultureMap.onMapPointNavigate(path, flyTo);
+        navigate();
         self.hide();
       });
       containerElem.className = "popup";
@@ -107,7 +117,7 @@ export class MapPopup {
         });
         containerElem.addEventListener("click", () => {
           if (!this?.cultureMap?.map) return;
-          this?.cultureMap.onMapPointNavigate(path, flyTo);
+          navigate();
           self.hide();
         });
       } else {

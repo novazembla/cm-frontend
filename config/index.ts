@@ -114,6 +114,8 @@ export const appConfigFooterNav = [
 export const appConfig: AppConfig = {
   colorLight: "#E42B20",
   colorDark: "#660D36",
+  // the bubble of a group whose spiderfy is open on the map (the site's text colour)
+  colorClusterOpen: "#333",
   contactEmail: "info@culturemap.test",
   apiUrl: `${process.env.NEXT_PUBLIC_API_URL ?? ""}`,
   baseUrl: `${process.env.NEXT_PUBLIC_URL ?? ""}`,
@@ -127,7 +129,7 @@ export const appConfig: AppConfig = {
   minZoom: 10,
   zoom: 13,
   boundingBoxZoom: 13,
-  maxZoom: 20,
+  maxZoom: 18,
   clusterRadius: 35,
   nav: {
     main: appConfigMainNav,
