@@ -21,3 +21,17 @@ Rules: `docs/known-bugs/README.md`.
   - `test/browser/embed/embed-code.spec.ts › embed code in another page: the whole choice is in the frame [BUG] FE-906 the embedded map of one chosen place in the 300 px frame shows that place`
 - **Fix attempts:** round `bugs-1` made one attempt and reverted it under that round's per-fix fallback. Tried: `easeTo` with the computed camera instead of `options` (the padding is already removed from it). **Why it was reverted:** the first view of the map moved as well, because `fitToBounds` also sets the default view and raises the zoom to a floor of 13 unless the caller passes `minZoom` (only `MapTour` does). M5-1 (`test/browser/map/markers.spec.ts`, a cluster click) then found no cluster, and M8-1 still failed at tablet-landscape. **To pick it up:** separate the first view from the fit after a filter, decide the zoom floor per caller (the 300 px embed frame needs a lower one), and expect changed screenshots for the map, the tours and the embeds (owner approval). FE-912 sits in the same cluster path, so run the two together.
 
+
+## API HTML
+
+### FE-5501 Rich text from the API is drawn as HTML without any cleaning
+- **Severity:** high
+- **Class:** DATA
+- **Module:** app-shell, homepage, map, locations, events, tours, pages, suggestions
+- **Pattern:** `api-html-unsanitised`
+- **What the code does:** `MultiLangHtml` hands the text of a multi-language field to the page as HTML, as it is. A `<script>`, an `<iframe>`, an `<object>`, an `<embed>`, an event-handler attribute (`<img onerror=…>`) or a link with a `javascript:`, `data:` or `vbscript:` address in the text reaches the visitor's browser. Every description, introduction, content page, accessibility text and quick-search hint goes through it (event, location, tour, tour stop, tour introduction, content page, accessibility information, quick search, the home page, and the two suggestion pages). The click handler of the component only decides how a link opens; it checks no address.
+- **What it should do:** clean the HTML before it is drawn, on the server and in the browser: no script, no event-handler attributes, no frames or objects, links only for http, https, mailto and tel (any other link loses its address); paragraphs, line breaks, bold, italics, lists, headings and safe links stay (rule "HTML from the API is made safe before it is drawn", `docs/rules/site.md`).
+- **Where:** `components/ui/MultiLangHtml.tsx › MultiLangHtml`
+- **Proven by:** `test/app-shell/api-html-safety.test.tsx › MultiLangHtml draws API HTML [BUG] FE-5501 rich text from the API is drawn without script, handlers, frames, objects and unsafe link addresses`
+- **Security:** SEC-5501 – high – stored cross-site scripting: whoever can write a description or a content page (editors in the admin app; a visitor too, if the API stores a suggestion's text as sent and an editor publishes it) runs script in the browser of every visitor who opens that page, and can read what the page can read, change the page, or send the visitor elsewhere. Suggestion forms send their description through `convertToHtml`, which wraps the text in `<p>` and escapes nothing. Whether the API cleans or escapes it is not visible from this repo.
+  - **Fix:** one sanitiser that runs on the server and in the browser (an allow-list of tags, attributes and link schemes), used by `MultiLangHtml` on the text after its `replace` (see FE-5503) and by every place named in the pattern row; needs a new dependency, so it is a later round.

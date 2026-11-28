@@ -106,6 +106,7 @@ export const SCOPES = {
   "bugs-1-wp8": { ids: ["FE-401", "FE-403", "FE-801", "FE-802", "FE-805", "FE-406", "FE-407", "FE-408", "FE-409", "FE-410", "FE-411", "FE-910", "FE-412", "FE-803", "FE-804", "FE-2301"], ranges: block(52) },
   "bugs-1-wp9": { ids: ["FE-601", "FE-602", "FE-603", "FE-604", "FE-605", "FE-2401", "FE-606", "FE-608", "FE-2902", "FE-2001", "FE-717", "FE-1206", "FE-2901"], ranges: block(53) },
   "bugs-1-wp10": { ranges: block(54) },
+  "bugs-1-wp11": { ranges: block(55) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

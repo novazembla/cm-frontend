@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import CreateSelect from "~/pages/embed/create/select";
 import { world } from "../fixtures/world";
@@ -47,6 +47,12 @@ const field = (_name?: string) => document.querySelector("form input") as HTMLIn
 
 // zag's machine handles an event in a microtask, so a click or key press shows its effect after one turn.
 const settle = () => act(async () => {});
+
+// The text as the visible list shows it: the hidden announcement of the search box says it too, outside the list.
+const inList = (text: string) => {
+  const list = document.querySelector<HTMLElement>('[role="listbox"]');
+  return list ? within(list).queryByText(text) : null;
+};
 
 const type = async (box: HTMLElement, value: string) => {
   // a user focuses the field before typing
@@ -130,7 +136,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     found = [];
     await render();
     await type(field("Ortsname"), "Zzz");
-    await vi.waitFor(() => expect(screen.getByText("Keine Einträge gefunden")).toBeTruthy());
+    await vi.waitFor(() => expect(inList("Keine Einträge gefunden")).toBeTruthy());
     expect(screen.queryByRole("option", { name: /Ort/ })).toBeNull();
   });
 
@@ -144,7 +150,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     expect(screen.getByRole("button", { name: "Remove location from list" })).toBeTruthy();
     found = [];
     await type(field("location name"), "Zzz");
-    await vi.waitFor(() => expect(screen.getByText("Nothing found")).toBeTruthy());
+    await vi.waitFor(() => expect(inList("Nothing found")).toBeTruthy());
   });
   it("stays closed when the API answers with a GraphQL error, and opens its error state on HTTP 500", async () => {
     await render();
@@ -166,7 +172,7 @@ describe("embed creator: select, the place search with the keyboard", () => {
     answer(200);
     await type(field("Ortsname"), "Ort");
     // the list that showed the search leaves the DOM on the next animation frame (real time)
-    await vi.waitFor(() => expect(screen.queryByText("Keine Einträge gefunden")).toBeNull());
+    await vi.waitFor(() => expect(inList("Keine Einträge gefunden")).toBeNull());
 
     answer(500);
     await type(field("Ortsname"), "Orte");
@@ -174,6 +180,27 @@ describe("embed creator: select, the place search with the keyboard", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60000);
     });
-    await vi.waitFor(() => expect(screen.getByText("Keine Einträge gefunden")).toBeTruthy());
+    await vi.waitFor(() => expect(inList("Keine Einträge gefunden")).toBeTruthy());
+  });
+});
+
+describe("embed creator: select, what the search box announces", () => {
+  // zag writes the announcement into a hidden polite live region, after a short delay
+  const announcement = () => document.querySelector('[data-live-announcer][aria-live="polite"]')?.textContent;
+  const settleAnnouncement = () =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+
+  it.each([
+    ["de", "Ortsname", "Zzz", "Keine Einträge gefunden"],
+    ["en", "location name", "Zzz", "Nothing found"],
+  ] as const)("%s: the announcement of an empty result reads the translated 'no results' text", async (locale, name, term, expected) => {
+    found = [];
+    await render(locale);
+    await type(field(name), term);
+    await vi.waitFor(() => expect(inList(expected)).toBeTruthy());
+    await settleAnnouncement();
+    expect(announcement()).toBe(expected);
   });
 });

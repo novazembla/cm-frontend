@@ -165,7 +165,8 @@ describe("event dates export: the dialog", () => {
 
     fireEvent.click(boxes(dialog)[1]);
     await waitFor(() => expect(state()).toBe("indeterminate"));
-    expect(header().indeterminate).toBe(true);
+    // the input's own flag follows the state a moment later under load
+    await waitFor(() => expect(header().indeterminate).toBe(true));
 
     fireEvent.click(header());
     await waitFor(() => expect(state()).toBe("checked"));
@@ -201,7 +202,8 @@ describe("event dates export: the dialog", () => {
     expect(note()).not.toBeNull();
 
     fireEvent.click(boxes(dialog)[1]);
-    await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy());
+    // under load the button takes its new name later than the default second of waitFor
+    await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy(), { timeout: 3000 });
     expect((exportButton(dialog, "de", 1) as HTMLButtonElement).disabled).toBe(false);
     expect(note()).not.toBeNull();
   });

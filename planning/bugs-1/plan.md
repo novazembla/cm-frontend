@@ -112,3 +112,11 @@ None planned. A seam a fix needs is a judgement call: logged as a decision, list
 - [ ] `check-bugs --final`, `security-view --check`, `test:build` green
 - [ ] provisional baselines on the review page and listed in the handover
 - [ ] handover written; the round stays open for the owner's acceptance
+
+## 9. Addendum after the owner's answers: WP11 (block(55))
+- **Why:** the owner answered Q5 (a) and Q7 ("all HTML content from the backend is made XSS-safe before it is drawn, link sanitising included; make it a new bug entry").
+- **Q5 (a):** the embed search box's hidden announcement gets the translated "no results" and "loading" texts (the same words as the visible list); `test/embed/place-search-keys.test.tsx` finds the visible text inside the list, not anywhere on the page (selector change, assertions unchanged).
+- **Q7:** record, do not fix. A fix needs an HTML sanitiser that runs on the server and in the browser (a new dependency; this round leaves `package.json` untouched), so it is a later round. New entries with `[BUG]` tests per place where API HTML or an API link is drawn, a shared `**Pattern:**`, `**Security:**` bullets, `security-view` regenerated; the rule in `docs/rules/site.md`.
+- **IDs:** `bugs-1-wp11` = block(55): FE-5501…5519, SEC-5501…5519.
+- **Owns:** `components/forms/FieldAutocomplete.tsx`, `public/locales/{de,en}/common.json` (the two keys), `test/embed/place-search-keys.test.tsx`, new jsdom tests for the HTML entries, `docs/known-bugs/*` (new entries only), `docs/known-bugs/README.md` (pattern row), `docs/known-security-issues.md` (generated), `docs/rules/site.md`.
+- **Gate:** `verify:step` in a gate worktree with only this step's diff (D15), under both rig locks, after cm-monorepo-2b releases them.

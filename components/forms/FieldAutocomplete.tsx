@@ -194,6 +194,15 @@ export const FieldAutocomplete = ({
           if (picked) onSelect(picked);
         }}
         translations={{
+          // The hidden announcement uses the words of the visible list.
+          noResults: t(
+            "forms.select.autocomplete.search.notfound",
+            "Nothing found"
+          ),
+          loading: t(
+            "forms.select.autocomplete.search.loading",
+            "Searching the database"
+          ),
           resultsCount: (count) =>
             t(
               "forms.select.autocomplete.search.resultsCount",

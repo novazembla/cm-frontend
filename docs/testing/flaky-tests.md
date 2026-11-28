@@ -46,13 +46,13 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Guard:** none
 - **Status:** open
 
-### FLAKE-4 The select-all box of the event dates export read the rows before they had updated
+### FLAKE-5 The select-all box of the event dates export read the rows before they had updated
 - **Test:** `test/events/ics-dialog.test.tsx › event dates export: the dialog the header box is ticked, then mixed after one row is cleared, ticks all again, then clears all`
-- **Error:** `AssertionError: expected false to be true` (every row box checked, right after the header box showed "checked")
+- **Error:** `AssertionError: expected false to be true` (every row box checked, right after the header box showed "checked"; later the header's `indeterminate` flag right after its state showed "indeterminate")
 - **First seen:** round `bugs-1`, 2026-11-27, in the WP2 step gate (full jsdom run); not seen in 5 runs of the file alone and 2 full jsdom runs
-- **Times seen:** 1
+- **Times seen:** 2 (again in step gate `bugs-1-wp11`, load average about 22: the header box's `indeterminate` flag, read right after its state had changed; the file passed alone 3 of 3 times right after)
 - **Cause:** the test waited for the header box's state, then read the row boxes at once; they update a moment later
-- **Guard:** the row check runs inside the same kind of wait (`waitFor`); the assertions are unchanged
+- **Guard:** the row check and the header's `indeterminate` check run inside the same kind of wait (`waitFor`); the assertions are unchanged
 - **Status:** guarded
 
 
@@ -60,7 +60,7 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Test:** `test/events/ics-dialog.test.tsx › event dates export: the dialog with no date ticked the export is disabled; the Outlook note stays, whatever is ticked`
 - **Error:** `TestingLibraryElementError: Unable to find role="button" and name "1 Termin exportieren"`
 - **First seen:** round `event-place`, 2026-11-28, in the gate `event-place-wp5b` (full run; the step changed only test data and tests elsewhere); it passed in the gate before (`event-place-wp5`) and 3 of 3 runs of the file alone right after
-- **Times seen:** 1
+- **Times seen:** 2 (again in step gate `bugs-1-wp11`, load average about 22)
 - **Cause (suspected):** the test looks the button up by its new name right after ticking a date; under load the name updates a moment later (the same kind of race as the select-all case above). Not probed
-- **Guard:** none
-- **Status:** open
+- **Guard:** the wait for the new name allows 3 s instead of the default 1 s of `waitFor`; the assertions are unchanged
+- **Status:** guarded

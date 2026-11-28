@@ -17,6 +17,9 @@ Where the site shows rich text as plain text (cards, teasers), each paragraph en
 **Links from editorial data are links only for safe schemes**
 On the venue page and the event page, the website and social-media addresses get a link only for http, https, mailto and tel; any other value is shown as text. A venue's address and contact details are always shown as text, never inserted as HTML.
 
+**HTML from the API is made safe before it is drawn**
+Every HTML text that comes from the API (rich text such as descriptions, an event's organiser and free-text address, and any other field drawn as HTML) is cleaned before the site draws it, on the server and in the browser: no script, no event-handler attributes, no embedded frames or objects, and links only for http, https, mailto and tel (any other link loses its address). The formatting editors use (paragraphs, line breaks, bold, italics, lists, headings and safe links) stays.
+
 **A venue links Bluesky, not Twitter**
 The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTube links. A Twitter link stored for older venues is not shown, and the venue suggestion form asks for a Bluesky link (any URL) instead of a Twitter one.
 

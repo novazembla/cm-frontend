@@ -83,3 +83,12 @@ Each decision: What, Alternatives, Why, Who, Undo, Kind (rule | process | round)
 
 ### D24 A NOT_FOUND answer stays a 404 (Q6)
 - **What:** the owner keeps D16: an answer whose GraphQL errors are all `NOT_FOUND` counts as no data, so the detail page answers 404; any other error throws (500). The rule is already in `docs/architecture.md`. **Who:** owner. **Kind:** rule (`docs/architecture.md`, unchanged).
+
+### D25 The embed search box announces "no results" and "loading" in the page's language (Q5)
+- **What:** the owner chose (a): the hidden announcement uses the same translated words as the visible list, and the test that looks for the visible text looks inside the list. Done in WP11. **Who:** owner. **Kind:** behaviour.
+
+### D26 All HTML from the API is made XSS-safe before it is drawn (Q7, D22 part 2)
+- **What:** the owner: every HTML content from the backend is sanitised against cross-site scripting before the site draws it, links included (only safe schemes). Written into `docs/rules/site.md`. Today's code breaks the rule wherever API HTML is inserted unchecked; WP11 records that as new bugs with `[BUG]` tests (block(55)). The fix needs a sanitiser that runs on the server and in the browser, a new dependency, so it is a later round. **Who:** owner. **Kind:** rule (`docs/rules/site.md`).
+
+### D27 The three venue-page screenshots are approved (Q1)
+- **What:** the owner approved every change in `location.png` (desktop, mobile) and `location-en.png` (desktop) of `content.visual.spec.ts`: Twitter → Bluesky (joint-1), "©:" → "©" (bugs-1 WP4), other map pins and the events block (event-place). The approved images are the baselines event-place stored in `9739a4e`; the golden files are byte-identical to them, so nothing is copied. Closes D20. **Who:** owner. **Kind:** round.
