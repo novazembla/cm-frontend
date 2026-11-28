@@ -68,3 +68,6 @@ Each decision: What, Alternatives, Why, Who, Undo, Kind (rule | process | round)
 
 ### D19 One screenshot run for the round's later steps
 - **What:** WP1 had its own screenshot run (identical to the baseline). The later steps share one `test:visual` run and one review page at the final verification, instead of one per step: each run takes about nine minutes on the shared rig, and the night is spent on page-test parts and gates. The review page names the spec of each changed shot, and the handover maps each spec to the step that changed it. Baselines are updated as provisional (D2). **Who:** orchestrator. **Kind:** process (deviates from plan §7 "screenshots per step").
+
+### D20 The location screenshots stay for the owner
+- **What:** the final screenshot run: 122 shots match their baselines, 3 differ (`location-complete` de on mobile and desktop, en on desktop). These 3 already differed before the round, and WP4 changes the location page further (credit lines). Their baselines are not updated: the owner judges the old and the new difference together. No other shot changed, so no provisional baseline was committed in the round. **Who:** orchestrator. **Kind:** round.
