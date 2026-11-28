@@ -201,9 +201,11 @@ describe("event dates export: the dialog", () => {
     await waitFor(() => expect((within(dialog).getByRole("button", { name: tr("de", "event.ics.export_other", { count: 0 }) }) as HTMLButtonElement).disabled).toBe(true));
     expect(note()).not.toBeNull();
 
+    // a box's own flag follows the state a moment later, and a click reads that flag: a click on a box that still
+    // shows its old tick would report "cleared" for a date that is cleared already, and the count would stay 0
+    await waitFor(() => expect(boxes(dialog).every((box) => !box.checked)).toBe(true));
     fireEvent.click(boxes(dialog)[1]);
-    // under load the button takes its new name later than the default second of waitFor
-    await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(exportButton(dialog, "de", 1)).toBeTruthy());
     expect((exportButton(dialog, "de", 1) as HTMLButtonElement).disabled).toBe(false);
     expect(note()).not.toBeNull();
   });

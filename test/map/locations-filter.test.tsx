@@ -329,11 +329,14 @@ describe("location filter: reset", () => {
     fireEvent.click(reset);
     await waitFor(() => expect(lastLocations().where).toEqual({ AND: [REDUCED] }));
     expect((screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value).toBe("");
-    expect(
-      (document.querySelectorAll(
-        "input[name=typeOfInstitution]:checked, input[name=typeOfOrganisation]:checked, input[name=targetAudience]:checked, input[name=accessibility]:checked"
-      ) as NodeListOf<HTMLInputElement>).length
-    ).toBe(0);
+    // the boxes' own flags follow the state a moment later
+    await waitFor(() =>
+      expect(
+        (document.querySelectorAll(
+          "input[name=typeOfInstitution]:checked, input[name=typeOfOrganisation]:checked, input[name=targetAudience]:checked, input[name=accessibility]:checked"
+        ) as NodeListOf<HTMLInputElement>).length
+      ).toBe(0)
+    );
     await waitFor(() => expect(lastReplaced().url).toBe(`${window.location.origin}/karte`));
     expect(mapCalls.list).toContainEqual(["setView", ["clustered"]]);
   });

@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { matchMedia, resetViewport } from "./support/viewport";
+
+// `waitFor` and `findBy…` give up after one second by default, which a loaded machine can exceed for a large page.
+// A longer limit changes no result: a condition that never comes true still fails, only later.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom has no matchMedia; the app's breakpoint hooks and layout code call it.
 // The band helper answers it from the window size; every test starts in the

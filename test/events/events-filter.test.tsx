@@ -207,8 +207,9 @@ describe("event filter: reset", () => {
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(1));
     expect(lookAhead(lastEvents().where)).toHaveProperty("dates.some.date.lt");
     expect((screen.getByPlaceholderText("Stichwort") as HTMLInputElement).value).toBe("");
-    expect(document.querySelectorAll("input[name=eventType]:checked")).toHaveLength(0);
-    expect((screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement).checked).toBe(true);
+    // the boxes' and radios' own flags follow the state a moment later
+    await waitFor(() => expect(document.querySelectorAll("input[name=eventType]:checked")).toHaveLength(0));
+    await waitFor(() => expect((screen.getByRole("radio", { name: "Alle" }) as HTMLInputElement).checked).toBe(true));
   });
 
   it("clears the accessibility filter as well", async () => {
@@ -219,7 +220,8 @@ describe("event filter: reset", () => {
     await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(reset);
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(1));
-    expect(document.querySelectorAll("input[name=accessibility]:checked")).toHaveLength(0);
+    // the boxes' own flags follow the state a moment later
+    await waitFor(() => expect(document.querySelectorAll("input[name=accessibility]:checked")).toHaveLength(0));
   });
 });
 

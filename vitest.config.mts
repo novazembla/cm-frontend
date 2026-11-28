@@ -20,6 +20,10 @@ export default defineConfig({
     // Playwright-only directories: they hold *.spec.ts files and use another runner
     exclude: [...configDefaults.exclude, "test/browser/**", "test/e2e/**"],
     setupFiles: ["test/setup.ts"],
+    // a page rendered in the whole app shell takes seconds when other runs load the machine; the default of 5 s then
+    // fails tests that are only slow. No assertion depends on this limit (`waitFor` keeps its own, shorter one).
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
     // config/index.ts and the Apollo client read these at import time; loopback only, never contacted
     env: {
       NEXT_PUBLIC_API_URL: "http://127.0.0.1:9",

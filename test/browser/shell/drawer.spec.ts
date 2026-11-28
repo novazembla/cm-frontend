@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { BANDS, type BandName } from "../../support/viewport";
-import { declineTracking, PATHS, resizeTo, shellReady, swipe, warm } from "./helpers";
+import { declineTracking, PATHS, resizeTo, settledBox, shellReady, swipe, warm } from "./helpers";
 
 // S7 the drawer (content panel over the map). It is `.motionDragContainer`; it has no role, so it is found by its class.
 // Browser-only reasons: the real layout and the slide animation (the chevron slides the drawer out of the way from
@@ -103,7 +103,8 @@ test.describe("drawer chevron and resize", { tag: ["@desktop"] }, () => {
     await chevron(page, "Hide content").click();
     await expect.poll(() => left(page)).toBeLessThan(open - 200);
     await page.clock.runFor(500); // the drawer ignores input while it moves (350 ms)
-    const box = (await drawer(page).boundingBox())!;
+    // the slide can still be on its way when the drawer has passed the mark above: the click aims at where it ends
+    const box = await settledBox(drawer(page));
     await page.mouse.click(box.x + box.width - 10, 400);
     await expect(chevron(page, "Hide content")).toBeVisible();
     await expect.poll(() => left(page)).toBeCloseTo(open, 0);
