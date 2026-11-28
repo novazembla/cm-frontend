@@ -275,6 +275,7 @@
   "map": {
     "popupclose": "Close popup",
     "popupviewLocation": "View location",
+    "popupviewEvent": "View event",
     "unavailable": "The map can't be shown in this browser."
   },
   "menu": {

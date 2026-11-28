@@ -1,6 +1,7 @@
 import { Popup } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
+import type { DetailKind } from "~/utils/detailPath";
 
 export class MapPopup {
   locationHash: string = "";
@@ -24,13 +25,18 @@ export class MapPopup {
     coordinates: any,
     title: any,
     color: string,
-    slug: string,
-    offset?: any
+    path: string,
+    offset?: any,
+    kind: DetailKind = "location",
+    dateText?: string | null
   ) {
     const self = this;
     if (!self?.cultureMap?.map) return;
 
-    const hash = `${coordinates[0].toFixed(6)}-${coordinates[1].toFixed(6)}-${slug}`;
+    const hash = `${coordinates[0].toFixed(6)}-${coordinates[1].toFixed(6)}-${path}`;
+    // An event opened from its popup also moves the map to its point, as a click on its pin does.
+    const flyTo: [number, number] | undefined =
+      kind === "event" ? [coordinates[0], coordinates[1]] : undefined;
 
     // Pointing at the shown pin again keeps the popup open.
     clearTimeout(self.closeTimeout1);
@@ -55,20 +61,23 @@ export class MapPopup {
 
       const containerElem: any = document.createElement("div");
       const titleElem: any = document.createElement("div");
-      titleElem.className = "title clampThreeLines";
+      // a date line takes the room of the third title line, so the popup keeps its size
+      titleElem.className = dateText
+        ? "title hasDate clampTwoLines"
+        : "title clampThreeLines";
       titleElem.innerText = title;
 
       const arrowElem: any = document.createElement("a");
       arrowElem.className = "arrow";
       arrowElem.setAttribute("href", "#");
-      arrowElem.innerText = this?.cultureMap.tHelper.t(
-        "map.popupviewLocation",
-        "View location"
-      );
+      arrowElem.innerText =
+        kind === "event"
+          ? this?.cultureMap.tHelper.t("map.popupviewEvent", "View event")
+          : this?.cultureMap.tHelper.t("map.popupviewLocation", "View location");
       arrowElem.addEventListener("click", (e: any) => {
         if (!this?.cultureMap?.map) return;
         e.preventDefault();
-        self.cultureMap.onMapPointNavigate(slug);
+        self.cultureMap.onMapPointNavigate(path, flyTo);
         self.hide();
       });
       containerElem.className = "popup";
@@ -77,6 +86,12 @@ export class MapPopup {
       const flexElem: any = document.createElement("div");
 
       containerElem.appendChild(titleElem);
+      if (dateText) {
+        const dateElem: any = document.createElement("div");
+        dateElem.className = "date";
+        dateElem.innerText = dateText;
+        containerElem.appendChild(dateElem);
+      }
       containerElem.appendChild(flexElem);
 
       if (primaryInput === "mouse") {
@@ -92,7 +107,7 @@ export class MapPopup {
         });
         containerElem.addEventListener("click", () => {
           if (!this?.cultureMap?.map) return;
-          this?.cultureMap.onMapPointNavigate(slug);
+          this?.cultureMap.onMapPointNavigate(path, flyTo);
           self.hide();
         });
       } else {

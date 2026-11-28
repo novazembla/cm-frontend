@@ -7,11 +7,7 @@ import { ErrorMessage } from "~/components/ui/ErrorMessage";
 import { LoadingIcon } from "~/components/ui/LoadingIcon";
 import dynamic from "next/dynamic";
 
-import {
-  Box,
-  Flex,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { ChevronDownIcon } from "~/components/ui/SVG";
 import {
@@ -72,9 +68,18 @@ export const ModuleComponentLocations = ({
   // draws. Apart from `isFiltered`, because the clause that hides reduced-visibility
   // locations is always in the query and the map must follow the list after a reset.
   const [mapFollowsIds, setMapFollowsIds] = useState<boolean>(false);
+  // The event pins that match the filter. `eventFilterKey` names the filter the map follows now;
+  // an answer for an older filter is dropped, and the map draws once the answer of the current one is in.
+  const [eventPins, setEventPins] = useState<{
+    key: number;
+    ids: string[];
+  } | null>(null);
+  const [eventFilterKey, setEventFilterKey] = useState(0);
+  const eventFilterKeyRef = useRef(0);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
   const [currentMapView, setCurrentMapView] = useState("clustered");
-  const setMapView = (view: "clustered" | "unclustered") => cultureMap?.setView(view);
+  const setMapView = (view: "clustered" | "unclustered") =>
+    cultureMap?.setView(view);
   const [iframeQuery, setIframeQuery] = useState("");
 
   const [currentQueryState, setCurrentQueryState] = useState<any>({
@@ -101,9 +106,8 @@ export const ModuleComponentLocations = ({
     }
   );
 
-  const [layzLocationIdsQuery, layzLocationIdsQueryResult] = useLazyQuery(
-    locationsIdsQuery
-  );
+  const [layzLocationIdsQuery, layzLocationIdsQueryResult] =
+    useLazyQuery(locationsIdsQuery);
 
   const formMethods = useForm<any>({
     mode: "onTouched",
@@ -188,7 +192,7 @@ export const ModuleComponentLocations = ({
         }
         setActiveTermsTA(terms);
       }
-      
+
       if (settings?.taxonomies?.accessibility?.terms) {
         const terms = settings?.taxonomies?.accessibility?.terms?.reduce(
           (acc: any, t: any) => {
@@ -223,19 +227,19 @@ export const ModuleComponentLocations = ({
     if (filter) {
       const urlParams = new URLSearchParams(filter);
       const tois: string[] = urlParams.get("toi")
-        ? urlParams.get("toi")?.split(",") ?? []
+        ? (urlParams.get("toi")?.split(",") ?? [])
         : [];
 
       const toos: string[] = urlParams.get("too")
-        ? urlParams.get("too")?.split(",") ?? []
+        ? (urlParams.get("too")?.split(",") ?? [])
         : [];
 
       const tas: string[] = urlParams.get("ta")
-        ? urlParams.get("ta")?.split(",") ?? []
+        ? (urlParams.get("ta")?.split(",") ?? [])
         : [];
 
       const taccs: string[] = urlParams.get("tacc")
-        ? urlParams.get("tacc")?.split(",") ?? []
+        ? (urlParams.get("tacc")?.split(",") ?? [])
         : [];
 
       reset({
@@ -248,10 +252,7 @@ export const ModuleComponentLocations = ({
         accessibility: taccs.map((id) => id.toString()),
       });
     }
-  }, [
-    filter,
-    reset
-  ]);
+  }, [filter, reset]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
@@ -287,8 +288,12 @@ export const ModuleComponentLocations = ({
   // Puts the ids of the filter on the map.
   const applyFilteredIds = () => {
     const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
-    if (!cultureMap || !ids) return;
-    cultureMap.setFilteredViewData(ids.length ? ids.map((id: any) => `loc-${id}`) : []);
+    if (!cultureMap || !ids || eventPins?.key !== eventFilterKey) return false;
+    cultureMap.setFilteredViewData([
+      ...ids.map((id: any) => `loc-${id}`),
+      ...eventPins.ids,
+    ]);
+    return true;
   };
 
   useEffect(() => {
@@ -297,9 +302,9 @@ export const ModuleComponentLocations = ({
       !layzLocationIdsQueryResult.loading &&
       !layzLocationIdsQueryResult.error &&
       layzLocationIdsQueryResult.data?.locationIds?.ids &&
-      cultureMap
+      cultureMap &&
+      applyFilteredIds()
     ) {
-      applyFilteredIds();
       cultureMap?.fitToCurrentViewBounds();
       cultureMap?.showCurrentView();
     }
@@ -310,6 +315,8 @@ export const ModuleComponentLocations = ({
     cultureMap,
     mapFollowsIds,
     currentMapView,
+    eventPins,
+    eventFilterKey,
   ]);
 
   const watchVariables = JSON.stringify(watch());
@@ -319,7 +326,7 @@ export const ModuleComponentLocations = ({
     let where: any = [];
     let termsWhere: any = [];
     let allTerms: any[] = [];
-    
+
     const termsToI = allVars?.typeOfInstitution?.map((id: string) =>
       parseInt(id)
     );
@@ -481,7 +488,6 @@ export const ModuleComponentLocations = ({
         ...newQueryState,
         pageIndex: 0,
         pageSize: locationsInitialQueryState.pageSize,
-
       }).then(() => {
         if (!isInitialLoad) {
           resultRef?.current?.scrollIntoView({
@@ -495,6 +501,21 @@ export const ModuleComponentLocations = ({
       setMapFollowsIds(where.length > 0);
       if (where.length > 0) {
         if (type === "listing") {
+          const key = eventFilterKeyRef.current + 1;
+          eventFilterKeyRef.current = key;
+          setEventFilterKey(key);
+          setEventPins(null);
+          const eventFilter = {
+            s: allVars?.s?.trim() ?? "",
+            terms: allTerms,
+            and: allVars?.and === "1" || allVars?.and === true,
+            hideReducedVisibility: !termsToI?.length,
+          };
+          Promise.resolve(cultureMap?.loadEventPinIds(eventFilter) ?? [])
+            .catch(() => [] as string[])
+            .then((ids) => {
+              if (eventFilterKeyRef.current === key) setEventPins({ key, ids });
+            });
           ignoreAbort(
             layzLocationIdsQuery({
               variables: {
@@ -601,10 +622,10 @@ export const ModuleComponentLocations = ({
     filter,
     type,
     setIsInitialLoad,
-    isInitialLoad
+    isInitialLoad,
   ]);
 
-  const totalCount: number =  data?.locations?.totalCount ?? 0;
+  const totalCount: number = data?.locations?.totalCount ?? 0;
   const resultText =
     totalCount === 1
       ? t("locations.totalCount_one", "{{totalCount}} location found", {
@@ -618,7 +639,6 @@ export const ModuleComponentLocations = ({
     type === "embed"
       ? t("locations.embed.title.filter", "Filter")
       : t("locations.title", "Map");
-
 
   return (
     <MainContent>
@@ -661,12 +681,20 @@ export const ModuleComponentLocations = ({
                       value="keyword"
                       css={{
                         "& > div": {
-                        "overflow": isKeywordOpened ? "visible !important" : undefined
-                      }
-                     }}
+                          overflow: isKeywordOpened
+                            ? "visible !important"
+                            : undefined,
+                        },
+                      }}
                     >
                       <h2>
-                        <FilterAccordionTrigger pt="0" className="tabbedFocus" onClick={() => {setKeywordIsOpen(!isKeywordOpened)}}>
+                        <FilterAccordionTrigger
+                          pt="0"
+                          className="tabbedFocus"
+                          onClick={() => {
+                            setKeywordIsOpen(!isKeywordOpened);
+                          }}
+                        >
                           <Box
                             textStyle="larger"
                             flex="1"
@@ -678,7 +706,11 @@ export const ModuleComponentLocations = ({
                               "Search by keyword"
                             )}
                           </Box>
-                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                          <FilterAccordionIndicator
+                            asChild
+                            color="cm.accentLight"
+                            fontSize="2xl"
+                          >
                             <ChevronDownIcon aria-hidden />
                           </FilterAccordionIndicator>
                         </FilterAccordionTrigger>
@@ -686,26 +718,29 @@ export const ModuleComponentLocations = ({
 
                       <FilterAccordionContent>
                         <FilterAccordionBody pt={2} pb="1em">
-                        <FieldInput
-                          type="text"
-                          name="s"
-                          id="s"
-                          label={t("quicksearch.placeholder", "Keyword")}
-                          settings={{
-                            hideLabel: true,
-                            placeholder: t(
-                              "quicksearch.placeholder",
-                              "Keyword"
-                            ),
-                          }}
-                        />
+                          <FieldInput
+                            type="text"
+                            name="s"
+                            id="s"
+                            label={t("quicksearch.placeholder", "Keyword")}
+                            settings={{
+                              hideLabel: true,
+                              placeholder: t(
+                                "quicksearch.placeholder",
+                                "Keyword"
+                              ),
+                            }}
+                          />
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>
                     {activeTermsToI?.length > 0 && (
                       <FilterAccordionItem value="institution">
                         <h2>
-                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -717,31 +752,35 @@ export const ModuleComponentLocations = ({
                                 "Type of institution"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pb={4}>
-                          <FieldCheckboxGroup
-                            id="typeOfInstitution"
-                            name="typeOfInstitution"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.typeOfInstitution",
-                              "Type of institution"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsToI.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="typeOfInstitution"
+                              name="typeOfInstitution"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.typeOfInstitution",
+                                "Type of institution"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsToI.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>
@@ -749,7 +788,10 @@ export const ModuleComponentLocations = ({
                     {activeTermsTA?.length > 0 && (
                       <FilterAccordionItem value="audience">
                         <h2>
-                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -761,31 +803,35 @@ export const ModuleComponentLocations = ({
                                 "Target audience"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pb={4}>
-                          <FieldCheckboxGroup
-                            id="targetAudience"
-                            name="targetAudience"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.targetAudience",
-                              "Target audience"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsTA.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="targetAudience"
+                              name="targetAudience"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.targetAudience",
+                                "Target audience"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsTA.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>
@@ -793,7 +839,10 @@ export const ModuleComponentLocations = ({
                     {activeTermsToO?.length > 0 && (
                       <FilterAccordionItem value="organisation">
                         <h2>
-                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -805,31 +854,35 @@ export const ModuleComponentLocations = ({
                                 "Type of organisation"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pb={4}>
-                          <FieldCheckboxGroup
-                            id="typeOfOrganisation"
-                            name="typeOfOrganisation"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.typeOfOrganisation",
-                              "Type of organisation"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsToO.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="typeOfOrganisation"
+                              name="typeOfOrganisation"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.typeOfOrganisation",
+                                "Type of organisation"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsToO.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>
@@ -838,7 +891,10 @@ export const ModuleComponentLocations = ({
                     {activeTermsAccessibility?.length > 0 && (
                       <FilterAccordionItem value="accessibility">
                         <h2>
-                          <FilterAccordionTrigger pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
                               textStyle="larger"
                               flex="1"
@@ -850,31 +906,35 @@ export const ModuleComponentLocations = ({
                                 "Accessibility Information"
                               )}
                             </Box>
-                            <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                            <FilterAccordionIndicator
+                              asChild
+                              color="cm.accentLight"
+                              fontSize="2xl"
+                            >
                               <ChevronDownIcon aria-hidden />
                             </FilterAccordionIndicator>
                           </FilterAccordionTrigger>
                         </h2>
                         <FilterAccordionContent>
                           <FilterAccordionBody pb={4}>
-                          <FieldCheckboxGroup
-                            id="accessibility"
-                            name="accessibility"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.accessibility",
-                              "Accessibility Information"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsAccessibility.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
+                            <FieldCheckboxGroup
+                              id="accessibility"
+                              name="accessibility"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.accessibility",
+                                "Accessibility Information"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsAccessibility.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
                           </FilterAccordionBody>
                         </FilterAccordionContent>
                       </FilterAccordionItem>
@@ -894,52 +954,56 @@ export const ModuleComponentLocations = ({
                               "Other settings"
                             )}
                           </Box>
-                          <FilterAccordionIndicator asChild color="cm.accentLight" fontSize="2xl">
+                          <FilterAccordionIndicator
+                            asChild
+                            color="cm.accentLight"
+                            fontSize="2xl"
+                          >
                             <ChevronDownIcon aria-hidden />
                           </FilterAccordionIndicator>
                         </FilterAccordionTrigger>
                       </h2>
                       <FilterAccordionContent>
                         <FilterAccordionBody pb={4}>
-                        <Flex flexWrap="wrap">
-                          <Flex
-                            w={{ base: "100%", md: "50%" }}
-                            justifyItems="center"
-                            pr={{ md: "10px" }}
-                            pb={{ base: "10px", md: "0" }}
-                          >
-                            <FieldSwitch
-                              name="and"
-                              label={
-                                <span>
-                                  {t(
-                                    "locations.filter.andRelationship",
-                                    "Locations must match all the given terms"
-                                  )}
-                                </span>
-                              }
-                              defaultChecked={false}
-                            />
+                          <Flex flexWrap="wrap">
+                            <Flex
+                              w={{ base: "100%", md: "50%" }}
+                              justifyItems="center"
+                              pr={{ md: "10px" }}
+                              pb={{ base: "10px", md: "0" }}
+                            >
+                              <FieldSwitch
+                                name="and"
+                                label={
+                                  <span>
+                                    {t(
+                                      "locations.filter.andRelationship",
+                                      "Locations must match all the given terms"
+                                    )}
+                                  </span>
+                                }
+                                defaultChecked={false}
+                              />
+                            </Flex>
+                            <Flex
+                              w={{ base: "100%", md: "50%" }}
+                              justifyItems="center"
+                              pl={{ md: "10px" }}
+                            >
+                              <FieldSwitch
+                                name="cluster"
+                                label={
+                                  <span>
+                                    {t(
+                                      "locations.filter.clusterResult",
+                                      "Cluster result on map"
+                                    )}
+                                  </span>
+                                }
+                                defaultChecked={true}
+                              />
+                            </Flex>
                           </Flex>
-                          <Flex
-                            w={{ base: "100%", md: "50%" }}
-                            justifyItems="center"
-                            pl={{ md: "10px" }}
-                          >
-                            <FieldSwitch
-                              name="cluster"
-                              label={
-                                <span>
-                                  {t(
-                                    "locations.filter.clusterResult",
-                                    "Cluster result on map"
-                                  )}
-                                </span>
-                              }
-                              defaultChecked={true}
-                            />
-                          </Flex>
-                        </Flex>
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>

@@ -63,6 +63,15 @@ export const globalCss = {
   ".popup.fadeIn": { opacity: "1" },
   ".popup.fadeIn.fadeOut": { opacity: "0 !important" },
   ".popup .title": { height: "54px" },
+  ".popup .title.hasDate": { height: "34px" },
+  // a date range has to fit the popup's width in one line
+  ".popup .date": {
+    height: "20px",
+    fontSize: "11px",
+    letterSpacing: "0.8px",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+  },
   ".popup .row, .popup .row-space-between": {
     display: "flex",
     justifyContent: "flex-end",

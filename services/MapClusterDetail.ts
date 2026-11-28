@@ -2,6 +2,7 @@ import { primaryInput } from "detect-it";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
 import { MapSpiderfier } from "./MapSpiderfier";
+import { pinDateText, pinKind, pinPath } from "./mapPins";
 
 export class MapClusterDetail {
   cultureMap: CultureMap;
@@ -32,15 +33,15 @@ export class MapClusterDetail {
       clusterRadius: 24,
       onClick: (e: any, spiderLeg: any) => {
         if (primaryInput === "mouse") {
-          const slug = `/${
-            self.cultureMap.tHelper.i18n?.language === "en"
-              ? "location"
-              : "ort"
-          }/${self.cultureMap.tHelper.getMultilangValue(
-            spiderLeg?.feature?.slug
-          )}`;
+          const path = pinPath(spiderLeg?.feature, self.cultureMap.tHelper);
+          const point = spiderLeg?.latLng;
 
-          self.cultureMap.onMapPointNavigate(slug);
+          self.cultureMap.onMapPointNavigate(
+            path,
+            pinKind(spiderLeg?.feature) === "event" && point
+              ? [point[0], point[1]]
+              : undefined
+          );
         }
       },
       initializeLeg: (spiderLeg: any) => {
@@ -59,13 +60,7 @@ export class MapClusterDetail {
               spiderLeg?.feature?.title
             ),
             spiderLeg?.feature?.color,
-            `/${
-              self.cultureMap.tHelper.i18n?.language === "en"
-                ? "location"
-                : "ort"
-            }/${self.cultureMap.tHelper.getMultilangValue(
-              spiderLeg?.feature?.slug
-            )}`,
+            pinPath(spiderLeg?.feature, self.cultureMap.tHelper) ?? "",
             [
               spiderLeg.popupOffset.bottom[0] +
                 (primaryInput === "mouse"
@@ -75,7 +70,12 @@ export class MapClusterDetail {
                 (primaryInput === "mouse"
                   ? self.cultureMap.POPUP_OFFSET_MOUSE[1]
                   : self.cultureMap.POPUP_OFFSET_TOUCH[1]),
-            ]
+            ],
+            pinKind(spiderLeg?.feature),
+            pinDateText(
+              spiderLeg?.feature,
+              self.cultureMap.tHelper.i18n?.language
+            )
           );
 
           setTimeout(() => {

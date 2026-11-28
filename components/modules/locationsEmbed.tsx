@@ -18,10 +18,11 @@ export const ModuleComponentLocationsEmbed = ({
 
   const [isFiltered, setIsFiltered] = useState<boolean>(false);
   const [isInit, setIsInit] = useState(false);
+  // The event pins that match the filter; null until the feed has answered.
+  const [eventPinIds, setEventPinIds] = useState<string[] | null>(null);
 
-  const [layzLocationIdsQuery, layzLocationIdsQueryResult] = useLazyQuery(
-    locationsIdsQuery
-  );
+  const [layzLocationIdsQuery, layzLocationIdsQueryResult] =
+    useLazyQuery(locationsIdsQuery);
 
   useEffect(() => {
     if (
@@ -29,17 +30,15 @@ export const ModuleComponentLocationsEmbed = ({
       !layzLocationIdsQueryResult.loading &&
       !layzLocationIdsQueryResult.error &&
       layzLocationIdsQueryResult.data?.locationIds?.ids &&
+      eventPinIds &&
       cultureMap
     ) {
-      if (layzLocationIdsQueryResult.data?.locationIds?.ids?.length) {
-        cultureMap?.setFilteredViewData(
-          layzLocationIdsQueryResult.data?.locationIds?.ids.map(
-            (id: any) => `loc-${id}`
-          )
-        );
-      } else {
-        cultureMap?.setFilteredViewData([]);
-      }
+      cultureMap?.setFilteredViewData([
+        ...layzLocationIdsQueryResult.data.locationIds.ids.map(
+          (id: any) => `loc-${id}`
+        ),
+        ...eventPinIds,
+      ]);
       cultureMap?.renderCurrentView();
       cultureMap?.showCurrentView();
       cultureMap?.fitToCurrentViewBounds();
@@ -50,6 +49,7 @@ export const ModuleComponentLocationsEmbed = ({
     layzLocationIdsQueryResult.data,
     cultureMap,
     isFiltered,
+    eventPinIds,
   ]);
 
   useEffect(() => {
@@ -62,19 +62,19 @@ export const ModuleComponentLocationsEmbed = ({
     const urlParams = new URLSearchParams(filter);
 
     const termsToI: string[] = urlParams.get("toi")
-      ? urlParams.get("toi")?.split(",") ?? []
+      ? (urlParams.get("toi")?.split(",") ?? [])
       : [];
 
     const termsToO: string[] = urlParams.get("too")
-      ? urlParams.get("too")?.split(",") ?? []
+      ? (urlParams.get("too")?.split(",") ?? [])
       : [];
 
     const termsTA: string[] = urlParams.get("ta")
-      ? urlParams.get("ta")?.split(",") ?? []
+      ? (urlParams.get("ta")?.split(",") ?? [])
       : [];
 
     const termsAcc: string[] = urlParams.get("tacc")
-      ? urlParams.get("tacc")?.split(",") ?? []
+      ? (urlParams.get("tacc")?.split(",") ?? [])
       : [];
 
     if (termsToI?.length) {
@@ -149,8 +149,6 @@ export const ModuleComponentLocationsEmbed = ({
       }
     }
 
-    
-
     if (
       allTerms?.length &&
       (urlParams.get("and") === "0" || !urlParams.get("and"))
@@ -178,16 +176,15 @@ export const ModuleComponentLocationsEmbed = ({
     }
 
     const ids: string[] = urlParams.get("ids")
-      ? urlParams.get("ids")?.split(",") ?? []
+      ? (urlParams.get("ids")?.split(",") ?? [])
       : [];
 
     if (ids?.length > 0) {
-
       where.push({
         id: {
-          in: ids.map((id: string) => parseInt(id))
-        }
-      })       
+          in: ids.map((id: string) => parseInt(id)),
+        },
+      });
     }
 
     // An empty id list selects no location: nothing to ask the API for.
@@ -242,6 +239,21 @@ export const ModuleComponentLocationsEmbed = ({
           },
         })
       );
+      if (ids.length > 0) {
+        // hand-picked locations: no events
+        setEventPinIds([]);
+      } else {
+        Promise.resolve(
+          cultureMap?.loadEventPinIds({
+            s: s.length > 2 ? s : "",
+            terms: allTerms,
+            and: urlParams.get("and") === "1",
+            hideReducedVisibility: false,
+          }) ?? []
+        )
+          .catch(() => [] as string[])
+          .then(setEventPinIds);
+      }
       setIsFiltered(true);
     } else {
       cultureMap?.setCurrentViewData(undefined, true);

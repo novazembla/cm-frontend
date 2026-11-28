@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
   callsOf,
@@ -13,7 +13,12 @@ import KarteFilterPage from "~/pages/karte/[filter]";
 import MapFilterPage from "~/pages/map/[filter]";
 
 // The map cannot be drawn in jsdom: the map object is a recorder.
-const mapCalls = vi.hoisted(() => ({ list: [] as [string, unknown[]][] }));
+const mapCalls = vi.hoisted(() => ({
+  list: [] as [string, unknown[]][],
+  // what the fake feed answers with: the ids and, per call, when to answer
+  eventIds: [] as string[],
+  holdEvents: null as null | ((filter: unknown) => Promise<string[]>),
+}));
 vi.mock("~/services/CultureMap", () => {
   const rec = (name: string) => (...args: unknown[]) => {
     mapCalls.list.push([name, args]);
@@ -25,6 +30,12 @@ vi.mock("~/services/CultureMap", () => {
       setCurrentViewData = rec("setCurrentViewData");
       setFilteredViewData = rec("setFilteredViewData");
       fitToCurrentViewBounds = rec("fitToCurrentViewBounds");
+      loadEventPinIds = (filter: unknown) => {
+        mapCalls.list.push(["loadEventPinIds", [filter]]);
+        return mapCalls.holdEvents
+          ? mapCalls.holdEvents(filter)
+          : Promise.resolve(mapCalls.eventIds);
+      };
     },
   };
 });
@@ -67,6 +78,8 @@ const render = (filter: string, locale: "de" | "en" = "de") =>
 beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   mapCalls.list.length = 0;
+  mapCalls.eventIds = [];
+  mapCalls.holdEvents = null;
   await resetApolloCache();
   window.history.replaceState(null, "", "/");
   vi.spyOn(window.history, "replaceState");
@@ -227,6 +240,82 @@ describe("location filter: keyword", () => {
     });
     await waitFor(() => expect(lastLocations().where.AND[0]).toHaveProperty("fullText"));
     expect(lastLocations().where.AND[0]).toEqual(fullText("kunst"));
+  });
+});
+
+describe("location filter: event pins", () => {
+  const lastFilterAsked = () =>
+    mapCalls.list.filter(([name]) => name === "loadEventPinIds").at(-1)?.[1][0];
+  const filteredCalls = () => mapCalls.list.filter(([name]) => name === "setFilteredViewData");
+
+  it("the event ids of the feed follow the location ids, in one list", async () => {
+    stub();
+    mapCalls.eventIds = ["evt-9"];
+    await render("s=kunst");
+    await waitFor(() =>
+      expect(mapCalls.list).toContainEqual(["setFilteredViewData", [["loc-1", "loc-2", "evt-9"]]])
+    );
+  });
+
+  it("the map is asked once, after both answers are in", async () => {
+    stub();
+    let answer!: (ids: string[]) => void;
+    mapCalls.holdEvents = () => new Promise<string[]>((resolve) => (answer = resolve));
+    await render("s=kunst");
+    await waitFor(() => expect(callsOf(calls, "locationsIds").length).toBeGreaterThan(0));
+    await waitFor(() => expect(callsOf(calls, "locations").length).toBe(2));
+    expect(filteredCalls()).toEqual([]);
+    await act(async () => answer(["evt-9"]));
+    await waitFor(() => expect(filteredCalls()).toEqual([["setFilteredViewData", [["loc-1", "loc-2", "evt-9"]]]]));
+  });
+
+  it("the filter is asked as the list asks: trimmed text, every term of every group, the switch, no reduced-visibility drop with an institution type", async () => {
+    stub();
+    await render("s=%20kunst%20&toi=10&too=20&ta=30&tacc=40&and=1");
+    await waitFor(() =>
+      expect(lastFilterAsked()).toEqual({
+        s: "kunst",
+        terms: [10, 20, 30, 40],
+        and: true,
+        hideReducedVisibility: false,
+      })
+    );
+  });
+
+  it("without an institution type the reduced-visibility events are to be hidden", async () => {
+    stub();
+    await render("ta=30");
+    await waitFor(() =>
+      expect(lastFilterAsked()).toEqual({ s: "", terms: [30], and: false, hideReducedVisibility: true })
+    );
+  });
+
+  it("an answer for an older filter is ignored", async () => {
+    stub();
+    const pending: Record<string, (ids: string[]) => void> = {};
+    mapCalls.holdEvents = (filter: any) =>
+      new Promise<string[]>((resolve) => (pending[filter.s] = resolve));
+    await render("s=kunst");
+    await waitFor(() => expect(pending.kunst).toBeTruthy());
+    fireEvent.change(screen.getByPlaceholderText("Stichwort"), { target: { value: "musik" } });
+    await waitFor(() => expect(pending.musik).toBeTruthy());
+    await act(async () => pending.kunst(["evt-old"]));
+    expect(filteredCalls()).toEqual([]);
+    await act(async () => pending.musik(["evt-new"]));
+    await waitFor(() => expect(filteredCalls().length).toBeGreaterThan(0));
+    expect(JSON.stringify(filteredCalls())).not.toContain("evt-old");
+    expect(filteredCalls().at(-1)).toEqual(["setFilteredViewData", [["loc-1", "loc-2", "evt-new"]]]);
+  });
+
+  it("after a reset the filter has no text and no terms, so the events come from the base data", async () => {
+    stub();
+    await render("s=kunst&toi=10&and=1");
+    const reset = screen.getByRole("button", { name: "Filter zurücksetzen" });
+    await waitFor(() => expect((reset as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(reset);
+    await waitFor(() =>
+      expect(lastFilterAsked()).toEqual({ s: "", terms: [], and: false, hideReducedVisibility: true })
+    );
   });
 });
 

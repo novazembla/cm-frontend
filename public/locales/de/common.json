@@ -275,6 +275,7 @@
   "map": {
     "popupclose": "Popup schließen",
     "popupviewLocation": "Ort ansehen",
+    "popupviewEvent": "Veranstaltung ansehen",
     "unavailable": "Die Karte kann in diesem Browser nicht angezeigt werden."
   },
   "menu": {

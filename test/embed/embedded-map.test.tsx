@@ -7,7 +7,28 @@ import { world } from "../fixtures/world";
 import { callsOf, resetApolloCache, stubGraphql, type GqlCall } from "../map/graphqlStub";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 
-vi.mock("~/services/CultureMap", async () => (await import("../pages/mapRecorder")).cultureMapModule);
+// The recorder, with an answer for the event pins: the feed's ids are what `feed.ids` holds.
+const feed = vi.hoisted(() => ({ ids: [] as string[] }));
+vi.mock("~/services/CultureMap", async () => {
+  const { cultureMapModule, mapCalls: recorded } = await import("../pages/mapRecorder");
+  const Recorder = cultureMapModule.CultureMap;
+  return {
+    CultureMap: class {
+      constructor() {
+        const recorder: any = new Recorder();
+        return new Proxy(recorder, {
+          get: (target, prop) =>
+            prop === "loadEventPinIds"
+              ? (...args: unknown[]) => {
+                  recorded.push(["loadEventPinIds", args]);
+                  return Promise.resolve(feed.ids);
+                }
+              : target[prop],
+        });
+      }
+    },
+  };
+});
 
 // The embedded map without its layout: what its filter segment asks the API for, and what it tells the map.
 const Filter = (props: any) => <SearchFilter {...props} />;
@@ -33,6 +54,7 @@ const fullText = (s: string) => ({ fullText: { contains: s, mode: "insensitive" 
 
 beforeEach(async () => {
   mapCalls.length = 0;
+  feed.ids = [];
   await resetApolloCache();
   calls = stubGraphql({ locationsIds: () => ({ locationIds: { __typename: "LocationIds", ids: [3, 5] } }) });
 });
@@ -127,6 +149,37 @@ describe("embedded map: the filter segment", () => {
     await render("tacc=43,44");
     const where = JSON.stringify(await askedWhereOrNone());
     expect(where).toContain("43");
+  });
+});
+
+describe("embedded map: event pins", () => {
+  it("a filtered embed adds the event ids of the feed to the locations", async () => {
+    feed.ids = ["evt-7"];
+    await render("s=kunst&toi=1,2&and=1");
+    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5", "evt-7"]]]));
+    expect(callsTo("loadEventPinIds")).toEqual([
+      [{ s: "kunst", terms: [1, 2], and: true, hideReducedVisibility: false }],
+    ]);
+  });
+
+  it("hand-picked locations (ids) add no events and the feed is not asked", async () => {
+    feed.ids = ["evt-7"];
+    await render("ids=3,5");
+    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5"]]]));
+    expect(callsTo("loadEventPinIds")).toEqual([]);
+  });
+
+  it("an empty ids list stays empty", async () => {
+    feed.ids = ["evt-7"];
+    await render("ids=");
+    await waitFor(() => expect(callsTo("setFilteredViewData")).toEqual([[[]]]));
+    expect(callsTo("loadEventPinIds")).toEqual([]);
+  });
+
+  it("without a filter the feed is not asked: the base data has the events", async () => {
+    await render("");
+    await waitFor(() => expect(callsTo("renderCurrentView").length).toBe(1));
+    expect(callsTo("loadEventPinIds")).toEqual([]);
   });
 });
 

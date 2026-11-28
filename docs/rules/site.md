@@ -23,6 +23,14 @@ The venue page lists the venue's website, Facebook, Instagram, Bluesky and YouTu
 **An event without accessibility terms shows its venues' ones**
 The event page shows the event's own accessibility terms. An event without any shows the accessibility terms of its venues, each term once (terms only, not the venue's accessibility text). The filters of the event list, the map and the embedded map look at the event's own terms only.
 
+## The map
+
+**Events with an own place are pins on the map**
+The API's map feed holds the events that have an own place next to the locations. An event pin has the colour the API sends for it. Pointing at it (or tapping it on a touch screen) shows a popup with the title, the date or the date range in Berlin time, and the link "Veranstaltung ansehen" / "View event". A click opens the event page (`/veranstaltung/<slug>`, `/en/event/<slug>`) and moves the map to the pin's point. In the embed the page opens in a new window and the map does not move. An event at the point of a venue is in the same cluster as the venue; its leg opens the event.
+
+**The filters match event pins as they match locations**
+On a filtered map, the locations are the ones of the list. The event pins match the same filter: the text and the terms together (any term, or every term with "and"), the text only when it is longer than two characters, and without a chosen type of institution the events of reduced-visibility terms are hidden. An embed with a list of location ids shows no events. If the feed cannot be asked, the locations are drawn without events.
+
 ## Languages
 
 **Two languages, German first**

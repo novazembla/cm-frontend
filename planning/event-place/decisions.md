@@ -26,3 +26,9 @@ Decisions made in this round get the numbers `W1`, `W2`, … here.
 ### W3 Event pins in tests are written by hand
 - **What:** WP3 adds event features to `/geojson` per test, in the API's shape; the recorded world is not re-recorded for WP3, because the monorepo seed has no event with an own place.
 - **Who:** orchestrator. **Kind:** round. **Undo:** re-record after a seed change.
+
+### W4 No own-place event in the seed this round
+- **What:** the monorepo dev seed gets no event with an own place in this round. WP4's own-place cases are hand-written per test (jsdom clones of recorded events, mock overrides in serial browser projects). The world is re-recorded from `staging` HEAD for WP4's document changes only.
+- **Alternatives:** a seed event "Event: own place" in the monorepo, then a re-record.
+- **Why:** the seed feeds the monorepo's e2e, admin screenshots and seed tests; a seed change is a monorepo step of its own with a full gate. Recorded as a lead.
+- **Who:** orchestrator. **Kind:** round. **Undo:** add the seed event in a later round.

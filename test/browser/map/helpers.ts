@@ -28,7 +28,16 @@ const RECORDED = join(__dirname, "../../fixtures/world/recorded");
 
 type Geo = {
   geometry: { coordinates: LngLat };
-  properties: { id: string; primaryTermId: number | null; slug: { de: string; en: string }; title: { de: string; en: string } };
+  properties: {
+    id: string;
+    type?: string;
+    color?: string;
+    primaryTermId: number | null;
+    slug: { de: string; en: string };
+    title: { de: string; en: string };
+    firstEventDate?: string | null;
+    lastEventDate?: string | null;
+  };
 };
 
 export const geojsonFeatures = (): Geo[] => JSON.parse(readFileSync(join(RECORDED, "geojson.json"), "utf8")).features;
@@ -91,6 +100,74 @@ export const geoPin = (id: string): Geo => {
   if (!found) throw new Error(`the recorded geojson has no point ${id}`);
   return found;
 };
+
+// ---- event pins ------------------------------------------------------------------------------------------------
+
+/** The colour of the event pins the hand-written features carry: no recorded pin has it. */
+export const EVENT_COLOR = "#FF6600";
+
+export type EventPin = { id: string; at: LngLat; slugDe: string; slugEn: string; first: string; last: string; dateText: string };
+
+/**
+ * An event with an own place that stands alone far from the recorded points, at the place `spiderWorld` uses. Its slugs are those of
+ * the recorded event without a location, so the page that a click opens does not move the map itself. The dates are in the pinned week:
+ * the last one is 00:30 on the 31st in Berlin, 23:30 on the 30th in UTC.
+ */
+export const EVENT_ALONE: EventPin = {
+  id: "evt-9001",
+  at: SPIDER_PLACE,
+  slugDe: "event-no-location-address-only-de",
+  slugEn: "event-no-location-address-only-en",
+  first: "2030-03-29T18:00:00.000Z",
+  last: "2030-03-30T23:30:00.000Z",
+  dateText: "29.03.2030 – 31.03.2030",
+};
+
+/** The recorded venue (`loc-81`, "Location: complete", 150 m from its nearest neighbour; its page is recorded) that `EVENT_AT_VENUE` shares its point with. */
+export const VENUE_ID = "loc-81";
+
+/** An event at the point of a recorded venue: it and the venue are one cluster, up to the largest zoom. */
+export const EVENT_AT_VENUE: EventPin = {
+  id: "evt-9002",
+  at: geoPin(VENUE_ID).geometry.coordinates,
+  slugDe: "event-1-date-de",
+  slugEn: "event-1-date-en",
+  first: "2030-03-29T08:00:00.000Z",
+  last: "2030-03-29T08:00:00.000Z",
+  dateText: "29.03.2030",
+};
+
+const eventFeature = (e: EventPin, title: string) => ({
+  type: "Feature",
+  geometry: { coordinates: e.at, type: "Point" },
+  properties: {
+    id: e.id,
+    type: "event",
+    color: EVENT_COLOR,
+    primaryTermId: null,
+    slug: { de: e.slugDe, en: e.slugEn },
+    title: { de: title, en: `${title} (EN)` },
+    firstEventDate: e.first,
+    lastEventDate: e.last,
+  },
+});
+
+export const EVENT_TITLE = { [EVENT_ALONE.id]: "Event Einzeln", [EVENT_AT_VENUE.id]: "Event am Ort" };
+
+/** The map's own data as the API sends it with event pins: the recorded features and the events, in the API's shape. */
+export const eventPinFeatures = (events: EventPin[] = [EVENT_ALONE, EVENT_AT_VENUE]) => [
+  ...geojsonFeatures(),
+  ...events.map((e) => eventFeature(e, EVENT_TITLE[e.id as keyof typeof EVENT_TITLE] ?? e.id)),
+];
+
+/**
+ * Makes the map's own data hold event pins (by default `EVENT_ALONE` and `EVENT_AT_VENUE`). Only the test that asks for it sees them.
+ * Call it before the page is opened. With `times`, the override answers that many requests and the next `eventPinWorld` or the
+ * recorded data answers after them.
+ */
+export async function eventPinWorld(mock: MockApi, events?: EventPin[], times?: number) {
+  await mock.override("GET /geojson", { body: { type: "FeatureCollection", features: eventPinFeatures(events) }, times });
+}
 
 const stable = (v: unknown): string =>
   JSON.stringify(v, (_k, x) =>
@@ -292,6 +369,17 @@ export async function focusPin(page: Page, map: MapHelper, id: string, touch: bo
     if (mine && drawn.every((p) => p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40)) return mine.at;
   }
   throw new Error(`${id} is not drawn alone at zoom ${REST_ZOOM}`);
+}
+
+/** Brings the event to free canvas, zoomed in until it is the only thing drawn near it; returns where it is on the screen. */
+export async function focusEvent(page: Page, map: MapHelper, event: EventPin, touch: boolean): Promise<Pt> {
+  for (const zoom of [17, 18, REST_ZOOM]) {
+    await bringIntoView(page, map, event.at, touch, zoom);
+    const drawn = [...(await placed(map, POINT_LAYER)), ...(await placed(map, "clusters"))];
+    const mine = drawn.find((p) => p.feature.properties.id === event.id);
+    if (mine && drawn.every((p) => p === mine || Math.hypot(p.at.x - mine.at.x, p.at.y - mine.at.y) > 40)) return mine.at;
+  }
+  throw new Error(`${event.id} is not drawn alone at zoom ${REST_ZOOM}`);
 }
 
 /** Moves the mouse onto a point the way a visitor does: from beside it, so the layer's mouseenter fires. */

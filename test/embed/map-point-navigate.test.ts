@@ -66,3 +66,38 @@ describe("CultureMap.onMapPointNavigate", () => {
     expect(open.mock.calls[0][0]).toBe(`${BASE}/tour/tour-complete-en/1`);
   });
 });
+
+describe("CultureMap.onMapPointNavigate: a point to fly to", () => {
+  it("on the site the map pans to the point before the router opens the page", async () => {
+    const { map, push } = await makeMap("de", false);
+    const order: string[] = [];
+    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => {
+      order.push("panTo");
+    });
+    push.mockImplementation(async () => {
+      order.push("push");
+      return true;
+    });
+    map.onMapPointNavigate("/veranstaltung/fest", [13.4, 52.5]);
+    expect(panTo).toHaveBeenCalledWith(13.4, 52.5, true);
+    expect(order).toEqual(["panTo", "push"]);
+  });
+
+  it("without a point the map does not pan", async () => {
+    const { map, push } = await makeMap("de", false);
+    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => {});
+    map.onMapPointNavigate("/ort/ort-eins");
+    expect(panTo).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith("/ort/ort-eins");
+  });
+
+  it("the embed opens a window and does not pan", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const { map, push } = await makeMap("de", true);
+    const panTo = vi.spyOn(map, "panTo").mockImplementation(() => {});
+    map.onMapPointNavigate("/veranstaltung/fest", [13.4, 52.5]);
+    expect(open.mock.calls[0][0]).toBe(`${BASE}/veranstaltung/fest`);
+    expect(panTo).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+});

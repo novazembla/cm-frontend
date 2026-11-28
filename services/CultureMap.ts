@@ -11,6 +11,7 @@ import { MapClusterDetail } from "./MapClusterDetail";
 import { MapUserLocation } from "./MapUserLocation";
 import { MapHighlights, MapHighlightType } from "./MapHighlights";
 import { MapTour, MapTourType } from "./MapTour";
+import { type EventPinFilter, eventPinIdsOf, eventPinRequests } from "./mapPins";
 
 // The worker is a file of the package; the bundler turns this URL into a served asset.
 setWorkerUrl(
@@ -51,6 +52,9 @@ export class CultureMap {
   firstPanOrMove = true;
   styleLoaded = false;
   baseDataLoaded = false;
+  // Settles when the base data is there, whether it was loaded or replaced by an empty one.
+  baseData: Promise<void>;
+  private resolveBaseData: () => void = () => {};
   ready = false;
   onLoadJobs: any[] = [];
   currentView = "clustered";
@@ -71,6 +75,9 @@ export class CultureMap {
     this.reducedVisibilityTermIds = reducedVisibilityTermIds;
     this.router = router;
     this.overlayZoomLevel = 0;
+    this.baseData = new Promise<void>((resolve) => {
+      this.resolveBaseData = resolve;
+    });
 
     this.popup = new MapPopup(this);
     this.clusterDetail = new MapClusterDetail(this);
@@ -182,6 +189,7 @@ export class CultureMap {
           features: [],
         } as any;
         self.baseDataLoaded = true;
+        self.resolveBaseData();
         maybeProcess();
       };
 
@@ -207,6 +215,7 @@ export class CultureMap {
             };
 
             self.baseDataLoaded = true;
+            self.resolveBaseData();
 
             maybeProcess();
           } else {
@@ -429,7 +438,56 @@ export class CultureMap {
     }
   }
 
-  onMapPointNavigate(slug: any) {
+  /**
+   * The ids of the event pins that match a filter. Locations are filtered by the list's
+   * own query; the event pins come from the feed, asked with the same filter. Without
+   * text and terms nothing is asked: the events of the base data are used. Any failure
+   * gives no event ids, so the locations are still drawn.
+   */
+  async loadEventPinIds(filter: EventPinFilter): Promise<string[]> {
+    const self = this;
+    try {
+      const queries = eventPinRequests(filter);
+
+      if (!queries.length) {
+        await self.baseData;
+        return eventPinIdsOf(
+          [self.geoJsonAllData],
+          self.reducedVisibilityTermIds,
+          filter.hideReducedVisibility
+        );
+      }
+
+      const answers = await Promise.all(
+        queries.map(async (query) => {
+          const response = await fetch(`${self.config.apiUrl}/geojson${query}`);
+          const data = response.ok ? await response.json() : null;
+          if (
+            !data ||
+            data.type !== "FeatureCollection" ||
+            !Array.isArray(data.features)
+          ) {
+            throw new Error("The feed answered with something else than features");
+          }
+          return data;
+        })
+      );
+
+      return eventPinIdsOf(
+        answers,
+        self.reducedVisibilityTermIds,
+        filter.hideReducedVisibility
+      );
+    } catch (err) {
+      return [];
+    }
+  }
+
+  /**
+   * Opens the page of a pin. Off the embed, a point to fly to centres the map there
+   * before the page changes.
+   */
+  onMapPointNavigate(slug: any, flyTo?: [number, number]) {
     const self = this;
 
     if (!slug) return null;
@@ -439,6 +497,7 @@ export class CultureMap {
     if (self.isEmbed && typeof window !== "undefined") {
       window.open(`${self.config.baseUrl}${slug}`, "_blank");
     } else {
+      if (flyTo) self.panTo(flyTo[0], flyTo[1], true);
       self.router.push(slug);
     }
   }
@@ -553,6 +612,8 @@ export class CultureMap {
       const run = async (resolve?: any) => {
         const data = {
           features: highlights.reduce((features: any, highlight: any) => {
+            const kind = highlight.type === "event" ? "event" : "location";
+            const prefix = kind === "event" ? "evt-" : "loc-";
             features.push({
               type: "Feature",
               geometry: {
@@ -560,7 +621,8 @@ export class CultureMap {
                 type: "Point",
               },
               properties: {
-                id: `loc-${highlight.id}`,
+                id: `${prefix}${highlight.id}`,
+                type: kind,
                 color: "#fff",
                 strokeColor: highlight.color,
                 radius: 20,
@@ -576,7 +638,8 @@ export class CultureMap {
                 type: "Point",
               },
               properties: {
-                id: `loc-${highlight.id}`,
+                id: `${prefix}${highlight.id}`,
+                type: kind,
                 color: highlight.color,
                 strokeColor: "transparent",
                 radius: 16,

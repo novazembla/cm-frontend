@@ -11,3 +11,6 @@ The website sends the preview token (`authorization: Bearer …`) only with quer
 
 **Preview mode needs the shared secret**
 `/api/preview` turns on preview mode only with the right `PREVIEW_SECRET`, a slug and a token. The secret is shared with the admin app and must be the same on both sides. A wrong secret answers 401 and sets nothing. Preview data lives in Next.js's preview cookies and expires after 15 minutes.
+
+**The map feed `/geojson` holds locations and events with an own place**
+Each feature has `properties.id` (`loc-<id>` for a location, `evt-<id>` for an event), `title` and `slug` (both per language), `color` and `primaryTermId`. An event feature also has `type: "event"` and `firstEventDate` and `lastEventDate` (ISO times, or null). A feature without `type` is a location. The website opens a location at `/ort/<slug>` and an event at `/veranstaltung/<slug>` (English: `/location/<slug>`, `/event/<slug>`). For a filtered map the website asks the feed again for the event pins only, with `s` (the text, only when longer than two characters), `terms` (the term ids, comma separated) and `and=1`, and takes the ids that start with `evt-`. It sends the text and the terms in separate requests when it wants both to match and combines the answers itself, because the feed combines them with "or" unless `and=1` is sent.

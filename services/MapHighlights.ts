@@ -1,5 +1,7 @@
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
+import { pinKind, pinPath, pinDateText } from "./mapPins";
+import type { DetailKind } from "~/utils/detailPath";
 
 export type MapHighlightType = {
   id: number;
@@ -8,6 +10,8 @@ export type MapHighlightType = {
   color: string;
   title: any;
   slug: any;
+  // the default is a location
+  type?: DetailKind;
 };
 
 export class MapHighlights {
@@ -71,21 +75,18 @@ export class MapHighlights {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = feature?.properties?.title;
-
-          const slug = `/${
-            self.cultureMap.tHelper.i18n?.language === "en"
-              ? "location"
-              : "ort"
-          }/${self.cultureMap.tHelper.getMultilangValue(
-            feature?.properties?.slug
-          )}`;
+          const props = feature?.properties;
+          const path = pinPath(props, self.cultureMap.tHelper);
+          if (!path) return;
 
           self.cultureMap.popup.show(
             coordinates,
-            self.cultureMap.tHelper.getMultilangValue(titles),
-            feature?.properties?.strokeColor ?? feature?.properties?.color,
-            slug
+            self.cultureMap.tHelper.getMultilangValue(props?.title),
+            props?.strokeColor ?? props?.color,
+            path,
+            undefined,
+            pinKind(props),
+            pinDateText(props, self.cultureMap.tHelper.i18n?.language)
           );
         } catch (err) {
           console.log(err);
@@ -143,17 +144,16 @@ export class MapHighlights {
       self.events["click-highlights"] = (e: any) => {
         if (primaryInput !== "touch") {
           self.cultureMap.clusterDetail.hide();
-          if (e?.features?.[0]?.properties?.slug) {
+          const feature = e?.features?.[0];
+          const path = pinPath(feature?.properties, self.cultureMap.tHelper);
+          if (path) {
             try {
-              const slug = `/${
-                self.cultureMap.tHelper.i18n?.language === "en"
-                  ? "location"
-                  : "ort"
-              }/${self.cultureMap.tHelper.getMultilangValue(
-                e?.features?.[0]?.properties?.slug
-              )}`;
-
-              self.cultureMap.onMapPointNavigate(slug);
+              self.cultureMap.onMapPointNavigate(
+                path,
+                pinKind(feature.properties) === "event"
+                  ? feature.geometry.coordinates.slice()
+                  : undefined
+              );
             } catch (err) {}
           }
         } else {
