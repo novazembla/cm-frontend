@@ -30,5 +30,3 @@ export const TwoColFieldRow = ({
     }
   }} w="100%">{children}</SimpleGrid>;
 };
-
-export default TwoColFieldRow;

@@ -8,12 +8,11 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { AppProps } from "~/types";
 import { LoadingBarLight } from "./LoadingBarLight";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
 import NextHeadSeo from "next-head-seo";
 
-export const LayoutLight = ({ children }: AppProps) => {
-  const settings = useSettingsContext();
+const LayoutLight = ({ children }: AppProps) => {
   const config = useConfigContext();
 
   const { t } = useAppTranslations();
@@ -74,7 +73,9 @@ export const LayoutLight = ({ children }: AppProps) => {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
-    } catch (err) {}
+    } catch (err) {
+      // An unreadable address leaves the value unset.
+    }
   }
 
   return (

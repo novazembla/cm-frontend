@@ -30,9 +30,11 @@ export const useLocalStorage = (key: string, initialValue: any) => {
         setStoredValue(valueToStore);
         // Save to local storage
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      } catch (error) {}
+      } catch (error) {
+        // A full or blocked storage keeps the value in memory only.
+      }
     },
-    [setStoredValue, key, storedValue]
+    [key, storedValue]
   );
   return [storedValue, setValue];
 };

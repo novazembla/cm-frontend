@@ -25,6 +25,3 @@ export function Button({ ref, ...props }: ButtonProps & { ref?: React.Ref<HTMLBu
     />
   );
 }
-
-export type { ButtonProps };
-export default Button;

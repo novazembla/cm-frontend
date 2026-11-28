@@ -74,6 +74,7 @@ export function htmlToLines(html: string): string[] {
 /** TEXT values (RFC 5545 3.3.11). */
 export function escapeText(value: string): string {
   return value
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: RFC 5545 lists these control characters as not allowed in TEXT values
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")

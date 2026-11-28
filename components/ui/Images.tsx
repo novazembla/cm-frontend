@@ -1,6 +1,6 @@
-import React from "react";
 import { Box, Text, SimpleGrid } from "@chakra-ui/react";
-import { ApiImage, ImageCropPosition } from "~/components/ui/ApiImage";
+import { ApiImage } from "~/components/ui/ApiImage";
+import { ImageCropPosition } from "~/components/ui/ApiImageEnums";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { hasCredit } from "~/utils/hasCredit";

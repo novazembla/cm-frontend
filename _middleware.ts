@@ -15,7 +15,7 @@ export async function middleware(req: NextRequest, ev: NextFetchEvent) {
           let status = 200;
           let contentType = "application/xml; charset=UTF-8";
 
-          let body = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/sitemap/${file}`)
+          const body = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/sitemap/${file}`)
             .then((response: Response) => {
               if (response) {
                 status = response.status;

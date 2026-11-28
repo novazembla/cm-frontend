@@ -1,7 +1,8 @@
 import { DatePicker as Picker, Input, useDatePickerContext } from "@chakra-ui/react";
 import { useTranslation } from "next-i18next/pages";
 import { formatDayForField, toCalendarDay, toLocalMidnight } from "./calendarDay";
-import { CalendarMonth, useCalendarRootProps } from "./CalendarMonth";
+import { CalendarMonth } from "./CalendarMonth";
+import { useCalendarRootProps } from "./useCalendarRootProps";
 
 // The read-only field that opens the calendar. The field itself is the trigger, so the focus returns to it when the
 // calendar closes.

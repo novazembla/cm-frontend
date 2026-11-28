@@ -47,10 +47,11 @@ import {
 import { PageTitle } from "../ui/PageTitle";
 
 const LocationEmbedCodeSearch = dynamic(
-  () => import("./locationEmbedCodeSearch")
+  () =>
+    import("./locationEmbedCodeSearch").then((m) => m.LocationEmbedCodeSearch)
 );
 
-export const LocationsFilterSchema = object().shape({});
+const LocationsFilterSchema = object().shape({});
 
 // A term is offered in the filter when a location carries it. The event place term is the exception: no location
 // carries it, it stands for the events with an own place, so it is a candidate; it is shown only while the map has

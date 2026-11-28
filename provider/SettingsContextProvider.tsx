@@ -1,10 +1,6 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { useState } from "react";
 import { isObject } from "~/utils";
-
-let currentSettingsInMemory = {};
-
-// create context
-const SettingsContext = createContext<any>(currentSettingsInMemory);
+import { SettingsContext } from "./SettingsContext";
 
 const parseSettings = (settings: any) => {
   if (settings && isObject(settings)) {
@@ -48,7 +44,7 @@ const parseSettings = (settings: any) => {
       reducedVisibilityTermIds:
         result?.taxonomies?.["typeOfInstitution"]?.terms?.reduce(
           (acc: number[], term: any) => {
-            if (!!term?.hasReducedVisibility) acc.push(term?.id);
+            if (term?.hasReducedVisibility) acc.push(term?.id);
             return acc;
           },
           []
@@ -58,8 +54,6 @@ const parseSettings = (settings: any) => {
 
   return null;
 };
-
-export const useSettingsContext = () => useContext(SettingsContext);
 
 // context provider
 export const SettingsContextProvider = ({

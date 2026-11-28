@@ -21,7 +21,7 @@ import { locationsIdsQuery, locationsQuery } from "~/components/modules/location
 import { locationsSearchGQL } from "~/components/modules/locationEmbedCodeSelect";
 import { imageStatusGQL } from "~/hooks/useImageStatusPoll";
 import { tourQuery } from "~/components/modules/tourShared";
-import { pageQuery } from "~/components/modules/page";
+import { pageQuery } from "~/components/modules/pageQuery";
 import { eventCreateMutationGQL } from "~/components/modules/suggest-event";
 import { locationCreateMutationGQL } from "~/components/modules/suggest-location";
 import { must } from "../../support/must";

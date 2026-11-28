@@ -9,5 +9,3 @@ export const FieldLabel = ({ children, ...props }: React.ComponentProps<typeof F
     <Field.RequiredIndicator />
   </Field.Label>
 );
-
-export default FieldLabel;

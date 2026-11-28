@@ -4,7 +4,9 @@ import dynamic from "next/dynamic";
 import { useQuickSearchContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-const QuickSearchForm = dynamic(() => import("./QuickSearchForm"));
+const QuickSearchForm = dynamic(() =>
+  import("./QuickSearchForm").then((m) => m.QuickSearchForm)
+);
 
 // the opener of the current layout (toolbar button, map button): the focus goes back to it when the search closes
 const searchOpener = () =>

@@ -1,7 +1,8 @@
 import { DatePicker as Picker } from "@chakra-ui/react";
 import { useTranslation } from "next-i18next/pages";
 import { toCalendarDay, toLocalMidnight } from "./calendarDay";
-import { CalendarMonth, useCalendarRootProps } from "./CalendarMonth";
+import { CalendarMonth } from "./CalendarMonth";
+import { useCalendarRootProps } from "./useCalendarRootProps";
 
 // The calendar of the event filter: always open, one month, a day picks the own date.
 export const Calendar = ({ value, onDateSelect }: { value: Date | null; onDateSelect: (day: Date) => void }) => {

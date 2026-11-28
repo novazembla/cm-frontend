@@ -1,4 +1,3 @@
-import React from "react";
 import NextLink from "next/link";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
@@ -15,7 +14,7 @@ export const QuickSearchItem = ({
   item: any;
   module: string;
 }) => {
-  const { t, i18n, getMultilangValue } = useAppTranslations();
+  const { i18n, getMultilangValue } = useAppTranslations();
   const { onQuickSearchToggle } = useQuickSearchContext();
   const { isMobile } = useIsBreakPoint();
 

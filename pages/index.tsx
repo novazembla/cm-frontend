@@ -61,7 +61,7 @@ const homepageQuery = gql`
 
 const MOBILE_CARD_WIDTH = 275;
 
-export const Home = ({ homepage }: { homepage: any }) => {
+const Home = ({ homepage }: { homepage: any }) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const settings = useSettingsContext();
   const config = useConfigContext();

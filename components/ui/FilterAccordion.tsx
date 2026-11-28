@@ -18,6 +18,12 @@ const ItemValue = createContext<string>("");
 
 const CLOSING_FALLBACK_MS = 600;
 
+const useAccordionState = () => {
+  const state = useContext(AccordionState);
+  if (!state) throw new Error("A filter accordion part is used outside FilterAccordionRoot");
+  return state;
+};
+
 export const FilterAccordionRoot = ({
   defaultValue,
   children,
@@ -78,7 +84,7 @@ export const FilterAccordionItem = ({
 );
 
 export const FilterAccordionTrigger = (props: React.ComponentProps<typeof Accordion.ItemTrigger>) => {
-  const state = useContext(AccordionState)!;
+  const state = useAccordionState();
   const value = useContext(ItemValue);
   return (
     <Accordion.ItemTrigger
@@ -92,7 +98,7 @@ export const FilterAccordionTrigger = (props: React.ComponentProps<typeof Accord
 };
 
 export const FilterAccordionContent = (props: React.ComponentProps<typeof Accordion.ItemContent>) => {
-  const state = useContext(AccordionState)!;
+  const state = useAccordionState();
   const value = useContext(ItemValue);
   const open = state.open.includes(value);
   const closing = state.closing.includes(value);
@@ -111,5 +117,10 @@ export const FilterAccordionContent = (props: React.ComponentProps<typeof Accord
   );
 };
 
-export const FilterAccordionIndicator = Accordion.ItemIndicator;
-export const FilterAccordionBody = Accordion.ItemBody;
+export const FilterAccordionIndicator = (props: React.ComponentProps<typeof Accordion.ItemIndicator>) => (
+  <Accordion.ItemIndicator {...props} />
+);
+
+export const FilterAccordionBody = (props: React.ComponentProps<typeof Accordion.ItemBody>) => (
+  <Accordion.ItemBody {...props} />
+);

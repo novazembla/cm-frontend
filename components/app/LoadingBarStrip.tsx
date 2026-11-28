@@ -1,4 +1,3 @@
-import React from "react";
 import { Box } from "@chakra-ui/react";
 
 // The strip across the top of the page while a route loads: it grows from the left edge, then shrinks to the right edge.

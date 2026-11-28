@@ -1,27 +1,6 @@
-import React, { createContext, useContext } from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import type { QuickSearchResult } from "~/types";
-
-
-type QuickSearchContext = {
-  quickSearchResult: any;
-  isQuickSearchOpen: boolean;
-  setQuickSearchResult: (results: Record<string, QuickSearchResult>) => void;
-  onQuickSearchToggle: Function;
-  onQuickSearchClose: Function;
-  onQuickSearchOpen: Function;
-};
-
-const QuickSearchContext = createContext<QuickSearchContext>({
-  quickSearchResult: null,
-  isQuickSearchOpen: false,
-  setQuickSearchResult: (results: Record<string, QuickSearchResult>) => {},
-  onQuickSearchToggle: () => {},
-  onQuickSearchClose: () => {},
-  onQuickSearchOpen: () => {},
-});
-
-export const useQuickSearchContext = () => useContext(QuickSearchContext);
+import { QuickSearchContext } from "./QuickSearchContext";
 
 // context provider
 export const QuickSearchContextProvider = ({

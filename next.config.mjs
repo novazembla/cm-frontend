@@ -1,5 +1,7 @@
-const { i18n } = require("./next-i18next.config");
-const execSync = require("child_process").execSync;
+import { execSync } from "node:child_process";
+import nextI18nextConfig from "./next-i18next.config.js";
+
+const { i18n } = nextI18nextConfig;
 
 const lastCommitCommand = "git rev-parse HEAD";
 
@@ -13,7 +15,7 @@ console.log(
     .trim()}`
 );
 
-module.exports = {
+export default {
     async generateBuildId() {
       return execSync(lastCommitCommand).toString().trim();
     },

@@ -16,7 +16,7 @@
  *
  * Before it starts anything it checks, with a plain message on failure: the config exists; port 4502 (Next.js of the
  * e2e tests) is free; the cm-map container answers on 127.0.0.1:4590; no other Next.js dev server of this repo holds
- * its build folder (.next-e2e, in a coverage run .next-e2ecov, set by NEXT_DIST_DIR in next.config.js);
+ * its build folder (.next-e2e, in a coverage run .next-e2ecov, set by NEXT_DIST_DIR in next.config.mjs);
  * in source mode the monorepo, the commit, Docker and port 4599; in url mode that the API answers.
  * Reports go to test-results/<run-id>/ (run id: --run-id, else $CM_TEST_RUN_ID, else "e2e"); the directory is emptied first.
  */
@@ -93,7 +93,7 @@ if ((await get(`http://127.0.0.1:${MAP_PORT}/culturemap.json`)) !== 200) {
 // `next dev` keeps <distDir>/dev/lock open (`next build`: <distDir>/lock). The e2e tests build into .next-e2e
 // (NEXT_DIST_DIR), a coverage run (CM_COVERAGE=1, production build) into .next-e2ecov; only an older next.config.js
 // without that setting makes them share .next/ with the page tests.
-const nextConfig = readFileSync(resolve(REPO_ROOT, "next.config.js"), "utf8");
+const nextConfig = readFileSync(resolve(REPO_ROOT, "next.config.mjs"), "utf8");
 const e2eDistDir = process.env.CM_COVERAGE === "1" ? ".next-e2ecov" : ".next-e2e";
 const distDir = nextConfig.includes("NEXT_DIST_DIR") ? e2eDistDir : ".next";
 const holders = nextHolders(REPO_ROOT, distDir);

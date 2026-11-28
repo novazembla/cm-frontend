@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { string, ValidationError } from "yup";
 import { renderApp, type Locale } from "../support/renderApp";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { SuggestionSchema } from "~/components/modules/suggest-location";
-import { EventSuggestionSchema } from "~/components/modules/suggest-event";
-import { SearchFormSchema } from "~/components/app/QuickSearchForm";
+import { SuggestionSchema } from "~/components/modules/suggest-location.schema";
+import { EventSuggestionSchema } from "~/components/modules/suggest-event.schema";
+import { SearchFormSchema } from "~/components/app/QuickSearchForm.schema";
 
 // The default messages of the validation library are set once in config/index.ts (setLocale, texts in
 // config/translations.ts); the forms translate the message object the way TextErrorMessage does. This pins what a
 // visitor reads for each default the forms use: required, email, url, max and min, in both languages.
-// The forms must have loaded the config: the schemas come from the form modules, which import it through the app.
+// The forms must have loaded the config: the schemas come from the forms' schema files, which import it.
 import "~/config";
 
 let translate: (key: string, values?: object) => string = () => "";

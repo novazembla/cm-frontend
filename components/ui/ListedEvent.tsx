@@ -38,7 +38,7 @@ const readDate = (value: string | number | Date): Date => {
 };
 
 export const ListedEvent = ({ event }: { event: any }) => {
-  const { t, i18n, getMultilangValue } = useAppTranslations();
+  const { t, i18n } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
 

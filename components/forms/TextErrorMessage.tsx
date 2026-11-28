@@ -29,5 +29,3 @@ export const TextErrorMessage = ({
 
   return <Text pb="4" color="cm.accentLight" className="form-error">{message}</Text>;
 };
-
-export default TextErrorMessage;

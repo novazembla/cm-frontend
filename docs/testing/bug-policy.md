@@ -79,7 +79,7 @@ Most bugs are not specific to one page. A mistake in one route file usually sits
 - `pages` – content pages (`seite/`, `page/`);
 - `suggestions` – the suggestion forms and their uploads;
 - `embed` – `pages/embed/` and the embed modules;
-- `server-routes` – `pages/api/*`, rewrites, headers and middleware in `next.config.js` and `_middleware.ts`.
+- `server-routes` – `pages/api/*`, rewrites, headers and middleware in `next.config.mjs` and `_middleware.ts`.
 
 **Rule for agents:**
 1. Every bug entry you add or prove gets a `**Class:**` bullet and a `**Module:**` bullet.

@@ -42,7 +42,7 @@ import {
   getMultilangSortedList,
   getSeoAppTitle,
 } from "~/utils";
-import FieldInput from "../forms/FieldInput";
+import { FieldInput } from "../forms/FieldInput";
 import { PageTitle } from "../ui/PageTitle";
 
 import { Calendar } from "../forms/Calendar";
@@ -121,7 +121,7 @@ const getCustomDateOfFilter = (filter?: string): Date | null => {
   }
 };
 
-export const EventsFilterSchema = object().shape({});
+const EventsFilterSchema = object().shape({});
 
 export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const cultureMap = useMapContext();

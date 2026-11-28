@@ -6,7 +6,7 @@ import { settingsStaticProps } from "~/services/staticProps";
 import { GetStaticProps } from "next";
 
 import LayoutFull from "~/components/app/LayoutFull";
-import { Grid, Box, Heading, Text } from "@chakra-ui/react";
+import { Grid, Box, Text } from "@chakra-ui/react";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -16,7 +16,7 @@ import NextHeadSeo from "next-head-seo";
 import { useMapContext } from "~/provider";
 import { PageTitle } from "~/components/ui/PageTitle";
 
-export function Page404() {
+function Page404() {
   const { t } = useAppTranslations();
   const cultureMap = useMapContext();
 

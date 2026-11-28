@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   chakra,
@@ -30,7 +29,7 @@ export const CardEvent = ({
   const config = useConfigContext();
 
   let meta: any;
-  let color = config.colorDark;
+  const color = config.colorDark;
 
   if (event?.dates?.length) {
     if (event?.dates?.length > 1) {
@@ -53,13 +52,17 @@ export const CardEvent = ({
             i18n.language === "de" ? "de-DE" : "en-GB"
           )}`;
         }
-      } catch (err) {}
+      } catch (err) {
+        // An unreadable date leaves the label out.
+      }
     } else {
       try {
         meta = `${new Date(event.firstEventDate).toLocaleDateString(
           i18n.language === "de" ? "de-DE" : "en-GB"
         )}`;
-      } catch (err) {}
+      } catch (err) {
+        // An unreadable date leaves the label out.
+      }
     }
   }
 

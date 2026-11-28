@@ -1,6 +1,6 @@
 import { isObject } from ".";
 
-export const getMultilangSortedList = (arr: any[], accessor: string, getMultilangValue: Function): any[] => {
+export const getMultilangSortedList = (arr: any[], accessor: string, getMultilangValue: (...args: any[]) => any): any[] => {
   if (!Array.isArray(arr) || arr.length === 0) return arr;
 
   if (!isObject(arr[0]) || !(accessor in arr[0])) {

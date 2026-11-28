@@ -34,5 +34,3 @@ export const FieldErrorMessage = ({
     </Field.ErrorText>
   );
 };
-
-export default FieldErrorMessage;

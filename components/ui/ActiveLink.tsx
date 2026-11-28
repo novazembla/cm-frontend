@@ -43,5 +43,3 @@ export function ActiveLink({
     </NextLink>
   );
 }
-
-export default ActiveLink;

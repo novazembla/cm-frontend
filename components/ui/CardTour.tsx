@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   chakra,
@@ -32,7 +31,7 @@ export const CardTour = ({
   const config = useConfigContext();
 
   let meta: any;
-  let color = config.colorDark;
+  const color = config.colorDark;
 
   if (tour?.tourStops?.length) {
     meta = `${tour?.tourStops.length} ${t("tour.card.tourStops", "Stops")}`;

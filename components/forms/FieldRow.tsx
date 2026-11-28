@@ -17,5 +17,3 @@ export const FieldRow = ({
 
   return <Flex mt="4" _first={{mt:0}} w="100%">{children}</Flex>;
 };
-
-export default FieldRow;

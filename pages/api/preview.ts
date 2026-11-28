@@ -24,6 +24,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   const slug = req.query.slug;
   // Tabs and line breaks are dropped by browsers ("/<tab>/host" would become "//host").
   const isSitePath =
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are exactly what the path must not contain
     typeof slug === "string" && /^\/(?![/\\])[^\u0000-\u001f]*$/.test(slug);
 
   res.redirect(isSitePath ? slug : "/");

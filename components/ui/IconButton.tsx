@@ -1,5 +1,6 @@
 import React, { cloneElement, isValidElement } from "react";
-import { Button, type ButtonProps } from "~/components/ui/Button";
+import type { ButtonProps } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 
 export type IconButtonProps = Omit<ButtonProps, "children"> & {
   /** What the button shows; the accessible name comes from `aria-label`. */

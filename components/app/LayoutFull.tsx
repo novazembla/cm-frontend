@@ -11,7 +11,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { AppProps } from "~/types";
 import { LoadingBar } from "./LoadingBar";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
 import NextHeadSeo from "next-head-seo";
 
@@ -25,7 +25,7 @@ import {
   MainContentContextProvider,
 } from "~/provider";
 
-export const LayoutFull = ({ children }: AppProps) => {
+const LayoutFull = ({ children }: AppProps) => {
   const config = useConfigContext();
   const { t } = useAppTranslations();
   const { isMobile, isTablet } = useIsBreakPoint();
@@ -112,7 +112,9 @@ export const LayoutFull = ({ children }: AppProps) => {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
-    } catch (err) {}
+    } catch (err) {
+      // An unreadable address leaves the value unset.
+    }
   }
   return (
     <ScrollStateContextProvider>

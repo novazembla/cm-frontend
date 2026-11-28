@@ -16,7 +16,7 @@ import NextHeadSeo from "next-head-seo";
 import { useMapContext } from "~/provider";
 import { PageTitle } from "~/components/ui/PageTitle";
 
-export function Page500() {
+function Page500() {
   const { t } = useAppTranslations();
   const cultureMap = useMapContext();
 

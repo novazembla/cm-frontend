@@ -1,4 +1,4 @@
-import React, {
+import {
   ChangeEventHandler,
   ChangeEvent,
   useRef,
@@ -67,7 +67,7 @@ export const FieldTextArea = ({
   const characterCount = typeof value === "string" ? value.length : 0;
   const counterId = `${id}-counter`;
 
-  let fieldProps: FieldTextAreaSettings = {
+  const fieldProps: FieldTextAreaSettings = {
     name: name,
   };
 
@@ -139,7 +139,7 @@ export const FieldTextArea = ({
   // (visibly) filled.
   useEffect(() => {
     let counter = 0;
-    let interval = setInterval(() => {
+    const interval = setInterval(() => {
       if (fieldRef.current && fieldRef.current.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
@@ -214,5 +214,3 @@ export const FieldTextArea = ({
     </Field.Root>
   );
 };
-
-export default FieldTextArea;

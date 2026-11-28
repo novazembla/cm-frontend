@@ -1,5 +1,3 @@
-// Loads the yup email rule of the app before any schema below calls `.email()`.
-import "~/config";
 import { gql } from "@apollo/client";
 import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -7,7 +5,6 @@ import NextHeadSeo from "next-head-seo";
 import { useEffect, useState } from "react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 import type * as yup from "yup";
-import { boolean, object, string } from "yup";
 import {
   convertToHtml,
   getMetaDescriptionContent,
@@ -23,7 +20,7 @@ import { MainContent } from "~/components/app/MainContent";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 
-import { ImageStatusEnum } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
 
@@ -46,58 +43,9 @@ import {
   useSettingsContext,
 } from "~/provider";
 import { SuggestEventDates } from "./suggest-event-dates";
-import {
-  SuggestionAddressFields,
-  suggestionAddressShape,
-} from "./suggest-address-fields";
+import { SuggestionAddressFields } from "./suggest-address-fields";
+import { EventSuggestionSchema } from "./suggest-event.schema";
 import { slugify } from "~/utils/slugify";
-
-export const EventSuggestionSchema = object().shape({
-  title: string().required(),
-  description: string().max(2000).required(),
-  ...suggestionAddressShape,
-  directions: string().max(2000),
-  organiser: string().max(500),
-  isFree: boolean(),
-  // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
-  ticketFee: string().when("isFree", {
-    is: (value: any) => !value,
-    then: (schema) => schema.required("suggestion.ticketFee.required").max(100),
-    otherwise: (schema) => schema,
-  }),
-  alt: string().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) => schema.required(),
-    otherwise: (schema) => schema,
-  }),
-  credits: string().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) => schema.required(),
-    otherwise: (schema) => schema,
-  }),
-  facebook: string().url(),
-  instagram: string().url(),
-  website: string().url(),
-  suggestionSubmittersName: string().required(),
-  suggestionSubmittersEmail: string().email().required(),
-  suggestionSubmittersPhone: string(),
-  suggestionComments: string(),
-
-  // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: boolean().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) =>
-      schema
-        .required("suggestion.imageConfirmation.required")
-        .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: (schema) => schema,
-  }),
-
-  // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
-  suggestionTandC: boolean()
-    .required("suggestion.tAndC.required")
-    .oneOf([true], "suggestion.tAndC.required"),
-});
 
 export const eventCreateMutationGQL = gql`
   mutation eventSuggestion($data: EventSuggestionInput!) {

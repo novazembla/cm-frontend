@@ -116,7 +116,9 @@ export const isEmptyHtml = (html: string, fast?: boolean) => {
     } else {
       return html.replace(/(<([^>]+)>)/gi, "").trim().length === 0;
     }
-  } catch (err) {}
+  } catch (err) {
+    // Markup that cannot be read counts as empty.
+  }
   return true;
 };
 

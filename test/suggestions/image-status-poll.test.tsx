@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import { callsOf, resetApolloCache, type GqlCall } from "../map/graphqlStub";
-import { ApiImage, ImageStatusEnum } from "~/components/ui/ApiImage";
+import { ApiImage } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 
 // `useImageStatusPoll` runs inside every `ApiImage` (the upload zone, the cards, the detail pages). Here the image is
 // drawn by itself, with the real Apollo client and a replaced `fetch`: the poll asks for the image's id every five

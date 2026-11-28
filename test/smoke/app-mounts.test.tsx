@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
-import { Page404 } from "~/pages/404";
+import Page404 from "~/pages/404";
 import { renderApp } from "../support/renderApp";
 
 // The 404 page without its map layout: the smallest real page that goes

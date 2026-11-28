@@ -1,4 +1,4 @@
-import React, {
+import {
   ChangeEventHandler,
   ChangeEvent,
   MouseEventHandler,
@@ -65,7 +65,7 @@ export const FieldInput = ({
     setValue,
   } = useFormContext();
 
-  let fieldProps: FieldInputSettings = {
+  const fieldProps: FieldInputSettings = {
     name: name,
     type: type,
   };
@@ -141,7 +141,7 @@ export const FieldInput = ({
   // (visibly) filled.
   useEffect(() => {
     let counter = 0;
-    let interval = setInterval(() => {
+    const interval = setInterval(() => {
       if (fieldRef.current && fieldRef.current.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
@@ -220,5 +220,3 @@ export const FieldInput = ({
     </Field.Root>
   );
 };
-
-export default FieldInput;

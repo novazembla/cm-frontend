@@ -9,6 +9,8 @@ import { must } from "../support/must";
 // The map object itself is not needed here, only the buttons around it.
 vi.mock("~/provider/MapContextProvider", () => ({
   MapContextProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("~/provider/MapContext", () => ({
   useMapContext: () => null,
 }));
 

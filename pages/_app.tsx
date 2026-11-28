@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { appWithTranslation } from "next-i18next/pages";
 import { ChakraProvider } from "@chakra-ui/react";
@@ -23,6 +23,7 @@ type AppPropsWithLayout = AppProps & {
   Component: NextPageWithLayout;
 };
 
+// biome-ignore lint/style/useComponentExportOnlyModules: Next.js loads the app through the default export, which must be the translation wrapper around the component, so the component itself is not exported
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   // The server answers a failed slug page with the prerendered 500 page. Right after the browser has taken it over, the
   // router replaces it by the route of the address and hands the 500 page's props (marked with errorStatus) to that

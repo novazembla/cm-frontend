@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { gql } from "@apollo/client";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
@@ -30,29 +29,7 @@ import {
 import NextHeadSeo from "next-head-seo";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { PageTitle } from "~/components/ui/PageTitle";
-import { settingsQueryPartial } from "~/graphql";
-
-export const pageQuery = gql`
-  query ($slug: String!) {
-    ${settingsQueryPartial}
-    page(slug: $slug) {
-      id
-      title
-      slug
-      intro
-      content
-      metaDesc
-      heroImage {
-        id
-        status
-        meta
-        alt
-        credits
-        cropPosition
-      }
-    }
-  }
-`;
+import { pageQuery } from "./pageQuery";
 
 export const ModuleComponentPage = ({ page }: { page: any }) => {
   const router = useRouter();

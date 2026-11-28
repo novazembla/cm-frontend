@@ -4,7 +4,7 @@ Coverage measures four things over one include set: the jsdom tests, the page te
 
 Commands: `CM_TEST_RUN_ID=<id> npm run test:coverage` (jsdom) and `test:coverage:browser`, `test:coverage:e2e`, `test:coverage:total`; run each alone, never together with another long run (`docs/testing/README.md`, "Coverage"). Reports: `test-results/<id>/coverage/`, `coverage-browser/`, `coverage-e2e/`, `coverage-total/` (`coverage-summary.json`, `coverage-final.json`, `lcov.info`, `index.html`). Table per area: `node scripts/test/coverage-report.mjs <id> [--layer <layer>] [--area <globs>] [--lowest <n>]`.
 
-**Include** (`test/support/coverage-include.mjs`): `*.{ts,tsx}` in `components/`, `pages/`, `hooks/`, `provider/`, `services/`, `utils/`, `config/`, `theme/` and `graphql/`. Outside the include on purpose: `types/` (type declarations only), `styles/` (SCSS), `next.config.js` and the other root config files, `scripts/` and `test/`.
+**Include** (`test/support/coverage-include.mjs`): `*.{ts,tsx}` in `components/`, `pages/`, `hooks/`, `provider/`, `services/`, `utils/`, `config/`, `theme/` and `graphql/`. Outside the include on purpose: `types/` (type declarations only), `styles/` (SCSS), `next.config.mjs` and the other root config files, `scripts/` and `test/`.
 
 **Rules for an exclusion:** only generated, type-only, never-run entry or dead code. A live file with a gap is a known gap, not an exclusion. Deleting a dead file makes its line here obsolete.
 

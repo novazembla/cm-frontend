@@ -1,14 +1,11 @@
-import React, { createContext, useContext } from "react";
+import React from "react";
 import type { NextRouter } from "next/router";
 import { useConfigContext, useSettingsContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { CultureMap } from "~/services";
+import { MapContext } from "./MapContext";
 import { useRouter } from "next/router";
-
-const MapContext = createContext<CultureMap | null>(null);
-
-export const useMapContext = () => useContext(MapContext);
 
 // The one map the whole app shares: created on the first render that has
 // everything it needs, kept for the lifetime of the module.

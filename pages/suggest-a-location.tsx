@@ -5,7 +5,7 @@ import { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 
-export const SuggestLocation = () => {
+const SuggestLocation = () => {
   return <ModuleComponentSuggestLocation />;
 };
 

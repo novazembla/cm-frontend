@@ -1,7 +1,6 @@
 import { Box, chakra, Flex, VStack } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
-import Image from "next/image";
-import ActiveLink from "~/components/ui/ActiveLink";
+import { ActiveLink } from "~/components/ui/ActiveLink";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { SVG } from "~/components/ui/SVG";
@@ -23,7 +22,7 @@ export const Footer = ({
   noBackground?: boolean;
 }) => {
   const config = useConfigContext();
-  const { isMobile, isTablet } = useIsBreakPoint();
+  const { isMobile } = useIsBreakPoint();
 
   const { t, getMultilangValue, i18n } = useAppTranslations();
 
@@ -247,6 +246,7 @@ export const Footer = ({
               top="0"
               left="0"
             >
+              {/* biome-ignore lint/performance/noImgElement: a fixed logo from /public, styled with chakra; next/image would change its sizing */}
               <chakra.img
                 src={`/img/visit_berlin_${i18n.language}.png`}
                 width="100%"
@@ -266,5 +266,3 @@ export const Footer = ({
     </Box>
   );
 };
-
-export default Footer;

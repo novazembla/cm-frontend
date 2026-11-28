@@ -1,34 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useRef,
-} from "react";
-
-type MainContentContext = {
-  isMainContentOpen: boolean;
-  isMainContentActive: boolean;
-  setIsMainContentActive: (state: boolean) => void;
-  setMainContentStatus: (state: boolean) => void;
-  setMainContentFunctions: (open: () => void, close: () => void) => void;
-  mainContentClose: () => void;
-  mainContentOpen: () => void;
-};
-
-// create context
-const MainContentContext = createContext<MainContentContext>({
-  isMainContentOpen: true,
-  isMainContentActive: false,
-  // Without a provider the context does nothing.
-  setIsMainContentActive: () => undefined,
-  setMainContentStatus: () => undefined,
-  setMainContentFunctions: () => undefined,
-  mainContentOpen: () => undefined,
-  mainContentClose: () => undefined,
-});
-
-export const useMainContentContext = () => useContext(MainContentContext);
+import React, { useState, useCallback, useRef } from "react";
+import { MainContentContext } from "./MainContentContext";
 
 // context provider
 export const MainContentContextProvider = ({

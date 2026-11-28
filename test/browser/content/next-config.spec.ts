@@ -1,6 +1,6 @@
 import { expect, test } from "../fixtures";
 
-// What `next.config.js` does through the real Next.js server: the sitemap rewrites, the open CORS header on every route,
+// What `next.config.mjs` does through the real Next.js server: the sitemap rewrites, the open CORS header on every route,
 // and the static robots file. The sitemap handler itself is tested in jsdom (test/server-routes/sitemap.test.ts).
 
 test.describe("next.config: sitemap rewrites", { tag: ["@desktop"] }, () => {

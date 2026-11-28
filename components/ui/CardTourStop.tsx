@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   chakra,
@@ -16,7 +15,7 @@ import { SVG } from "~/components/ui/SVG";
 import { htmlToTrimmedString, getLocationColors } from "~/utils";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useSettingsContext } from "~/provider";
 import NextLink from "next/link";
 
 export const CardTourStop = ({
@@ -31,8 +30,6 @@ export const CardTourStop = ({
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
-
-  const config = useConfigContext();
 
   let meta: any;
 

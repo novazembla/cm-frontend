@@ -1,21 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
-
-type MenuButtonContext = {
-  isMenuOpen: boolean;
-  onMenuToggle: Function;
-  onMenuClose: Function;
-  onMenuOpen: Function;
-};
-
-// create context
-const MenuButtonContext = createContext<MenuButtonContext>({
-  isMenuOpen: false,
-  onMenuToggle: () => {},
-  onMenuClose: () => {},
-  onMenuOpen: () => {},
-});
-
-export const useMenuButtonContext = () => useContext(MenuButtonContext);
+import React, { useState } from "react";
+import { MenuButtonContext } from "./MenuButtonContext";
 
 // context provider
 export const MenuButtonContextProvider = ({

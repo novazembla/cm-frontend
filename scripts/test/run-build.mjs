@@ -6,7 +6,7 @@
  *
  * A production build (`next build`) against a throwaway API on this machine: the monorepo's `e2e:serve-api`
  * (a throwaway Postgres in Docker, the dev seed, 127.0.0.1:4599) is started, the build renders every page the seed
- * knows into its own folder (.next-testbuild, NEXT_DIST_DIR in next.config.js), and the API is stopped again.
+ * knows into its own folder (.next-testbuild, NEXT_DIST_DIR in next.config.mjs), and the API is stopped again.
  *
  * Every setting the app reads is passed explicitly and the build gets no other variable of this shell, so no value
  * of .env.local or any other .env file takes effect (the process environment wins over those files, an empty

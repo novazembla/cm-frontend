@@ -1,50 +1,9 @@
-import React, {
-  createContext,
-  useContext,
-  useCallback,
-  useRef,
-} from "react";
-
-type ScrollContextScopes = "body" | "main" | "vertical";
-
-export type ScrollContext = {
-  get: (scope: ScrollContextScopes, key: string) => number;
-  set: (scope: ScrollContextScopes, key: string, x: number) => void;
-  isBack: () => boolean;
-  wasBack: () => boolean;
-  setIsBack: (state: boolean) => void;
-  setWasBack: (state: boolean) => void;
-  getPreviousPath: () => string;
-  getCurrentPath: () => string;
-  setCurrentPath: (path: string) => void;
-};
-
-const scrollPositions: Record<ScrollContextScopes, Record<string, number>> = {
-  body: {},
-  main: {},
-  vertical: {},
-};
-
-const scrollContext = {
-  get: (scope: ScrollContextScopes, key: string) =>
-    scrollPositions?.[scope]?.[key] ?? 0,
-  set: (scope: ScrollContextScopes, key: string, x: number) => {
-    scrollPositions[scope][key] = x;
-  },
-  isBack: () => false,
-  wasBack: () => false,
-  setIsBack: (state: boolean) => {},
-  setWasBack: (state: boolean) => {},
-  resetIsBack: (state: boolean) => {},
-  getPreviousPath: () => "",
-  getCurrentPath: () => "",
-  setCurrentPath: (path: string) => {},
-};
-
-// create context
-const ScrollStateContext = createContext<ScrollContext>(scrollContext);
-
-export const useScrollStateContext = () => useContext(ScrollStateContext);
+import React, { useCallback, useRef } from "react";
+import {
+  scrollPositions,
+  ScrollStateContext,
+  type ScrollContextScopes,
+} from "./ScrollStateContext";
 
 // context provider
 export const ScrollStateContextProvider = ({

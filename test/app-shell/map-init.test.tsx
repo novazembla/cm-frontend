@@ -11,6 +11,8 @@ const fake = { init, clearUserLocation: vi.fn() };
 
 vi.mock("~/provider/MapContextProvider", () => ({
   MapContextProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+vi.mock("~/provider/MapContext", () => ({
   useMapContext: () => fake,
 }));
 

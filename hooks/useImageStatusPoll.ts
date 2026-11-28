@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ImageStatusEnum, ApiImageMetaInformation } from "~/components/ui/ApiImage";
+import type { ApiImageMetaInformation } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 
 import { gql, type TypedDocumentNode } from "@apollo/client";
 

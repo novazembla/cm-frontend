@@ -5,7 +5,7 @@ import { useConfigContext } from "~/provider";
 import { isEmptyHtml } from "~/utils";
 
 export type AppTranslationHelper = {
-  t: Function;
+  t: (...args: any[]) => any;
   i18n: I18n;
   getMultilangValue: (data: any) => string;
   getMultilangHtml: (data: any, addMissingTranslationInfo?: boolean) => string;

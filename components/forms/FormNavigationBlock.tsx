@@ -18,7 +18,8 @@ export const FormNavigationBlock = ({
     const handleWindowClose = (e: BeforeUnloadEvent) => {
       if (!shouldBlock) return;
       e.preventDefault();
-      return (e.returnValue = message);
+      e.returnValue = message;
+      return message;
     };
     const handleBrowseAway = () => {
       if (!shouldBlock) return;

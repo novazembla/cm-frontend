@@ -4,16 +4,16 @@ const DEFAULT_COLON = ':';
 const DEFAULT_VALUE_SHORT = `00${DEFAULT_COLON}00`;
 const DEFAULT_VALUE_FULL = `00${DEFAULT_COLON}00${DEFAULT_COLON}00`;
 
-export function isNumber<T>(value: T): boolean {
+function isNumber<T>(value: T): boolean {
   const number = Number(value);
   return !isNaN(number) && String(value) === String(number);
 }
 
-export function formatTimeItem(value?: string | number): string {
+function formatTimeItem(value?: string | number): string {
   return `${value || ''}00`.substr(0, 2);
 }
 
-export function validateTimeAndCursor(
+function validateTimeAndCursor(
   showSeconds = false,
   value = '',
   defaultValue = '',
@@ -66,7 +66,7 @@ interface Props {
   input: ReactElement<any> | null;
   inputRef?: React.Ref<HTMLInputElement>;
   colon?: string;
-  style?: CSSProperties | {};
+  style?: CSSProperties;
 }
 
 interface State {
@@ -222,5 +222,3 @@ export class TimeField extends React.Component<Props, State> {
     );
   }
 }
-
-export default TimeField;

@@ -1,4 +1,4 @@
-export const getSeoAppTitle = (t: Function) => {
+export const getSeoAppTitle = (t: (...args: any[]) => any) => {
   return `${t("logo.culturemap1", "CULTURE MAP")} ${t(
     "logo.culturemap2",
     "Lichtenberg"

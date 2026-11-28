@@ -552,5 +552,3 @@ export const FieldImageUploader = ({
     </>
   );
 };
-
-export default FieldImageUploader;

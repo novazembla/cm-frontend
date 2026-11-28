@@ -23,7 +23,8 @@ import { ignoreAbort } from "~/services/ignoreAbort";
 import { useForm, Controller } from "react-hook-form";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { object, string, InferType } from "yup";
+import type { InferType } from "yup";
+import { SearchFormSchema } from "./QuickSearchForm.schema";
 
 import { LoadingIcon } from "~/components/ui/LoadingIcon";
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
@@ -70,10 +71,6 @@ const searchQuery: TypedDocumentNode<any, any> = gql`
     }
   }
 `;
-
-export const SearchFormSchema = object({
-  search: string().min(3).required(),
-});
 
 export const QuickSearchForm = () => {
   const { t, i18n } = useAppTranslations();
@@ -428,4 +425,3 @@ export const QuickSearchForm = () => {
     </div>
   );
 };
-export default QuickSearchForm;

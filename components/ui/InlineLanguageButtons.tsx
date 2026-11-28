@@ -1,7 +1,5 @@
-import React from "react";
 import NextLink from "next/link";
 import { HStack, Link } from "@chakra-ui/react";
-import { Button } from "~/components/ui/Button";
 import { useConfigContext } from "~/provider";
 import { useRouter } from "next/router";
 import { useAppTranslations } from "~/hooks/useAppTranslations";

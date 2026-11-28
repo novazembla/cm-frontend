@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
-import { boolean, object, string } from "yup";
 import {
   getMultilangSortedList,
   isEmptyHtml,
@@ -11,8 +10,6 @@ import {
   getMetaDescriptionContent,
 } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-// Loads the yup email rule of the app before any schema below calls `.email()`.
-import "~/config";
 import { gql } from "@apollo/client";
 
 import { useMutation } from "@apollo/client/react";
@@ -26,7 +23,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
-import { ImageStatusEnum } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 
 import { FieldCheckboxGroup } from "~/components/forms/FieldCheckboxGroup";
 import { FieldInput } from "~/components/forms/FieldInput";
@@ -47,10 +44,8 @@ import pick from "lodash/pick";
 import { useRouter } from "next/router";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { slugify } from "~/utils/slugify";
-import {
-  SuggestionAddressFields,
-  suggestionAddressShape,
-} from "./suggest-address-fields";
+import { SuggestionAddressFields } from "./suggest-address-fields";
+import { SuggestionSchema } from "./suggest-location.schema";
 
 // The event place term stands for events with an own place; a location is never suggested with it.
 const withoutEventPlaceTerm = (eventPlaceTermId: unknown, terms: any[]): any =>
@@ -58,47 +53,6 @@ const withoutEventPlaceTerm = (eventPlaceTermId: unknown, terms: any[]): any =>
     (term) =>
       eventPlaceTermId == null || Number(term.id) !== Number(eventPlaceTermId)
   );
-
-export const SuggestionSchema = object().shape({
-  title: string().required(),
-  description: string().max(2000).required(),
-  ...suggestionAddressShape,
-  description_other: string().max(2000),
-  phone1: string(),
-  alt: string().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) => schema.required(),
-    otherwise: (schema) => schema,
-  }),
-  credits: string().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) => schema.required(),
-    otherwise: (schema) => schema,
-  }),
-  email1: string().email(),
-  facebook: string().url(),
-  bluesky: string().url(),
-  instagram: string().url(),
-  youtube: string().url(),
-  website: string().url(),
-  suggestionSubmittersName: string().required(),
-  suggestionSubmittersEmail: string().email().required(),
-
-  // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: boolean().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: (schema) =>
-      schema
-        .required("suggestion.imageConfirmation.required")
-        .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: (schema) => schema,
-  }),
-
-  // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
-  suggestionTandC: boolean()
-    .required("suggestion.tAndC.required")
-    .oneOf([true], "suggestion.tAndC.required"),
-});
 
 export const locationCreateMutationGQL = gql`
   mutation suggestion($data: LocationSuggestionInput!) {

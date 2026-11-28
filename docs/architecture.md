@@ -16,7 +16,7 @@ The public website of CultureMap, a culture map of Berlin: a map of locations, e
 | Config | `config/index.ts`, `config/translations.ts` | Navigation, map defaults, the yup messages; reads the `NEXT_PUBLIC_*` environment |
 | Texts | `public/locales/{de,en}/common.json`, `next-i18next.config.js`, `i18next.config.ts` | next-i18next; `npm run i18n:extract` collects keys |
 | Theme | `theme/`, `styles/fonts.css` | Chakra UI system plus the font faces |
-| Server routes | `pages/api/preview.ts`, `pages/api/sitemap/[file].ts`, `next.config.js` | Preview mode entry; sitemap files proxied from the API (rewrites in `next.config.js`) |
+| Server routes | `pages/api/preview.ts`, `pages/api/sitemap/[file].ts`, `next.config.mjs` | Preview mode entry; sitemap files proxied from the API (rewrites in `next.config.mjs`) |
 | Tests | `test/`, `vitest.config.mts`, `scripts/test/` | Vitest in jsdom; how to run and extend them: `docs/testing/README.md` |
 
 Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, next-i18next, react-hook-form with yup, axios for uploads. Dev server and builds run on Turbopack. The versions are in `package.json`.
@@ -78,4 +78,4 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 | Map | `components/app/Map.tsx`, `services/CultureMap.ts` |
 | Forms | `components/modules/suggest-location.tsx`, `suggest-event.tsx`, `components/forms/` |
 | Embeds | `pages/embed/`, `components/modules/*Embed*.tsx` |
-| Config and environment | `config/index.ts`, `next.config.js`, `.env.example` |
+| Config and environment | `config/index.ts`, `next.config.mjs`, `.env.example` |

@@ -15,7 +15,7 @@ function files(dir: string): string[] {
 }
 
 test.describe("build output of the main pass", { tag: ["@desktop"] }, () => {
-  // next.config.js names the build after the commit it was built from (generateBuildId). The test checks that the id is
+  // next.config.mjs names the build after the commit it was built from (generateBuildId). The test checks that the id is
   // a commit of this branch's history, not that it equals HEAD: other commits may land between the build and this test.
   test("the build id is a commit of the branch the build was made from", async () => {
     test.skip(process.env.CM_PAGE_SERVER_SKIP_BUILD === "1", "the build was reused and may come from another branch");

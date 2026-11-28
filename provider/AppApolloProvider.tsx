@@ -15,5 +15,3 @@ export const AppApolloProvider = ({
     </ApolloProvider>
   );
 };
-
-export default AppApolloProvider;

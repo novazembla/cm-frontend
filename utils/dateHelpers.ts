@@ -16,7 +16,9 @@ export const parseDateToTime = (t: any, fallback: string) => {
           minute: "2-digit",
         })
       : fallback;
-  } catch (err) {}
+  } catch (err) {
+    // An unreadable time falls back to the given text.
+  }
 
   return fallback;
 };

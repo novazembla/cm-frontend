@@ -65,7 +65,9 @@ export const LocationEmbedCodeSearch = ({ query }: { query: string }) => {
             spellCheck="false"
             autoCorrect="off"
             autoCapitalize="off"
-            onChange={() => {}}
+            onChange={() => {
+              // Read-only text: the field only shows the embed code.
+            }}
             onFocus={(e) => {
               e.target.select();
             }}
@@ -80,5 +82,3 @@ export const LocationEmbedCodeSearch = ({ query }: { query: string }) => {
     </>
   );
 };
-
-export default LocationEmbedCodeSearch;
