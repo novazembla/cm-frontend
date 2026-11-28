@@ -73,7 +73,7 @@ Of the 72 shots retaken in WP5 (`9739a4e`), the owner approved the three venue-p
 | `typecheck`, `lint` | clean, warnings only | clean, warnings only (34, none new) |
 | `test:visual` | 4 shots differ (before the round) | 131 passed against the approved baselines (at `bf96a77`), the 3 `location-complete` shots included |
 
-Count check: the `[BUG]` count fell mostly in `bugs-1` (130 → 16); this round closed FE-110 and FE-1003 (WP1) and added FE-5601 (2 tests); the close of `bugs-1` added FE-5501, FE-5502, FE-5503 (4 tests): 16 + 2 + 4 = 22. Passed rose by `bugs-1` (1652 → 1794 at its end) and by this round's new tests.
+Count check (IDs from the gate's `test-results/all/bug-report.md`): the `[BUG]` count fell mostly in `bugs-1` (130 → 16); this round closed FE-110 and FE-1003 (WP1) and added FE-5601 (2 tests); the close of `bugs-1` added FE-5501, FE-5502, FE-5503 (4 tests): 16 + 2 + 4 = 22. Passed rose by `bugs-1` (1652 → 1794 at its end) and by this round's new tests.
 
 Gates per step (all `verify:step`, then the visual run):
 - WP1 `event-place-wp1c`: RESULT OK, 1652 passed, 130 `[BUG]`, 0 regressions.
@@ -98,9 +98,11 @@ Unchanged by the round; see `docs/known-security-issues.md` (generated). The eve
 |---|---|---|
 | FE-110 | WP1 | the event and location lists end `orderBy` with `id` |
 | FE-1003 | WP1 | closed by the same change (the look-ahead refetch keeps the title order) |
+| FE-5602 | WP7 | found and fixed in the step: the map filter listed only terms carried by a location, so "Veranstaltungsort" never appeared; the `[BUG]` tests became normal tests, the entry was deleted |
 Pattern row `order-without-tiebreaker` removed.
 
 ## 4. Bugs found and fixed in steps
+- WP7: the directions cleaner took 8 s and 18 s on two crafted inputs (deep nesting, unterminated tags); now a nesting cap of 32 and a single pass (milliseconds), with tests in `test/events/sanitize-html.test.ts`.
 - Monorepo (fixed there, WP2b `ba0a8bf5`): `Location.events` did not select `hasOwnPlace`, so the venue page's note could never show; normal test L-A17c, red first.
 - Monorepo tooling (WP5 `992fe59c`): the documents recorder did not recognise `queryForBuild({…})` (introduced by `bugs-1`).
 
@@ -155,7 +157,7 @@ To confirm by the owner: W1–W4 (`planning/event-place/decisions.md`) and the t
 ## 10. Deploy notes for the owner
 - **Deploy together with the monorepo's `staging` (D6):** the API refuses the old suggestion input (`address`), and this website sends the new one.
 - Production needs the "Veranstaltungsort" term and the setting "Term for event locations" in the admin (monorepo `planning/backlog/todo-on-deploy.md`); without them the map filter has no event place term.
-- No `npm ci`, no new environment variables.
+- The lockfile is unchanged in the round (no `npm ci`); no new environment variables.
 
 ## 11. Flakes and noise
 - `test/suggestions/form-navigation-block.test.tsx` failed once in a worker's parallel jsdom run and passed next; not recorded as a flake.
