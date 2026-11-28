@@ -24,6 +24,11 @@ What changed:
 - Gates: `event-place-wp5` (before the shot update): 1925 passed, 0 regressions, the PA-4 `[BUG]` pass; `event-place-wp5b` (with the PA-4 fix and the new shots): 1923 passed, 16 `[BUG]`, 1 failure, the new FLAKE-6 (`ics-dialog.test.tsx`, passed 3 of 3 alone); `test:visual` 128 passed; `test:build` OK (in `event-place-wp5`).
 - `docs/testing/flaky-tests.md` has two entries numbered FLAKE-4 (from `bugs-1`); the new one is FLAKE-6 to stay clear of both.
 
+## 0a. WP6: screenshots in two passes (owner decision)
+`npm run test:visual` (`scripts/test/run-visual.mjs`) runs the 125 visual tests without the tag `@serial-server` on the production build with 4 workers, then the 3 tagged tests (they override data the Next.js server renders or shares) on `next dev` with one worker; arguments go to both passes, an empty pass is skipped, the exit code covers both. Measured before the change: 9.2 min serial; after: about 3 min (173 s and 235 s in two runs, the second with another session's load), all 128 passing against the unchanged baselines in every run. Rules in `docs/testing/README.md` ("Screenshots, how they run"). A failing shot was checked to fail the run.
+
+Of the 72 shots retaken in WP5 (`9739a4e`), the owner approved the three venue-page shots (`content.visual.spec.ts`: `location` desktop and mobile, `location-en` desktop) in the review of round `bugs-1`, as reported by that session; the other 69 wait for the owner.
+
 ## 1. Result in one table
 | | Baseline (`9e98214`, run `event-place-wp0`) | Now (`9723fd5`, run `event-place-final`) |
 |---|---|---|

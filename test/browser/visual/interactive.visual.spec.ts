@@ -221,7 +221,9 @@ test.describe("visual: embed creators with a choice made", { tag: ["@desktop"] }
 });
 
 // The search box asks after a pause (lodash debounce reads the clock), so this one runs on the flowing clock.
-test.describe("visual: select creator with a place chosen", { tag: ["@desktop"] }, () => {
+// The override of `locationsIds` is global mock data that the Next.js server shares, so the test needs the serial pass
+// (dev server, one worker): @serial-server.
+test.describe("visual: select creator with a place chosen", { tag: ["@desktop", "@serial-server"] }, () => {
   test("/embed/create/select: place chosen, code and preview", async ({ page, mock, map }) => {
     await mock.override("locationsIds", { data: { locationIds: { ids: [81], __typename: "LocationIDsQueryResult" } } });
     await shoot(page, {
@@ -298,7 +300,8 @@ test.describe("visual: select creator, place search states", { tag: ["@desktop"]
     });
   });
 
-  test("/embed/create/select: nothing found", async ({ page, map, mock }) => {
+  // The override of `locations:embedSearch` is global mock data that the Next.js server shares: the serial pass.
+  test("/embed/create/select: nothing found", { tag: "@serial-server" }, async ({ page, map, mock }) => {
     await mock.override("locations:embedSearch", { data: { locations: { totalCount: 0, locations: [], __typename: "LocationQueryResult" } } });
     await shoot(page, {
       path: "/embed/create/select",

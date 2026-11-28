@@ -49,9 +49,10 @@ test.describe("visual: event pages", { tag: ["@mobile", "@desktop"] }, () => {
     }));
 });
 
-// An event with its own place: no recorded event has one, so the recorded answer is changed by hand. The visual
-// projects are serial: the override reaches the Next.js server too.
-test.describe("visual: event page with an own place", { tag: ["@desktop"] }, () => {
+// An event with its own place, a full address and directions, set by hand on `Event: complete` (the shot predates the
+// seed's own-place events and stays independent of them). The Next.js server
+// renders the page from that answer, so the test needs the serial pass (dev server, one worker): @serial-server.
+test.describe("visual: event page with an own place", { tag: ["@desktop", "@serial-server"] }, () => {
   test("/veranstaltung/<slug> with an own place, a full address and directions", async ({ page, mock, map }) => {
     const data = recordedData("frontendSettings+event", (v) => v.slug === "event-complete-de");
     Object.assign(data.event, {

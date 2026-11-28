@@ -29,11 +29,23 @@ const mouse = { hasTouch: false, isMobile: false, deviceScaleFactor: 1 };
 //   folder of test/browser/ except smoke/. The world scenario stays loaded for the whole pass.
 // - dev: `next dev`, one worker, smoke/ and the render check at @desktop (what only React's development build shows:
 //   hydration and key warnings). Its tests own the mock and may switch the scenario.
-// `npm run test:visual` uses the dev pass.
+// The screenshot tests (CM_VISUAL=1, `npm run test:visual`) run in two passes too, one after the other, started by
+// scripts/test/run-visual.mjs with CM_VISUAL_PASS:
+// - parallel: the main pass's server (production build, `next start`) and workers; every visual test except those tagged
+//   `@serial-server`.
+// - serial: the dev pass's server (`next dev`) and one worker; only the tests tagged `@serial-server`.
+// With CM_VISUAL=1 and no CM_VISUAL_PASS (a hand-run `CM_VISUAL=1 npx playwright test <spec>`) every visual test runs serially
+// on the dev server. A visual test tags itself `@serial-server` when it overrides data the Next.js server renders or shares.
+const SERIAL_SERVER = "@serial-server";
+const visualPass = process.env.CM_VISUAL_PASS;
+if (visualPass !== undefined && !["parallel", "serial"].includes(visualPass)) {
+  throw new Error(`CM_VISUAL_PASS must be "parallel" or "serial", not "${visualPass}"`);
+}
+if (visualPass !== undefined && !visual) throw new Error("CM_VISUAL_PASS needs CM_VISUAL=1");
 if (process.env.CM_PAGE_PASS !== undefined && !["main", "dev"].includes(process.env.CM_PAGE_PASS)) {
   throw new Error(`CM_PAGE_PASS must be "main" or "dev", not "${process.env.CM_PAGE_PASS}"`);
 }
-const pass = process.env.CM_PAGE_PASS === "dev" || visual ? "dev" : "main";
+const pass = visual ? (visualPass === "parallel" ? "main" : "dev") : process.env.CM_PAGE_PASS === "dev" ? "dev" : "main";
 // CM_COVERAGE=1 (npm run test:coverage:browser): the main pass on a coverage build (.next-pagecov); see docs/testing/README.md.
 const coverage = process.env.CM_COVERAGE === "1";
 if (coverage && pass !== "main") throw new Error("CM_COVERAGE=1 measures the main pass only");
@@ -47,9 +59,13 @@ const bandNames = Object.keys(BANDS) as BandName[];
 // One project per band. A spec opts in to a band with a tag (`@mobile`, ...); the project's grep selects it.
 const band = (name: BandName) => ({
   name: visual ? `visual-${name}` : name,
-  grep: new RegExp(`@${name}(?![\\w-])`),
+  // The serial visual pass needs the band tag and the serial tag; the lookaheads accept them in either order.
+  grep:
+    visualPass === "serial"
+      ? new RegExp(`^(?=.*${SERIAL_SERVER}(?![\\w-]))(?=.*@${name}(?![\\w-]))`)
+      : new RegExp(`@${name}(?![\\w-])`),
   ...(visual
-    ? { testMatch: /\.visual\.spec\.ts$/ }
+    ? { testMatch: /\.visual\.spec\.ts$/, ...(visualPass === "parallel" ? { grepInvert: new RegExp(`${SERIAL_SERVER}(?![\\w-])`) } : {}) }
     : prod
       ? { testMatch: /\.spec\.ts$/, testIgnore: [/\.visual\.spec\.ts$/, SMOKE] }
       : {
