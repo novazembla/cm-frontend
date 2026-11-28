@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { LoadingBar } from "~/components/app/LoadingBar";
 import { renderApp } from "../support/renderApp";
 import { createEventRouter, ShellProviders, StateProbe } from "./helpers";
@@ -76,5 +77,26 @@ describe("LoadingBar", () => {
     expect(events.listeners("routeChangeStart")).toBe(0);
     expect(events.listeners("routeChangeComplete")).toBe(0);
     expect(events.listeners("routeChangeError")).toBe(0);
+  });
+});
+
+describe("LoadingBar while the page loads", () => {
+  it("a page that stops loading hides the bar, and loading again does not bring it back", async () => {
+    const Toggled = () => {
+      const [loading, setLoading] = useState(true);
+      return (
+        <>
+          <button onClick={() => setLoading((l) => !l)}>toggle</button>
+          <Page loading={loading} />
+        </>
+      );
+    };
+    await renderApp({ Component: Toggled, locale: "en", router: createEventRouter("en").router });
+    expect(bar().classList.contains("loading")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "toggle" }));
+    expect(bar().classList.contains("loading")).toBe(false);
+    expect(document.body.hasAttribute("tabindex")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "toggle" }));
+    expect(bar().classList.contains("loading")).toBe(false);
   });
 });

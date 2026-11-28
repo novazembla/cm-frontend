@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/router";
 import { LoadingBarStrip } from "./LoadingBarStrip";
 import {
@@ -23,7 +23,8 @@ export const LoadingBar = ({
   const scrollState = useScrollStateContext();
 
   const [barVisible, setBarVisible] = useState(false);
-  const [initialLoadDone, setInitialLoadDone] = useState(false);
+  // Only the first answer of `loading` counts; a ref, as nothing is drawn from it.
+  const initialLoadDone = useRef(false);
 
   const showBar = useCallback(() => {
     scrollState.setWasBack(scrollState.isBack());
@@ -93,15 +94,16 @@ export const LoadingBar = ({
   }, []);
 
   useEffect(() => {
-    if (!initialLoadDone) {
+    if (!initialLoadDone.current) {
       if (loading) {
+        // biome-ignore lint/nursery/useReactCompiler: a page that is still loading when the bar mounts shows the bar at once; that is the first answer of the prop
         showBar();
       } else {
         hideBar();
-        setInitialLoadDone(true);
+        initialLoadDone.current = true;
       }
     }
-  }, [loading, showBar, hideBar, setInitialLoadDone, initialLoadDone]);
+  }, [loading, showBar, hideBar]);
 
   return (
     <LoadingBarStrip color={color} visible={barVisible} />

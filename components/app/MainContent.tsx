@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useEffectEvent } from "react";
 import { Box, useBreakpointValue } from "@chakra-ui/react";
 import { IconButton } from "~/components/ui/IconButton";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -14,7 +14,6 @@ import { SVG } from "~/components/ui/SVG";
 
 import debounce from "lodash/debounce";
 import { primaryInput } from "detect-it";
-import useIsMounted from "~/hooks/useIsMounted";
 import { usePanGesture } from "~/hooks/usePanGesture";
 
 // Where the drawer and its chevron rest when open (and before the first paint, so the server and the browser agree).
@@ -38,7 +37,6 @@ export const MainContent = ({
   isVerticalContent?: boolean;
   children: React.ReactNode;
 }) => {
-  const isMounted = useIsMounted();
   const mainContentRef = useRef<HTMLDivElement>(null);
   const motionBoxRef = useRef<HTMLDivElement>(null);
   const chevronRef = useRef<HTMLDivElement>(null);
@@ -46,10 +44,16 @@ export const MainContent = ({
   const panPositionXRef = useRef<number>(0);
   const panActive = useRef<boolean>(false);
   const currentWindowWidth = useRef<number>(0);
-  // The resize listener is added once and keeps the first render's closure, where the media queries are not known yet
-  // (a page that asks for vertical content on small screens still asks for it then): it reads the current value here.
-  const isVerticalContentRef = useRef(isVerticalContent);
-  isVerticalContentRef.current = isVerticalContent;
+  // The timers of the slide and of the end of a pan: they stop with the drawer.
+  const animationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const panTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(animationTimer.current);
+      clearTimeout(panTimer.current);
+    },
+    []
+  );
   // The width the layout was last computed for: a change of the height alone (address bar, keyboard) is no reason to
   // bring a hidden drawer back.
   const lastWidthRef = useRef(0);
@@ -105,8 +109,14 @@ export const MainContent = ({
     }
   }, []);
 
-  const onResize = useCallback(() => {
-    if (!isMounted) return;
+  // Reads the current props and state whenever it runs, as the resize listener is added once: a page that asks for
+  // vertical content on small screens still asks for it then. A resize of the window changes nothing while the drawer is
+  // not active or while only the height changed.
+  const onResize = useEffectEvent((fromWindow: boolean) => {
+    if (fromWindow) {
+      if (!isMainContentActive) return;
+      if (window.innerWidth === lastWidthRef.current) return;
+    }
     let dL = window.innerWidth - 60;
     lastWidthRef.current = window.innerWidth;
 
@@ -144,7 +154,7 @@ export const MainContent = ({
     isAnimationRunningRef.current = false;
 
     if (motionBoxRef.current) {
-      if (isVerticalContentRef.current) {
+      if (isVerticalContent) {
         if (currentWindowWidth.current !== window.innerWidth) {
           motionBoxRef.current.style.top = `${
             window.innerHeight - Math.max(250, window.innerHeight * 0.25)
@@ -155,24 +165,11 @@ export const MainContent = ({
         motionBoxRef.current.style.top = "0px";
       }
     }
-  }, [place, setMainContentStatus, isMounted]);
-
-  // The listener is added once and always calls the latest handler, so that it is also there on a page whose drawer
-  // was not active when it mounted.
-  const onResizeRef = useRef(onResize);
-  onResizeRef.current = onResize;
-  const isMainContentActiveRef = useRef(isMainContentActive);
-  isMainContentActiveRef.current = isMainContentActive;
+  });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
     lastWidthRef.current = window.innerWidth;
-    const onResizeDebounced = debounce(() => {
-      if (!isMainContentActiveRef.current) return;
-      if (window.innerWidth === lastWidthRef.current) return;
-      onResizeRef.current();
-    }, 350);
+    const onResizeDebounced = debounce(() => onResize(true), 350);
     window.addEventListener("resize", onResizeDebounced);
 
     return () => {
@@ -181,12 +178,13 @@ export const MainContent = ({
     };
   }, []);
 
+  // A new page or a change of the vertical layout lays the drawer out again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the route and the layout flag only trigger the run, the effect event reads them
   useEffect(() => {
-    onResize();
-  }, [router.asPath, onResize, isVerticalContent]);
+    onResize(false);
+  }, [router.asPath, isVerticalContent]);
 
   const close = useCallback(() => {
-    if (!isMounted) return;
     if (!isMainContentActive) return;
     if (isAnimationRunningRef.current) return;
 
@@ -198,8 +196,8 @@ export const MainContent = ({
     place(dragLeft * -1, true);
 
     setIsAnimating(true);
-    setTimeout(() => {
-      if (!isMounted) return;
+    clearTimeout(animationTimer.current);
+    animationTimer.current = setTimeout(() => {
       panActive.current = false;
       isAnimationRunningRef.current = false;
       setIsAnimating(false);
@@ -209,11 +207,9 @@ export const MainContent = ({
     setMainContentStatus,
     dragLeft,
     isMainContentActive,
-    isMounted,
   ]);
 
   const open = useCallback(() => {
-    if (!isMounted) return;
     if (!isMainContentActive) return;
     if (isAnimationRunningRef.current) return;
 
@@ -224,13 +220,13 @@ export const MainContent = ({
     place(0, true);
 
     setIsAnimating(true);
-    setTimeout(() => {
-      if (!isMounted) return;
+    clearTimeout(animationTimer.current);
+    animationTimer.current = setTimeout(() => {
       panActive.current = false;
       isAnimationRunningRef.current = false;
       setIsAnimating(false);
     }, 350);
-  }, [place, setMainContentStatus, isMainContentActive, isMounted]);
+  }, [place, setMainContentStatus, isMainContentActive]);
 
   const toggle = () => {
     if (!isMainContentActive) return;
@@ -243,11 +239,12 @@ export const MainContent = ({
     }
   };
 
+  // The provider keeps the two functions for the other parts of the page (the loading bar opens the drawer).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new route registers them again
   useEffect(() => {
-    if (!isMounted) return;
-    if (typeof window === "undefined") return;
+    // biome-ignore lint/nursery/useReactCompiler: false positive of the nursery rule, which takes the context function setMainContentFunctions for a state setter; the provider only stores the two functions in refs
     setMainContentFunctions(open, close);
-  }, [router.asPath, setMainContentFunctions, open, close, isMounted]);
+  }, [router.asPath, setMainContentFunctions, open, close]);
 
   const pan = usePanGesture({
     onTap: !isDrawerOpen
@@ -288,7 +285,8 @@ export const MainContent = ({
             }
           },
           onPanEnd: (_event, info) => {
-            setTimeout(() => {
+            clearTimeout(panTimer.current);
+            panTimer.current = setTimeout(() => {
               panActive.current = false;
             }, 100);
 
@@ -322,7 +320,7 @@ export const MainContent = ({
       : {}),
   });
 
-  let toggleLabel = isDrawerOpen
+  const toggleLabel = isDrawerOpen
     ? t("mainContent.slideToLeft", "Hide content")
     : t("mainContent.slideToRight", "Show content");
 
@@ -465,7 +463,7 @@ export const MainContent = ({
           w="100%"
           h="100%"
           pointerEvents={
-            !isDrawerOpen || panActive.current || isAnimationRunningRef.current
+            !isDrawerOpen || isAnimating
               ? "none"
               : undefined
           }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type React from "react";
 
 export type PanInfo = { offset: { x: number; y: number } };
@@ -32,7 +32,10 @@ export function usePanGesture(handlers: PanGestureHandlers): {
   onPointerDown?: (event: React.PointerEvent<HTMLElement>) => void;
 } {
   const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
+  // after each render, before any pointer event can come
+  useLayoutEffect(() => {
+    handlersRef.current = handlers;
+  });
   const sessionRef = useRef<Session | null>(null);
 
   // The drawer is keyed by route: the listeners must go with the element.

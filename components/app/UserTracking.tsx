@@ -14,7 +14,8 @@ export const UserTracking = () => {
   const config = useConfigContext();
   const { t } = useAppTranslations();
   const [trackUser, setTrackUser] = useState(false);
-  const [scriptAdded, setScriptAdded] = useState(false);
+  // The script is added once; nothing is drawn from it, so it is a ref.
+  const scriptAdded = useRef(false);
   const [showPopup, setShowPopup] = useState(false);
   const [fadingOut, setFadeingOut] = useState(false);
   const router = useRouter();
@@ -62,23 +63,26 @@ export const UserTracking = () => {
 
   }, []);
 
+  // The cookie exists only in the browser: reading it while rendering would make the server's page differ from the
+  // browser's first render, so the choice is read once after mounting.
   useEffect(() => {
     const trackUser = Cookies.get(COOKIE_NAME);
 
     if (trackUser === "yes") {
+      // biome-ignore lint/nursery/useReactCompiler: state from the cookie after mount, to keep the first render equal to the server's
       setTrackUser(true);
       trackUserRef.current = true;
     } else if (trackUser !== "no") {
       setShowPopup(true);
     }
-  }, [setTrackUser, setShowPopup]);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (trackUser && !scriptAdded) {
+    if (trackUser && !scriptAdded.current) {
       if (config.umamiId && config.umamiUrl) {
-        var script = document.createElement("script");
+        const script = document.createElement("script");
         script.src = config.umamiUrl;
         script.async = true;
         script.setAttribute("data-website-id", config.umamiId);
@@ -95,11 +99,10 @@ export const UserTracking = () => {
         document.head.appendChild(script);
       }
 
-      setScriptAdded(true);
+      scriptAdded.current = true;
     }
   }, [
     trackUser,
-    scriptAdded,
     config.umamiUrl,
     config.umamiId,
     router.defaultLocale,

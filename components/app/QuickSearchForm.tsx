@@ -21,7 +21,6 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
 import { useForm, Controller } from "react-hook-form";
-import { useMapContext } from "~/provider";
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { object, string, InferType } from "yup";
@@ -87,8 +86,6 @@ export const QuickSearchForm = () => {
 
   const [isActiveSearch, setIsActiveSearch] = useState(false);
 
-  const [currentSearchTerm, setCurrentSearchTerm] = useState("");
-
   const modules = useMemo(() => {
     const modules = ["location", "page", "tour"];
     if (i18n.language === "de") {
@@ -103,6 +100,26 @@ export const QuickSearchForm = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
 
+  // The term the last search was started for: the same term is not searched again, unless the panel was reset.
+  const lastSearchedTerm = useRef("");
+  const startSearch = (term: string) => {
+    setIsActiveSearch(true);
+    ignoreAbort(
+      triggerSearch({
+        variables: {
+          search: term,
+          lang: i18n.language,
+          modules,
+        },
+      })
+    );
+  };
+  const searchFor = (term: string) => {
+    if (term === lastSearchedTerm.current) return;
+    lastSearchedTerm.current = term;
+    if (term.length > 2) startSearch(term);
+  };
+
   // One timer for the whole input: each keystroke restarts it, so only the text
   // after the last keystroke is searched.
   const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -110,7 +127,9 @@ export const QuickSearchForm = () => {
   const searchLater = (value: string) => {
     clearTimeout(searchTimer.current);
     searchTimer.current = setTimeout(() => {
-      setSearchTerm(value.trim());
+      const term = value.trim();
+      setSearchTerm(term);
+      searchFor(term);
     }, SEARCH_DELAY_MS);
   };
 
@@ -127,63 +146,20 @@ export const QuickSearchForm = () => {
     },
   });
 
-  const cultureMap = useMapContext();
-
-  useEffect(() => {
-    if (currentSearchTerm !== searchTerm) {
-      if (searchTerm.length > 2) {
-        ignoreAbort(
-          triggerSearch({
-            variables: {
-              search: searchTerm,
-              lang: i18n.language,
-              modules,
-            },
-          })
-        );
-      } else {
-        // TODO: is it possible to show results in map for QS?
-        // if (cultureMap) cultureMap.clear();
-        // setQuickSearchResultInContext({});
-      }
-      setCurrentSearchTerm(searchTerm);
-    }
-  }, [
-    searchTerm,
-    triggerSearch,
-    cultureMap,
-    setCurrentSearchTerm,
-    currentSearchTerm,
-    i18n.language,
-    modules,
-    loading,
-  ]);
-
-  useEffect(() => {
-    if (loading && !isActiveSearch) {
-      setIsActiveSearch(true);
-    }
-  }, [loading, isActiveSearch]);
-
   const onSubmit = async (newData: InferType<typeof SearchFormSchema>) => {
     clearTimeout(searchTimer.current);
     const search = newData.search.trim();
+    const changed = search !== lastSearchedTerm.current;
+    lastSearchedTerm.current = search;
     setSearchTerm(search);
-    if (!loading && search.length > 2) {
-      ignoreAbort(
-        triggerSearch({
-          variables: {
-            search,
-            lang: i18n.language,
-            modules,
-          },
-        })
-      );
-    }
+    if ((changed || !loading) && search.length > 2) startSearch(search);
   };
 
+  // The panel opens and closes through the context, so the reset follows that change here.
   useEffect(() => {
     clearTimeout(searchTimer.current);
+    lastSearchedTerm.current = "";
+    // biome-ignore lint/nursery/useReactCompiler: the reset of the search is a reaction to the panel opening or closing, which no handler of this form sees
     setSearchTerm("");
     setIsActiveSearch(false);
     reset({
@@ -249,7 +225,7 @@ export const QuickSearchForm = () => {
                   title={t("quicksearch.title", "Search")}
                 />
 
-                <form noValidate onSubmit={handleSubmit(onSubmit)}>
+                <form noValidate onSubmit={(event) => handleSubmit(onSubmit)(event)}>
                   <HStack>
                     <Field.Root invalid={isFieldInValid} required>
                       <VisuallyHidden>

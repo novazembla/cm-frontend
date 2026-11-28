@@ -5,6 +5,7 @@ import { renderApp, type Locale } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
+import { useQuickSearchContext } from "~/provider";
 import { createEventRouter, ShellProviders } from "./helpers";
 
 // The quick search form: the request it sends (after the 500 ms debounce), the answer it shows and where its
@@ -99,5 +100,95 @@ describe("QuickSearchForm answer", () => {
     await show(locale);
     await type("zzzz");
     expect(screen.getByText(tr(locale, "quicksearch.noResult"))).toBeTruthy();
+  });
+});
+
+describe("QuickSearchForm open and close", () => {
+  const Toggled = () => {
+    const { onQuickSearchToggle } = useQuickSearchContext();
+    return <button onClick={() => onQuickSearchToggle()}>toggle search</button>;
+  };
+  const input = () => screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement;
+
+  async function showToggled() {
+    setViewport("desktop");
+    const events = createEventRouter("en");
+    await renderApp({
+      Component: () => (
+        <ShellProviders>
+          <Toggled />
+          <QuickSearchForm />
+        </ShellProviders>
+      ),
+      locale: "en",
+      router: events.router,
+    });
+  }
+
+  it("opening focuses the input; closing it takes the old result away", async () => {
+    await showToggled();
+    fireEvent.click(screen.getByRole("button", { name: "toggle search" }));
+    expect(document.activeElement).toBe(input());
+    await type("Lichtenberg");
+    expect(input().value).toBe("Lichtenberg");
+    expect(screen.queryByRole("button", { name: "Show results in location search" })).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "toggle search" }));
+    await settle(0);
+    expect(screen.queryByRole("button", { name: "Show results in location search" })).toBeNull();
+  });
+
+  it("a search still waiting for its pause is dropped when the panel closes", async () => {
+    await showToggled();
+    fireEvent.click(screen.getByRole("button", { name: "toggle search" }));
+    fireEvent.change(input(), { target: { value: "Lichtenberg" } });
+    await settle(200);
+    fireEvent.click(screen.getByRole("button", { name: "toggle search" }));
+    await settle(1000);
+    expect(sent).toHaveLength(0);
+  });
+});
+
+describe("QuickSearchForm submit", () => {
+  const form = () => screen.getByRole("textbox", { name: "Search" }).closest("form")!;
+  const submit = async () => {
+    fireEvent.submit(form());
+    await settle(50);
+  };
+
+  it("a term submitted before the pause sends one request, and the pause sends no second one", async () => {
+    await show("en");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "Lichtenberg" } });
+    await settle(50);
+    await submit();
+    expect(sent.map((s) => s.variables)).toEqual([
+      { search: "Lichtenberg", lang: "en", modules: ["location", "page", "tour"] },
+    ]);
+    await settle(1000);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("shows the result after a submit", async () => {
+    await show("en");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "Lichtenberg" } });
+    await settle(50);
+    await submit();
+    expect(screen.queryByRole("button", { name: "Show results in location search" })).not.toBeNull();
+  });
+
+  it("submitting the same term again after the answer sends it again", async () => {
+    await show("en");
+    await type("Lichtenberg");
+    expect(sent).toHaveLength(1);
+    await submit();
+    expect(sent).toHaveLength(2);
+    expect(sent[1].variables).toEqual(sent[0].variables);
+  });
+
+  it("a term of fewer than three characters sends nothing", async () => {
+    await show("en");
+    fireEvent.change(screen.getByRole("textbox", { name: "Search" }), { target: { value: "Li" } });
+    await settle(50);
+    await submit();
+    expect(sent).toHaveLength(0);
   });
 });

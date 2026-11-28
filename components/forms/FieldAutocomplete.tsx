@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery } from "@apollo/client/react";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
@@ -33,6 +33,10 @@ export interface FieldAutocompleteSettings {
 // The distance between the input and the list below it.
 const LIST_GAP = 8;
 
+// One function for all renders: a new one each time would make the collection new each time.
+const defaultResultItemToString = (item: any) =>
+  item?.label ?? item?.title ?? item?.name ?? item?.id;
+
 // The "searching" row looks like the "nothing found" row.
 const LoadingRow = ({ children }: { children: React.ReactNode }) => {
   const styles = useComboboxStyles();
@@ -52,8 +56,7 @@ export const FieldAutocomplete = ({
   isRequired,
   isDisabled,
   onSelect,
-  resultItemToString = (item: any) =>
-    item?.label ?? item?.title ?? item?.name ?? item?.id,
+  resultItemToString = defaultResultItemToString,
   searchQueryGQL,
   searchQueryDataKey,
 }: {
@@ -82,10 +85,14 @@ export const FieldAutocomplete = ({
   // One debounced function for the life of the component, so that keystrokes inside the pause join into one request.
   // The query function is read through a ref: its identity changes between renders.
   const findRef = useRef(findItems);
-  findRef.current = findItems;
+  useLayoutEffect(() => {
+    findRef.current = findItems;
+  });
   const lastTerm = useRef("");
+  // biome-ignore lint/nursery/useReactCompiler: false positive of the nursery rule; the ref is read only inside the timer, when the pause has passed, never while rendering
   const search = useMemo(
     () =>
+      // biome-ignore lint/nursery/useReactCompiler: false positive of the nursery rule, for the same reason: the ref is read only inside the timer
       debounce((term: string) => {
         if (term === lastTerm.current) return;
         lastTerm.current = term;
@@ -139,18 +146,14 @@ export const FieldAutocomplete = ({
     return searchResult;
   }, [data, getMultilangValue, searchQueryDataKey]);
 
-  // The default label function is new on every render; reading it through a ref keeps the collection stable.
-  const toStringRef = useRef(resultItemToString);
-  toStringRef.current = resultItemToString;
   const collection = useMemo(
     () =>
       createListCollection({
         items: loading ? [] : items,
-        itemToString: (item: FieldAutocompleteItem) =>
-          toStringRef.current(item),
+        itemToString: resultItemToString,
         itemToValue: (item: FieldAutocompleteItem) => String(item.id),
       }),
-    [items, loading]
+    [items, loading, resultItemToString]
   );
 
   // The list shows only while a search is under way or has answered, never as an empty box.

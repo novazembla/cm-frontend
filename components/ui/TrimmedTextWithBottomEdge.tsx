@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useEffectEvent, useState } from "react";
 import { chakra, Box } from "@chakra-ui/react";
 import debounce from "lodash/debounce";
 
@@ -13,9 +13,8 @@ export const TrimmedTextWithBottomEdge = ({
 }) => {
   const span = useRef<HTMLDivElement>(null);
   const [out, setOut] = useState(text);
-  const [eventListenerAdded, setEventListenerAdded] = useState(false);
-
-  const onResize = debounce(() => {
+  // Measures with the current text and settings, whenever the window listener calls it.
+  const onMeasure = useEffectEvent(() => {
     if (!span.current) return;
     span.current.innerText = text;
 
@@ -46,22 +45,22 @@ export const TrimmedTextWithBottomEdge = ({
       span.current.innerText = text;
     }
     setOut(newOut);
-  }, 350);
+  });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
+  // The window listener is added once, for the text of the first render; the effect event reads the current props.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the listener must be added once only; running it again on a new text would add a second one and measure at once, and the effect event already reads the current props
   useEffect(() => {
-    if (typeof window === "undefined" || eventListenerAdded) return;
     if (!text.trim() || text.trim().length <= 60) return;
 
-    setEventListenerAdded(true);
-
+    const onResize = debounce(() => onMeasure(), 350);
     window.addEventListener("resize", onResize);
     onResize();
     document.addEventListener("DOMContentLoaded", onResize);
 
     return () => {
-      if (typeof window === "undefined") return;
+      onResize.cancel();
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("DOMContentLoaded", onResize);
     };
   }, []);
 

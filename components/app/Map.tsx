@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { primaryInput } from "detect-it";
 import { GPUInitializationError } from "maplibre-gl";
 
@@ -65,6 +65,7 @@ export const Map = ({ layout }: { layout: string }) => {
     } catch (error) {
       if (!(error instanceof GPUInitializationError)) throw error;
       console.error(error);
+      // biome-ignore lint/nursery/useReactCompiler: the notice is the answer to the map failing to start, which only the start itself shows
       setMapUnavailable(true);
       return;
     }
@@ -73,7 +74,7 @@ export const Map = ({ layout }: { layout: string }) => {
     return () => {
       mounted = false;
     };
-  }, [setMapLoaded, cultureMap, layout]);
+  }, [cultureMap, layout]);
 
   useEffect(() => {
     const onWheel = (e: MouseEvent) => e.preventDefault();
@@ -465,5 +466,3 @@ export const Map = ({ layout }: { layout: string }) => {
     </>
   );
 };
-
-export default Map;
