@@ -118,7 +118,11 @@ To confirm by the owner:
 - **Recommendation:** (b), unless it must ship with this deploy.
 - **Answer:**
 
-Questions for the monorepo (to pass on):
+### Q10 Homepage highlight cards lose the space between paragraphs (API) — handed to the monorepo
+- **Context:** the homepage's highlight cards get `homepage.highlights` as JSON with `description` already plain text; `cm-monorepo/packages/api/src/schema/homepage.ts › asTrimmedText` trims it with `htmlToTrimmedString(val, 300, true)`, whose fast path deletes tags without a space, so two paragraphs arrive as "…Kulturlandschaft.Das…" (seen on staging with build `35473a6`). `packages/api/src/schema/search.ts` trims the same way. The website cannot restore the break; its own cards, which get HTML, join paragraphs with a space (WP5).
+- **Answer:** handed to a monorepo session (fix in the API with a test there, a seed highlight with two paragraphs). The website part follows after the API fix: re-record the world, a jsdom test on the recorded homepage answer, the homepage screenshots for the owner's approval. No GraphQL document changes.
+
+Questions for the monorepo (to pass on, also in the prompt to the monorepo session):
 - Does any deployed setup (the API, the proxy, a CDN) answer non-2xx together with `data`? From the API's code, none does. The website rejects such an answer (pinned in `test/pages/build-reads-real-client.test.ts`).
 - A test there that pins the HTTP status of a `NOT_FOUND` answer for the `event`, `location`, `tour` and `page` reads with `Accept: */*`.
 - The intended answer for a revoked or malformed preview token on the preview documents; the code refuses it with `UNAUTHENTICATED`, and no test covers it for the website's documents. Also: does an expired token really read as an anonymous caller?
@@ -127,6 +131,7 @@ Questions for the monorepo (to pass on):
 - The deploy host: Linux x64 with glibc, for the `sharp` binary the lockfile lists.
 
 ## 13. Leads for the next round
+- After the monorepo fixes the homepage highlight description (Q10): re-record the world from its `staging`, pin the space on the recorded homepage highlight card in jsdom, and update the homepage screenshots with the owner.
 - Plan facts that did not hold: the quick search shares ids across five type pairs, not only location/event (fixed generally); Playwright stops its web servers only after SIGINT, so `run-e2e` passes every signal on as SIGINT; `LayoutLight`'s debounce was used by its mount effect, not unused.
 - A stop page on a phone pans with the drawer's offset only when it has no previous path (`components/modules/tourStop.tsx`, `scrollState.getPreviousPath()`); after a client navigation to the tour page it uses the tour page's offset, and its back button uses `router.push` instead of `router.back`. Not shown to be a visible bug; worth a look with a phone.
 - Route twins differ in their `key`: `pages/ort/[slug].tsx` and `pages/page/[slug].tsx` remount their module on every path change, `pages/location/[slug].tsx` and `pages/seite/[slug].tsx` do not. Not shown to be visible.
