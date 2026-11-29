@@ -329,7 +329,10 @@ test.describe("visual: select creator with a place chosen", {
       ready: async (p) => {
         await p.locator("form input").first().fill("Location");
         await p
-          .getByRole("option", { name: "Location: complete (DE)", exact: true })
+          .getByRole("option", {
+            name: "AAA Location: complete (DE)",
+            exact: true,
+          })
           .click();
         await expect(codeBox(p)).toHaveValue(/\/embed\/search\/ids=81"/);
         await previewSteady(p);
