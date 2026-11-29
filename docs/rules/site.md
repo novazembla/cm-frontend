@@ -129,3 +129,6 @@ Slugs built from suggestions replace `ä ö ü ß` with `ae oe ue ss` and strip 
 
 **Description limits and counter**
 The description fields of both suggestion forms and the event form's directions field take at most 2000 characters and show a counter inside the field at its bottom right ("N/2000 Zeichen"): plain text, gray within the limit, the error text's red above it, no background; it stays visible while the field has the focus, and the last line of text never runs under it. Typing past the limit is allowed; the form refuses it on submit. The event's organiser field stops at 500 characters, without a counter. The comment fields have no limit.
+
+**No submit while an image uploads**
+While an image upload runs, the submit button of both suggestion forms is disabled, with no tooltip and no message, and Enter in a field does not submit either; the form is checked only once the upload has ended (succeeded or failed). The image is never lost to a submit.

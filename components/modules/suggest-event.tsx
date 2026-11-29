@@ -931,7 +931,11 @@ export const ModuleComponentSuggestEvent = () => {
                       </FieldRow>
                       <FieldRow>
                         <Box textAlign="right" mt="2em" w="100%">
-                          <Button type="submit" variant="ghost">
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            disabled={activeUploadCounter > 0}
+                          >
                             {t("suggestion.button.submit", "Submit suggestion")}
                           </Button>
                         </Box>

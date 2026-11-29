@@ -423,4 +423,36 @@ describe("submit while an upload is running", () => {
     });
     expect(mutationSpy).not.toHaveBeenCalled();
   });
+
+  it("disables the location submit button while an image upload runs and enables it again when the upload finishes", async () => {
+    await renderApp({ Component: LocationForm, locale: "de" });
+    const submit = () =>
+      screen.getByRole("button", { name: TEXT.de.submit }) as HTMLButtonElement;
+    expect(submit().disabled).toBe(false);
+    openUploader("de");
+    await choose(GOOD());
+    await waitFor(() => expect(pending).toHaveLength(1));
+    expect(submit().disabled).toBe(true);
+
+    await act(async () => {
+      pending[0].resolve({ data: { id: 77 } });
+    });
+    await waitFor(() => expect(submit().disabled).toBe(false));
+  });
+
+  it("disables the event submit button while an image upload runs and enables it again when the upload fails", async () => {
+    await renderApp({ Component: EventForm, locale: "de" });
+    const submit = () =>
+      screen.getByRole("button", { name: TEXT.de.submit }) as HTMLButtonElement;
+    expect(submit().disabled).toBe(false);
+    openUploader("de");
+    await choose(GOOD());
+    await waitFor(() => expect(pending).toHaveLength(1));
+    expect(submit().disabled).toBe(true);
+
+    await act(async () => {
+      pending[0].reject(new Error("network"));
+    });
+    await waitFor(() => expect(submit().disabled).toBe(false));
+  });
 });

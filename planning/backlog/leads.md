@@ -6,16 +6,6 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 **Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-- **[4] Calendar export: no place for events that have only a full address or their own place** (bug candidate; from `ics` and `event-place`)
-  - **What:** `utils/ics.ts › locationOf` builds `LOCATION` from the free-text `event.address` and the venues' addresses. `components/modules/eventIcsExport.tsx` passes only `event?.address`. `fullAddress` and the event's own point are not used, although the event page shows them (`components/modules/event.tsx` reads `fullAddress`). Since `event-place` the event suggestion form has no free-text address. So a new event with only a full address, or with its own place, exports with no venue, or with no place at all.
-  - **To do:** first record the bug under the bug policy. Then the file takes the formatted `fullAddress` first, with the own point as `GEO`, and falls back to `address`.
-  - **Why this score:** it affects every visitor who exports such an event, and new events go this way by default. The fix sits in one module with good unit tests (`test/events/ics.test.ts`).
-
-- **[4] Suggestion forms: a submit during an image upload shows nothing** (owner decided; from `bugs-1`)
-  - **What:** `components/modules/suggest-location.tsx` and `components/modules/suggest-event.tsx` return early from the submit while `activeUploadCounter > 0`. There is no message, and the button stays enabled. The owner chose to add either a hint or a disabled button.
-  - **To do:** while an upload runs, either disable the submit button with a short reason, or show "Das Bild wird noch hochgeladen" / "The image is still uploading" on submit. Do this in both forms, with the texts in both locale files. Add a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.
-  - **Why this score:** a visitor who sees no reaction will retry or give up on the suggestion. The owner has decided, so it is small and ready to build.
-
 - **[3] Map popup: a click on "View …" navigates twice** (bug candidate; from `event-place`)
   - **What:** in `services/MapPopup.ts › show` (mouse branch), the link's click handler calls `navigate()` without `stopPropagation`. The click bubbles to `containerElem`, whose own click handler calls `navigate()` again. The result is two `router.push` calls to the same path and, for an event, two map pans. The touch branch has no container handler.
   - **To do:** record the bug, then stop the link's click from reaching the body.
@@ -133,7 +123,7 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 - **[1] Calendar file: small gaps** (test gap; from `ics`)
   - **What:** `utils/ics.ts` builds the UID as `${event.id}-…` with no guard, so an event without an id would get a UID starting with "-". No test asserts that the blob address is revoked. The entry's `URL` is not percent-encoded, which is fine while slugs stay ASCII.
-  - **To do:** add the id guard and one assertion for the revoke when the file is next touched, for example with the place lead above.
+  - **To do:** add the id guard and one assertion for the revoke when the file is next touched, for example with FE-5702.
   - **Why this score:** none of these happens with today's data.
 
 - **[1] Home page: `panTo` accepts `null` coordinates** (bug candidate; from `bugs-1`)
