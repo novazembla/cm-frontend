@@ -59,13 +59,16 @@ test.describe("head: home page", { tag: ["@desktop"] }, () => {
       await expect(page).toHaveTitle(SITE[lang]);
       const head = await readHead(page);
       expect(head.description).toBe(description);
+      // the home page names its canonical address like the detail pages: `/` in German, `/en` in English
+      const address = `${NEXT_ORIGIN}${PREFIX[lang] || "/"}`;
+      expect(head.canonical).toEqual([address]);
       expect(head.og).toEqual({
         "og:title": SITE[lang],
         "og:description": description,
         "og:image": `${NEXT_ORIGIN}/img/social-media.png`,
         "og:type": "article",
         "og:site_name": SITE[lang],
-        "og:url": null,
+        "og:url": address,
       });
       expect(head.twitterCard).toBe("summary");
     });

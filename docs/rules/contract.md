@@ -9,6 +9,9 @@ The monorepo records every GraphQL document of this repo in a committed fixture 
 **The preview token goes only with preview reads**
 The website sends the preview token (`authorization: Bearer …`) only with queries whose root fields are `event`, `frontendSettings`, `homepage`, `location`, `page` or `tour`. The monorepo's contract test checks this.
 
+**A suggestion image carries a claim key**
+The answer of `POST /suggestionImage` holds the image `id` and a `claimKey`. The suggestion forms keep the key of the latest upload and send the image as `heroImage: { connect: { id, claimKey }, update: { … } }` in `eventSuggestion` and `suggestion`; the API refuses an image without the matching key. The GraphQL documents do not change (`heroImage` is part of `$data`). The website and the API are deployed together for this.
+
 **Preview mode needs the shared secret**
 `/api/preview` turns on preview mode only with the right `PREVIEW_SECRET`, a slug and a token. The secret is shared with the admin app and must be the same on both sides. A wrong secret answers 401 and sets nothing. Preview data lives in Next.js's preview cookies and expires after 15 minutes.
 
