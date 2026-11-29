@@ -216,6 +216,29 @@ describe("embedded map: event pins", () => {
   });
 });
 
+describe("embedded map: the view after a filter", () => {
+  /** Index of the last recorded call to `name` (-1 when none). */
+  const lastIndexOf = (name: string) =>
+    mapCalls.map(([n]) => n).lastIndexOf(name);
+
+  for (const filter of ["toi=1", "toi=1&cluster=0"]) {
+    it(`the filtered places are drawn after the view is chosen, and the map is fitted to them last (${filter})`, async () => {
+      await render(filter);
+      await waitFor(() =>
+        expect(callsTo("fitToCurrentViewBounds").length).toBe(1)
+      );
+      const names = mapCalls.map(([n]) => n);
+      const filtered = lastIndexOf("setFilteredViewData");
+      expect(callsTo("setFilteredViewData")).toEqual([[["loc-3", "loc-5"]]]);
+      // a later setView or unfiltered data would draw every place again
+      expect(lastIndexOf("setView")).toBeGreaterThanOrEqual(0);
+      expect(lastIndexOf("setView")).toBeLessThan(filtered);
+      expect(names.slice(filtered)).not.toContain("setCurrentViewData");
+      expect(lastIndexOf("fitToCurrentViewBounds")).toBeGreaterThan(filtered);
+    });
+  }
+});
+
 async function askedWhereOrNone() {
   await waitFor(() =>
     expect(

@@ -16,3 +16,13 @@ Rules: `docs/known-bugs/README.md`.
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-4 the popup of a spiderfy leg stays inside the map on a phone`
   - `test/browser/map/popup-anchor.spec.ts › popup stays inside the map with touch [BUG] FE-2911 PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone`
 - **Fix attempts:** not attempted in round `bugs-1` (low confidence: browser geometry). Sketch from that round: after `addTo`, measure the popup against the map's box and call `setOffset` again with the horizontal shift reduced by the overflow (right and left edge); or mirror the touch offset when the point's `map.project` position is near the edge. The leg offset in `MapClusterDetail.createSpiderfier` adds the same touch offset and needs the same treatment. FE-913 changed `MapPopup.show` in that round (the hash now includes the path), so check the other tests in `test/browser/map/popup-anchor.spec.ts` with it.
+
+### FE-5801 A click on the link of a popup opened with a mouse navigates twice
+- **Severity:** low
+- **Class:** MAP
+- **Module:** map
+- **What the code does:** with a mouse the popup's whole box opens the page on click, and so does its link ("View event", "View location"). The link's click handler navigates and does not stop the click, so it bubbles to the box, whose handler navigates again. One click on the link calls `onMapPointNavigate` twice; for an event that is two pans of the map.
+- **What it should do:** one click on the link opens the page once, with one move of the map.
+- **Where:** `services/MapPopup.ts › MapPopup.show`
+- **Proven by:** `test/map/popup-navigate.test.ts › map popup: one click, one navigation [BUG] FE-5801 a click on the popup's link with a mouse opens the page once`
+- **Fix attempts:** none.

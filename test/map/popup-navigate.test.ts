@@ -93,3 +93,13 @@ describe("map popup: opening the page", () => {
     });
   }
 });
+
+describe("map popup: one click, one navigation", () => {
+  it("[BUG] FE-5801 a click on the popup's link with a mouse opens the page once", async () => {
+    input.primaryInput = "mouse";
+    const { arrow, onMapPointNavigate } = await showPopup("event");
+    expect(arrow).toBeDefined();
+    arrow?.click();
+    expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
+  });
+});
