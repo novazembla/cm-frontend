@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "lint";
+export const CURRENT_ROUND = "leads";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -257,6 +257,15 @@ export const SCOPES = {
   "lint-wp10": { ranges: block(74) },
   "lint-wp11": { ranges: block(75) },
   "lint-wp12": { ranges: block(76) },
+  /* ---- round leads: WPn uses block(77 + n); ids = the planned closures ---- */
+  "leads-wp0": { ranges: block(77) },
+  "leads-wp1": {
+    ids: ["FE-5701", "FE-5901", "FE-5902", "FE-5903", "FE-5904"],
+    ranges: block(78),
+  },
+  "leads-wp2": { ids: ["FE-5801"], ranges: block(79) },
+  "leads-wp3": { ids: ["FE-5201"], ranges: block(80) },
+  "leads-wp4": { ranges: block(81) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
