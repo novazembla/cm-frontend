@@ -7,7 +7,7 @@ Decisions: `planning/listrestore/decisions.md`
 Runbook: `docs/runbook.md`
 
 ## 1. Goal, non-goals, contract
-- **Goal:** going back (browser back or forward) to the event list (`/veranstaltungen`, `/en/events`, with or without a filter in the address) or the map's location list (`/karte`, `/en/map`, with or without a filter) shows every item that was loaded before the visitor left, and puts the item they clicked back where it was on the screen. Then re-record the test world from the monorepo's new dev seed (feature locations renamed to `AAA Location: …`), re-shoot every screenshot, and hand the changed ones to the owner.
+- **Goal:** infinite scroll on both lists up to 500 items (D6, D7); going back (browser back or forward) to the event list (`/veranstaltungen`, `/en/events`, with or without a filter in the address) or the map's location list (`/karte`, `/en/map`, with or without a filter) shows every item that was loaded before the visitor left, and puts the item they clicked back where it was on the screen. Then re-record the test world from the monorepo's new dev seed (feature locations renamed to `AAA Location: …`), re-shoot every screenshot, and hand the changed ones to the owner.
 - **Non-goals:** no visible page number in the address; a fresh visit, a reload or a filter change starts at page 1 (D4); no change of sort orders, default filters or GraphQL documents; tours (all tours load at build time, no "load more").
 - **Contract that stays:** `docs/rules/contract.md`; the `events` and `locations` documents are unchanged. Only the variable values change on the way back: `pageIndex`/`pageSize` batches of at most 300 items. The API clamps `pageSize` at 500 (monorepo `maxPageSize`), so 300 is inside its range.
 - **Monorepo:** its round changes the dev seed only (feature location titles). This round re-records from the `staging` commit it names. No contract change in either direction.
@@ -67,8 +67,16 @@ Mechanics (detailed in the WP2 design note):
 - **Contract impact:** none (same documents, other `pageSize`/`pageIndex` values)
 - **Gate:** `npm run verify:step`; `test:visual` of the event list and the map
 
-### WP3 New seed: re-record, re-shoot (waits for the monorepo's staging commit)
-- **Kind:** implementing (fixtures, tests that name seed titles, screenshots)
+### WP3 Infinite scroll (D6, D7)
+- **Kind:** implementing (the WP2 design note covers it)
+- **Changes:** in both listings, the next page loads when the end of the list comes near the viewport (an `IntersectionObserver` on a marker after the last card, not the page end: the footer is tall), up to 500 items; the "load more" button is visually hidden while that works, stays for screen readers, shows on keyboard focus, without `IntersectionObserver` and from 500 on; a live region announces "<n> of <total> shown"; `pageSize` always explicit; the restore (WP2) works with lists up to and beyond 500 (batches 300 + 200 …); rule text in `docs/rules/site.md`
+- **Owns:** `components/modules/events.tsx`, `components/modules/locations.tsx`, the WP2 hook or a sibling, jsdom tests (`test/lists/`: the observer triggers one request at a time, stops at 500, the button's states), page tests in `test/browser/lists/` (scrolling to the list end loads the next page on `@desktop` and `@mobile`, the footer stays reachable after 500)
+- **Keeps:** the load-more tests in `test/events/events-filter.test.tsx` and `test/map/locations-filter.test.tsx` (the button stays in the accessibility tree; a test that needs it visible is reported)
+- **Contract impact:** none
+- **Gate:** `npm run verify:step`; `test:visual` of the event list and the map
+
+### WP4 New seed: re-record, re-shoot (monorepo seed commit `8920ded0`, once on `staging`)
+- **Kind:** implementing (fixtures, tests that name seed titles or count seed events, screenshots); the restore entries of WP1 are recorded here, before the WP2 gate if the seed is on `staging` by then
 - **Changes:** none in production
 - **Owns:** `test/fixtures/world/recorded/*`, test files that assert renamed location titles (found by the step), e2e helpers that name them, `test/browser/__screenshots__/**` (only after the owner's yes)
 - **Steps:** record from the named commit; `check-fixtures --strict`; gate; `npm run test:e2e` against that commit; `npm run test:visual` (all 131 shots plus any new ones); a review page of every changed shot → owner; approved shots copied in, the specs run once more.
@@ -91,7 +99,7 @@ Defaults by analogy (applied unless the owner objects):
 
 ## 7. Orchestration
 - The monorepo session is told before the baseline and every recording, gate or `test:visual` takes the locks (its Testcontainers run checks the lock folders).
-- Order: WP0 → WP1 → WP2 → WP3 (WP3 waits for the monorepo's commit; if it lands earlier, WP1 records from it directly and WP3 shrinks to the re-shoot).
+- Order: WP0 → WP1 → WP4's recording (seed `8920ded0`; 116 events) → WP2 → WP3 → WP4's re-shoot. The WP1 tests are red without new recordings; the restore requests need them only once the fix exists.
 - One working agent at a time; recordings, gates and `test:visual` run alone and under the rig locks, announced to the monorepo session.
 
 ## 8. Definition of done

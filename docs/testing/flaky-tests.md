@@ -74,3 +74,12 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Cause:** load: the real map style (tiles, glyphs and sprites from `cm-map`) does not finish loading within the 10 s wait while the machine is saturated; not reproduced under normal load
 - **Guard:** none; one test or long run on the machine at a time (runbook §12) is the guard. Raise the wait only if it shows up under normal load
 - **Status:** open
+
+### FLAKE-10 A pin is not drawn alone at zoom 18 after the language switch
+- **Test:** `test/browser/map/markers.spec.ts › pins with a mouse M9-1 after the language switch the popup shows the English title and leads to the English page` (main pass, `@desktop`)
+- **Error:** `loc-81 is not drawn alone at zoom 18`
+- **First seen:** round `listrestore`, 2026-11-29, in the baseline `verify:step` on an untouched tree, shortly after another session's integration tests had ended
+- **Times seen:** 1 run; the test passed alone right after, and its whole spec passed 3 of 3 against the same build
+- **Cause:** not known; the map had not finished drawing the pin when the test looked, most likely load
+- **Guard:** none; watch whether it comes back under normal load
+- **Status:** open

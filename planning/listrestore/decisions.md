@@ -34,3 +34,19 @@
 - **Kind:** round
 - **What:** the anchor is the last clicked item, else the old scroll position; the list shows its loading state while the batches load; a failed restore request falls back to the first page and the normal error message.
 - **Who:** owner, approved with the plan on 2026-11-29
+
+### D6 Infinite scroll on the event list and the map's location list, up to 500 items
+- **Kind:** rule (goes into `docs/rules/site.md` with the code)
+- **What:** the next page loads by itself when the end of the list (not the end of the page: the footer under the list is tall) comes near the viewport, until the list holds 500 items; after that, the "load more" button loads further pages.
+- **Alternatives:** stop after a few pages; endless loading.
+- **Why:** owner's request; the cap keeps the footer reachable and the restore (D2) bounded.
+- **Who:** owner, 2026-11-29 (owner questions Q4)
+- **Undo:** remove the observer; the button stays.
+
+### D7 The "load more" button stays for non-visual use
+- **Kind:** rule (`docs/rules/site.md`, accessibility)
+- **What:** while the list loads by itself on scrolling, the button is hidden on screen but stays in the accessibility tree; it becomes visible when it gets keyboard focus. Without scroll detection (no `IntersectionObserver`) and after the automatic limit (D6), it is shown. New items are announced to screen readers.
+- **Alternatives:** always visible; removed.
+- **Why:** owner: hide it where the browser can detect scrolling, keep it for non-visual interfaces; a focused element must be visible.
+- **Who:** owner, 2026-11-29 (owner questions Q5)
+- **Undo:** show the button always.
