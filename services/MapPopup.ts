@@ -87,6 +87,8 @@ export class MapPopup {
       arrowElem.addEventListener("click", (e: any) => {
         if (!this.cultureMap?.map) return;
         e.preventDefault();
+        // the box around the link opens the page on a click as well: the click ends here
+        e.stopPropagation();
         navigate();
         this.hide();
       });

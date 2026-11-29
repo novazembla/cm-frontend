@@ -16,6 +16,7 @@ import {
   tourStops,
 } from "./helpers";
 import { must } from "../../support/must";
+import { holdMapData, releaseMapData } from "../map/helpers";
 
 // T1 the tours list, T2 the tour page: the layout of the stop cards and the map. Browser-only reasons: layout and
 // overflow, real scrolling, and the real map. Below 720 px the stops are a carousel and its scroll highlights the stop
@@ -214,3 +215,58 @@ test.describe("tour page from 720 px: the list and the page scroll drive the map
     expect(near(rested[2], rested[0])).toBeLessThan(4);
   });
 });
+
+// T2-13 the first view of the tour page: the map fits the stops, then the page centres on the first stop (the rule in
+// docs/rules/site.md, "The first view of a tour map"). Browser-only reason: the real map's camera. The code branches on the width
+// (the drawer from 720 px, a vertical scroller below), so both bands run. The map's own data is held until the page has set
+// its tour, the order of a cold load.
+const FIT_ZOOM = { min: 10, max: 14 };
+
+/** Where the page puts the first stop on the screen, relative to the middle of the map (`CultureMap.getCenterOffset`). */
+const restingOffset = (narrow: boolean, view: { w: number; h: number }) =>
+  narrow ? { x: 0, y: -(view.h * 0.25) } : { x: (view.w - 725) / 2, y: 40 };
+
+for (const [tag, narrow] of [
+  ["@desktop", false],
+  ["@mobile", true],
+] as const) {
+  test.describe(`tour page: the first view ${tag}`, { tag: [tag] }, () => {
+    test.beforeEach(async ({ context }) => declineTracking(context));
+
+    test("T2-13 the map ends at the fit's zoom, centred on the first stop", async ({
+      page,
+      map,
+      mock,
+    }) => {
+      const held = await holdMapData(mock);
+      await page.goto(PATH);
+      await shellReady(page);
+      await map.waitForCanvas();
+      await releaseMapData(mock, held);
+      await map.waitForMapReady(STOPS);
+      const view = await page.evaluate(() => ({
+        w: innerWidth,
+        h: innerHeight,
+      }));
+      const canvas = must(
+        await page.locator(".maplibregl-canvas").first().boundingBox()
+      );
+      const offset = restingOffset(narrow, view);
+      const want = {
+        x: canvas.width / 2 + offset.x,
+        y: canvas.height / 2 + offset.y,
+      };
+      // the pan after the fit runs for a second: the poll waits for its end, not for time
+      await expect
+        .poll(async () => near(await screenOf(map, stops[0].spot), want), {
+          message: "the first stop rests where the page puts it",
+        })
+        .toBeLessThan(4);
+      await map.waitForMapReady(STOPS);
+      expect(near(await screenOf(map, stops[0].spot), want)).toBeLessThan(4);
+      const zoom = await map.zoom();
+      expect(zoom).toBeGreaterThanOrEqual(FIT_ZOOM.min);
+      expect(zoom).toBeLessThanOrEqual(FIT_ZOOM.max);
+    });
+  });
+}

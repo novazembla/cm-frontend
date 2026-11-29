@@ -28,7 +28,7 @@ vi.mock("maplibre-gl", () => {
       return content.node;
     }
   }
-  return { Popup };
+  return { Popup, setWorkerUrl: vi.fn() };
 });
 const input = vi.hoisted(() => ({
   primaryInput: "touch" as "touch" | "mouse",
@@ -41,15 +41,34 @@ vi.mock("detect-it", () => ({
 
 const POINT: [number, number] = [13.4, 52.52];
 
-async function showPopup(kind: "event" | "location") {
+async function showPopup(
+  kind: "event" | "location",
+  options: {
+    leg?: { clusterId: number; placeId: string };
+    embed?: boolean;
+  } = {}
+) {
   const { MapPopup } = await import("~/services/MapPopup");
-  const onMapPointNavigate = vi.fn();
-  const cultureMap = {
+  // in an embed the real navigation runs, so the new window is what is counted
+  let onMapPointNavigate = vi.fn();
+  const cultureMap: Record<string, unknown> = {
     map: { getZoom: () => 12 },
     tHelper: { t: (_key: string, fallback: string) => fallback },
-    onMapPointNavigate,
     overlayZoomLevel: 0,
   };
+  if (options.embed) {
+    const { CultureMap } = await import("~/services/CultureMap");
+    Object.assign(cultureMap, {
+      isEmbed: true,
+      config: { baseUrl: "https://culturemap.test" },
+      popup: { hide: vi.fn() },
+      clusterDetail: { closeAfterLegClick: vi.fn() },
+    });
+    onMapPointNavigate = vi.fn(
+      CultureMap.prototype.onMapPointNavigate.bind(cultureMap)
+    );
+    cultureMap.onMapPointNavigate = onMapPointNavigate;
+  } else cultureMap.onMapPointNavigate = onMapPointNavigate;
   const popup = new MapPopup(cultureMap as never);
   content.node = null;
   popup.show(
@@ -59,13 +78,18 @@ async function showPopup(kind: "event" | "location") {
     kind === "event" ? "/veranstaltung/a" : "/ort/a",
     undefined,
     kind,
-    null
+    null,
+    options.leg
   );
   // the page link is the last link of the popup (after "Close popup" on touch screens)
   const node = content.node as HTMLElement | null;
   const links = [...(node?.querySelectorAll("a") ?? [])];
   const arrow = links[links.length - 1];
-  return { arrow, onMapPointNavigate };
+  return {
+    arrow,
+    onMapPointNavigate,
+    box: node?.querySelector(".popup") ?? node,
+  };
 }
 
 afterEach(() => {
@@ -95,11 +119,40 @@ describe("map popup: opening the page", () => {
 });
 
 describe("map popup: one click, one navigation", () => {
-  it("[BUG] FE-5801 a click on the popup's link with a mouse opens the page once", async () => {
+  it("a click on the popup's link with a mouse opens the page once", async () => {
     input.primaryInput = "mouse";
     const { arrow, onMapPointNavigate } = await showPopup("event");
     expect(arrow).toBeDefined();
     arrow?.click();
     expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("a click on the box beside the link opens the page once", async () => {
+    input.primaryInput = "mouse";
+    const { box, onMapPointNavigate } = await showPopup("event");
+    (box as HTMLElement).click();
+    expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
+    expect(onMapPointNavigate).toHaveBeenCalledWith("/veranstaltung/a", POINT);
+  });
+
+  it("the link of a spider leg's popup opens the place once, naming its group", async () => {
+    input.primaryInput = "mouse";
+    const leg = { clusterId: 7, placeId: "p1" };
+    const { arrow, onMapPointNavigate } = await showPopup("location", { leg });
+    arrow?.click();
+    expect(onMapPointNavigate).toHaveBeenCalledTimes(1);
+    expect(onMapPointNavigate).toHaveBeenCalledWith("/ort/a", undefined, leg);
+  });
+
+  it("in an embed one click on the link opens one new window", async () => {
+    input.primaryInput = "mouse";
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const { arrow } = await showPopup("event", { embed: true });
+    arrow?.click();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith(
+      "https://culturemap.test/veranstaltung/a",
+      "_blank"
+    );
   });
 });

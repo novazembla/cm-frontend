@@ -242,12 +242,15 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
 
     // if (isMobileRef.current) {
 
-    setTimeout(() => {
+    const settleTimer = setTimeout(() => {
       onResize();
       onScroll();
     }, 100);
 
     return () => {
+      // A call that is still waiting must not reach a page that is gone.
+      clearTimeout(settleTimer);
+      onResizeDebounced.cancel();
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResizeDebounced);
       window.removeEventListener("scroll", onScroll);
@@ -333,7 +336,8 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
   ]);
 
   useEffect(() => {
-    setTimeout(() => {
+    let smoothTimer: ReturnType<typeof setTimeout> | undefined;
+    const startTimer = setTimeout(() => {
       const scrollLeft = scrollState.get(
         "vertical",
         router.asPath.replace(/[^a-z]/g, "")
@@ -348,13 +352,18 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
 
       if (!scrollState.wasBack()) setOpacity(1);
 
-      setTimeout(() => {
+      smoothTimer = setTimeout(() => {
         if (tourStopsCardsContainerRef.current)
           tourStopsCardsContainerRef.current.style.scrollBehavior = "smooth";
 
         setOpacity(1);
       }, 200);
     }, 60);
+
+    return () => {
+      clearTimeout(startTimer);
+      clearTimeout(smoothTimer);
+    };
   }, [router.asPath, scrollState]);
 
   const color = config.colorDark;

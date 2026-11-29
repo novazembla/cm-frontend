@@ -195,9 +195,12 @@ const Home = ({ homepage }: { homepage: any }) => {
     onResize();
     onScroll();
     document.addEventListener("DOMContentLoaded", onResize);
-    setTimeout(onResize, 350);
+    const settleTimer = setTimeout(onResize, 350);
 
     return () => {
+      // A call that is still waiting must not reach a page that is gone.
+      clearTimeout(settleTimer);
+      onResizeDebounced.cancel();
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", updateIsMobile);
       window.removeEventListener("resize", onResizeDebounced);

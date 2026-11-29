@@ -28,7 +28,7 @@ const Harness = () => (
 );
 
 const item = (id: number, kind: string) => ({
-  __typename: "QuickSearchItem",
+  __typename: "SearchResultItem",
   id,
   title: { de: `${kind} ${id}`, en: `${kind} ${id} en` },
   type: kind,
@@ -43,7 +43,7 @@ const answer = (modules: string[]) => ({
     __typename: "QuickSearchResult",
     module: m,
     totalCount: 1,
-    // unique ids: the cache keys items by typename and id
+    // one id per module
     items: [item(["location", "event", "tour", "page"].indexOf(m) + 1, m)],
   })),
 });

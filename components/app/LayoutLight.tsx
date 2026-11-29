@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Head from "next/head";
 import { Box } from "@chakra-ui/react";
@@ -18,12 +18,17 @@ const LayoutLight = ({ children }: AppProps) => {
   const { t } = useAppTranslations();
   const [fontsLoaded, setFontsLoaded] = useState(false);
 
-  const onResize = debounce(() => {
-    document.documentElement.style.setProperty(
-      "--vh",
-      (window.innerHeight * 0.01).toFixed(5) + "px"
-    );
-  }, 350);
+  // Built once: a new one per render would re-add the listener on every render.
+  const onResize = useMemo(
+    () =>
+      debounce(() => {
+        document.documentElement.style.setProperty(
+          "--vh",
+          (window.innerHeight * 0.01).toFixed(5) + "px"
+        );
+      }, 350),
+    []
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -39,7 +44,6 @@ const LayoutLight = ({ children }: AppProps) => {
     };
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -65,7 +69,7 @@ const LayoutLight = ({ children }: AppProps) => {
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [onResize]);
 
   let mapJsonBaseUrl;
 

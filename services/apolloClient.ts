@@ -87,6 +87,9 @@ const createApolloClient = (config: AppConfig): ApolloClient => {
     // TODO: find generic ways to manage the chache ...
     cache: new InMemoryCache({
       typePolicies: {
+        // The ids of quick search results are table ids: a location and an
+        // event can share one, so the results are stored inside their group.
+        SearchResultItem: { keyFields: false },
         Query: {
           fields: {
             events: {
