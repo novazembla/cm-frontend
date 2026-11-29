@@ -568,7 +568,7 @@ describe("calendar file: location and description", () => {
       now: NOW,
     });
     expect(line(text, "DESCRIPTION")).toBe(
-      "DESCRIPTION:Event: complete – jedes Feld ausgefüllt.\\n\\n" +
+      "DESCRIPTION:Diese Veranstaltung hat jedes Feld ausgefüllt: alle Veranstaltungsarten\\, alle Begriffe der Barrierefreiheit\\, vier Termine\\, drei Orte\\, Bilder\\, Eintritt\\, Veranstalter*in und Social Media.\\n\\n" +
         `${SITE}/veranstaltung/event-complete-de/\\n` +
         `Rathaus Lichtenberg: ${SITE}/ort/rathaus-lichtenberg/\\n` +
         `Museum Lichtenberg im Stadthaus: ${SITE}/ort/museum-lichtenberg-im-stadthaus/\\n` +
@@ -593,16 +593,56 @@ describe("calendar file: location and description", () => {
     expect(description).not.toContain("/ort/");
   });
 
-  it("without a teaser the description starts with the page address; with no meta text it takes the description", () => {
+  it("without a teaser the description starts with the page address; with no description text it takes the meta description", () => {
     expect(line(build({}, [timed]), "DESCRIPTION")).toBe(
       `DESCRIPTION:${SITE}/veranstaltung/konzert/`
     );
     expect(
+      line(build({ metaDesc: "Aus der Meta" }, [timed]), "DESCRIPTION")
+    ).toMatch(/^DESCRIPTION:Aus der Meta\\n\\n/);
+  });
+
+  it("the teaser is the description's text when a meta description exists too", () => {
+    expect(
       line(
-        build({ description: "<p>Aus der Beschreibung</p>" }, [timed]),
+        build(
+          {
+            metaDesc: "Kurze SEO-Zeile",
+            description: "<p>Aus der Beschreibung</p>",
+          },
+          [timed]
+        ),
         "DESCRIPTION"
       )
-    ).toMatch(/^DESCRIPTION:Aus der Beschreibung\\n\\n/);
+    ).toBe(
+      `DESCRIPTION:Aus der Beschreibung\\n\\n${SITE}/veranstaltung/konzert/`
+    );
+  });
+
+  it("a description that shows no text gives way to the meta description", () => {
+    for (const description of ["", "<p></p>", "<p> </p><br>"]) {
+      expect(
+        line(
+          build({ metaDesc: "Aus der Meta", description }, [timed]),
+          "DESCRIPTION"
+        )
+      ).toBe(`DESCRIPTION:Aus der Meta\\n\\n${SITE}/veranstaltung/konzert/`);
+    }
+  });
+
+  it("a description longer than 300 characters is cut at a space even when a meta description exists", () => {
+    const words = Array.from({ length: 120 }, (_, i) => `wort${i}`).join(" ");
+    const description = must(
+      line(
+        build({ metaDesc: "Kurz", description: `<p>${words}</p>` }, [timed]),
+        "DESCRIPTION"
+      )
+    );
+    const teaser = description.slice("DESCRIPTION:".length).split("\\n")[0];
+    expect(teaser.length).toBeLessThanOrEqual(301);
+    expect(teaser.endsWith("…")).toBe(true);
+    expect(words.startsWith(teaser.slice(0, -1))).toBe(true);
+    expect(words.charAt(teaser.length - 1)).toBe(" ");
   });
 
   it("a teaser longer than 300 characters is cut at a space and ends with an ellipsis", () => {

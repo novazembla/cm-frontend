@@ -442,7 +442,8 @@ describe("event dates export: the download", () => {
       within(dialog).getByText(inRow(tr("en", "event.ics.hint")))
     ).toBeTruthy();
     fireEvent.click(exportButton(dialog, "en", 4));
-    const { text, events, file } = await lastFile();
+    const { text: folded, events, file } = await lastFile();
+    const text = folded.replace(/\r\n /g, "");
     expect(events).toBe(4);
     expect(file.download).toBe("event-complete-en.ics");
     expect(text).toContain(

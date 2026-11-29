@@ -93,6 +93,9 @@ A date shown as text follows the page language: German pages use the German form
 **Event times are Berlin time**
 Every date and time of an event is shown in Berlin time (Europe/Berlin), whatever the time zone of the visitor's browser: on the event page, in the event lists and cards, in the map popup and in the calendar file (which writes UTC and decides the calendar day in Berlin).
 
+**The calendar file's notes**
+The notes of the calendar file hold the event's description as plain text with its line breaks (unlike cards and teasers, which turn line breaks into spaces and cut after the word the limit falls in). A text over 300 characters is cut at the last space (line breaks do not count) within its first 300 characters (at character 300 when there is none) and ends with "…". Only when the description shows no text, the meta description takes its place. Then follow the event page's address and one line per venue with its page address.
+
 **The language switch leads to the same page**
 On a detail page (location, event, content page, tour, tour stop, tour introduction) the switch leads to the same page in the other language, with that language's slug, or with the slug the page's own links use when that one is empty. Elsewhere it leads to the other route name, where the page has one. The query string and the hash are kept.
 

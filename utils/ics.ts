@@ -129,8 +129,8 @@ export function foldLine(line: string): string {
 }
 
 const teaserOf = (event: IcsEvent): string => {
-  let lines = htmlToLines(event.metaDesc);
-  if (lines.length === 0) lines = htmlToLines(event.description);
+  let lines = htmlToLines(event.description);
+  if (lines.length === 0) lines = htmlToLines(event.metaDesc);
   const text = lines.join("\n");
   if (text.length <= TEASER_LENGTH) return text;
   const cut = text.slice(0, TEASER_LENGTH);
