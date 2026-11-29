@@ -126,3 +126,7 @@ Contents: runbook §6. In practice:
 
 ## 9. Closing the round
 Runbook §15, once the owner has accepted the handover. Name every work file `work/<round>…` while the round runs, so the close is mechanical. A new trap or lesson from the round goes into this file or the agent definition it concerns.
+- **`pgrep -f` matches your own shell:** a command line that contains the pattern (your `pgrep`, the `zsh -c` running it) is found too. To signal a process you started, keep its pid from `$!`.
+- **Calendar files fold long lines:** `utils/ics.ts` folds at 75 bytes (CRLF plus a space), so a text change elsewhere in the file moves the folds. Assert on the unfolded text (`text.replace(/\r\n /g, "")`), never on the raw file.
+- **"Still broken on the deployed site":** first compare the `"buildId"` the site serves with the build of the commit that has the fix (the deploy scripts check this now); a server that `monit` failed to stop keeps serving the old build. Then check where the text is made: the homepage highlights, tour teasers and quick-search excerpts arrive as plain text from the API, so a fix of the site's own helpers does not reach them.
+- **Rule wording for a cut or limit:** describe what the code does (where it cuts, what it appends, which characters count as word breaks), and say so when it differs from the general rule in `docs/rules/site.md`; reviewers will hold the sentence to the code.
