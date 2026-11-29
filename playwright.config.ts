@@ -120,7 +120,6 @@ const appEnv = {
   NEXT_PUBLIC_UMAMI_URL: "",
   NEXT_PUBLIC_TEST_HOOKS: "1",
   PREVIEW_SECRET: "test-preview-secret",
-  ANALYZE: "false",
   NODE_ENV: "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1", // also stops the dev server from asking npm for newer versions
   TZ: "Europe/Berlin",

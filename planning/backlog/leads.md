@@ -4,10 +4,6 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 ## From `next-16` (Next 16 and React 19, lint on Biome)
 
-### Rig: the `ANALYZE` variable is dead
-- **Context:** the bundle analyser plugin left `next.config` (Next 16 has `next analyze`, which `build:analyze` now runs). The rig still sets `ANALYZE: "false"` in the environment of its builds and dev servers: `playwright.config.ts`, `test/e2e/playwright.config.ts`, `scripts/test/run-build.mjs`. Nothing reads it.
-- **What to do:** remove the three lines. Harmless; tooling round or any rig step.
-
 ### Rig: the recording API's clock preload inherits `Date.parse` and `Date.UTC`
 - **Context:** `scripts/test/record-clock-preload.cjs` (loaded into the monorepo's API when the world is recorded, not into Next) gives its offset `Date` the statics through `Object.setPrototypeOf`. The page tests' preload had the same shape and broke on Next 16, which copies only the global `Date`'s own properties (`Date.parse is not a function` in the dev server). The page-test preload now defines them as own properties.
 - **What to do:** nothing while the file is loaded only into the API. If it is ever loaded into a Next process, define `parse`, `UTC` and `now` as own properties first.

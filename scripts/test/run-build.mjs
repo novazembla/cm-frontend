@@ -83,7 +83,6 @@ const APP_ENV = {
   NEXT_PUBLIC_UMAMI_URL: "",
   NEXT_PUBLIC_TEST_HOOKS: "", // the page tests' map probe is never part of this build
   PREVIEW_SECRET: "test-preview-secret",
-  ANALYZE: "false",
   NODE_ENV: "production", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1",
   TZ: "Europe/Berlin",
