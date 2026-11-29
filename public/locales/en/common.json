@@ -212,6 +212,9 @@
       "title": "back"
     }
   },
+  "list": {
+    "shown": "{{shown}} of {{total}} shown"
+  },
   "location": {
     "detail": {
       "title": "Location"

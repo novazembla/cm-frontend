@@ -15,6 +15,8 @@ import {
 } from "~/provider";
 
 import { system } from "~/theme";
+// Installs the listener that tells a list the visitor came back with the back or forward button.
+import "~/hooks/useListRestore";
 
 type NextPageWithLayout = NextPage & {
   getLayout?: (page: ReactElement) => ReactNode;

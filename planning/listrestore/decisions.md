@@ -50,3 +50,9 @@
 - **Why:** owner: hide it where the browser can detect scrolling, keep it for non-visual interfaces; a focused element must be visible.
 - **Who:** owner, 2026-11-29 (owner questions Q5)
 - **Undo:** show the button always.
+
+### D8 WP1, WP2 and WP3 as one step
+- **Kind:** round
+- **What:** the red tests, the restore and infinite scroll are gated and committed together; the red proof of the WP1 tests is the worker's runs on the unchanged code (11 `[BUG]` tests failing 3 of 3 by assertion), not a separate gate.
+- **Why:** owner: three full gates take too long.
+- **Who:** owner, 2026-11-29

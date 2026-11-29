@@ -69,7 +69,8 @@ export async function seedCard(
   const cards = page.getByRole("article");
   while (!(await link.isVisible()) && (await more.isVisible())) {
     const before = await cards.count();
-    await more.click();
+    // the button is hidden on screen while the list loads by itself: it is reached and pressed with the keyboard
+    await more.press("Enter");
     await expect.poll(() => cards.count()).toBeGreaterThan(before);
   }
   await expect(link).toBeVisible();

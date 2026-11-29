@@ -8,6 +8,8 @@ import { LoadingIcon } from "~/components/ui/LoadingIcon";
 
 import { Box, Flex, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
+import { ListMore } from "~/components/ui/ListMore";
+import { useListRestore } from "~/hooks/useListRestore";
 import { ChevronDownIcon } from "~/components/ui/SVG";
 import {
   FilterAccordionBody,
@@ -185,6 +187,17 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       },
     }
   );
+
+  // Going back to the list shows the pages that were loaded before; every other visit starts at the first page.
+  const restore = useListRestore({
+    list: "events",
+    pageSize: initialQueryState.pageSize,
+    enabled: true,
+    count: data?.events?.events?.length ?? 0,
+    totalCount: data?.events?.totalCount ?? 0,
+    refetch,
+    fetchMore,
+  });
 
   const formMethods = useForm<any>({
     mode: "onTouched",
@@ -435,18 +448,15 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       JSON.stringify(currentQueryStateRef.current) !==
       JSON.stringify(newQueryState)
     ) {
-      refetch({
-        ...newQueryState,
-        pageIndex: 0,
-        pageSize: initialQueryState.pageSize,
-      }).then(() => {
-        if (!isInitialLoad) {
+      restore.load(newQueryState).then((kind) => {
+        // a restored list stands where the visitor left it
+        if (kind === "fresh" && !isInitialLoad) {
           resultRef?.current?.scrollIntoView({
             block: "center",
             behavior: "smooth",
           });
         }
-        setIsInitialLoad(false);
+        if (kind !== "stale") setIsInitialLoad(false);
       });
 
       const query: any = {
@@ -530,6 +540,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     filter,
     config.eventLookAheadDays,
     isInitialLoad,
+    restore.load,
   ]);
 
   const totalCount: number = data?.events?.totalCount ?? 0;
@@ -858,51 +869,55 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                 borderColor="cm.accentDark"
                 borderTop="1px solid"
                 borderBottom="1px solid"
-                justifyContent={loading ? "center" : "flex-start"}
+                justifyContent={
+                  loading || restore.holding ? "center" : "flex-start"
+                }
                 h="50px"
                 alignItems="center"
                 ref={resultRef}
               >
-                {(!data || loading) && <LoadingIcon my="0" />}
-                {!loading && !error && <Box>{resultText}</Box>}
+                {(!data || loading || restore.holding) && (
+                  <LoadingIcon my="0" />
+                )}
+                {!loading && !restore.holding && !error && (
+                  <Box>{resultText}</Box>
+                )}
                 {error && <ErrorMessage type="dataLoad" />}
               </Flex>
             </Box>
             <Box w="100%">
-              {data?.events?.events?.length > 0 && (
-                <Box mt="3" w="100%">
+              {data?.events?.events?.length > 0 && !restore.holding && (
+                <Box mt="3" w="100%" {...restore.listProps}>
                   {data?.events?.events.map((event: any) => (
                     <ListedEvent key={`event-${event.id}`} event={event} />
                   ))}
                 </Box>
               )}
 
-              {data?.events?.totalCount > data?.events?.events?.length &&
-                !loading &&
-                !error && (
-                  <Box textAlign="center" mt="2em">
-                    <Button
-                      onClick={() => {
-                        const nextPageIndex = Math.floor(
-                          data?.events?.events?.length /
-                            initialQueryState?.pageSize
-                        );
-                        fetchMore({
-                          variables: {
-                            pageIndex: nextPageIndex,
-                          },
-                        });
-                      }}
-                      variant="ghost"
-                    >
-                      {t("events.loadMore", "Load more events")}
-                    </Button>
-                  </Box>
-                )}
-
-              {loading && networkStatus === NetworkStatus.fetchMore && (
-                <LoadingIcon />
-              )}
+              <ListMore
+                count={data?.events?.events?.length ?? 0}
+                totalCount={data?.events?.totalCount ?? 0}
+                loading={loading}
+                loadingMore={
+                  loading && networkStatus === NetworkStatus.fetchMore
+                }
+                error={!!error}
+                holding={restore.restoring}
+                queryKey={restore.queryKey}
+                label={t("events.loadMore", "Load more events")}
+                showSpinner
+                onLoadMore={() =>
+                  fetchMore({
+                    variables: {
+                      pageIndex: Math.floor(
+                        data?.events?.events?.length /
+                          initialQueryState.pageSize
+                      ),
+                      pageSize: initialQueryState.pageSize,
+                    },
+                  })
+                }
+              />
             </Box>
           </Box>
         </Box>

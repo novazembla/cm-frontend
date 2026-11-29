@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { NetworkStatus } from "@apollo/client";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
@@ -9,6 +10,8 @@ import dynamic from "next/dynamic";
 
 import { Box, Flex, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
+import { ListMore } from "~/components/ui/ListMore";
+import { useListRestore } from "~/hooks/useListRestore";
 import { ChevronDownIcon } from "~/components/ui/SVG";
 import {
   FilterAccordionBody,
@@ -150,7 +153,7 @@ export const ModuleComponentLocations = ({
         mapHasEventPins || !isEventPlaceTerm(term, settings?.eventPlaceTermId)
     );
 
-  const { data, loading, error, fetchMore, refetch } = useQuery(
+  const { data, loading, error, fetchMore, refetch, networkStatus } = useQuery(
     locationsQuery,
     {
       notifyOnNetworkStatusChange: true,
@@ -160,6 +163,18 @@ export const ModuleComponentLocations = ({
       },
     }
   );
+
+  // Going back to the map's list shows the pages that were loaded before; every other visit starts at the first page.
+  // The search of the embed code is no page of its own and keeps no place.
+  const restore = useListRestore({
+    list: "locations",
+    pageSize: locationsInitialQueryState.pageSize,
+    enabled: type === "listing",
+    count: data?.locations?.locations?.length ?? 0,
+    totalCount: data?.locations?.totalCount ?? 0,
+    refetch,
+    fetchMore,
+  });
 
   const [layzLocationIdsQuery, layzLocationIdsQueryResult] =
     useLazyQuery(locationsIdsQuery);
@@ -486,18 +501,15 @@ export const ModuleComponentLocations = ({
       JSON.stringify(currentQueryStateRef.current) !==
       JSON.stringify(newQueryState)
     ) {
-      refetch({
-        ...newQueryState,
-        pageIndex: 0,
-        pageSize: locationsInitialQueryState.pageSize,
-      }).then(() => {
-        if (!isInitialLoad) {
+      restore.load(newQueryState).then((kind) => {
+        // a restored list stands where the visitor left it
+        if (kind === "fresh" && !isInitialLoad) {
           resultRef?.current?.scrollIntoView({
             block: "center",
             behavior: "smooth",
           });
         }
-        setIsInitialLoad(false);
+        if (kind !== "stale") setIsInitialLoad(false);
       });
 
       setMapFollowsIds(where.length > 0);
@@ -630,6 +642,7 @@ export const ModuleComponentLocations = ({
     filter,
     type,
     isInitialLoad,
+    restore.load,
   ]);
 
   const totalCount: number = data?.locations?.totalCount ?? 0;
@@ -1046,13 +1059,19 @@ export const ModuleComponentLocations = ({
                 borderColor="cm.accentDark"
                 borderTop="1px solid"
                 borderBottom="1px solid"
-                justifyContent={loading ? "center" : "flex-start"}
+                justifyContent={
+                  loading || restore.holding ? "center" : "flex-start"
+                }
                 h="50px"
                 alignItems="center"
                 ref={resultRef}
               >
-                {(!data || loading) && <LoadingIcon my="0" />}
-                {!loading && !error && <Box>{resultText}</Box>}
+                {(!data || loading || restore.holding) && (
+                  <LoadingIcon my="0" />
+                )}
+                {!loading && !restore.holding && !error && (
+                  <Box>{resultText}</Box>
+                )}
 
                 {error && <ErrorMessage type="dataLoad" />}
               </Flex>
@@ -1064,8 +1083,8 @@ export const ModuleComponentLocations = ({
 
           {type === "listing" && (
             <Box>
-              {data?.locations?.locations?.length > 0 && (
-                <Box mt="20px">
+              {data?.locations?.locations?.length > 0 && !restore.holding && (
+                <Box mt="20px" {...restore.listProps}>
                   {data?.locations?.locations.map((location: any) => (
                     <Box key={`location-${location.id}`} pb="20px">
                       <CardLocation location={location} />
@@ -1074,29 +1093,30 @@ export const ModuleComponentLocations = ({
                 </Box>
               )}
 
-              {data?.locations?.totalCount >
-                data?.locations?.locations?.length &&
-                !loading &&
-                !error && (
-                  <Box textAlign="center" mt="2em">
-                    <Button
-                      onClick={() => {
-                        const nextPageIndex = Math.floor(
-                          data?.locations?.locations?.length /
-                            locationsInitialQueryState?.pageSize
-                        );
-                        fetchMore({
-                          variables: {
-                            pageIndex: nextPageIndex,
-                          },
-                        });
-                      }}
-                      variant="ghost"
-                    >
-                      {t("locations.loadMore", "Load more locations")}
-                    </Button>
-                  </Box>
-                )}
+              <ListMore
+                count={data?.locations?.locations?.length ?? 0}
+                totalCount={data?.locations?.totalCount ?? 0}
+                loading={loading}
+                loadingMore={
+                  loading && networkStatus === NetworkStatus.fetchMore
+                }
+                error={!!error}
+                holding={restore.restoring}
+                queryKey={restore.queryKey}
+                label={t("locations.loadMore", "Load more locations")}
+                showSpinner={false}
+                onLoadMore={() =>
+                  fetchMore({
+                    variables: {
+                      pageIndex: Math.floor(
+                        data?.locations?.locations?.length /
+                          locationsInitialQueryState.pageSize
+                      ),
+                      pageSize: locationsInitialQueryState.pageSize,
+                    },
+                  })
+                }
+              />
             </Box>
           )}
 

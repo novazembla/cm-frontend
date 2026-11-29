@@ -130,6 +130,7 @@ function ContentTablet({ dateInfo, timeInfo, event, terms }) {
   return (
     <LinkBox
       as="article"
+      data-id={event.id}
       mb="1em"
       pb="1em"
       borderBottom="1px solid"
@@ -205,6 +206,7 @@ function ContentMobile({ dateInfo, timeInfo, event, terms }) {
   return (
     <LinkBox
       as="article"
+      data-id={event.id}
       mb="1em"
       pb="1em"
       borderBottom="1px solid"

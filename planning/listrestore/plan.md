@@ -99,7 +99,7 @@ Defaults by analogy (applied unless the owner objects):
 
 ## 7. Orchestration
 - The monorepo session is told before the baseline and every recording, gate or `test:visual` takes the locks (its Testcontainers run checks the lock folders).
-- Order: WP0 → WP1 → WP4's recording (seed `8920ded0`; 116 events) → WP2 → WP3 → WP4's re-shoot. The WP1 tests are red without new recordings; the restore requests need them only once the fix exists.
+- Order (owner, 2026-11-29: WP1, WP2 and WP3 run as one step with one gate and one commit, D8): WP0 → WP4's recording (seed `8920ded0`, with the restore entries the design note names; the tests the new seed breaks are fixed with it) → WP1+2+3 (the WP1 red tests, proven red on the old code by the worker's runs, then the restore and infinite scroll; one `verify:step`) → WP4's re-shoot (`test:visual`, owner review).
 - One working agent at a time; recordings, gates and `test:visual` run alone and under the rig locks, announced to the monorepo session.
 
 ## 8. Definition of done

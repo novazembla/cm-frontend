@@ -41,6 +41,15 @@ Each entry of the event list shows the full address (as on the event page) when 
 **Every page names its canonical address**
 The home page carries a canonical link like the detail pages: the site's address from `NEXT_PUBLIC_URL` (`config.baseUrl`) with `/` in German and `/en` in English, written in the same form as the other pages' canonical links.
 
+**Lists keep their place on the way back**
+When the visitor leaves the event list or the map's location list and comes back to it with the browser's back or forward button, the list shows as many items as before, also when the page the visitor opened was reloaded in between. The item the visitor last clicked stands where it stood on the screen; without a clicked item, the page stands at its old scroll position. The window is set again while late pictures move the page, until the visitor moves the window (scrolling, the scrollbar, a wheel or touch), presses a key or a pointer button, or 6 seconds have passed. The list keeps this per history entry in the browser's session storage: the number of loaded items, the clicked item and its distance from the top of the window, and the scroll position. It loads the items again with the same queries, in requests of at most 300 items made of whole pages, and draws them together after the last request has answered; until then it shows its loading state. If a request fails, the list starts with its first page, and shows the usual error when that fails too. The map of a filtered list is filtered again as before. The search of the embed code keeps no place.
+
+**A new visit starts at the first page**
+A link or menu entry to a list, a reload and a changed filter start the list at its first page, even when the browser still holds a longer list from before. Only back and forward restore a list.
+
+**Lists load more when they are scrolled**
+The event list and the map's location list load their next page by themselves when the end of the list (not the end of the page: the footer under the list stays reachable) comes within about two cards of the window, one request at a time, until the list holds 500 items. From then on, the "load more" button loads further pages. A load by itself that fails, or that adds no items although the list is not complete, stops the loading by itself: the button is then shown on screen, and the list asks again only when the visitor scrolls the end of the list out of the zone and back in, presses the button, or the list changes (more items, another total, another filter).
+
 ## The map
 
 **Events with an own place are pins on the map**
@@ -130,6 +139,9 @@ Every control shows the site's focus ring when it has the keyboard focus: the ha
 
 **The calendar follows the ARIA grid pattern**
 The calendar of the date filter and the one of the suggestion form are a grid of days: one stop in the Tab order, the arrow keys, Home, End, Page Up and Page Down move between days, and the days before today are marked as disabled.
+
+**"Load more" stays for keyboards and screen readers**
+While a list loads by itself on scrolling, its "load more" button is hidden on screen but stays in the accessibility tree and in the Tab order; it shows when it has the keyboard focus, and it stays in place while its page loads. Without scroll detection in the browser, and once the list holds 500 items, the button is shown. After every page added, a status message reads "<n> von <total> angezeigt" / "<n> of <total> shown".
 
 ## Suggestion forms
 
