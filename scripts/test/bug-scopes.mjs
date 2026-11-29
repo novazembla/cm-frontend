@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "leads";
+export const CURRENT_ROUND = "listrestore";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -268,6 +268,9 @@ export const SCOPES = {
   "leads-wp4": { ranges: block(81) },
   "leads-wp5": { ranges: block(82) },
   "leads-wp6": { ranges: block(83) },
+  "listrestore-wp1": { ranges: block(84) },
+  "listrestore-wp2": { ranges: block(85) },
+  "listrestore-wp3": { ranges: block(86) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
