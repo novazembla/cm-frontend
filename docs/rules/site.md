@@ -81,6 +81,9 @@ A text that is empty in the page language shows the default language's text; whe
 **Dates are written in the page language**
 A date shown as text follows the page language: German pages use the German form (28.3.2030), English pages the form DD/MM/YYYY (28/03/2030), never the American order.
 
+**Event times are Berlin time**
+Every date and time of an event is shown in Berlin time (Europe/Berlin), whatever the time zone of the visitor's browser: on the event page, in the event lists and cards, in the map popup and in the calendar file (which writes UTC and decides the calendar day in Berlin).
+
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 
