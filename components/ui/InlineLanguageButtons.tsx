@@ -1,6 +1,7 @@
 import NextLink from "next/link";
 import { HStack, Link } from "@chakra-ui/react";
-import { useConfigContext } from "~/provider";
+import { useConfigContext, useLanguageSwitchEntry } from "~/provider";
+import { detailPath, slugForLanguage, splitAsPath } from "~/utils/detailPath";
 import { useRouter } from "next/router";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
@@ -41,6 +42,19 @@ export const InlineLanguageButtons = () => {
   const { i18n, t } = useAppTranslations();
 
   const router = useRouter();
+  const entry = useLanguageSwitchEntry();
+  const { path, suffix } = splitAsPath(router.asPath);
+
+  // A detail page leads to the same page in the other language, with that language's slug; every other page swaps
+  // the route name. The entry counts only for the path it was registered for.
+  const hrefFor = (lang: string) => {
+    if (entry && entry.forPath === path) {
+      const slug = slugForLanguage(entry.slug, lang, config.defaultLanguage);
+      if (slug)
+        return `${detailPath(entry.kind, slug, lang, entry.stop)}${suffix}`;
+    }
+    return pathForLanguage(router.asPath, i18n.language);
+  };
 
   return (
     <HStack gap="2">
@@ -67,10 +81,7 @@ export const InlineLanguageButtons = () => {
                       )
                 }
               >
-                <NextLink
-                  href={pathForLanguage(router.asPath, i18n.language)}
-                  locale={lang}
-                >
+                <NextLink href={hrefFor(lang)} locale={lang}>
                   {lang}
                 </NextLink>
               </Link>

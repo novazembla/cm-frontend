@@ -481,7 +481,7 @@ describe("location detail: the social media links", () => {
 
 // The language switch sits in the header of the layout; this puts it next to the detail route (desktop band, where it is inline).
 describe("language switch on the location detail page", () => {
-  it("[BUG] FE-5201 the English link leads to the location's English slug, not to its German one", async () => {
+  it("the English link leads to the location's English slug, not to its German one", async () => {
     setViewport("desktop");
     const location = clone(complete);
     location.slug = { de: "x-de", en: "x-en" };

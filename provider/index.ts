@@ -13,3 +13,5 @@ export * from "./QuickSearchContext";
 export * from "./QuickSearchContextProvider";
 export * from "./ScrollStateContext";
 export * from "./ScrollStateContextProvider";
+export * from "./LanguageSwitchContext";
+export * from "./LanguageSwitchContextProvider";

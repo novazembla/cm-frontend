@@ -10,6 +10,7 @@ import {
   ConfigContextProvider,
   AppApolloProvider,
   MapContextProvider,
+  LanguageSwitchContextProvider,
   SettingsContextProvider,
 } from "~/provider";
 
@@ -75,7 +76,9 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
             frontendSettings={(pageProps as any).frontendSettings}
           >
             <MapContextProvider>
-              {getLayout(<Page {...pageProps} />)}
+              <LanguageSwitchContextProvider>
+                {getLayout(<Page {...pageProps} />)}
+              </LanguageSwitchContextProvider>
             </MapContextProvider>
           </SettingsContextProvider>
         </ChakraProvider>

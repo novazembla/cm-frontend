@@ -10,7 +10,7 @@ The public website of CultureMap, a culture map of Berlin: a map of locations, e
 | Modules | `components/modules/` | One file per content area (`location.tsx`, `event.tsx`, `tour.tsx`, `tourStop.tsx`, `page.tsx`, `locations.tsx`, `events.tsx`, `tours.tsx`, `suggest-*.tsx`, the embed modules). A module holds its GraphQL documents, its data loading and its component |
 | App frame | `components/app/` | Layouts (`LayoutFull` with the map, `LayoutLight` without), header, mobile navigation, footer, quick search, the map component, tracking consent |
 | UI and form parts | `components/ui/`, `components/forms/` | Cards, titles, multi-language values, images; form fields bound to react-hook-form |
-| Providers | `provider/` | React contexts: site config, Apollo client, settings from the API, the map instance, menu, scroll and quick-search state |
+| Providers | `provider/` | React contexts: site config, Apollo client, settings from the API, the map instance, the page a detail module shows (for the language switch), menu, scroll and quick-search state |
 | Map | `services/CultureMap.ts` and `services/Map*.ts` | One `CultureMap` object wraps a maplibre-gl map: clustered and unclustered views, popups, highlights, tours, the user's location |
 | Data | `services/apolloClient.ts`, `graphql/` | Apollo Client against `<NEXT_PUBLIC_API_URL>/graphql`; the shared settings query |
 | Config | `config/index.ts`, `config/translations.ts` | Navigation, map defaults, the yup messages; reads the `NEXT_PUBLIC_*` environment |
@@ -43,7 +43,7 @@ Stack: Next.js (pages router), React, Chakra UI, Apollo Client, maplibre-gl, nex
 
 ## The app shell
 
-`pages/_app.tsx` wraps every page: `appWithTranslation` → `ConfigContextProvider` → `AppApolloProvider` → `ChakraProvider` (theme) → `SettingsContextProvider` → `MapContextProvider` → the page's `getLayout`. When the browser has taken over the prerendered 500 page (props marked `errorStatus: 500`) of a failed slug page, the router hands those props to the route of the address; `_app` then keeps rendering the 500 page's component. `LayoutFull` renders the map next to the content; the map itself is created only when the map component mounts (`CultureMap.init`), because it needs WebGL. With `NEXT_PUBLIC_TEST_HOOKS=1`, `CultureMap.init` turns the map's fades off and exposes a test probe, `window.cmMapProbe`, that lets the page tests read the map and set its camera. The value is inlined at build time, so a production build must never set it; only the page-test server does.
+`pages/_app.tsx` wraps every page: `appWithTranslation` → `ConfigContextProvider` → `AppApolloProvider` → `ChakraProvider` (theme) → `SettingsContextProvider` → `MapContextProvider` → `LanguageSwitchContextProvider` → the page's `getLayout`. When the browser has taken over the prerendered 500 page (props marked `errorStatus: 500`) of a failed slug page, the router hands those props to the route of the address; `_app` then keeps rendering the 500 page's component. `LayoutFull` renders the map next to the content; the map itself is created only when the map component mounts (`CultureMap.init`), because it needs WebGL. With `NEXT_PUBLIC_TEST_HOOKS=1`, `CultureMap.init` turns the map's fades off and exposes a test probe, `window.cmMapProbe`, that lets the page tests read the map and set its camera. The value is inlined at build time, so a production build must never set it; only the page-test server does.
 
 ## Relation to the monorepo
 

@@ -14,6 +14,7 @@ import {
   useConfigContext,
   useSettingsContext,
   useScrollStateContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import {
   Box,
@@ -51,6 +52,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
+  useLanguageSwitchPage("tour", tour?.slug);
   const fillContainer = true;
 
   const isMobileRef = useRef<boolean>(false);

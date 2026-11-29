@@ -16,6 +16,7 @@ import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import {
   Box,
@@ -243,6 +244,7 @@ export const ModuleComponentEvent = ({
   const config = useConfigContext();
 
   const { t, getMultilangValue, i18n, getMultilangHtml } = useAppTranslations();
+  useLanguageSwitchPage("event", event?.slug);
   const { isMobile } = useIsBreakPoint();
 
   const [showDates, setShowDates] = useState(false);

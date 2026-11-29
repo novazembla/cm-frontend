@@ -93,6 +93,9 @@ A date shown as text follows the page language: German pages use the German form
 **Event times are Berlin time**
 Every date and time of an event is shown in Berlin time (Europe/Berlin), whatever the time zone of the visitor's browser: on the event page, in the event lists and cards, in the map popup and in the calendar file (which writes UTC and decides the calendar day in Berlin).
 
+**The language switch leads to the same page**
+On a detail page (location, event, content page, tour, tour stop, tour introduction) the switch leads to the same page in the other language, with that language's slug, or with the slug the page's own links use when that one is empty. Elsewhere it leads to the other route name, where the page has one. The query string and the hash are kept.
+
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 

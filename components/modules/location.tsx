@@ -22,6 +22,7 @@ import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import { queryForBuild } from "~/services";
 import type { MapHighlightType } from "~/services/MapHighlights";
@@ -130,6 +131,7 @@ export const ModuleComponentLocation = ({
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, getMultilangHtml, i18n } = useAppTranslations();
+  useLanguageSwitchPage("location", location?.slug);
 
   const { color, colorDark } =
     location && settings

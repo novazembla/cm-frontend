@@ -1,16 +1,29 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, shellReady } from "./helpers";
 
-// S4 language switch on every route pair. The switch keeps the path and changes the locale prefix;
-// the cases check the locale, the page and the new language's texts, not the content of the page.
+// S4 language switch on every route pair. On a detail page the switch leads to the same page with the other language's
+// slug (`to`); elsewhere it swaps the route name. The cases check the locale, the page and the new language's texts,
+// not the content of the page.
 const PAIRS_DE = [
   { route: "/", label: "home" },
   { route: "/karte", label: "map" },
   { route: "/touren", label: "tours" },
-  { route: "/ort/location-complete-de", label: "location" },
-  { route: "/veranstaltung/event-complete-de", label: "event" },
-  { route: "/tour/tour-complete-de", label: "tour" },
-  { route: "/seite/impressum", label: "content page" },
+  {
+    route: "/ort/location-complete-de",
+    label: "location",
+    to: "/en/location/location-complete-en",
+  },
+  {
+    route: "/veranstaltung/event-complete-de",
+    label: "event",
+    to: "/en/event/event-complete-en",
+  },
+  {
+    route: "/tour/tour-complete-de",
+    label: "tour",
+    to: "/en/tour/tour-complete-en",
+  },
+  { route: "/seite/impressum", label: "content page", to: "/en/page/imprint" },
   { route: "/ort-vorschlagen", label: "suggest a location" },
   {
     route: "/veranstaltung-vorschlagen",
@@ -21,19 +34,31 @@ const PAIRS_EN = [
   { route: "/en", label: "home" },
   { route: "/en/map", label: "map" },
   { route: "/en/tours", label: "tours" },
-  { route: "/en/location/location-complete-en", label: "location" },
-  { route: "/en/event/event-complete-en", label: "event" },
-  { route: "/en/tour/tour-complete-en", label: "tour" },
-  { route: "/en/page/imprint", label: "content page" },
+  {
+    route: "/en/location/location-complete-en",
+    label: "location",
+    to: "/ort/location-complete-de",
+  },
+  {
+    route: "/en/event/event-complete-en",
+    label: "event",
+    to: "/veranstaltung/event-complete-de",
+  },
+  {
+    route: "/en/tour/tour-complete-en",
+    label: "tour",
+    to: "/tour/tour-complete-de",
+  },
+  { route: "/en/page/imprint", label: "content page", to: "/seite/impressum" },
   { route: "/en/suggest-a-location", label: "suggest a location" },
 ];
 
-// Browser-only reason: real routing across the stack, once per route pair (the switch keeps the path, changes the locale
-// prefix, and the server renders the other language). One band: the switch is in the header on every band.
+// Browser-only reason: real routing across the stack, once per route pair (the switch changes the locale prefix, the route name
+// and on a detail page the slug, and the server renders the other language). One band: the switch is in the header on every band.
 test.describe("language switch", { tag: ["@desktop"] }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
-  for (const { route, label } of PAIRS_DE) {
+  for (const { route, label, to } of PAIRS_DE) {
     test(`S4-1 DE to EN on ${label} (${route}): English locale, same page, English texts`, async ({
       page,
     }) => {
@@ -49,6 +74,7 @@ test.describe("language switch", { tag: ["@desktop"] }, () => {
       );
       await toEnglish.click();
       await expect(page).toHaveURL(/\/en(\/|$)/);
+      if (to) await expect(page).toHaveURL(new RegExp(`${to}$`));
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await shellReady(page);
       // the switch now offers the way back, and the logo is English
@@ -67,7 +93,7 @@ test.describe("language switch", { tag: ["@desktop"] }, () => {
     });
   }
 
-  for (const { route, label } of PAIRS_EN) {
+  for (const { route, label, to } of PAIRS_EN) {
     test(`S4-2 EN to DE on ${label} (${route}): German locale, same page, German texts`, async ({
       page,
     }) => {
@@ -79,6 +105,7 @@ test.describe("language switch", { tag: ["@desktop"] }, () => {
         .getByRole("link", { name: /^de$/i })
         .click();
       await expect(page).not.toHaveURL(/\/en(\/|$)/);
+      if (to) await expect(page).toHaveURL(new RegExp(`${to}$`));
       await expect(page.locator("html")).toHaveAttribute("lang", "de");
       await shellReady(page);
       await expect(

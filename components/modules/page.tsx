@@ -14,6 +14,7 @@ import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import { useRouter } from "next/router";
 import {
@@ -33,6 +34,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
   const settings = useSettingsContext();
 
   const { getMultilangValue, i18n, t } = useAppTranslations();
+  useLanguageSwitchPage("page", page?.slug);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change, also when this page component stays mounted
   useEffect(() => {

@@ -9,6 +9,7 @@ import {
   useConfigContext,
   useSettingsContext,
   useScrollStateContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
@@ -33,6 +34,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, i18n } = useAppTranslations();
+  useLanguageSwitchPage("tour", tour?.slug, 0);
 
   const color = "#333";
   const colorDark = config.colorDark;
