@@ -127,8 +127,8 @@ To confirm by the owner:
 
 Questions for the monorepo, answered by a monorepo session from its code (2026-11-29):
 - **Non-2xx together with `data`:** not for the website's read documents. The API answers 400 only when there are errors and no data; a resolver error such as `NOT_FOUND` answers 200 with data. The only non-2xx with data is a rate-limited mutation (login, password request, verification mail, signup: 429). A proxy or CDN in front of the API is unchecked (server side).
-- **HTTP status of `NOT_FOUND`:** 200 whatever `Accept` says, by the code; no monorepo test pins it for `event`, `location`, `tour` and `page`. Open there; the monorepo adds it if the owner wants.
-- **Preview tokens:** an expired token reads as an anonymous caller (tested there). A malformed or revoked token is refused before execution with `UNAUTHENTICATED`, `data: null`, HTTP 200; untested for the preview documents. Whether a revoked token should fall back to anonymous instead is an owner decision (the website pins 500 today, D6).
+- **HTTP status of `NOT_FOUND`:** 200 whatever `Accept` says, by the code; no monorepo test pins it for `event`, `location`, `tour` and `page`. The owner has asked the monorepo session to add it (2026-11-29).
+- **Preview tokens:** an expired token reads as an anonymous caller (tested there). A malformed or revoked token is refused before execution with `UNAUTHENTICATED`, `data: null`, HTTP 200; untested for the preview documents. Whether a revoked token should fall back to anonymous instead: the owner has handed it to the monorepo session (2026-11-29); the website pins 500 today (D6), and a change there would come back to the website as a contract question.
 - **Seed drafts:** slug = slugified title: `location-draft-de`/`-en`, `event-draft-de`/`-en`, `tour-draft-de`/`-en`, `page-draft-de`/`-en`. A draft content page exists already ("Kiezporträt Wartenberg" / "Neighbourhood Portrait Wartenberg"); its slug is to be read from the recorded world.
 - **`test:e2e` network:** confirmed: mail goes to `127.0.0.1:1`, every HTTP(S) proxy variable points at `127.0.0.1:9` with Node's environment proxy on, so neither mail nor the geocoder can leave the machine; cron jobs are off.
 - **Deploy host for `sharp`:** not recorded in the repo; the owner reports that `sharp` installs on the server.
@@ -150,7 +150,7 @@ Questions for the monorepo, answered by a monorepo session from its code (2026-1
 
 ## 14. Not verified for this handover
 - `npm run test:build` (no dependency or build change).
-- The calendar imports and the screen-reader pass: hand checks for the owner (§15). The deploy host checks are done (§15.3).
+- The hand checks are done: the calendar imports and the VoiceOver pass (owner, 2026-11-29) and the deploy host checks (§15).
 - Real phone behaviour of `--locationBarHeight` after the `LayoutFull` refactor (kept per render by design; emulated browsers have no address bar).
 - Pages to look at in a browser: an event page and the event list from a browser in another time zone (dates must be Berlin's); a location page with English slug, switch DE→EN and back; a tour stop page on a phone.
 
@@ -169,32 +169,34 @@ The kit of `.ics` files was handed over with the round. To make the files again,
 The export treats a date as all-day when begin and end are the same Berlin time of day before 06:00 (`utils/ics.ts › isAllDay`). To check a real one: in the admin give an event a date with start and end both at 00:00, export it from the event page and import the file.
 
 ### 15.1 Calendar apps
+Done by the owner (2026-11-29).
 Apple Calendar, Google Calendar, Outlook, and one in-app browser (for example Instagram's; note if it cannot open `.ics`). Import all six files into a test calendar of each app. For every file:
-- [ ] imports without an error or a warning
-- [ ] the title is the event title, without `&amp;` or other markup
-- [ ] the times match the table, shown in your zone; files 01–05 not an hour off, file 04 on both sides of the clock change
-- [ ] file 06 is an all-day entry on 5 Apr 2030 only
-- [ ] several dates (02, 03, 04) arrive as separate entries; in Outlook they may land in a separate calendar, as the dialog says
-- [ ] the location is the venue name and address on one line (file 02: Kulturhaus Karlshorst, Treskowallee 112, 10318 Berlin, then the three venues)
-- [ ] umlauts intact: "Möllendorffstraße", "Türrschmidtstr." (file 02)
-- [ ] description: the short text, an empty line, the event page address, then one line per venue with its address; line breaks kept, no literal `\n`
-- [ ] the URL field (where the app has one) holds the event page address and opens it
-- [ ] importing a file twice does not duplicate the entries (fixed ids), or the app asks
+- [x] imports without an error or a warning
+- [x] the title is the event title, without `&amp;` or other markup
+- [x] the times match the table, shown in your zone; files 01–05 not an hour off, file 04 on both sides of the clock change
+- [x] file 06 is an all-day entry on 5 Apr 2030 only
+- [x] several dates (02, 03, 04) arrive as separate entries; in Outlook they may land in a separate calendar, as the dialog says
+- [x] the location is the venue name and address on one line (file 02: Kulturhaus Karlshorst, Treskowallee 112, 10318 Berlin, then the three venues)
+- [x] umlauts intact: "Möllendorffstraße", "Türrschmidtstr." (file 02)
+- [x] description: the short text, an empty line, the event page address, then one line per venue with its address; line breaks kept, no literal `\n`
+- [x] the URL field (where the app has one) holds the event page address and opens it
+- [x] importing a file twice does not duplicate the entries (fixed ids), or the app asks
 
 ### 15.2 VoiceOver on the export dialog
+Done by the owner (2026-11-29).
 Event page with several dates, German and once English (German names in brackets); VoiceOver (Cmd+F5) in Safari.
-- [ ] "Export date(s) as iCal/ICS" ("Termin(e) als iCal/ICS exportieren") is reachable by keyboard and read as a button
-- [ ] opening it moves focus into a dialog named "Export date(s) to your calendar" ("Termin(e) in den Kalender exportieren")
-- [ ] the close button reads "Close dialog" ("Dialog schließen")
-- [ ] the header checkbox reads "Select all dates" ("Alle Termine auswählen"), mixed when only some are ticked
-- [ ] each date's checkbox reads "Select <date and time>" ("<Datum Uhrzeit> auswählen") with its state
-- [ ] each download icon reads as a button "Download <date and time> as .ics" ("<Datum Uhrzeit> als .ics herunterladen")
-- [ ] the column headings Date, Time, iCal (Datum, Uhrzeit, iCal) are announced in the table
-- [ ] the hint is reachable; with two or more dates it includes the Outlook note
-- [ ] the bottom button says "Export N dates" ("N Termine exportieren"), dimmed when nothing is ticked, and follows the ticks
-- [ ] Tab and Shift+Tab stay in the dialog; Escape closes it and focus returns to the opening button
-- [ ] nothing is announced twice or as "group" or "blank"
-- [ ] (optional) the same with NVDA on Windows
+- [x] "Export date(s) as iCal/ICS" ("Termin(e) als iCal/ICS exportieren") is reachable by keyboard and read as a button
+- [x] opening it moves focus into a dialog named "Export date(s) to your calendar" ("Termin(e) in den Kalender exportieren")
+- [x] the close button reads "Close dialog" ("Dialog schließen")
+- [x] the header checkbox reads "Select all dates" ("Alle Termine auswählen"), mixed when only some are ticked
+- [x] each date's checkbox reads "Select <date and time>" ("<Datum Uhrzeit> auswählen") with its state
+- [x] each download icon reads as a button "Download <date and time> as .ics" ("<Datum Uhrzeit> als .ics herunterladen")
+- [x] the column headings Date, Time, iCal (Datum, Uhrzeit, iCal) are announced in the table
+- [x] the hint is reachable; with two or more dates it includes the Outlook note
+- [x] the bottom button says "Export N dates" ("N Termine exportieren"), dimmed when nothing is ticked, and follows the ticks
+- [x] Tab and Shift+Tab stay in the dialog; Escape closes it and focus returns to the opening button
+- [x] nothing is announced twice or as "group" or "blank"
+- [x] (optional) the same with NVDA on Windows
 
 ### 15.3 Deploy host
 Done: the owner reports all good on the server (2026-11-29). From a clean checkout of the branch on the host:

@@ -6,11 +6,6 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 **Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-- **[3] Calendar export and dialog: real imports and screen readers not tried** (hand check; from `ics`)
-  - **What:** no exported file has been imported into Apple Calendar, Google Calendar, Outlook or an in-app browser. VoiceOver has not been run on the export dialog.
-  - **To do:** import the files into each app and do one VoiceOver pass on the dialog. The checklist, and how to make the calendar files with the site's own export, are in the handover of round `leads` (`git show round/leads:planning/leads/handover.md`; files: timed, several dates, around the clock change, a multi-day range and an all-day date; the recorded world has no all-day date, so that one is hand-made).
-  - **Why this score:** this is the only feature whose result depends on outside software, and unit tests cannot prove the import. It takes an hour by hand.
-
 - **[3] Event list: past events in the default view** (owner question; asked by the owner in round `leads`)
   - **What:** the default view of the event list ("Alle"/"All", `components/modules/events.tsx`) sends only an upper date limit (before today plus `eventLookAheadDays`), no lower one, so events whose last date is over are listed. The owner wants them hidden by default.
   - **To do:** add a lower limit to the same `where` (variables only, no contract change); test first, re-record the list's answers, write the rule into `docs/rules/site.md`. To decide with the owner: an event stays until the end of the day of its last date in Berlin time (a running multi-day event stays), and whether "Alle" keeps its label. Do it together with the `[2]` lead "Event list filters … use the browser's day" and FE-512/FE-513: same code, same re-recording.
