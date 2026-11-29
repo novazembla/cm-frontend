@@ -175,7 +175,20 @@ const titles = (kind, list) =>
     typeof t === "string" ? { kind, title: t } : { kind, ...t }
   );
 
-const LOCATIONS = titles("location", [
+/** The seed puts "AAA " before the title of every feature location (so they lead the A-Z list); records stay named without it. */
+const SEED_LOCATION_PREFIX = "AAA ";
+const seedLocationTitles = (list) =>
+  titles("location", list).map((rec) =>
+    rec.title && !rec.expectNotFound
+      ? {
+          ...rec,
+          label: rec.label ?? rec.title,
+          title: SEED_LOCATION_PREFIX + rec.title,
+        }
+      : rec
+  );
+
+const LOCATIONS = seedLocationTitles([
   "Location: complete",
   "Location: minimal",
   "Location: DE only",
@@ -427,6 +440,21 @@ export function buildIntents({
     label: "locations, typeOfInstitution term 6 (de) page 1",
     variables: { ...listOf(single(6, true), "de"), pageIndex: 1 },
   });
+  // the restore after back: the pages loaded before come again in one request (pageIndex 0, a multiple of the page size);
+  // the sizes 80 and 100 cover a page the scroll loaded before the click
+  for (const lang of LANGS) {
+    for (const size of [60, 80, 100])
+      add({
+        key: "locations",
+        label: `locations, map page, restore of ${size / 20} pages (${lang})`,
+        variables: { ...listOf(unfiltered, lang), pageSize: size },
+      });
+  }
+  add({
+    key: "locations",
+    label: "locations, typeOfInstitution term 6, restore of 2 pages (de)",
+    variables: { ...listOf(single(6, true), "de"), pageSize: 40 },
+  });
   // two terms of different taxonomies (an institution type and a target audience): all of them (and=1), any of them (and=0)
   const andOf = { AND: [{ AND: [termsIn([6]), termsIn([13])] }] };
   const orOf = { AND: [{ OR: [termsIn([6, 13])] }] };
@@ -505,6 +533,11 @@ export function buildIntents({
       label: `events, look-ahead only${tag}`,
       variables: eventsRefetchVariables(lang, pin),
       pages: "all",
+    });
+    add({
+      key: "events",
+      label: `events, restore of 3 pages${tag}`,
+      variables: { ...eventsRefetchVariables(lang, pin), pageSize: 150 },
     });
     for (const [name, from, to] of [
       ["today", 0, 1],

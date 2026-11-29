@@ -1820,8 +1820,8 @@
           "en": "location-complete-en"
         },
         "title": {
-          "de": "Location: complete (DE)",
-          "en": "Location: complete (EN)"
+          "de": "AAA Location: complete (DE)",
+          "en": "AAA Location: complete (EN)"
         }
       }
     },
@@ -1844,8 +1844,8 @@
           "en": "location-minimal-en"
         },
         "title": {
-          "de": "Location: minimal (DE)",
-          "en": "Location: minimal (EN)"
+          "de": "AAA Location: minimal (DE)",
+          "en": "AAA Location: minimal (EN)"
         }
       }
     },
@@ -1868,8 +1868,8 @@
           "en": "location-published-en"
         },
         "title": {
-          "de": "Location: published (DE)",
-          "en": "Location: published (EN)"
+          "de": "AAA Location: published (DE)",
+          "en": "AAA Location: published (EN)"
         }
       }
     },
@@ -1892,7 +1892,7 @@
           "en": ""
         },
         "title": {
-          "de": "Location: DE only (DE)",
+          "de": "AAA Location: DE only (DE)",
           "en": ""
         }
       }
@@ -1917,7 +1917,7 @@
         },
         "title": {
           "de": "",
-          "en": "Location: EN only (EN)"
+          "en": "AAA Location: EN only (EN)"
         }
       }
     },
@@ -1940,8 +1940,8 @@
           "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
         },
         "title": {
-          "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
-          "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+          "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+          "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
         }
       }
     },
@@ -1964,8 +1964,8 @@
           "en": "location-umlaute-aeoeue-aeoeue-ss-en"
         },
         "title": {
-          "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
-          "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+          "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+          "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
         }
       }
     },
@@ -1988,8 +1988,8 @@
           "en": "location-html-description-en"
         },
         "title": {
-          "de": "Location: HTML description (DE)",
-          "en": "Location: HTML description (EN)"
+          "de": "AAA Location: HTML description (DE)",
+          "en": "AAA Location: HTML description (EN)"
         }
       }
     },
@@ -2012,8 +2012,8 @@
           "en": "location-visible-from-next-week-en"
         },
         "title": {
-          "de": "Location: visible from next week (DE)",
-          "en": "Location: visible from next week (EN)"
+          "de": "AAA Location: visible from next week (DE)",
+          "en": "AAA Location: visible from next week (EN)"
         }
       }
     },
@@ -2036,8 +2036,8 @@
           "en": "location-visible-until-yesterday-en"
         },
         "title": {
-          "de": "Location: visible until yesterday (DE)",
-          "en": "Location: visible until yesterday (EN)"
+          "de": "AAA Location: visible until yesterday (DE)",
+          "en": "AAA Location: visible until yesterday (EN)"
         }
       }
     },
@@ -2060,8 +2060,8 @@
           "en": "location-used-by-tour-stop-en"
         },
         "title": {
-          "de": "Location: used by tour stop (DE)",
-          "en": "Location: used by tour stop (EN)"
+          "de": "AAA Location: used by tour stop (DE)",
+          "en": "AAA Location: used by tour stop (EN)"
         }
       }
     },
@@ -2084,8 +2084,8 @@
           "en": "location-many-events-en"
         },
         "title": {
-          "de": "Location: many events (DE)",
-          "en": "Location: many events (EN)"
+          "de": "AAA Location: many events (DE)",
+          "en": "AAA Location: many events (EN)"
         }
       }
     },
@@ -2108,8 +2108,8 @@
           "en": "location-hosts-own-place-events-en"
         },
         "title": {
-          "de": "Location: hosts own-place events (DE)",
-          "en": "Location: hosts own-place events (EN)"
+          "de": "AAA Location: hosts own-place events (DE)",
+          "en": "AAA Location: hosts own-place events (EN)"
         }
       }
     },
@@ -2132,8 +2132,8 @@
           "en": "location-same-address-a-en"
         },
         "title": {
-          "de": "Location: same address A (DE)",
-          "en": "Location: same address A (EN)"
+          "de": "AAA Location: same address A (DE)",
+          "en": "AAA Location: same address A (EN)"
         }
       }
     },
@@ -2156,8 +2156,8 @@
           "en": "location-same-address-b-en"
         },
         "title": {
-          "de": "Location: same address B (DE)",
-          "en": "Location: same address B (EN)"
+          "de": "AAA Location: same address B (DE)",
+          "en": "AAA Location: same address B (EN)"
         }
       }
     },
@@ -2180,8 +2180,8 @@
           "en": "location-next-to-another-en"
         },
         "title": {
-          "de": "Location: next to another (DE)",
-          "en": "Location: next to another (EN)"
+          "de": "AAA Location: next to another (DE)",
+          "en": "AAA Location: next to another (EN)"
         }
       }
     },
@@ -2204,8 +2204,8 @@
           "en": "location-3-institution-types-en"
         },
         "title": {
-          "de": "Location: 3 institution types (DE)",
-          "en": "Location: 3 institution types (EN)"
+          "de": "AAA Location: 3 institution types (DE)",
+          "en": "AAA Location: 3 institution types (EN)"
         }
       }
     },
@@ -2228,8 +2228,8 @@
           "en": "location-no-terms-en"
         },
         "title": {
-          "de": "Location: no terms (DE)",
-          "en": "Location: no terms (EN)"
+          "de": "AAA Location: no terms (DE)",
+          "en": "AAA Location: no terms (EN)"
         }
       }
     },
@@ -2252,8 +2252,8 @@
           "en": "location-owned-by-contributor-en"
         },
         "title": {
-          "de": "Location: owned by contributor (DE)",
-          "en": "Location: owned by contributor (EN)"
+          "de": "AAA Location: owned by contributor (DE)",
+          "en": "AAA Location: owned by contributor (EN)"
         }
       }
     },
@@ -2276,8 +2276,8 @@
           "en": "location-image-processing-failed-en"
         },
         "title": {
-          "de": "Location: image processing failed (DE)",
-          "en": "Location: image processing failed (EN)"
+          "de": "AAA Location: image processing failed (DE)",
+          "en": "AAA Location: image processing failed (EN)"
         }
       }
     },
@@ -2300,8 +2300,8 @@
           "en": "location-many-images-en"
         },
         "title": {
-          "de": "Location: many images (DE)",
-          "en": "Location: many images (EN)"
+          "de": "AAA Location: many images (DE)",
+          "en": "AAA Location: many images (EN)"
         }
       }
     },
@@ -2324,8 +2324,8 @@
           "en": "location-edge-of-the-area-en"
         },
         "title": {
-          "de": "Location: edge of the area (DE)",
-          "en": "Location: edge of the area (EN)"
+          "de": "AAA Location: edge of the area (DE)",
+          "en": "AAA Location: edge of the area (EN)"
         }
       }
     },

@@ -270,8 +270,428 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 24,
+            "totalCount": 23,
             "items": [
+              {
+                "id": 105,
+                "title": {
+                  "de": "AAA Location: 3 institution types (DE)",
+                  "en": "AAA Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 91,
+                "title": {
+                  "de": "AAA Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "AAA Location: HTML description (DE)",
+                  "en": "AAA Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 81,
+                "title": {
+                  "de": "AAA Location: complete (DE)",
+                  "en": "AAA Location: complete (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-complete-de",
+                  "en": "location-complete-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.512337,
+                  "lng": 13.482621,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 110,
+                "title": {
+                  "de": "AAA Location: edge of the area (DE)",
+                  "en": "AAA Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "AAA Location: hosts own-place events (DE)",
+                  "en": "AAA Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "AAA Location: image processing failed (DE)",
+                  "en": "AAA Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "AAA Location: many events (DE)",
+                  "en": "AAA Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "AAA Location: many images (DE)",
+                  "en": "AAA Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "AAA Location: next to another (DE)",
+                  "en": "AAA Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "AAA Location: no terms (DE)",
+                  "en": "AAA Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "AAA Location: owned by contributor (DE)",
+                  "en": "AAA Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "AAA Location: published (DE)",
+                  "en": "AAA Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 102,
+                "title": {
+                  "de": "AAA Location: same address A (DE)",
+                  "en": "AAA Location: same address A (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-a-de",
+                  "en": "location-same-address-a-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "AAA Location: same address B (DE)",
+                  "en": "AAA Location: same address B (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-b-de",
+                  "en": "location-same-address-b-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 98,
+                "title": {
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-used-by-tour-stop-de",
+                  "en": "location-used-by-tour-stop-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5093,
+                  "lng": 13.480416,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 96,
+                "title": {
+                  "de": "AAA Location: visible from next week (DE)",
+                  "en": "AAA Location: visible from next week (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-from-next-week-de",
+                  "en": "location-visible-from-next-week-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502283,
+                  "lng": 13.482701,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "AAA Location: visible until yesterday (DE)",
+                  "en": "AAA Location: visible until yesterday (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-until-yesterday-de",
+                  "en": "location-visible-until-yesterday-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516889,
+                  "lng": 13.479204,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
               {
                 "id": 62,
                 "title": {
@@ -329,447 +749,6 @@
                 "geopoint": {
                   "lat": 52.501418,
                   "lng": 13.48124,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 78,
-                "title": {
-                  "de": "Galerie Karlshorst",
-                  "en": "Karlshorst Gallery"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-karlshorst",
-                  "en": "karlshorst-gallery"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.483373,
-                  "lng": 13.526239,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 29,
-                "title": {
-                  "de": "Galerie Weitling",
-                  "en": "Weitling Gallery"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-weitling",
-                  "en": "weitling-gallery"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.509659,
-                  "lng": 13.497517,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 19,
-                "title": {
-                  "de": "Kulturhaus Karlshorst",
-                  "en": "Kulturhaus Karlshorst"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturhaus-karlshorst",
-                  "en": "kulturhaus-karlshorst"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.482236,
-                  "lng": 13.523876,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 2,
-                "title": {
-                  "de": "Kulturhaus Karlshorst, Großer Saal",
-                  "en": "Kulturhaus Karlshorst, Great Hall"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturhaus-karlshorst-grosser-saal",
-                  "en": "kulturhaus-karlshorst-great-hall"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.482236,
-                  "lng": 13.523876,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 16,
-                "title": {
-                  "de": "Kulturhaus Karlshorst/Saal",
-                  "en": "Kulturhaus Karlshorst, Hall"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturhaus-karlshorstsaal",
-                  "en": "kulturhaus-karlshorst-hall"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.482236,
-                  "lng": 13.523876,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 17,
-                "title": {
-                  "de": "Kulturhaus Karlshorst/Studiobühne",
-                  "en": "Kulturhaus Karlshorst, Studio Stage"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturhaus-karlshorststudiobuehne",
-                  "en": "kulturhaus-karlshorst-studio-stage"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.482236,
-                  "lng": 13.523876,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 44,
-                "title": {
-                  "de": "Kunstraum Möllendorff",
-                  "en": "Möllendorff Art Space"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kunstraum-moellendorff",
-                  "en": "moellendorff-art-space"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.524274,
-                  "lng": 13.480857,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 105,
-                "title": {
-                  "de": "Location: 3 institution types (DE)",
-                  "en": "Location: 3 institution types (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-3-institution-types-de",
-                  "en": "location-3-institution-types-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.513651,
-                  "lng": 13.484558,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 91,
-                "title": {
-                  "de": "Location: DE only (DE)",
-                  "en": ""
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-de-only-de",
-                  "en": ""
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.507326,
-                  "lng": 13.499451,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 95,
-                "title": {
-                  "de": "Location: HTML description (DE)",
-                  "en": "Location: HTML description (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-html-description-de",
-                  "en": "location-html-description-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.509608,
-                  "lng": 13.499742,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 94,
-                "title": {
-                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
-                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
-                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.503259,
-                  "lng": 13.482227,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 81,
-                "title": {
-                  "de": "Location: complete (DE)",
-                  "en": "Location: complete (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-complete-de",
-                  "en": "location-complete-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.512337,
-                  "lng": 13.482621,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 110,
-                "title": {
-                  "de": "Location: edge of the area (DE)",
-                  "en": "Location: edge of the area (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-edge-of-the-area-de",
-                  "en": "location-edge-of-the-area-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.592524,
-                  "lng": 13.497919,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 100,
-                "title": {
-                  "de": "Location: hosts own-place events (DE)",
-                  "en": "Location: hosts own-place events (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-hosts-own-place-events-de",
-                  "en": "location-hosts-own-place-events-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.51389,
-                  "lng": 13.49895,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 108,
-                "title": {
-                  "de": "Location: image processing failed (DE)",
-                  "en": "Location: image processing failed (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-image-processing-failed-de",
-                  "en": "location-image-processing-failed-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.48811,
-                  "lng": 13.527079,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 93,
-                "title": {
-                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
-                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
-                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.519571,
-                  "lng": 13.499496,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 99,
-                "title": {
-                  "de": "Location: many events (DE)",
-                  "en": "Location: many events (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-many-events-de",
-                  "en": "location-many-events-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.511744,
-                  "lng": 13.488627,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 109,
-                "title": {
-                  "de": "Location: many images (DE)",
-                  "en": "Location: many images (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-many-images-de",
-                  "en": "location-many-images-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.514325,
-                  "lng": 13.493563,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 104,
-                "title": {
-                  "de": "Location: next to another (DE)",
-                  "en": "Location: next to another (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-next-to-another-de",
-                  "en": "location-next-to-another-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.504127,
-                  "lng": 13.513263,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 106,
-                "title": {
-                  "de": "Location: no terms (DE)",
-                  "en": "Location: no terms (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-no-terms-de",
-                  "en": "location-no-terms-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.496735,
-                  "lng": 13.503138,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 107,
-                "title": {
-                  "de": "Location: owned by contributor (DE)",
-                  "en": "Location: owned by contributor (EN)"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "location-owned-by-contributor-de",
-                  "en": "location-owned-by-contributor-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.504228,
-                  "lng": 13.494428,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -1104,7 +1083,7 @@
                 "id": 92,
                 "title": {
                   "de": "",
-                  "en": "Location: EN only (EN)"
+                  "en": "AAA Location: EN only (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1124,8 +1103,8 @@
               {
                 "id": 105,
                 "title": {
-                  "de": "Location: 3 institution types (DE)",
-                  "en": "Location: 3 institution types (EN)"
+                  "de": "AAA Location: 3 institution types (DE)",
+                  "en": "AAA Location: 3 institution types (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1145,7 +1124,7 @@
               {
                 "id": 91,
                 "title": {
-                  "de": "Location: DE only (DE)",
+                  "de": "AAA Location: DE only (DE)",
                   "en": ""
                 },
                 "type": "location",
@@ -1166,8 +1145,8 @@
               {
                 "id": 95,
                 "title": {
-                  "de": "Location: HTML description (DE)",
-                  "en": "Location: HTML description (EN)"
+                  "de": "AAA Location: HTML description (DE)",
+                  "en": "AAA Location: HTML description (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1187,8 +1166,8 @@
               {
                 "id": 94,
                 "title": {
-                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
-                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+                  "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1208,8 +1187,8 @@
               {
                 "id": 81,
                 "title": {
-                  "de": "Location: complete (DE)",
-                  "en": "Location: complete (EN)"
+                  "de": "AAA Location: complete (DE)",
+                  "en": "AAA Location: complete (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1229,8 +1208,8 @@
               {
                 "id": 110,
                 "title": {
-                  "de": "Location: edge of the area (DE)",
-                  "en": "Location: edge of the area (EN)"
+                  "de": "AAA Location: edge of the area (DE)",
+                  "en": "AAA Location: edge of the area (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1250,8 +1229,8 @@
               {
                 "id": 100,
                 "title": {
-                  "de": "Location: hosts own-place events (DE)",
-                  "en": "Location: hosts own-place events (EN)"
+                  "de": "AAA Location: hosts own-place events (DE)",
+                  "en": "AAA Location: hosts own-place events (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1271,8 +1250,8 @@
               {
                 "id": 108,
                 "title": {
-                  "de": "Location: image processing failed (DE)",
-                  "en": "Location: image processing failed (EN)"
+                  "de": "AAA Location: image processing failed (DE)",
+                  "en": "AAA Location: image processing failed (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1292,8 +1271,8 @@
               {
                 "id": 93,
                 "title": {
-                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
-                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                  "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1313,8 +1292,8 @@
               {
                 "id": 99,
                 "title": {
-                  "de": "Location: many events (DE)",
-                  "en": "Location: many events (EN)"
+                  "de": "AAA Location: many events (DE)",
+                  "en": "AAA Location: many events (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1334,8 +1313,8 @@
               {
                 "id": 109,
                 "title": {
-                  "de": "Location: many images (DE)",
-                  "en": "Location: many images (EN)"
+                  "de": "AAA Location: many images (DE)",
+                  "en": "AAA Location: many images (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1355,8 +1334,8 @@
               {
                 "id": 82,
                 "title": {
-                  "de": "Location: minimal (DE)",
-                  "en": "Location: minimal (EN)"
+                  "de": "AAA Location: minimal (DE)",
+                  "en": "AAA Location: minimal (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1376,8 +1355,8 @@
               {
                 "id": 104,
                 "title": {
-                  "de": "Location: next to another (DE)",
-                  "en": "Location: next to another (EN)"
+                  "de": "AAA Location: next to another (DE)",
+                  "en": "AAA Location: next to another (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1397,8 +1376,8 @@
               {
                 "id": 106,
                 "title": {
-                  "de": "Location: no terms (DE)",
-                  "en": "Location: no terms (EN)"
+                  "de": "AAA Location: no terms (DE)",
+                  "en": "AAA Location: no terms (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1418,8 +1397,8 @@
               {
                 "id": 107,
                 "title": {
-                  "de": "Location: owned by contributor (DE)",
-                  "en": "Location: owned by contributor (EN)"
+                  "de": "AAA Location: owned by contributor (DE)",
+                  "en": "AAA Location: owned by contributor (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1439,8 +1418,8 @@
               {
                 "id": 86,
                 "title": {
-                  "de": "Location: published (DE)",
-                  "en": "Location: published (EN)"
+                  "de": "AAA Location: published (DE)",
+                  "en": "AAA Location: published (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1460,8 +1439,8 @@
               {
                 "id": 102,
                 "title": {
-                  "de": "Location: same address A (DE)",
-                  "en": "Location: same address A (EN)"
+                  "de": "AAA Location: same address A (DE)",
+                  "en": "AAA Location: same address A (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1481,8 +1460,8 @@
               {
                 "id": 103,
                 "title": {
-                  "de": "Location: same address B (DE)",
-                  "en": "Location: same address B (EN)"
+                  "de": "AAA Location: same address B (DE)",
+                  "en": "AAA Location: same address B (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1502,8 +1481,8 @@
               {
                 "id": 98,
                 "title": {
-                  "de": "Location: used by tour stop (DE)",
-                  "en": "Location: used by tour stop (EN)"
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1523,8 +1502,8 @@
               {
                 "id": 96,
                 "title": {
-                  "de": "Location: visible from next week (DE)",
-                  "en": "Location: visible from next week (EN)"
+                  "de": "AAA Location: visible from next week (DE)",
+                  "en": "AAA Location: visible from next week (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1544,8 +1523,8 @@
               {
                 "id": 97,
                 "title": {
-                  "de": "Location: visible until yesterday (DE)",
-                  "en": "Location: visible until yesterday (EN)"
+                  "de": "AAA Location: visible until yesterday (DE)",
+                  "en": "AAA Location: visible until yesterday (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -1612,8 +1591,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -1648,8 +1627,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -1684,8 +1663,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -1784,8 +1763,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -1837,8 +1816,8 @@
                       "en": "location-complete-en"
                     },
                     "title": {
-                      "de": "Location: complete (DE)",
-                      "en": "Location: complete (EN)"
+                      "de": "AAA Location: complete (DE)",
+                      "en": "AAA Location: complete (EN)"
                     },
                     "lat": 52.512337,
                     "lng": 13.482621,
@@ -1937,8 +1916,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -1973,8 +1952,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2060,8 +2039,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2096,8 +2075,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2149,8 +2128,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2221,8 +2200,8 @@
                       "en": "location-hosts-own-place-events-en"
                     },
                     "title": {
-                      "de": "Location: hosts own-place events (DE)",
-                      "en": "Location: hosts own-place events (EN)"
+                      "de": "AAA Location: hosts own-place events (DE)",
+                      "en": "AAA Location: hosts own-place events (EN)"
                     },
                     "lat": 52.51389,
                     "lng": 13.49895,
@@ -2257,8 +2236,8 @@
                       "en": "location-hosts-own-place-events-en"
                     },
                     "title": {
-                      "de": "Location: hosts own-place events (DE)",
-                      "en": "Location: hosts own-place events (EN)"
+                      "de": "AAA Location: hosts own-place events (DE)",
+                      "en": "AAA Location: hosts own-place events (EN)"
                     },
                     "lat": 52.51389,
                     "lng": 13.49895,
@@ -2293,8 +2272,8 @@
                       "en": "location-hosts-own-place-events-en"
                     },
                     "title": {
-                      "de": "Location: hosts own-place events (DE)",
-                      "en": "Location: hosts own-place events (EN)"
+                      "de": "AAA Location: hosts own-place events (DE)",
+                      "en": "AAA Location: hosts own-place events (EN)"
                     },
                     "lat": 52.51389,
                     "lng": 13.49895,
@@ -2350,8 +2329,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2386,8 +2365,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2422,8 +2401,8 @@
                       "en": "location-many-events-en"
                     },
                     "title": {
-                      "de": "Location: many events (DE)",
-                      "en": "Location: many events (EN)"
+                      "de": "AAA Location: many events (DE)",
+                      "en": "AAA Location: many events (EN)"
                     },
                     "lat": 52.511744,
                     "lng": 13.488627,
@@ -2454,13 +2433,13 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 25,
+            "totalCount": 23,
             "items": [
               {
                 "id": 92,
                 "title": {
                   "de": "",
-                  "en": "Location: EN only (EN)"
+                  "en": "AAA Location: EN only (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -2471,6 +2450,405 @@
                 "geopoint": {
                   "lat": 52.504494,
                   "lng": 13.519452,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 105,
+                "title": {
+                  "de": "AAA Location: 3 institution types (DE)",
+                  "en": "AAA Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 91,
+                "title": {
+                  "de": "AAA Location: DE only (DE)",
+                  "en": ""
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-de-only-de",
+                  "en": ""
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.507326,
+                  "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "AAA Location: HTML description (DE)",
+                  "en": "AAA Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 110,
+                "title": {
+                  "de": "AAA Location: edge of the area (DE)",
+                  "en": "AAA Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "AAA Location: hosts own-place events (DE)",
+                  "en": "AAA Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "AAA Location: image processing failed (DE)",
+                  "en": "AAA Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "AAA Location: many events (DE)",
+                  "en": "AAA Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "AAA Location: many images (DE)",
+                  "en": "AAA Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "AAA Location: next to another (DE)",
+                  "en": "AAA Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "AAA Location: no terms (DE)",
+                  "en": "AAA Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "AAA Location: owned by contributor (DE)",
+                  "en": "AAA Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "AAA Location: published (DE)",
+                  "en": "AAA Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 102,
+                "title": {
+                  "de": "AAA Location: same address A (DE)",
+                  "en": "AAA Location: same address A (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-a-de",
+                  "en": "location-same-address-a-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "AAA Location: same address B (DE)",
+                  "en": "AAA Location: same address B (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-b-de",
+                  "en": "location-same-address-b-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 98,
+                "title": {
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-used-by-tour-stop-de",
+                  "en": "location-used-by-tour-stop-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5093,
+                  "lng": 13.480416,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 96,
+                "title": {
+                  "de": "AAA Location: visible from next week (DE)",
+                  "en": "AAA Location: visible from next week (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-from-next-week-de",
+                  "en": "location-visible-from-next-week-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502283,
+                  "lng": 13.482701,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "AAA Location: visible until yesterday (DE)",
+                  "en": "AAA Location: visible until yesterday (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-until-yesterday-de",
+                  "en": "location-visible-until-yesterday-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516889,
+                  "lng": 13.479204,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -2534,447 +2912,6 @@
                 "geopoint": {
                   "lat": 52.530627,
                   "lng": 13.47051,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 51,
-                "title": {
-                  "de": "Atelier Siegfried",
-                  "en": "Siegfried Studio"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "atelier-siegfried",
-                  "en": "siegfried-studio"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.514253,
-                  "lng": 13.498462,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 31,
-                "title": {
-                  "de": "Atelierhaus Lückstraße",
-                  "en": "Lückstraße Studio House"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "atelierhaus-lueckstrasse",
-                  "en": "lueckstrasse-studio-house"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.500479,
-                  "lng": 13.493989,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 27,
-                "title": {
-                  "de": "BENN Wartenberg",
-                  "en": "BENN Wartenberg"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "benn-wartenberg",
-                  "en": "benn-wartenberg"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.577478,
-                  "lng": 13.509432,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 14,
-                "title": {
-                  "de": "BLO-Ateliers",
-                  "en": "BLO Studios"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "blo-ateliers",
-                  "en": "blo-studios"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.503871,
-                  "lng": 13.483649,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 22,
-                "title": {
-                  "de": "Betreuungswerk Berlin - KBW e.V.",
-                  "en": "Betreuungswerk Berlin – KBW"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "betreuungswerk-berlin-kbw-ev",
-                  "en": "betreuungswerk-berlin-kbw"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.502646,
-                  "lng": 13.486868,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 9,
-                "title": {
-                  "de": "Bodo-Uhse-Bibliothek",
-                  "en": "Bodo Uhse Library"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "bodo-uhse-bibliothek",
-                  "en": "bodo-uhse-library"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.497855,
-                  "lng": 13.520922,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 58,
-                "title": {
-                  "de": "Brunnen an der Parkaue",
-                  "en": "Parkaue Fountain"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "brunnen-an-der-parkaue",
-                  "en": "parkaue-fountain"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.516728,
-                  "lng": 13.475963,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 25,
-                "title": {
-                  "de": "Café Klösnack",
-                  "en": "Café Klösnack"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "cafe-kloesnack",
-                  "en": "cafe-kloesnack"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.571912,
-                  "lng": 13.502539,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 49,
-                "title": {
-                  "de": "Chor Lichtenberg",
-                  "en": "Lichtenberg Choir"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "chor-lichtenberg",
-                  "en": "lichtenberg-choir"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.516089,
-                  "lng": 13.480316,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 62,
-                "title": {
-                  "de": "Dorfkirche Friedrichsfelde",
-                  "en": "Friedrichsfelde Village Church"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "dorfkirche-friedrichsfelde",
-                  "en": "friedrichsfelde-village-church"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.505942,
-                  "lng": 13.519273,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 74,
-                "title": {
-                  "de": "Dorfkirche Lichtenberg",
-                  "en": "Lichtenberg Village Church"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "dorfkirche-lichtenberg",
-                  "en": "lichtenberg-village-church"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.520586,
-                  "lng": 13.479929,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 34,
-                "title": {
-                  "de": "Druckwerkstatt Türrschmidt",
-                  "en": "Türrschmidt Print Workshop"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "druckwerkstatt-tuerrschmidt",
-                  "en": "tuerrschmidt-print-workshop"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.50272,
-                  "lng": 13.478103,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 8,
-                "title": {
-                  "de": "Egon-Erwin-Kisch-Bibliothek",
-                  "en": "Egon Erwin Kisch Library"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "egon-erwin-kisch-bibliothek",
-                  "en": "egon-erwin-kisch-library"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.513437,
-                  "lng": 13.481367,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 35,
-                "title": {
-                  "de": "Erlöserkirche Lichtenberg",
-                  "en": "Church of the Redeemer, Lichtenberg"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "erloeserkirche-lichtenberg",
-                  "en": "church-of-the-redeemer-lichtenberg"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.501418,
-                  "lng": 13.48124,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 38,
-                "title": {
-                  "de": "Fotostudio Margarete",
-                  "en": "Margarete Photo Studio"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "fotostudio-margarete",
-                  "en": "margarete-photo-studio"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.507547,
-                  "lng": 13.499518,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 78,
-                "title": {
-                  "de": "Galerie Karlshorst",
-                  "en": "Karlshorst Gallery"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-karlshorst",
-                  "en": "karlshorst-gallery"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.483373,
-                  "lng": 13.526239,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 29,
-                "title": {
-                  "de": "Galerie Weitling",
-                  "en": "Weitling Gallery"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-weitling",
-                  "en": "weitling-gallery"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.509659,
-                  "lng": 13.497517,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 63,
-                "title": {
-                  "de": "Galerie am Tierpark",
-                  "en": "Gallery at the Tierpark"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-am-tierpark",
-                  "en": "gallery-at-the-tierpark"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.502971,
-                  "lng": 13.520081,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 54,
-                "title": {
-                  "de": "Gedenkrelief Harro Schulze-Boysen",
-                  "en": "Harro Schulze-Boysen Memorial Relief"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "gedenkrelief-harro-schulze-boysen",
-                  "en": "harro-schulze-boysen-memorial-relief"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.510883,
-                  "lng": 13.48075,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 56,
-                "title": {
-                  "de": "Graffitimauer im Stadtpark",
-                  "en": "Graffiti Wall in the City Park"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "graffitimauer-im-stadtpark",
-                  "en": "graffiti-wall-in-the-city-park"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.516602,
-                  "lng": 13.479648,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 77,
-                "title": {
-                  "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
-                  "en": "HTW Berlin, Treskowallee Campus"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "hochschule-fuer-technik-und-wirtschaft-campus-treskowallee",
-                  "en": "htw-berlin-treskowallee-campus"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.492763,
-                  "lng": 13.525818,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -4053,7 +3990,7 @@
               {
                 "id": 91,
                 "title": {
-                  "de": "Location: DE only (DE)",
+                  "de": "AAA Location: DE only (DE)",
                   "en": ""
                 },
                 "type": "location",
@@ -4074,8 +4011,8 @@
               {
                 "id": 105,
                 "title": {
-                  "de": "Location: 3 institution types (DE)",
-                  "en": "Location: 3 institution types (EN)"
+                  "de": "AAA Location: 3 institution types (DE)",
+                  "en": "AAA Location: 3 institution types (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4096,7 +4033,7 @@
                 "id": 92,
                 "title": {
                   "de": "",
-                  "en": "Location: EN only (EN)"
+                  "en": "AAA Location: EN only (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4116,8 +4053,8 @@
               {
                 "id": 95,
                 "title": {
-                  "de": "Location: HTML description (DE)",
-                  "en": "Location: HTML description (EN)"
+                  "de": "AAA Location: HTML description (DE)",
+                  "en": "AAA Location: HTML description (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4137,8 +4074,8 @@
               {
                 "id": 94,
                 "title": {
-                  "de": "Location: Umlaute äöü ÄÖÜ ß (DE)",
-                  "en": "Location: Umlaute äöü ÄÖÜ ß (EN)"
+                  "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4158,8 +4095,8 @@
               {
                 "id": 81,
                 "title": {
-                  "de": "Location: complete (DE)",
-                  "en": "Location: complete (EN)"
+                  "de": "AAA Location: complete (DE)",
+                  "en": "AAA Location: complete (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4179,8 +4116,8 @@
               {
                 "id": 110,
                 "title": {
-                  "de": "Location: edge of the area (DE)",
-                  "en": "Location: edge of the area (EN)"
+                  "de": "AAA Location: edge of the area (DE)",
+                  "en": "AAA Location: edge of the area (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4200,8 +4137,8 @@
               {
                 "id": 100,
                 "title": {
-                  "de": "Location: hosts own-place events (DE)",
-                  "en": "Location: hosts own-place events (EN)"
+                  "de": "AAA Location: hosts own-place events (DE)",
+                  "en": "AAA Location: hosts own-place events (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4221,8 +4158,8 @@
               {
                 "id": 108,
                 "title": {
-                  "de": "Location: image processing failed (DE)",
-                  "en": "Location: image processing failed (EN)"
+                  "de": "AAA Location: image processing failed (DE)",
+                  "en": "AAA Location: image processing failed (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4242,8 +4179,8 @@
               {
                 "id": 93,
                 "title": {
-                  "de": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
-                  "en": "Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                  "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4263,8 +4200,8 @@
               {
                 "id": 99,
                 "title": {
-                  "de": "Location: many events (DE)",
-                  "en": "Location: many events (EN)"
+                  "de": "AAA Location: many events (DE)",
+                  "en": "AAA Location: many events (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4284,8 +4221,8 @@
               {
                 "id": 109,
                 "title": {
-                  "de": "Location: many images (DE)",
-                  "en": "Location: many images (EN)"
+                  "de": "AAA Location: many images (DE)",
+                  "en": "AAA Location: many images (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4305,8 +4242,8 @@
               {
                 "id": 82,
                 "title": {
-                  "de": "Location: minimal (DE)",
-                  "en": "Location: minimal (EN)"
+                  "de": "AAA Location: minimal (DE)",
+                  "en": "AAA Location: minimal (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4326,8 +4263,8 @@
               {
                 "id": 104,
                 "title": {
-                  "de": "Location: next to another (DE)",
-                  "en": "Location: next to another (EN)"
+                  "de": "AAA Location: next to another (DE)",
+                  "en": "AAA Location: next to another (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4347,8 +4284,8 @@
               {
                 "id": 106,
                 "title": {
-                  "de": "Location: no terms (DE)",
-                  "en": "Location: no terms (EN)"
+                  "de": "AAA Location: no terms (DE)",
+                  "en": "AAA Location: no terms (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4368,8 +4305,8 @@
               {
                 "id": 107,
                 "title": {
-                  "de": "Location: owned by contributor (DE)",
-                  "en": "Location: owned by contributor (EN)"
+                  "de": "AAA Location: owned by contributor (DE)",
+                  "en": "AAA Location: owned by contributor (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4389,8 +4326,8 @@
               {
                 "id": 86,
                 "title": {
-                  "de": "Location: published (DE)",
-                  "en": "Location: published (EN)"
+                  "de": "AAA Location: published (DE)",
+                  "en": "AAA Location: published (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4410,8 +4347,8 @@
               {
                 "id": 102,
                 "title": {
-                  "de": "Location: same address A (DE)",
-                  "en": "Location: same address A (EN)"
+                  "de": "AAA Location: same address A (DE)",
+                  "en": "AAA Location: same address A (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4431,8 +4368,8 @@
               {
                 "id": 103,
                 "title": {
-                  "de": "Location: same address B (DE)",
-                  "en": "Location: same address B (EN)"
+                  "de": "AAA Location: same address B (DE)",
+                  "en": "AAA Location: same address B (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4452,8 +4389,8 @@
               {
                 "id": 98,
                 "title": {
-                  "de": "Location: used by tour stop (DE)",
-                  "en": "Location: used by tour stop (EN)"
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4473,8 +4410,8 @@
               {
                 "id": 96,
                 "title": {
-                  "de": "Location: visible from next week (DE)",
-                  "en": "Location: visible from next week (EN)"
+                  "de": "AAA Location: visible from next week (DE)",
+                  "en": "AAA Location: visible from next week (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4494,8 +4431,8 @@
               {
                 "id": 97,
                 "title": {
-                  "de": "Location: visible until yesterday (DE)",
-                  "en": "Location: visible until yesterday (EN)"
+                  "de": "AAA Location: visible until yesterday (DE)",
+                  "en": "AAA Location: visible until yesterday (EN)"
                 },
                 "type": "location",
                 "slug": {
@@ -4548,12 +4485,12 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 25,
+            "totalCount": 23,
             "items": [
               {
                 "id": 91,
                 "title": {
-                  "de": "Location: DE only (DE)",
+                  "de": "AAA Location: DE only (DE)",
                   "en": ""
                 },
                 "type": "location",
@@ -4565,6 +4502,405 @@
                 "geopoint": {
                   "lat": 52.507326,
                   "lng": 13.499451,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 105,
+                "title": {
+                  "de": "AAA Location: 3 institution types (DE)",
+                  "en": "AAA Location: 3 institution types (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-3-institution-types-de",
+                  "en": "location-3-institution-types-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.513651,
+                  "lng": 13.484558,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 92,
+                "title": {
+                  "de": "",
+                  "en": "AAA Location: EN only (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "",
+                  "en": "location-en-only-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504494,
+                  "lng": 13.519452,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 95,
+                "title": {
+                  "de": "AAA Location: HTML description (DE)",
+                  "en": "AAA Location: HTML description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-html-description-de",
+                  "en": "location-html-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.509608,
+                  "lng": 13.499742,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 94,
+                "title": {
+                  "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                  "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-umlaute-aeoeue-aeoeue-ss-de",
+                  "en": "location-umlaute-aeoeue-aeoeue-ss-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.503259,
+                  "lng": 13.482227,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 110,
+                "title": {
+                  "de": "AAA Location: edge of the area (DE)",
+                  "en": "AAA Location: edge of the area (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-edge-of-the-area-de",
+                  "en": "location-edge-of-the-area-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.592524,
+                  "lng": 13.497919,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 100,
+                "title": {
+                  "de": "AAA Location: hosts own-place events (DE)",
+                  "en": "AAA Location: hosts own-place events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-hosts-own-place-events-de",
+                  "en": "location-hosts-own-place-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.51389,
+                  "lng": 13.49895,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 108,
+                "title": {
+                  "de": "AAA Location: image processing failed (DE)",
+                  "en": "AAA Location: image processing failed (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-image-processing-failed-de",
+                  "en": "location-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.48811,
+                  "lng": 13.527079,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 93,
+                "title": {
+                  "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                  "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
+                  "en": "location-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.519571,
+                  "lng": 13.499496,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 99,
+                "title": {
+                  "de": "AAA Location: many events (DE)",
+                  "en": "AAA Location: many events (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-events-de",
+                  "en": "location-many-events-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.511744,
+                  "lng": 13.488627,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 109,
+                "title": {
+                  "de": "AAA Location: many images (DE)",
+                  "en": "AAA Location: many images (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-many-images-de",
+                  "en": "location-many-images-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.514325,
+                  "lng": 13.493563,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 104,
+                "title": {
+                  "de": "AAA Location: next to another (DE)",
+                  "en": "AAA Location: next to another (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-next-to-another-de",
+                  "en": "location-next-to-another-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513263,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 106,
+                "title": {
+                  "de": "AAA Location: no terms (DE)",
+                  "en": "AAA Location: no terms (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-no-terms-de",
+                  "en": "location-no-terms-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.496735,
+                  "lng": 13.503138,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 107,
+                "title": {
+                  "de": "AAA Location: owned by contributor (DE)",
+                  "en": "AAA Location: owned by contributor (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-owned-by-contributor-de",
+                  "en": "location-owned-by-contributor-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504228,
+                  "lng": 13.494428,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 86,
+                "title": {
+                  "de": "AAA Location: published (DE)",
+                  "en": "AAA Location: published (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-published-de",
+                  "en": "location-published-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.50906,
+                  "lng": 13.517983,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 102,
+                "title": {
+                  "de": "AAA Location: same address A (DE)",
+                  "en": "AAA Location: same address A (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-a-de",
+                  "en": "location-same-address-a-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 103,
+                "title": {
+                  "de": "AAA Location: same address B (DE)",
+                  "en": "AAA Location: same address B (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-same-address-b-de",
+                  "en": "location-same-address-b-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.504127,
+                  "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 98,
+                "title": {
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-used-by-tour-stop-de",
+                  "en": "location-used-by-tour-stop-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.5093,
+                  "lng": 13.480416,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 96,
+                "title": {
+                  "de": "AAA Location: visible from next week (DE)",
+                  "en": "AAA Location: visible from next week (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-from-next-week-de",
+                  "en": "location-visible-from-next-week-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.502283,
+                  "lng": 13.482701,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 97,
+                "title": {
+                  "de": "AAA Location: visible until yesterday (DE)",
+                  "en": "AAA Location: visible until yesterday (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-visible-until-yesterday-de",
+                  "en": "location-visible-until-yesterday-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.516889,
+                  "lng": 13.479204,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -4628,447 +4964,6 @@
                 "geopoint": {
                   "lat": 52.530627,
                   "lng": 13.47051,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 23,
-                "title": {
-                  "de": "Verein für aktive Vielfalt e.V.",
-                  "en": "Association for Active Diversity"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "verein-fuer-aktive-vielfalt-ev",
-                  "en": "association-for-active-diversity"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.571912,
-                  "lng": 13.502539,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 27,
-                "title": {
-                  "de": "BENN Wartenberg",
-                  "en": "BENN Wartenberg"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "benn-wartenberg",
-                  "en": "benn-wartenberg"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.577478,
-                  "lng": 13.509432,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 14,
-                "title": {
-                  "de": "BLO-Ateliers",
-                  "en": "BLO Studios"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "blo-ateliers",
-                  "en": "blo-studios"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.503871,
-                  "lng": 13.483649,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 60,
-                "title": {
-                  "de": "Hochschule für Wirtschaft und Recht, Campus Lichtenberg",
-                  "en": "Berlin School of Economics and Law, Lichtenberg Campus"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "hochschule-fuer-wirtschaft-und-recht-campus-lichtenberg",
-                  "en": "berlin-school-of-economics-and-law-lichtenberg-campus"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.509214,
-                  "lng": 13.526857,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 22,
-                "title": {
-                  "de": "Betreuungswerk Berlin - KBW e.V.",
-                  "en": "Betreuungswerk Berlin – KBW"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "betreuungswerk-berlin-kbw-ev",
-                  "en": "betreuungswerk-berlin-kbw"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.502646,
-                  "lng": 13.486868,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 9,
-                "title": {
-                  "de": "Bodo-Uhse-Bibliothek",
-                  "en": "Bodo Uhse Library"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "bodo-uhse-bibliothek",
-                  "en": "bodo-uhse-library"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.497855,
-                  "lng": 13.520922,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 25,
-                "title": {
-                  "de": "Café Klösnack",
-                  "en": "Café Klösnack"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "cafe-kloesnack",
-                  "en": "cafe-kloesnack"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.571912,
-                  "lng": 13.502539,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 80,
-                "title": {
-                  "de": "Katholische Hochschule für Sozialwesen",
-                  "en": "Catholic University of Applied Social Sciences"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "katholische-hochschule-fuer-sozialwesen",
-                  "en": "catholic-university-of-applied-social-sciences"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.488173,
-                  "lng": 13.533989,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 35,
-                "title": {
-                  "de": "Erlöserkirche Lichtenberg",
-                  "en": "Church of the Redeemer, Lichtenberg"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "erloeserkirche-lichtenberg",
-                  "en": "church-of-the-redeemer-lichtenberg"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.501418,
-                  "lng": 13.48124,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 8,
-                "title": {
-                  "de": "Egon-Erwin-Kisch-Bibliothek",
-                  "en": "Egon Erwin Kisch Library"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "egon-erwin-kisch-bibliothek",
-                  "en": "egon-erwin-kisch-library"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.513437,
-                  "lng": 13.481367,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 70,
-                "title": {
-                  "de": "Kulturverein Fennpfuhl",
-                  "en": "Fennpfuhl Culture Association"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturverein-fennpfuhl",
-                  "en": "fennpfuhl-culture-association"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.537207,
-                  "lng": 13.474672,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 71,
-                "title": {
-                  "de": "Stiftung Fennpfuhl",
-                  "en": "Fennpfuhl Foundation"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "stiftung-fennpfuhl",
-                  "en": "fennpfuhl-foundation"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.527276,
-                  "lng": 13.478159,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 66,
-                "title": {
-                  "de": "Künstler*innenhof Friedrichsfelde",
-                  "en": "Friedrichsfelde Artists' Yard"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kuenstlerinnenhof-friedrichsfelde",
-                  "en": "friedrichsfelde-artists-yard"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.510843,
-                  "lng": 13.528391,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 13,
-                "title": {
-                  "de": "Zentralfriedhof Friedrichsfelde/Feierhalle",
-                  "en": "Friedrichsfelde Central Cemetery, Funeral Hall"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "zentralfriedhof-friedrichsfeldefeierhalle",
-                  "en": "friedrichsfelde-central-cemetery-funeral-hall"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.513255,
-                  "lng": 13.502368,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 61,
-                "title": {
-                  "de": "Kulturtreff Friedrichsfelde",
-                  "en": "Friedrichsfelde Culture Meeting Point"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "kulturtreff-friedrichsfelde",
-                  "en": "friedrichsfelde-culture-meeting-point"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.510484,
-                  "lng": 13.505127,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 59,
-                "title": {
-                  "de": "Schloss Friedrichsfelde",
-                  "en": "Friedrichsfelde Palace"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "schloss-friedrichsfelde",
-                  "en": "friedrichsfelde-palace"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.502674,
-                  "lng": 13.528162,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 62,
-                "title": {
-                  "de": "Dorfkirche Friedrichsfelde",
-                  "en": "Friedrichsfelde Village Church"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "dorfkirche-friedrichsfelde",
-                  "en": "friedrichsfelde-village-church"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.505942,
-                  "lng": 13.519273,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 63,
-                "title": {
-                  "de": "Galerie am Tierpark",
-                  "en": "Gallery at the Tierpark"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "galerie-am-tierpark",
-                  "en": "gallery-at-the-tierpark"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.502971,
-                  "lng": 13.520081,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 56,
-                "title": {
-                  "de": "Graffitimauer im Stadtpark",
-                  "en": "Graffiti Wall in the City Park"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "graffitimauer-im-stadtpark",
-                  "en": "graffiti-wall-in-the-city-park"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.516602,
-                  "lng": 13.479648,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 77,
-                "title": {
-                  "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
-                  "en": "HTW Berlin, Treskowallee Campus"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "hochschule-fuer-technik-und-wirtschaft-campus-treskowallee",
-                  "en": "htw-berlin-treskowallee-campus"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.492763,
-                  "lng": 13.525818,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": null,
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 54,
-                "title": {
-                  "de": "Gedenkrelief Harro Schulze-Boysen",
-                  "en": "Harro Schulze-Boysen Memorial Relief"
-                },
-                "type": "location",
-                "slug": {
-                  "de": "gedenkrelief-harro-schulze-boysen",
-                  "en": "harro-schulze-boysen-memorial-relief"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.510883,
-                  "lng": 13.48075,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,

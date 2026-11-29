@@ -186,7 +186,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -347,7 +347,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -466,7 +466,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -565,7 +565,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -1040,7 +1040,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -1242,8 +1242,8 @@
                 {
                   "id": 1,
                   "title": {
-                    "de": "Location: complete (DE)",
-                    "en": "Location: complete (EN)"
+                    "de": "AAA Location: complete (DE)",
+                    "en": "AAA Location: complete (EN)"
                   },
                   "number": 1,
                   "__typename": "TourStop"
@@ -1383,8 +1383,8 @@
                 {
                   "id": 5,
                   "title": {
-                    "de": "Location: used by tour stop (DE)",
-                    "en": "Location: used by tour stop (EN)"
+                    "de": "AAA Location: used by tour stop (DE)",
+                    "en": "AAA Location: used by tour stop (EN)"
                   },
                   "number": 1,
                   "__typename": "TourStop"

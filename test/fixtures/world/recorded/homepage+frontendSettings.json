@@ -33,8 +33,8 @@
               "lat": 52.512337,
               "type": "location",
               "title": {
-                "de": "Location: complete (DE)",
-                "en": "Location: complete (EN)"
+                "de": "AAA Location: complete (DE)",
+                "en": "AAA Location: complete (EN)"
               },
               "slug": {
                 "de": "location-complete-de",
@@ -132,6 +132,50 @@
                   "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
                 }
               }
+            },
+            {
+              "id": 111,
+              "lng": null,
+              "lat": null,
+              "type": "location",
+              "title": {
+                "de": "AAA Location: two paragraph description (DE)",
+                "en": "AAA Location: two paragraph description (EN)"
+              },
+              "slug": {
+                "de": "location-two-paragraph-description-de",
+                "en": "location-two-paragraph-description-en"
+              },
+              "description": {
+                "de": "Seit vielen Jahren gehört Schloss Friedrichsfelde zu den festen Adressen der Lichtenberger Kulturlandschaft. Das ist ein zweiter Paragraph der als Highlight nur mit einem Leerzeichen getrennt angezeigt werden sollte.",
+                "en": "For many years Friedrichsfelde Palace has been one of the fixed addresses of Lichtenberg's cultural landscape. This is a second paragraph that a highlight should show separated by a single space only."
+              },
+              "primaryTerms": [
+                {
+                  "id": 6,
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  }
+                }
+              ],
+              "terms": [
+                {
+                  "id": 6,
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  }
+                }
+              ]
             },
             {
               "id": 97,
@@ -242,16 +286,16 @@
                   "id": 1,
                   "number": 1,
                   "title": {
-                    "de": "Location: complete (DE)",
-                    "en": "Location: complete (EN)"
+                    "de": "AAA Location: complete (DE)",
+                    "en": "AAA Location: complete (EN)"
                   },
                   "location": {
                     "id": 81,
                     "lng": 13.482621,
                     "lat": 52.512337,
                     "title": {
-                      "de": "Location: complete (DE)",
-                      "en": "Location: complete (EN)"
+                      "de": "AAA Location: complete (DE)",
+                      "en": "AAA Location: complete (EN)"
                     },
                     "slug": {
                       "de": "location-complete-de",
@@ -1044,7 +1088,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1205,7 +1249,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1324,7 +1368,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1423,7 +1467,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -1898,7 +1942,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"

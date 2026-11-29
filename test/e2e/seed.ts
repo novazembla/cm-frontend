@@ -9,7 +9,10 @@ export const PREFIX: Record<Lang, string> = { de: "", en: "/en" };
 export const SEED = {
   location: {
     complete: {
-      title: { de: "Location: complete (DE)", en: "Location: complete (EN)" },
+      title: {
+        de: "AAA Location: complete (DE)",
+        en: "AAA Location: complete (EN)",
+      },
       path: {
         de: "/ort/location-complete-de",
         en: "/en/location/location-complete-en",
@@ -17,7 +20,10 @@ export const SEED = {
     },
     /** A draft: public only through preview. */
     draft: {
-      title: { de: "Location: draft (DE)", en: "Location: draft (EN)" },
+      title: {
+        de: "AAA Location: draft (DE)",
+        en: "AAA Location: draft (EN)",
+      },
       path: {
         de: "/ort/location-draft-de",
         en: "/en/location/location-draft-en",

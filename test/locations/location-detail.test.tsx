@@ -275,7 +275,7 @@ describe("location detail: events held at the location", () => {
 describe("location detail: the head", () => {
   it("the title is the location's, followed by the site name", async () => {
     await render(complete);
-    expect(lastSeo().title).toMatch(/^Location: complete \(DE\) - /);
+    expect(lastSeo().title?.startsWith(`${complete.title.de} - `)).toBe(true);
   });
 
   it("the canonical address is the location's own page, not a tour page", async () => {

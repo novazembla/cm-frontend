@@ -680,9 +680,11 @@ export async function drawnTotal(map: MapHelper): Promise<number> {
 // ---- spiderfy ------------------------------------------------------------------------------------------------
 
 /** The recorded same-address pins: two places at one address, and a third five metres away. */
-// the ids follow the seed's insertion order, so they are looked up by the seed title
+// the ids follow the seed's insertion order, so they are looked up by the seed title (the seed puts "AAA " before it)
 const pinIdOf = (title: string): string => {
-  const found = geojsonFeatures().find((f) => f.properties.title?.de === title);
+  const found = geojsonFeatures().find(
+    (f) => f.properties.title?.de === `AAA ${title}`
+  );
   if (!found)
     throw new Error(`the recorded geojson has no point titled ${title}`);
   return found.properties.id;

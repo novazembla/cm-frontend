@@ -179,7 +179,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -340,7 +340,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -459,7 +459,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -558,7 +558,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -1033,7 +1033,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -1349,17 +1349,17 @@
             {
               "id": 1,
               "title": {
-                "de": "Location: complete (DE)",
-                "en": "Location: complete (EN)"
+                "de": "AAA Location: complete (DE)",
+                "en": "AAA Location: complete (EN)"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: Location: complete (DE)",
-                "en": "Stop 1: Location: complete (EN)"
+                "de": "Station 1: AAA Location: complete (DE)",
+                "en": "Stop 1: AAA Location: complete (EN)"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. Location: complete (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. Location: complete (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: complete (DE) ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. AAA Location: complete (EN) is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -1557,8 +1557,8 @@
               "location": {
                 "id": 81,
                 "title": {
-                  "de": "Location: complete (DE)",
-                  "en": "Location: complete (EN)"
+                  "de": "AAA Location: complete (DE)",
+                  "en": "AAA Location: complete (EN)"
                 },
                 "slug": {
                   "de": "location-complete-de",
@@ -2667,7 +2667,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2828,7 +2828,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2947,7 +2947,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -3046,7 +3046,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -3521,7 +3521,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -3837,17 +3837,17 @@
             {
               "id": 1,
               "title": {
-                "de": "Location: complete (DE)",
-                "en": "Location: complete (EN)"
+                "de": "AAA Location: complete (DE)",
+                "en": "AAA Location: complete (EN)"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: Location: complete (DE)",
-                "en": "Stop 1: Location: complete (EN)"
+                "de": "Station 1: AAA Location: complete (DE)",
+                "en": "Stop 1: AAA Location: complete (EN)"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. Location: complete (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. Location: complete (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: complete (DE) ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. AAA Location: complete (EN) is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -4045,8 +4045,8 @@
               "location": {
                 "id": 81,
                 "title": {
-                  "de": "Location: complete (DE)",
-                  "en": "Location: complete (EN)"
+                  "de": "AAA Location: complete (DE)",
+                  "en": "AAA Location: complete (EN)"
                 },
                 "slug": {
                   "de": "location-complete-de",
@@ -5155,7 +5155,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5316,7 +5316,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5435,7 +5435,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5534,7 +5534,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -6009,7 +6009,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -6405,7 +6405,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6566,7 +6566,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6685,7 +6685,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6784,7 +6784,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -7259,7 +7259,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -7655,7 +7655,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7816,7 +7816,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7935,7 +7935,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -8034,7 +8034,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -8509,7 +8509,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -8821,17 +8821,17 @@
             {
               "id": 5,
               "title": {
-                "de": "Location: used by tour stop (DE)",
-                "en": "Location: used by tour stop (EN)"
+                "de": "AAA Location: used by tour stop (DE)",
+                "en": "AAA Location: used by tour stop (EN)"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: Location: used by tour stop (DE)",
-                "en": "Stop 1: Location: used by tour stop (EN)"
+                "de": "Station 1: AAA Location: used by tour stop (DE)",
+                "en": "Stop 1: AAA Location: used by tour stop (EN)"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. Location: used by tour stop (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. Location: used by tour stop (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: used by tour stop (DE) ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. AAA Location: used by tour stop (EN) is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -8904,8 +8904,8 @@
               "location": {
                 "id": 98,
                 "title": {
-                  "de": "Location: used by tour stop (DE)",
-                  "en": "Location: used by tour stop (EN)"
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
                 },
                 "slug": {
                   "de": "location-used-by-tour-stop-de",
@@ -9485,7 +9485,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9646,7 +9646,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9765,7 +9765,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9864,7 +9864,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -10339,7 +10339,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -10651,17 +10651,17 @@
             {
               "id": 5,
               "title": {
-                "de": "Location: used by tour stop (DE)",
-                "en": "Location: used by tour stop (EN)"
+                "de": "AAA Location: used by tour stop (DE)",
+                "en": "AAA Location: used by tour stop (EN)"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: Location: used by tour stop (DE)",
-                "en": "Stop 1: Location: used by tour stop (EN)"
+                "de": "Station 1: AAA Location: used by tour stop (DE)",
+                "en": "Stop 1: AAA Location: used by tour stop (EN)"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. Location: used by tour stop (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. Location: used by tour stop (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: used by tour stop (DE) ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. AAA Location: used by tour stop (EN) is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -10734,8 +10734,8 @@
               "location": {
                 "id": 98,
                 "title": {
-                  "de": "Location: used by tour stop (DE)",
-                  "en": "Location: used by tour stop (EN)"
+                  "de": "AAA Location: used by tour stop (DE)",
+                  "en": "AAA Location: used by tour stop (EN)"
                 },
                 "slug": {
                   "de": "location-used-by-tour-stop-de",
@@ -11315,7 +11315,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11476,7 +11476,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11595,7 +11595,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11694,7 +11694,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -12169,7 +12169,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -14402,7 +14402,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14563,7 +14563,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14682,7 +14682,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14781,7 +14781,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -15256,7 +15256,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -17489,7 +17489,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17650,7 +17650,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17769,7 +17769,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17868,7 +17868,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -18343,7 +18343,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -19496,7 +19496,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19657,7 +19657,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19776,7 +19776,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19875,7 +19875,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -20350,7 +20350,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -21503,7 +21503,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21664,7 +21664,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21783,7 +21783,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21882,7 +21882,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -22357,7 +22357,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -24222,7 +24222,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24383,7 +24383,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24502,7 +24502,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24601,7 +24601,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -25076,7 +25076,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -26941,7 +26941,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -27102,7 +27102,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -27221,7 +27221,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -27320,7 +27320,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -27795,7 +27795,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"

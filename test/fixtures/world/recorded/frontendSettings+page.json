@@ -179,7 +179,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -340,7 +340,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -459,7 +459,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -558,7 +558,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -1033,7 +1033,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -1416,7 +1416,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1577,7 +1577,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1696,7 +1696,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -1795,7 +1795,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -2270,7 +2270,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -2653,7 +2653,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2814,7 +2814,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -2933,7 +2933,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -3032,7 +3032,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -3507,7 +3507,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -3890,7 +3890,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -4051,7 +4051,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -4170,7 +4170,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -4269,7 +4269,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -4744,7 +4744,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -5127,7 +5127,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5288,7 +5288,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5407,7 +5407,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -5506,7 +5506,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -5981,7 +5981,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -6364,7 +6364,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6525,7 +6525,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6644,7 +6644,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -6743,7 +6743,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -7218,7 +7218,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -7601,7 +7601,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7762,7 +7762,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7881,7 +7881,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -7980,7 +7980,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -8455,7 +8455,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -8838,7 +8838,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -8999,7 +8999,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9118,7 +9118,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -9217,7 +9217,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -9692,7 +9692,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -10075,7 +10075,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -10236,7 +10236,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -10355,7 +10355,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -10454,7 +10454,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -10929,7 +10929,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -11312,7 +11312,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11473,7 +11473,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11592,7 +11592,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -11691,7 +11691,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -12166,7 +12166,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -12549,7 +12549,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -12710,7 +12710,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -12829,7 +12829,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -12928,7 +12928,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -13403,7 +13403,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -13786,7 +13786,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -13947,7 +13947,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14066,7 +14066,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -14165,7 +14165,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -14640,7 +14640,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -15023,7 +15023,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -15184,7 +15184,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -15303,7 +15303,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -15402,7 +15402,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -15877,7 +15877,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -16260,7 +16260,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -16421,7 +16421,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -16540,7 +16540,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -16639,7 +16639,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -17114,7 +17114,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -17559,7 +17559,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17720,7 +17720,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17839,7 +17839,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -17938,7 +17938,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -18413,7 +18413,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -18858,7 +18858,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19019,7 +19019,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19138,7 +19138,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -19237,7 +19237,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -19712,7 +19712,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -20095,7 +20095,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -20256,7 +20256,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -20375,7 +20375,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -20474,7 +20474,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -20949,7 +20949,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -21332,7 +21332,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21493,7 +21493,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21612,7 +21612,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -21711,7 +21711,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -22186,7 +22186,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -22569,7 +22569,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -22730,7 +22730,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -22849,7 +22849,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -22948,7 +22948,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -23423,7 +23423,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -23806,7 +23806,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -23967,7 +23967,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24086,7 +24086,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -24185,7 +24185,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -24660,7 +24660,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -25067,7 +25067,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -25228,7 +25228,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -25347,7 +25347,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -25446,7 +25446,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -25921,7 +25921,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"
@@ -26366,7 +26366,7 @@
                   "taxonomyId": 1,
                   "colorDark": "#00447A",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -26527,7 +26527,7 @@
                   "taxonomyId": 2,
                   "colorDark": "",
                   "_count": {
-                    "locations": 35,
+                    "locations": 36,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -26646,7 +26646,7 @@
                   "taxonomyId": 3,
                   "colorDark": "",
                   "_count": {
-                    "locations": 48,
+                    "locations": 49,
                     "events": 0
                   },
                   "__typename": "Term"
@@ -26745,7 +26745,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 7
+                    "events": 8
                   },
                   "__typename": "Term"
                 },
@@ -27220,7 +27220,7 @@
                   "taxonomyId": 5,
                   "colorDark": "",
                   "_count": {
-                    "locations": 41,
+                    "locations": 42,
                     "events": 22
                   },
                   "__typename": "Term"

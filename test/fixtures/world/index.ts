@@ -68,8 +68,11 @@ export const world = {
     load();
     for (const o of objectsOf(typename)) {
       const t = o.title ?? {};
+      // feature locations carry an "AAA " lead in the seed so they sort first; records are named without it
       const strip = (s: unknown) =>
-        typeof s === "string" ? s.replace(/ \((DE|EN)\)$/, "") : s;
+        typeof s === "string"
+          ? s.replace(/^AAA /, "").replace(/ \((DE|EN)\)$/, "")
+          : s;
       if (strip(t.de) === title || strip(t.en) === title) return o;
     }
     throw new Error(`world: no recorded ${typename} titled "${title}"`);

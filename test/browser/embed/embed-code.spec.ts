@@ -255,7 +255,7 @@ test.describe("embed code in another page", { tag: ["@desktop"] }, () => {
     await page.goto("/embed/create/select");
     await page.locator("form input").first().fill("Location");
     await page
-      .getByRole("option", { name: "Location: complete (DE)", exact: true })
+      .getByRole("option", { name: "AAA Location: complete (DE)", exact: true })
       .click();
     await expect(codeBox(page)).toHaveValue(/\/embed\/search\/ids=81"/);
     const src = `${NEXT_ORIGIN}/embed/search/ids=81`;

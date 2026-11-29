@@ -45,7 +45,7 @@ describe("home page: highlights", () => {
   it("lists the locations, the events still to come and the tours as cards", async () => {
     await render();
     for (const title of [
-      "Location: complete (DE)",
+      homepage.highlights[0].title.de,
       "Event: homepage highlight (DE)",
       "Tour: complete (DE)",
       "Schloss Friedrichsfelde",
@@ -64,9 +64,9 @@ describe("home page: highlights", () => {
   it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its venue", async () => {
     await render();
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
-    // location 81, event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
-    expect(highlights.map((h) => h.id)).toEqual([81, 81, 59]);
-    expect(highlights[2]).toMatchObject({
+    // location 81, location 111, event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
+    expect(highlights.map((h) => h.id)).toEqual([81, 111, 81, 59]);
+    expect(highlights[3]).toMatchObject({
       lat: 52.502674,
       slug: { de: "schloss-friedrichsfelde" },
     });
@@ -76,16 +76,18 @@ describe("home page: highlights", () => {
   it("a homepage without highlights highlights nothing on the map", async () => {
     await render("de", { ...homepage, highlights: [] });
     expect(callsTo("setHighlights")).toEqual([]);
-    expect(screen.queryByText("Location: complete (DE)")).toBeNull();
+    expect(screen.queryByText(homepage.highlights[0].title.de)).toBeNull();
   });
 
   it("an event whose venue is set is highlighted at the venue until it is over", async () => {
-    const venue = homepage.highlights[3];
+    const byId = (id: number) =>
+      homepage.highlights.find((h: any) => h.id === id);
+    const venue = byId(59);
     const withVenue = {
       ...homepage,
       highlights: [
-        { ...homepage.highlights[1], location: venue },
-        { ...homepage.highlights[4], location: { ...venue, id: 5 } },
+        { ...byId(97), location: venue },
+        { ...byId(98), location: { ...venue, id: 5 } },
       ],
     };
     await render("de", withVenue);

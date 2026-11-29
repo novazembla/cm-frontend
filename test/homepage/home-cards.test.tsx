@@ -34,7 +34,8 @@ const render = (locale: "de" | "en" = "de") =>
   });
 
 // the cards that are still current, with the place each one stands for (an event without a venue has none)
-const [location81, event97, tour1, location59] = homepage.highlights;
+const [location81, location111, event97, tour1, location59, event98] =
+  homepage.highlights;
 const SCHLOSS = { lng: location59.lng, lat: location59.lat };
 
 beforeEach(() => {
@@ -55,16 +56,14 @@ describe.each(["de", "en"] as const)(
         locale === "de"
           ? { location: "/ort", event: "/veranstaltung", tour: "/tour" }
           : { location: "/en/location", event: "/en/event", tour: "/en/tour" };
-      for (const h of [location81, event97, tour1, location59]) {
+      for (const h of [location81, location111, event97, tour1, location59]) {
         const link = screen.getByRole("link", { name: h.title[locale] });
         expect(link.getAttribute("href")?.replace(/\/$/, "")).toBe(
           `${prefix[h.type as "location" | "event" | "tour"]}/${h.slug[locale]}`
         );
       }
       expect(
-        screen.queryByRole("link", {
-          name: homepage.highlights[4].title[locale],
-        })
+        screen.queryByRole("link", { name: event98.title[locale] })
       ).toBeNull();
     });
 
@@ -110,8 +109,8 @@ describe("home page: the map follows the current card", () => {
     const group = screen.getByRole("group", {
       name: tr("de", "homepage.title.highlights"),
     });
-    // one card is 295 px wide: the fourth card (a location, after the event that has no place) is the current one
-    fireEvent.scroll(group, { target: { scrollLeft: 3 * 295 } });
+    // one card is 295 px wide: the fifth card (a location, after the event that has no place) is the current one
+    fireEvent.scroll(group, { target: { scrollLeft: 4 * 295 } });
     expect(panTargets().at(-1)).toEqual(SCHLOSS);
   });
 
@@ -160,7 +159,7 @@ describe("home page: the map follows the current card", () => {
   }
 
   it("the page scroll from 720 px brings the place of the card it shows to the map", async () => {
-    await scrollPageTo(3);
+    await scrollPageTo(4);
     expect(panTargets().at(-1)).toEqual(SCHLOSS);
   });
 
@@ -187,8 +186,8 @@ describe("home page: the map follows the current card", () => {
       name: tr("de", "homepage.title.highlights"),
     });
     expect(panTargets()).toEqual([]);
-    // the third card (a tour, at its first stop) has a place; the second card, an event without a place, would not move it
-    fireEvent.scroll(group, { target: { scrollLeft: 2 * 295 } });
+    // the fourth card (a tour, at its first stop) has a place; the third card, an event without a place, would not move it
+    fireEvent.scroll(group, { target: { scrollLeft: 3 * 295 } });
     expect(panTargets()).toHaveLength(1);
   });
 });
