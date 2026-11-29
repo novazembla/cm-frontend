@@ -1,0 +1,22 @@
+# Decisions: round `highlights`
+
+### D1 A highlight without a point is left out (rule)
+- **What:** a homepage highlight without finite coordinates is not drawn on the map and does not move it. This covers a location without coordinates, an event with no venue and no own place, and a tour whose first stop has none. `panTo`/`moveTo` of the map ignore a missing point for every caller, and the highlight layer draws none (Q5).
+- **Alternatives:** events only.
+- **Why:** the map went to the corner of its bounds (Baitz) for a location without coordinates.
+- **Who:** owner, 2026-11-29 (Q1 a, Q5 a).
+- **Undo:** revert WP1.
+
+### D2 The map's switching point stays (round)
+- **What:** while a card without a point is active, the map stays on the previous card's place. The next card moves it when it becomes active, as today.
+- **Who:** owner, 2026-11-29 (Q2 b).
+
+### D3 All highlights with a point stay drawn (rule)
+- **What:** the map draws every highlight that has a point, all at once, as today.
+- **Who:** owner, 2026-11-29 (Q3).
+
+### D4 An event highlight at its own place (rule, contract)
+- **What:** an event highlight with an own place is highlighted at that place, in the colour of its own pin; without one, at its venue. The API adds `hasOwnPlace`, `lat` and `lng` to the event entries of `homepage.highlights` (monorepo partner change, deployed together).
+- **Alternatives:** venue only; own place in a later round.
+- **Who:** owner, 2026-11-29 (Q4 a).
+- **Undo:** revert WP2. The API's extra fields do no harm.
