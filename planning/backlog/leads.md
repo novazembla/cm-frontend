@@ -25,8 +25,8 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
   - **Why this score:** visible on the main list, a small change, but it needs a re-recording.
 
 - **[3] Home page: pin the highlight card's paragraph space** (test gap; from `leads`)
-  - **What:** the homepage highlight cards get `description` as plain text from the API, which joined paragraphs without a space ("Kulturlandschaft.Das"). The monorepo fixed the API's trimming and was asked for a seed highlight with two paragraphs. The website has no test on it yet.
-  - **To do:** re-record the world from a clean checkout of the monorepo's `staging` (`node scripts/test/record-world.mjs --monorepo <checkout>`), add a jsdom test on the recorded homepage answer that the highlight card reads "…. Das …", and update the homepage screenshots with the owner. Deploy the API before or with the website.
+  - **What:** the homepage highlight cards get `description` as plain text from the API, which joined paragraphs without a space ("Kulturlandschaft.Das"). The monorepo fixed the API's trimming (also tour teasers and quick-search excerpts) and added the seed venue "Location: two paragraph description (DE)/(EN)" as the second of six homepage highlights, without image or map point. The website has no test on it yet.
+  - **To do:** once the monorepo fix is committed, re-record the world from a clean checkout of the monorepo's `staging` (`node scripts/test/record-world.mjs --monorepo <checkout>`), add a jsdom test on the recorded homepage answer that the highlight card reads "…. Das …", check the tour teaser and the quick-search excerpt the same way, and update the homepage screenshots with the owner (one more highlight card). Deploy the API before or with the website.
   - **Why this score:** the owner saw it on staging; cheap once the API fix is on `staging`.
 
 - **[2] Event list filters: "today", "tomorrow" and "weekend" use the browser's day** (owner question; found while recording FE-5901–FE-5904)
