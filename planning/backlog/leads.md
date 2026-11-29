@@ -1,125 +1,157 @@
 # Backlog: leads
 
-Status: backlog, not planned. Loose ends that closed rounds left behind, each with enough context to pick it up without the round's record. A lead moves into a round's plan, or into another backlog file, when it is scheduled; it is deleted here when it is done or dropped. The full record of the round named in each heading is under its `round/*` tag (`docs/rounds.md`).
+Status: backlog, not planned. Loose ends that closed rounds left behind, each with enough context to pick it up without the round's record. A lead moves into a round's plan, or into another backlog file, when it is scheduled; it is deleted here when it is done or dropped. The full record of the round named in each lead is under its `round/*` tag (`docs/rounds.md`).
 
-## From `next-16` (Next 16 and React 19, lint on Biome)
+The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads that were done or obsolete were removed and duplicates were merged. Each lead was checked against the code on `staging` unless the lead itself says it was not checked or needs a browser. Leads are ordered by score, highest first.
 
-### Rig: the recording API's clock preload inherits `Date.parse` and `Date.UTC`
-- **Context:** `scripts/test/record-clock-preload.cjs` (loaded into the monorepo's API when the world is recorded, not into Next) gives its offset `Date` the statics through `Object.setPrototypeOf`. The page tests' preload had the same shape and broke on Next 16, which copies only the global `Date`'s own properties (`Date.parse is not a function` in the dev server). The page-test preload now defines them as own properties.
-- **What to do:** nothing while the file is loaded only into the API. If it is ever loaded into a Next process, define `parse`, `UTC` and `now` as own properties first.
+**Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-### Rig: the dev-server guard does not see `next start`
-- **Context:** `scripts/test/next-holders.mjs` finds a running Next on a dist folder through the locks that `next dev` and `next build` take (Next 16 moved them under `<distDir>/dev/lock` and `<distDir>/lock`). `next start` takes no lock, so a production server on the same folder goes unseen. The guard it replaced (the old `trace` file) had the same gap.
-- **What to do:** if it ever bites, add a port check for the known server ports. Low priority: no round script runs `next start`.
+- **[4] Calendar export: no place for events that have only a full address or their own place** (bug candidate; from `ics` and `event-place`)
+  - **What:** `utils/ics.ts › locationOf` builds `LOCATION` from the free-text `event.address` and the venues' addresses. `components/modules/eventIcsExport.tsx` passes only `event?.address`. `fullAddress` and the event's own point are not used, although the event page shows them (`components/modules/event.tsx` reads `fullAddress`). Since `event-place` the event suggestion form has no free-text address. So a new event with only a full address, or with its own place, exports with no venue, or with no place at all.
+  - **To do:** first record the bug under the bug policy. Then the file takes the formatted `fullAddress` first, with the own point as `GEO`, and falls back to `address`.
+  - **Why this score:** it affects every visitor who exports such an event, and new events go this way by default. The fix sits in one module with good unit tests (`test/events/ics.test.ts`).
 
-### Deploy: three settings and one dependency for the owner
-- **Context:** the round kept deploy builds as they were on Next 14; these are the places where Next 16 offers a different default.
-  - `experimental.agentUpgrade: false` in `next.config.mjs`: Next 16's default asks the npm registry for security advisories during every build. Test builds must not reach the network, and Next 14 deploy builds made no such request. Whether deploy builds should run the check (for example through an environment switch) is open.
-  - `agentRules: false`: otherwise `next dev` writes an `AGENTS.md` into the repo root when it detects a coding agent. Keep it off unless the repo wants Next's agent file.
-  - The dev-tools badge: `next dev` draws it into every page. The screenshots hide it; `devIndicators: false` would remove it for developers too. Owner's taste.
-  - `sharp` is now a transitive dependency of `next` (for `next/image`). The deploy host must be able to install it, and Next needs Node 20.9 or newer.
+- **[4] Suggestion forms: a submit during an image upload shows nothing** (owner decided; from `bugs-1`)
+  - **What:** `components/modules/suggest-location.tsx` and `components/modules/suggest-event.tsx` return early from the submit while `activeUploadCounter > 0`. There is no message, and the button stays enabled. The owner chose to add either a hint or a disabled button.
+  - **To do:** while an upload runs, either disable the submit button with a short reason, or show "Das Bild wird noch hochgeladen" / "The image is still uploading" on submit. Do this in both forms, with the texts in both locale files. Add a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.
+  - **Why this score:** a visitor who sees no reaction will retry or give up on the suggestion. The owner has decided, so it is small and ready to build.
 
-### Site: two observations from the tests-first step, not recorded as bugs
-- **No canonical link on the home page:** the place and tour pages emit one (the place's points to a tour address, a known bug of its own); the home page emits none, in either language. Whether that is wanted is a rule question for `docs/rules/site.md`. If the owner says it should have one, it becomes a `[BUG]` entry under the bug policy.
-- **`pages/robots.txt` looks dead:** the site serves `public/robots.txt`, which wins for `/robots.txt`. Check whether anything reaches the page route; if not, delete it (fallow did not report it in round `lint`, so check it by hand).
+- **[3] Map popup: a click on "View …" navigates twice** (bug candidate; from `event-place`)
+  - **What:** in `services/MapPopup.ts › show` (mouse branch), the link's click handler calls `navigate()` without `stopPropagation`. The click bubbles to `containerElem`, whose own click handler calls `navigate()` again. The result is two `router.push` calls to the same path and, for an event, two map pans. The touch branch has no container handler.
+  - **To do:** record the bug, then stop the link's click from reaching the body.
+  - **Why this score:** confirmed by reading the code and a one-line fix. Visitors barely notice it, but a double pan can fight with the map moves that `cluster-zoom` made strict.
 
-### Checks by hand that the round could not make
-- **Pages to look at on a production build** (`next start` of a test build, never against `.env.local`): home in German and English (hero, cards, map), a place and a tour detail page (images and the icons from `components/ui/SVG.tsx`, which are now files under `/_next/static/media` rather than inlined), the footer logos, the event suggestion form, and the embed creators. The screenshots cover these on `next dev` only.
-- **`next dev` by hand:** whether the dev overlay or the version check bothers anyone.
-- **e2e baselines:** the e2e tests first ran on Next 16, against a monorepo staging that already had graphql 17; there is no e2e run on Next 14 or against graphql 16 to compare with.
+- **[3] Event times: Berlin time or the visitor's zone?** (owner question; from `ics`)
+  - **What:** the event page and the lists format times with the browser's zone (`toLocaleDateString` and similar in `components/modules/event.tsx`). The map popup (`docs/rules/site.md`: "in Berlin time") and the calendar file use Berlin time. A visitor outside Germany therefore sees two different times for the same event.
+  - **To do:** an owner decision, written into `docs/rules/site.md`. If the answer is Berlin, the event page and the lists become a bug.
+  - **Why this score:** few visitors are abroad, but the site contradicts itself today, and a single decision settles it for every page.
 
-## From `deps` (Apollo 4, forms, i18n, TypeScript 7, maplibre 6)
+- **[3] Build-time reads: error answers not proven against a real client** (test gap and owner/monorepo question; from `bugs-1` and `deps`)
+  - **What:**
+    - An API answer whose GraphQL errors are all `NOT_FOUND` gives a 404. Only hand-made `CombinedGraphQLErrors` stubs prove this (`test/pages/backend-errors.test.ts`), and the draft slugs are not among the cases.
+    - A preview read with an expired token may answer another code (for example `UNAUTHENTICATED`) and then gives a 500.
+    - Under Apollo 4, a non-2xx answer that carries both `data` and `errors` rejects with `ServerError`, and the build keeps the old page. Nobody has checked whether the API ever answers that way.
+  - **To do:**
+    - One real-client test through the build-time read against the recorded world, with a NOT_FOUND slug and a draft slug.
+    - An owner decision on what the expired-token answer should give.
+    - A question to the monorepo about non-2xx answers with data.
+  - **Why this score:** a wrong 404 or 500 decides what crawlers and preview users get. The facts are mostly known, so the work is a test and two questions.
 
-The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, react-icons, the email check, the notice without WebGL2, the cluster zoom); round `deps-2` carries them out. What is left:
+- **[3] Deploy: open points of the Next 16 and deps upgrades** (deploy and owner question; from `next-16` and `deps`)
+  - **What:**
+    - `next.config.mjs` sets `experimental.agentUpgrade: false`, so deploy builds skip Next's advisory check against the npm registry. It is open whether deploy builds should run it, for example through an environment switch.
+    - `devIndicators` is not set, so `next dev` draws its badge for developers. Whether to keep it is the owner's taste.
+    - `sharp` is now a transitive dependency of `next` (for `next/image`), and the deploy host must be able to install it.
+    - After the large lockfile change, `npm ci` on the host may still warn about `maplibre-gl`'s install script, which it does not need. `allowScripts` in `package.json` now covers `esbuild`.
+  - **To do:** at the next deploy, check that `npm ci` and `sharp` install on the host, and decide the two settings.
+  - **Why this score:** a failing `sharp` would break images on the live site. It is cheap, but it can only be checked on the deploy host.
 
+- **[3] Calendar export and dialog: real imports and screen readers not tried** (hand check; from `ics`)
+  - **What:** no exported file has been imported into Apple Calendar, Google Calendar, Outlook or an in-app browser. VoiceOver and NVDA have not been run on the export dialog.
+  - **To do:** import one file with a timed date and one with an all-day date into each app. Do one VoiceOver pass on the dialog.
+  - **Why this score:** this is the only feature whose result depends on outside software, and unit tests cannot prove the import. It takes an hour by hand.
 
-### Errors: what the round left open
-- **Not verified:** a non-2xx API answer that carries both `data` and `errors` now rejects (`ServerError`) and the build keeps the old page; under Apollo 3 it resolved. It matters only if the API answers that way; check with the monorepo.
+- **[2] Geolocation: after an error the button shows "off" but the watch runs on** (owner question; from `bugs-1`)
+  - **What:** `components/app/Map.tsx › geolocationError` resets the button and the dot but keeps the position watch on purpose (a code comment says a short error must not end it). The next position draws the dot again while the button says "off".
+  - **To do:** the owner chooses. Either `clearWatch` on error, or keep the button on while the watch runs. Then add a jsdom test.
+  - **Why this score:** visitors see a confusing state, and the watch uses battery. The current behaviour is deliberate, so it waits for a decision.
 
-### Bluesky profile links in the suggestion forms
-- **Context:** the share button moved from X to Bluesky in `deps-2`. Places (and events) still carry a Twitter profile link: `socialMedia.twitter`, entered in the location suggestion form (`components/modules/suggest-location.tsx`, routes `/ort-vorschlagen` and `/suggest-a-location`) and shown on the place page (`components/modules/location.tsx`). The owner wants suggestions to offer Bluesky instead.
-- **What it needs:** `socialMedia` is untyped JSON in the API, so no GraphQL document changes, but the admin app's location form (monorepo, `apps/backend/src/modules/Locations/forms/ModuleForm.tsx`) has a fixed Twitter field and no Bluesky field: a `socialMedia.bluesky` sent by the site would be stored but not editable there. Plan it with the monorepo: the admin field first, then the site's form field (`bluesky`, a URL like the other links) and a Bluesky line on the place page (and the event suggestion form if it gets social links). Existing Twitter links keep showing.
+- **[2] Embed: `locationsEmbed.tsx` sets the map view directly, the shape of FE-909** (bug candidate; from `bugs-1`)
+  - **What:** `components/modules/locationsEmbed.tsx` calls `cultureMap?.setView(...)` directly. The list page lost its view after a filter in this shape until `cluster-zoom` fixed FE-909.
+  - **To do:** a page test that the embed keeps its view after a filter. If it fails, record the bug.
+  - **Why this score:** if real, it affects every embed on partner sites. It is unproven, and `planning/backlog/embed-event-category.md` will touch the same file, so check it there.
 
-### Checks by hand that the round could not make
-- **Pages to look at on a production build**, all on maplibre 6: `/karte` and `/en/map` (pins, clusters, a cluster click, the same-address spiderfy and its leg popups on desktop and phone, popups after a language switch); a tour (stop numbers, route); an embed map inside another site; both suggestion forms (messages, an email with a leading dot refused, the thank-you text); a list with load-more and the quick search; a browser with WebGL switched off (the notice).
-- **Deploy:** `npm ci` (the lockfile changed a lot: TypeScript 7 native binaries, vite 8). npm warns that the install scripts of `esbuild` and `maplibre-gl` are not allowed; neither needs its script.
+- **[2] Consent banner on portrait phones** (bug candidate, needs a browser; from `bugs-1`)
+  - **What:** the observation was that the banner in `components/app/UserTracking.tsx` pushes overflowing content up, where it cannot be scrolled to. The box has `overflowY="auto"` and a fixed height, so the code alone does not settle it.
+  - **To do:** a page test or a screenshot at a small portrait phone size with the long text. Then either record the bug or drop the lead.
+  - **Why this score:** if real, every first visit on a phone shows the banner. The code suggests the content can scroll, so the lead is probably weak.
 
-## From `joint-1` (venue address, Bluesky, card text, accessibility inheritance, form limits)
+- **[2] Map feed: the `.catch` in `CultureMap.init` also catches processing errors** (bug candidate; from `bugs-1`)
+  - **What:** in `services/CultureMap.ts › init`, the fetch of `/geojson` ends in `.catch(fallBackToEmptyData)`, and that catch also covers `response.json()` and the feature filtering. A throw while a good answer is processed empties the map with no trace.
+  - **To do:** narrow the catch to the request and its parse, and let processing errors surface.
+  - **Why this score:** the only path left is a throw from filtering a feed that has already been checked, which is unlikely. It is hardening, not a visible bug.
 
-### API: no length limit on suggestion text
-- **Context:** the suggestion forms limit the descriptions to 2000 characters and the event's organiser and address to 500 (`docs/rules/site.md`, suggestion forms), but the API stores any length; a direct request can send more.
-- **What to do:** a monorepo question; if the API gets limits, they must match the site's (the site's yup schema and `FieldTextArea` counter stay the visitor-facing check).
+- **[2] Map spider legs pan to the cluster's point, not the leaf's own point** (bug candidate, not checked; from `event-place`)
+  - **What:** the legs of a mixed cluster carry only the leaf's properties, so a click moves the map to the cluster's point. For an event with its own place, that is not where the event is.
+  - **To do:** check it in the spider code in `services/CultureMap.ts`, then pass the leaf's own point to the legs.
+  - **Why this score:** this check did not read the spider code. The offset is small because the legs sit around that point anyway.
 
-### Venue page: social links built as an HTML string
-- **Context:** `components/modules/location.tsx` builds the social links (now with Bluesky instead of Twitter) as an HTML string, as FE-709 and FE-710 record. The Bluesky link uses the same template.
-- **What to do:** fixed with FE-709/FE-710.
+- **[2] Home page has no canonical link** (owner question; from `next-16`)
+  - **What:** the place, tour, event and list pages emit a canonical link. `pages/index.tsx › Home` emits none, in either language. No rule in `docs/rules/site.md` covers it.
+  - **To do:** an owner decision. If the home page should have one, write the rule and record a `[BUG]`.
+  - **Why this score:** it only matters for duplicate addresses such as tracking parameters, so the risk is low. One decision settles it.
 
-### `FieldTextArea` watches by `name`, registers by `id`
-- **Context:** `components/forms/FieldTextArea.tsx` counts the characters of the value it watches by `name` but registers the field by `id`. Every caller passes the same value today; a caller with different values would show a counter of the wrong field.
-- **What to do:** use one of the two, in a forms step.
+- **[2] Safe HTML: absolute links to the site's own host open in a new tab** (owner question; from `cluster-zoom`)
+  - **What:** `utils/sanitizeHtml.ts` gives every `http(s)` link `target="_blank"` and `rel="… nofollow"`. The page's click handling routes own-host links within the site, but before hydration and for crawlers they open a new tab as `nofollow`.
+  - **To do:** accept it, or rewrite own-host links to site paths in the cleaner, which would need the host. Decide before writing a test.
+  - **Why this score:** a minor SEO and no-JS effect.
 
-### Test world: two answers changed with the seed and are not pinned
-- **Context:** the re-record from the monorepo seed at `joint-1` dropped the venue without coordinates from the map data, and the embed's answer for an empty id list is now an error. No test broke on either.
-- **What to do:** a test round pins both, or asks the monorepo whether the seed should keep a venue without coordinates.
+- **[2] Calendar dialog: select-all name does not start with the visible word** (bug candidate, accessibility; from `ics`)
+  - **What:** the visible label is "All" / "Alle", but the accessible name is "Select all dates" / "Alle Termine auswählen" (`public/locales/*/common.json`, `selectAll`). Speech-input users say the visible word (WCAG 2.5.3, label in name).
+  - **To do:** make the name start with the visible word in both languages, for example "All dates" / "Alle Termine". Add a jsdom test of the name.
+  - **Why this score:** a text change with a small, real accessibility gain, in both languages.
 
-### Order of events and dates
-- See `planning/backlog/event-order.md` (FE-110).
+- **[2] Test world: two recorded answers are not pinned** (test gap; from `joint-1`)
+  - **What:** since the re-record in `joint-1`, the map data has no venue without coordinates, and the embed's answer for an empty id list is an error. No test asserts either (`test/fixtures/world/world.test.ts` checks shapes only).
+  - **To do:** pin both, or ask the monorepo whether the seed should keep a venue without coordinates.
+  - **Why this score:** a seed change would go unnoticed, but no visitor is affected.
 
-## From `ics` (calendar export)
-- **FE-3502:** "Alle anzeigen" under a list of more than 10 dates should be a button (`components/modules/event.tsx`, shared by both route twins); entry in `docs/known-bugs/events.md`.
-- **Times in the visitor's time zone:** the event pages show times in the browser's zone (`getTime`, `toLocaleDateString`), so a visitor outside Germany sees local times. Is that intended? An owner question.
-- **Calendar file nits:** the entry's `URL` is not percent-encoded (slugs are ASCII today); no test asserts that the blob address is revoked; an event without `id` would give a UID starting with "-"; `ORGANIZER` is left out on purpose; folding at exactly 10 or 11 dates is not pinned.
-- **English select-all name:** "Select all dates" could start with the visible word ("All dates").
-- **Not tried:** real imports in Outlook, Apple Calendar, Google Calendar and in-app browsers; VoiceOver and NVDA on the dialog.
+- **[2] `FieldTextArea` watches by `name` but registers by `id`** (refactor; from `joint-1`)
+  - **What:** `components/forms/FieldTextArea.tsx` counts the value from `useWatch({ name })` but registers the field with `register(id, …)`. Every caller passes the same value today. A caller with different values would show the counter of the wrong field.
+  - **To do:** use one key for both, with a test in which `id` and `name` differ. Do it in a forms step.
+  - **Why this score:** latent, and a one-line fix.
 
-### Event place: places that still read the free-text address
-- **Context:** the event page, the list and the venue page read the full address and own place (round `event-place`). Not changed: `utils/ics.ts` and `components/modules/eventIcsExport.tsx` still put `address` into the calendar file, so an event with only a full address has no place there. The inline event links in `components/ui/ListedEvent.tsx`, `components/ui/CardEvent.tsx` and `components/ui/QuickSearchItem.tsx` build their paths by hand and could use `utils/detailPath.ts`.
-- **What to do:** the ics file should take the formatted full address (and the own point as geo) first; the links can move to `detailPath`.
+- **[2] Event links built by hand instead of `detailPath`** (refactor; from `event-place`)
+  - **What:** `components/ui/ListedEvent.tsx`, `components/ui/CardEvent.tsx` and `components/ui/QuickSearchItem.tsx` build event paths from the language and the route name by hand. `utils/detailPath.ts › detailPath` exists for this.
+  - **To do:** move all three to `detailPath`.
+  - **Why this score:** it removes copied code with a route-twin risk, and there is no visitor-visible change.
 
-### Event place: map details (round `event-place`)
-- **Context:** the event page takes its highlight colour from the event's pin in the map's data, once that data is there; until then it shows the venue colour. A spider leg of a mixed cluster moves the map to the cluster's point, not to the leaf's own point (the legs carry only the leaf's properties). The monorepo's dev seed has no event with an own place, so the recorded world shows none; own-place cases are hand-written per test.
-- **What to do:** add an own-place event to the monorepo's dev seed and re-record; pass the leaf's own point to the spider legs.
-- **Mouse popup navigates twice:** in `services/MapPopup.ts › show`, a click on the popup's link also bubbles to the popup body, so `onMapPointNavigate` runs twice (two `router.push` to the same path, from before the round; since `event-place` also two pans for an event). Stop the link's click from reaching the body.
+- **[2] Monorepo: the frontend document fixture still names the old file** (monorepo; from `lint`)
+  - **What:** on the monorepo's `staging`, `packages/api/test/fixtures/frontend/documents.json` still records `pageQuery` under `components/modules/page.tsx`. The query lives in `components/modules/pageQuery.ts` since `lint`. The contract itself is unchanged.
+  - **To do:** report it to the monorepo, which re-records the fixture. Delete this lead once it has done so.
+  - **Why this score:** only the monorepo's contract check is affected, and the fix is theirs.
 
-## From `bugs-1` (bug fixes)
+- **[2] API: no length limit on suggestion text** (monorepo; from `joint-1`)
+  - **What:** the site limits descriptions and directions to 2000 characters and organiser and address to 500 (`docs/rules/site.md`). The monorepo's `EventSuggestionInput` and `LocationSuggestionInput` accept strings and JSON of any length.
+  - **To do:** ask the monorepo. If the API gets limits, they must match the site's.
+  - **Why this score:** only a hand-made request can send more, and the work is in the monorepo.
 
-### Next.js: `/500` is not an error route for the router
-- **Context:** Next's router check `isErrorRoute` covers `/404` and `/_error` but not `/500`; after hydration it handed the 500 page's props to the failed slug route (the cause of the old "Application error" on detail pages). The site works around it (`pages/500.tsx` marks its props, `_app` keeps the first component).
-- **What to do:** report it upstream; drop the workaround when Next fixes it.
+- **[2] React Compiler: turn it on in the build** (owner question and tooling; from `lint`)
+  - **What:** the compiler checks run in lint only, and `next.config.mjs` has no `reactCompiler`. The remaining `useReactCompiler` ignores are in the `round/lint` handover. `components/modules/locations.tsx › setCurrentMapView` is the exception put to the owner.
+  - **To do:** an owner decision. Turning it on changes behaviour and needs the full gate and a visual run.
+  - **Why this score:** a possible performance gain with no reported need, and it costs a full round of checks.
 
-### Rig: a page-test build older than five minutes serves `/500` without the shell
-- **Context:** with `CM_PAGE_SERVER_SKIP_BUILD=1` on a build older than 300 s, the revalidated `/500` rendered "Internal Server Error" without the banner; a fresh build does not. The gates never see it (the main pass ends within 300 s of its build).
-- **What to do:** probe whether a revalidated `/500` breaks in production too (report first; a bug only if it does).
+- **[2] Next.js: `/500` is not an error route for the router** (upstream; from `bugs-1`)
+  - **What:** Next's `isErrorRoute` covers `/404` and `/_error` but not `/500`. The site works around it: `pages/500.tsx` marks its props with `errorStatus`, and `pages/_app.tsx` keeps the first component. Tests cover the workaround.
+  - **To do:** report it upstream, and drop the workaround when Next fixes it.
+  - **Why this score:** the workaround holds and is tested, so only the report is open.
 
-### Build-time reads: gaps in the NOT_FOUND tests
-- **Context:** an API answer whose GraphQL errors are all `NOT_FOUND` is a 404 (`docs/architecture.md`). Only stubs prove that `extensions.code` survives Apollo's `CombinedGraphQLErrors`; the draft slugs are not among the cases; a preview read with an expired token may answer another code (for example `UNAUTHENTICATED`) and then gives a 500.
-- **What to do:** one real-client test against the recorded world, the draft slugs as cases, and an owner decision on the expired-token answer.
+- **[2] Rig: the dev-server guard does not see `next start`** (rig; from `next-16`)
+  - **What:** `scripts/test/next-holders.mjs` finds a running Next through the locks that `next dev` and `next build` take. `next start` takes no lock. The page tests' main pass runs `next start` on `.next-pagetest` itself, so a server left over from an aborted run goes unseen.
+  - **To do:** if a stray server ever causes a failure, add a port check for the rig's known ports.
+  - **Why this score:** the cost is a confusing test failure, not a risk to visitors, and it has not happened.
 
-### Site: observations not yet recorded as bugs
-- `pages/index.tsx › Home`: a card whose place has no coordinates still pans the map (to nothing).
-- `services/CultureMap.ts › CultureMap.init`: the `.catch` for a failing `/geojson` also catches an error thrown while a good answer is processed, and then empties the map.
-- `components/app/Map.tsx`: after a brief geolocation error the position watch keeps running while the button shows "off".
-- `components/app/UserTracking.tsx`: on portrait phones the consent banner pushes overflowing content up, where it cannot be scrolled to.
-- `components/modules/locationsEmbed.tsx` calls `setView` directly (the shape of FE-909).
-- **What to do:** check each with a test; a confirmed one becomes a `[BUG]` entry under the bug policy.
+- **[1] Calendar file: small gaps** (test gap; from `ics`)
+  - **What:** `utils/ics.ts` builds the UID as `${event.id}-…` with no guard, so an event without an id would get a UID starting with "-". No test asserts that the blob address is revoked. The entry's `URL` is not percent-encoded, which is fine while slugs stay ASCII.
+  - **To do:** add the id guard and one assertion for the revoke when the file is next touched, for example with the place lead above.
+  - **Why this score:** none of these happens with today's data.
 
-### Forms: a submit during an image upload shows nothing
-- **Context:** the location and the event suggestion forms no longer send while an image is still uploading, so the image is not lost. A click on the submit button then does nothing visible: no message, and the button stays enabled. The owner chose to add a hint or a disabled button.
-- **What to do:** while an upload runs, either disable the submit button with a short reason, or show a message on submit ("Das Bild wird noch hochgeladen" / "The image is still uploading"), in both forms (`components/modules/suggest-location.tsx`, `components/modules/suggest-event.tsx`; the upload counter is `activeUploadCounter`). Texts in both locale files; a jsdom test per form that a submit during an upload sends nothing and tells the visitor why. Check the form screenshots.
+- **[1] Home page: `panTo` accepts `null` coordinates** (bug candidate; from `bugs-1`)
+  - **What:** a highlight card without coordinates calls `cultureMap.panTo` (`pages/index.tsx › Home`). `services/CultureMap.ts › panTo` returns early on `undefined` (`isNaN`), but not on `null`, because `isNaN(null)` is false.
+  - **To do:** use a finite-number check in `panTo`.
+  - **Why this score:** the API is unlikely to send `null`, and `undefined` is already handled.
 
-### Safe sinks: follow-ups (round `cluster-zoom`)
-- `components/ui/SafeHtmlMultiLang.tsx` repeats the condition of a missing translation from `hooks/useAppTranslations.ts › getMultilangHtml`; let the hook return the notice apart, and use it in both.
-- `utils/sanitizeHtml.ts › skipContent`: a void `<embed>` or `<frame>` drops everything after it, now on every description; pin it with a unit test, then decide whether only the tag goes.
-- Absolute links to the site's own host get `target="_blank"` from the cleaner; the click handling routes them in the page, but before hydration and for crawlers they open a new tab as `nofollow`. Rewrite own-host links to site paths in the cleaner (it would need the host) or accept.
-- **What to do:** each with a jsdom test first.
+- **[1] `SafeHtmlMultiLang` repeats the missing-translation check** (refactor; from `cluster-zoom`)
+  - **What:** `components/ui/SafeHtmlMultiLang.tsx` repeats the empty-translation condition of `hooks/useAppTranslations.ts › getMultilangHtml`.
+  - **To do:** let the hook return the notice separately, and use it in both.
+  - **Why this score:** duplicated logic with no visitor impact.
 
-## From `lint` (strict Biome lint, React Compiler checks, fallow, Biome format, Turbopack coverage)
+- **[1] Event page: highlight colour before the map data arrives** (note; from `event-place`)
+  - **What:** `components/modules/event.tsx` takes the highlight colour from the event's pin in the map data, and shows the venue colour until that data is there.
+  - **To do:** nothing unless the owner finds the colour change bothersome.
+  - **Why this score:** a short colour change, probably acceptable.
 
-### Lint: follow the monorepo
-- Biome is on 2.6.9 here and on 2.6.8 in the monorepo; fallow is on 3.48.0 in both (3.50 exists). Bump them together so both repos read the same configs the same way.
-
-### React Compiler: turn it on in the build
-- The checks run in lint only; `reactCompiler` is off in `next.config.mjs`. The remaining `useReactCompiler` ignores are listed in the round's handover (`round/lint`). The cluster-switch effect in `components/modules/locations.tsx › setCurrentMapView` is the one the handover put to the owner as an app exception. Turning the compiler on is a behaviour change that needs a full gate and a visual run.
-
-### Monorepo: the frontend document fixture
-- The page document's `file` field moved to `components/modules/pageQuery.ts`; the monorepo re-records `packages/api/test/fixtures/frontend/documents.json` after `fix/linting` merges. Report there, not here.
+- **[1] Rig: the recording clock preload inherits `Date.parse` and `Date.UTC`** (rig note; from `next-16`)
+  - **What:** `scripts/test/record-clock-preload.cjs` gives its offset `Date` the statics through `Object.setPrototypeOf`. It is loaded only into the monorepo's API, so this is fine. Next copies only own properties, and the page-test preload defines them that way.
+  - **To do:** if the file is ever loaded into a Next process, define `parse`, `UTC` and `now` as own properties first. Better: a one-line comment in the file, then drop this lead.
+  - **Why this score:** a trap note with no action today.

@@ -210,6 +210,16 @@ describe("sanitizeHtml: hostile markup", () => {
     }
   });
 
+  // embed and frame are void elements in HTML: a browser ends them at their own tag, so the text after them is text
+  it("[BUG] FE-5701 a void embed or frame without a closing tag is removed alone and the text after it stays", () => {
+    expect(sanitizeHtml('<p>a</p><embed src="video.swf"><p>b</p>')).toBe(
+      "<p>a</p><p>b</p>"
+    );
+    expect(sanitizeHtml('<p>a</p><frame src="x"><p>b</p>')).toBe(
+      "<p>a</p><p>b</p>"
+    );
+  });
+
   it("removes svg and math with their content, also with a handler", () => {
     expect(
       sanitizeHtml("a<svg onload=alert(1)><script>alert(2)</script></svg>b")
