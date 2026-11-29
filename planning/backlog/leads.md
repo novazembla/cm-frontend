@@ -7,11 +7,7 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 ### Lint: checks lost in the move from ESLint to Biome
 - **Context:** the round replaced ESLint (`next/core-web-vitals`) with Biome at a rule set equal to the old checks, scoped to `pages/` and `components/`. Biome has no rule for 21 of the checks that were on, so they are not checked today.
 - **The lost checks:** `react/no-unescaped-entities`, `react/display-name`, `react/no-deprecated`, `react/no-find-dom-node`, `react/no-is-mounted`, `react/require-render-return`, `react/jsx-uses-react`, `react/jsx-uses-vars`, `import/no-anonymous-default-export`, the Next rules `no-html-link-for-pages`, `no-typos`, `no-duplicate-head`, `no-assign-module-variable`, `no-css-tags`, `no-page-custom-font`, `no-title-in-document-head`, `no-styled-jsx-in-document` and `no-script-component-in-head`, the Google Analytics script rule (only a nursery rule in Biome, left off), and `jsx-no-undef` (typecheck covers it).
-- **Where it goes:** the tooling round (`tooling.md` §1). The monorepo rule set replaces most of them; list the ones it does not, and decide per check whether a review rule or nothing replaces it.
-
-### Lint: the Biome warnings
-- **Context:** lint ends with 0 errors but with warnings that ESLint never reported. Almost all are `useExhaustiveDependencies` findings: Biome's hook-dependency rule is stricter than `react-hooks/exhaustive-deps`. No dependency array was changed in the round, because adding a dependency changes when an effect runs. One is `noImgElement` on the footer's `chakra.img`, which ESLint's rule did not see.
-- **Where it goes:** the tooling round (`tooling.md` §1): each finding is fixed with a reason or ignored with a `biome-ignore` and a reason, with a test where the effect timing matters. Count them again at the start.
+- **Where it goes:** any tooling step. Round `lint` brought in the monorepo rule set over the whole repo, which replaces most of them; nobody has listed the ones it does not yet. List them and decide per check whether a review rule or nothing replaces it.
 
 ### Rig: the `ANALYZE` variable is dead
 - **Context:** the bundle analyser plugin left `next.config.js` (Next 16 has `next analyze`, which `build:analyze` now runs). The rig still sets `ANALYZE: "false"` in the environment of its builds and dev servers: `playwright.config.ts`, `test/e2e/playwright.config.ts`, `scripts/test/run-build.mjs`. Nothing reads it.
@@ -34,7 +30,7 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 ### Site: two observations from the tests-first step, not recorded as bugs
 - **No canonical link on the home page:** the place and tour pages emit one (the place's points to a tour address, a known bug of its own); the home page emits none, in either language. Whether that is wanted is a rule question for `docs/rules/site.md`. If the owner says it should have one, it becomes a `[BUG]` entry under the bug policy.
-- **`pages/robots.txt` looks dead:** the site serves `public/robots.txt`, which wins for `/robots.txt`. Check whether anything reaches the page route; if not, delete it (the tooling round's dead-code pass, `tooling.md` §2, would also find it).
+- **`pages/robots.txt` looks dead:** the site serves `public/robots.txt`, which wins for `/robots.txt`. Check whether anything reaches the page route; if not, delete it (fallow did not report it in round `lint`, so check it by hand).
 
 ### Checks by hand that the round could not make
 - **Pages to look at on a production build** (`next start` of a test build, never against `.env.local`): home in German and English (hero, cards, map), a place and a tour detail page (images and the icons from `components/ui/SVG.tsx`, which are now files under `/_next/static/media` rather than inlined), the footer logos, the event suggestion form, and the embed creators. The screenshots cover these on `next dev` only.
@@ -129,3 +125,14 @@ The owner decided the round's open points on 2026-11-27 (screenshots, spiderfy, 
 - `utils/sanitizeHtml.ts › skipContent`: a void `<embed>` or `<frame>` drops everything after it, now on every description; pin it with a unit test, then decide whether only the tag goes.
 - Absolute links to the site's own host get `target="_blank"` from the cleaner; the click handling routes them in the page, but before hydration and for crawlers they open a new tab as `nofollow`. Rewrite own-host links to site paths in the cleaner (it would need the host) or accept.
 - **What to do:** each with a jsdom test first.
+
+## From `lint` (strict Biome lint, React Compiler checks, fallow, Biome format, Turbopack coverage)
+
+### Lint: follow the monorepo
+- Biome is on 2.6.9 here and on 2.6.8 in the monorepo; fallow is on 3.48.0 in both (3.50 exists). Bump them together so both repos read the same configs the same way.
+
+### React Compiler: turn it on in the build
+- The checks run in lint only; `reactCompiler` is off in `next.config.mjs`. The remaining `useReactCompiler` ignores are listed in the round's handover (`round/lint`). The cluster-switch effect in `components/modules/locations.tsx › setCurrentMapView` is the one the handover put to the owner as an app exception. Turning the compiler on is a behaviour change that needs a full gate and a visual run.
+
+### Monorepo: the frontend document fixture
+- The page document's `file` field moved to `components/modules/pageQuery.ts`; the monorepo re-records `packages/api/test/fixtures/frontend/documents.json` after `fix/linting` merges. Report there, not here.

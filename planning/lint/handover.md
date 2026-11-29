@@ -4,6 +4,8 @@ Range: `585b25e` to `8b11ddb`, branch `fix/linting` (from `staging`, not pushed)
 Kind: tooling (lint, format, dead code, coverage). Plan and decisions: `planning/lint/` (D1–D14). Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/lint`.
 
+Accepted by the owner on 2026-11-29.
+
 The round ran overnight without the owner. The owner did not review the plan; the orchestrator took the defaults the owner accepted ("all your 1 to 4") and the owner's standing instructions (D1–D11).
 
 **Skipped tasks:** none. Every part of `planning/backlog/tooling.md` §1–§5 was done.
