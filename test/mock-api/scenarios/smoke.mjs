@@ -107,5 +107,5 @@ export default {
     ],
   },
   sitemaps: {},
-  suggestionImage: { id: 1 },
+  suggestionImage: { id: 1, claimKey: "claim-key-1" },
 };

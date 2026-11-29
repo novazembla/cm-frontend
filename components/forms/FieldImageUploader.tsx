@@ -229,6 +229,11 @@ export const FieldImageUploader = ({
               setValue(name, data?.id, {
                 shouldDirty: shouldSetFormDirtyOnUpload,
               });
+              // The key proves to the API that this visitor made the upload; it travels with the id, so a new
+              // upload replaces both.
+              setValue(`${name}ClaimKey`, data?.claimKey ?? undefined, {
+                shouldDirty: shouldSetFormDirtyOnUpload,
+              });
               if (typeof onUpload === "function") onUpload.call(this, data?.id);
             }
           }

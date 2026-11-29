@@ -302,7 +302,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     expect(screen.queryByText(T.failed)).toBeNull();
   });
 
-  it("sends the uploaded image id with alt and credits for both languages", async () => {
+  it("sends the uploaded image id and its claim key with alt and credits for both languages", async () => {
     mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
     await renderApp({ Component: LocationForm, locale });
     fireEvent.change(must(document.querySelector('input[name="title"]')), {
@@ -331,7 +331,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     await choose(GOOD());
     await waitFor(() => expect(pending).toHaveLength(1));
     await act(async () => {
-      pending[0].resolve({ data: { id: 77 } });
+      pending[0].resolve({ data: { id: 77, claimKey: "key-77" } });
     });
     await waitFor(() => expect(dropzoneInput()).toBeNull());
     typeInto(T.alt, "A facade");
@@ -340,7 +340,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
 
     await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
     expect(lastData().heroImage).toEqual({
-      connect: { id: 77 },
+      connect: { id: 77, claimKey: "key-77" },
       update: {
         cropPosition: 0,
         alt_en: "A facade",
@@ -352,13 +352,61 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     expect(lastData().meta.suggestionImageRightsConfirmation).toBe(true);
   });
 
+  it("sends the claim key of the latest upload, which replaces the key of the one before", async () => {
+    mutationSpy.mockResolvedValue({ data: { suggestion: { id: "5" } } });
+    await renderApp({ Component: LocationForm, locale });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Ort" },
+    });
+    typeInto(
+      locale === "en"
+        ? /^Description in English/
+        : /^Deutsche Kurzbeschreibung/,
+      "Text"
+    );
+    typeInto(locale === "en" ? /^Street/ : /^Straße/, "Weg");
+    typeInto(locale === "en" ? /^House number/ : /^Hausnummer/, "1");
+    typeInto(locale === "en" ? /^Post code/ : /^Postleitzahl/, "10365");
+    typeInto(locale === "en" ? /^Your name/ : /^Ihr Name/, "Ada");
+    typeInto(
+      locale === "en" ? /^Your email address/ : /^Ihre Emailadresse/,
+      "a@example.com"
+    );
+    fireEvent.click(
+      screen.getByLabelText(
+        locale === "en" ? /I accept the terms/ : /Datenverarbeitung/
+      )
+    );
+    openUploader(locale);
+    // the second file is chosen while the first upload still runs; its answer comes last
+    await choose(GOOD());
+    await choose(GOOD());
+    await waitFor(() => expect(pending).toHaveLength(2));
+    await act(async () => {
+      pending[0].resolve({ data: { id: 77, claimKey: "key-77" } });
+    });
+    await act(async () => {
+      pending[1].resolve({ data: { id: 78, claimKey: "key-78" } });
+    });
+    await waitFor(() => expect(dropzoneInput()).toBeNull());
+    typeInto(T.alt, "A facade");
+    typeInto(T.credits, "©Ada");
+    fireEvent.click(screen.getByRole("button", { name: T.submit }));
+
+    await waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+    expect(lastData().heroImage.connect).toEqual({
+      id: 78,
+      claimKey: "key-78",
+    });
+  });
+
   it("asks for confirmation, alt and credits when an image is set but the confirmation is switched off", async () => {
     await renderApp({ Component: LocationForm, locale });
     openUploader(locale);
     await choose(GOOD());
     await waitFor(() => expect(pending).toHaveLength(1));
     await act(async () => {
-      pending[0].resolve({ data: { id: 77 } });
+      pending[0].resolve({ data: { id: 77, claimKey: "key-77" } });
     });
     await waitFor(() => expect(dropzoneInput()).toBeNull());
     fireEvent.click(screen.getByLabelText(T.rights));
@@ -435,7 +483,7 @@ describe("submit while an upload is running", () => {
     expect(submit().disabled).toBe(true);
 
     await act(async () => {
-      pending[0].resolve({ data: { id: 77 } });
+      pending[0].resolve({ data: { id: 77, claimKey: "key-77" } });
     });
     await waitFor(() => expect(submit().disabled).toBe(false));
   });

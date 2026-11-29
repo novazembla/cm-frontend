@@ -570,7 +570,7 @@ async function handle(req, res) {
     return finishResult({
       status: 200,
       headers: {},
-      body: scenario.suggestionImage ?? { id: 1 },
+      body: scenario.suggestionImage ?? { id: 1, claimKey: "claim-key-1" },
     });
   }
 

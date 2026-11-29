@@ -113,6 +113,7 @@ export const ModuleComponentSuggestLocation = () => {
               heroImage: {
                 connect: {
                   id: newData.heroImage,
+                  claimKey: newData.heroImageClaimKey,
                 },
                 update: {
                   cropPosition: 0,

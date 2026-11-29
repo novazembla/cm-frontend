@@ -75,7 +75,7 @@ const GOOD = () => fileOfSize("pic.jpg", 500 * 1024);
 const uploaded = async (id: number) => {
   await vi.waitFor(() => expect(pending).toHaveLength(1));
   await act(async () => {
-    pending[0].resolve({ data: { id } });
+    pending[0].resolve({ data: { id, claimKey: `key-${id}` } });
   });
 };
 
@@ -175,7 +175,7 @@ describe("image upload over time", () => {
     expect(callsOf(calls, "imageStatus")).toHaveLength(3);
   });
 
-  it("the event form connects the uploaded image with its description and credits the same way", async () => {
+  it("the event form connects the uploaded image and its claim key with its description and credits the same way", async () => {
     mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
     await renderApp({ Component: EventForm, locale: "de" });
     fireEvent.change(must(document.querySelector('input[name="title"]')), {
@@ -198,7 +198,7 @@ describe("image upload over time", () => {
 
     await vi.waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
     expect(lastData().heroImage).toEqual({
-      connect: { id: 77 },
+      connect: { id: 77, claimKey: "key-77" },
       update: {
         cropPosition: 0,
         alt_en: "Ein Wandbild",
