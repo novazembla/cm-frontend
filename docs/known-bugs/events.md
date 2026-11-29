@@ -42,3 +42,16 @@ Rules: `docs/known-bugs/README.md`.
   - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded [BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms`
   - `test/events/event-place-page.test.tsx › event page: accessibility terms and the own place, as recorded [BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms`
 - **Note:** the function gets no own-place flag, so a unit test cannot express the case; the proof is on the page.
+
+## Calendar export
+
+### FE-5702 The calendar file leaves out the full address of an event with its own place
+- **Severity:** medium
+- **Class:** DATA
+- **Module:** events
+- **What the code does:** the export builds `LOCATION` from the free-text `address` and the linked venues only. The event's `fullAddress`, which the event page shows for an event with its own place (and which the event suggestion form now collects instead of a free-text address), is not passed into the file. An own-place event without a venue exports with no place at all; one with a venue exports only the venue.
+- **What it should do:** the file names the event's full address as its place, as the event page does, with the venues after it.
+- **Where:** `components/modules/eventIcsExport.tsx › exportDates`, `utils/ics.ts › locationOf`
+- **Proven by:**
+  - `test/events/ics-dialog.test.tsx › event dates export: the download [BUG] FE-5702 an event with its own place exports its full address as the place (event-own-place-no-venue-de)`
+  - `test/events/ics-dialog.test.tsx › event dates export: the download [BUG] FE-5702 an event with its own place exports its full address as the place (event-own-place-and-venue-de)`

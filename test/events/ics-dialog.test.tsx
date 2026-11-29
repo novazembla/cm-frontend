@@ -416,6 +416,25 @@ describe("event dates export: the download", () => {
     expect(file.download).toBe("event-1-date-de-2030-04-04.ics");
   });
 
+  // the event page shows the full address of an event with its own place; the file has to name the same place
+  it.each([
+    ["event-own-place-no-venue-de", "Siegfriedstraße 100\\, 10365 Berlin"],
+    ["event-own-place-and-venue-de", "Gundelfinger Straße 20\\, 10318 Berlin"],
+  ])(
+    "[BUG] FE-5702 an event with its own place exports its full address as the place (%s)",
+    async (slug, address) => {
+      await render(slug);
+      const dialog = await openDialog();
+      fireEvent.click(exportButton(dialog, "de", 1));
+      const unfolded = (await lastFile()).text.replace(/\r\n /g, "");
+      expect(unfolded).toMatch(
+        new RegExp(
+          `\\r\\nLOCATION:[^\\r]*${address.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`
+        )
+      );
+    }
+  );
+
   it("English twin: the English names, the English routes and the English texts", async () => {
     await render("event-complete-en", "en");
     const dialog = await openDialog("en");
