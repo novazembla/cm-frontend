@@ -65,3 +65,12 @@ The list of test-rig flakes: failures that are not explained by the code under t
 - **Guard:** the stand-in now has `getElement` (returns the content node), so a late timer finds a complete popup.
 - **Status:** guarded
 
+
+### FLAKE-9 The real-map specs time out waiting for the map under heavy machine load
+- **Test:** `test/browser/map/real-map.spec.ts › real map R-1 tiles are requested for the zoom the map shows, and again after zooming in` (in a gate); in a repeat under the same load all four tests of the file
+- **Error:** `waiting for the map to be ready (layer clustered-locations, then settled)`, `Timeout 10000ms exceeded while waiting on the predicate` (`test/browser/fixtures/map.ts › MapHelper.waitForMapReady`)
+- **First seen:** round `leads`, 2026-11-29, in the final `verify:step` while another session ran the monorepo's integration tests (load average 32 to 41; the dev pass took more than twice its usual time)
+- **Times seen:** 2 runs under that load; the file passed in the round's earlier full page-test run and, under normal load, right after (4 of 4)
+- **Cause:** load: the real map style (tiles, glyphs and sprites from `cm-map`) does not finish loading within the 10 s wait while the machine is saturated; not reproduced under normal load
+- **Guard:** none; one test or long run on the machine at a time (runbook §12) is the guard. Raise the wait only if it shows up under normal load
+- **Status:** open
