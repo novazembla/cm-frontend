@@ -91,12 +91,12 @@ describe("event times in Berlin: the test zone", () => {
 });
 
 describe("event times in Berlin: event page", () => {
-  it("[BUG] FE-5901 a single date shows its Berlin day and Berlin times", async () => {
+  it("a single date shows its Berlin day and Berlin times", async () => {
     await renderPage(single());
     expect(screen.queryByText("4.4.2030 19:00 — 21:00")).not.toBeNull();
   });
 
-  it("[BUG] FE-5901 the list of further dates shows the Berlin day and Berlin times of each date", async () => {
+  it("the list of further dates shows the Berlin day and Berlin times of each date", async () => {
     await renderPage(series());
     const block = must(screen.getByText("Weitere Termine").parentElement);
     const text = (block.textContent ?? "").replace(/\s+/g, " ");
@@ -104,13 +104,13 @@ describe("event times in Berlin: event page", () => {
     expect(text).toContain("7.4.2030 10:00 — 12:00");
   });
 
-  it("[BUG] FE-5901 the range above the list names the Berlin first and last day", async () => {
+  it("the range above the list names the Berlin first and last day", async () => {
     await renderPage(series());
     // the series has not begun on 28 March: "Ab <first day>"
     expect(screen.queryByText(/^Ab 31\.3\.2030/)).not.toBeNull();
   });
 
-  it("[BUG] FE-5904 a date whose begin and end are Berlin midnight shows no time", async () => {
+  it("a date whose begin and end are Berlin midnight shows no time", async () => {
     const event = single();
     event.dates = [
       {
@@ -126,7 +126,7 @@ describe("event times in Berlin: event page", () => {
 });
 
 describe("event times in Berlin: event list card", () => {
-  it("[BUG] FE-5902 a single date shows its Berlin day and Berlin begin time", async () => {
+  it("a single date shows its Berlin day and Berlin begin time", async () => {
     await renderApp({
       Component: () => <ListedEvent event={single()} />,
       locale: "de",
@@ -135,7 +135,7 @@ describe("event times in Berlin: event list card", () => {
     expect(screen.getByRole("article").textContent).toContain("19:00 UHR");
   });
 
-  it("[BUG] FE-5902 an event that has not begun shows its Berlin first day", async () => {
+  it("an event that has not begun shows its Berlin first day", async () => {
     setViewport("desktop");
     await renderApp({
       Component: () => <ListedEvent event={series()} />,
@@ -144,7 +144,7 @@ describe("event times in Berlin: event list card", () => {
     expect(screen.getByRole("article").textContent).toContain("Ab 31.3.2030");
   });
 
-  it("[BUG] FE-5902 a running event shows its Berlin last day", async () => {
+  it("a running event shows its Berlin last day", async () => {
     setViewport("desktop");
     vi.setSystemTime(new Date(2030, 3, 10, 10, 0));
     await renderApp({
@@ -156,17 +156,17 @@ describe("event times in Berlin: event list card", () => {
 });
 
 describe("event times in Berlin: event card", () => {
-  it("[BUG] FE-5903 a single date shows its Berlin day", async () => {
+  it("a single date shows its Berlin day", async () => {
     await renderCard(CardEvent, single());
     expect(cardText()).toContain("4.4.2030");
   });
 
-  it("[BUG] FE-5903 an event that has not begun shows its Berlin first day", async () => {
+  it("an event that has not begun shows its Berlin first day", async () => {
     await renderCard(CardEvent, listed({ ...series() }));
     expect(cardText()).toContain("Ab 31.3.2030");
   });
 
-  it("[BUG] FE-5903 a running event shows its Berlin last day", async () => {
+  it("a running event shows its Berlin last day", async () => {
     vi.setSystemTime(new Date(2030, 3, 10, 10, 0));
     await renderCard(CardEvent, series());
     expect(cardText()).toContain("Bis 16.6.2030");

@@ -49,6 +49,12 @@ import { hasCredit } from "~/utils/hasCredit";
 import { eventPageUrl } from "~/utils/ics";
 import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
 import { formatAddress } from "~/utils/formatAddress";
+import {
+  berlinDayNumber,
+  berlinHourMinute,
+  formatBerlinDay,
+  formatBerlinTime,
+} from "~/utils/berlinDate";
 
 const eventQuery = gql`
   query ($slug: String!) {
@@ -128,33 +134,28 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
   try {
     const begin = new Date(date.begin);
     const end = new Date(date.end);
+    const beginAt = berlinHourMinute(begin);
+    // an end that cannot be read is no reason to hide the begin
+    const endAt = Number.isNaN(end.getTime()) ? null : berlinHourMinute(end);
     if (
-      begin.getHours() === end.getHours() &&
-      begin.getMinutes() === end.getMinutes() &&
-      begin.getHours() < 6
+      endAt &&
+      beginAt.hour === endAt.hour &&
+      beginAt.minute === endAt.minute &&
+      beginAt.hour < 6
     ) {
       return "";
     }
 
     if (begin && !includeEnd) {
-      return `${begin.toLocaleTimeString(locale, {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}`;
+      return formatBerlinTime(begin, locale);
     } else if (begin && includeEnd) {
       if (end && begin < end) {
-        return `${begin.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })} — ${end.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}`;
+        return `${formatBerlinTime(begin, locale)} — ${formatBerlinTime(
+          end,
+          locale
+        )}`;
       } else {
-        return `${begin.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}`;
+        return formatBerlinTime(begin, locale);
       }
     }
   } catch {
@@ -188,17 +189,22 @@ const getOwnPinColor = (cultureMap: any, event: any, settings: any) => {
 const getUpcomingDates = (
   dates: any[] | null | undefined,
   locale: "de-DE" | "en-GB",
-  today: Date
+  today: number
 ): UpcomingDate[] =>
   (dates ?? []).flatMap((date) => {
-    const day = new Date(date?.date);
-    // a date that is not valid compares false and stays out
+    let day: number;
+    try {
+      day = berlinDayNumber(date?.date);
+    } catch {
+      // a date that is not valid stays out
+      return [];
+    }
     if (!(day >= today)) return [];
     return [
       {
         begin: date.begin,
         end: date.end ?? null,
-        dateText: day.toLocaleDateString(locale),
+        dateText: formatBerlinDay(date.date, locale),
         timeText: getTime(date, locale, true),
       },
     ];
@@ -244,7 +250,7 @@ export const ModuleComponentEvent = ({
   let dateInfo: any = t("event.missingData.eventDate", "TBD");
   let timeInfo: any = "";
 
-  const today = new Date(new Date().setHours(0, 0, 0, 0));
+  const today = berlinDayNumber(new Date());
 
   const pannedTo = useRef<string | null>(null);
   // On a direct load the map's data comes after the page: the pin's colour
@@ -375,11 +381,9 @@ export const ModuleComponentEvent = ({
       : cleanDirections
     : rawDirections;
 
-  const upcomingDates = getUpcomingDates(
-    event?.dates,
-    i18n.language === "de" ? "de-DE" : "en-GB",
-    today
-  );
+  const locale = i18n.language === "de" ? "de-DE" : "en-GB";
+
+  const upcomingDates = getUpcomingDates(event?.dates, locale, today);
 
   if (event?.dates?.length > 0) {
     if (event?.dates?.length > 1) {
@@ -391,36 +395,24 @@ export const ModuleComponentEvent = ({
           dateInfo = `${t(
             "event.label.dateFrom",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(begin, locale)}`;
         } else {
           dateInfo = `${t(
             "event.label.dateFromVon",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )} ${t(
+          )} ${formatBerlinDay(begin, locale)} ${t(
             "event.label.dateUntil",
             "Until"
-          ).toLowerCase()} ${end.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          ).toLowerCase()} ${formatBerlinDay(end, locale)}`;
         }
       } catch {
         // dates that cannot be read leave the text for a missing date
       }
     } else {
       try {
-        dateInfo = `${new Date(event?.dates[0].date).toLocaleDateString(
-          i18n.language === "de" ? "de-DE" : "en-GB"
-        )}`;
+        dateInfo = formatBerlinDay(event?.dates[0].date, locale);
 
-        timeInfo = getTime(
-          event?.dates[0],
-          i18n.language === "de" ? "de-DE" : "en-GB",
-          true
-        );
+        timeInfo = getTime(event?.dates[0], locale, true);
       } catch {
         // a date that cannot be read leaves the text for a missing date
       }

@@ -28,45 +28,6 @@ Rules: `docs/known-bugs/README.md`.
 - **Also:** FE-512
 - **Fix attempts:** reverted together with FE-512 in round `bugs-1`: `lt` becomes today's midnight moved by `eventLookAheadDays` calendar days. The values sent to the API change on the pinned test day, and the recorded world did not answer them. Same pick-up as FE-512. The location page's look-ahead (`location.tsx`) already counts calendar days; it filters on the client, so no API value changed there.
 
-
-## Time zone
-
-### FE-5901 The event page shows dates and times in the browser's zone, not Berlin time
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** events
-- **Pattern:** `event-date-browser-zone`
-- **What the code does:** the event page formats the day of a date, the first and last day ("Ab …", "Von … bis …"), the day of each further date and the begin and end times with `toLocaleDateString` and `toLocaleTimeString` without a time zone, so they follow the visitor's browser. For a visitor in New York an event at 19:00 Berlin time on 4 April shows "3.4.2030 13:00"; a visitor in London sees one hour less. The German and English event pages share the module.
-- **What it should do:** every date and time on the event page is Berlin time, whatever the browser's zone (rule "Event times are Berlin time", `docs/rules/site.md`).
-- **Where:** `components/modules/event.tsx › getTime`, `components/modules/event.tsx › getUpcomingDates`, `components/modules/event.tsx › ModuleComponentEvent`
-- **Proven by:**
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event page [BUG] FE-5901 a single date shows its Berlin day and Berlin times`
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event page [BUG] FE-5901 the list of further dates shows the Berlin day and Berlin times of each date`
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event page [BUG] FE-5901 the range above the list names the Berlin first and last day`
-
-### FE-5902 The event list cards show dates and times in the browser's zone, not Berlin time
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** events
-- **Pattern:** `event-date-browser-zone`
-- **What the code does:** the card of the event list (`ListedEvent`) formats the first and last day and the begin time with `toLocaleDateString` and `toLocaleTimeString` without a time zone. In New York an event at 19:00 Berlin time on 4 April shows "3.4.2030" and "13:00 UHR". The date of an event near Berlin midnight shows the day before for every visitor west of Berlin.
-- **What it should do:** day and time on the card are Berlin time, whatever the browser's zone.
-- **Where:** `components/ui/ListedEvent.tsx › ListedEvent`
-- **Proven by:**
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event list card [BUG] FE-5902 a single date shows its Berlin day and Berlin begin time`
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event list card [BUG] FE-5902 an event that has not begun shows its Berlin first day`
-  - `test/events/event-time-zone.test.tsx › event times in Berlin: event list card [BUG] FE-5902 a running event shows its Berlin last day`
-
-### FE-5904 An event without a time of day shows a time when the browser is west of Berlin
-- **Severity:** medium
-- **Class:** DATETIME
-- **Module:** events
-- **Pattern:** `event-date-browser-zone`
-- **What the code does:** an event page leaves out the time when begin and end are the same and the hour is before 6; it reads that hour with `getHours` in the browser's zone. An event the API stores without a time (begin and end at Berlin midnight, 22:00 or 23:00 UTC) reads as 18:00 or 19:00 in New York and shows that time, "3.4.2030 18:00", where a visitor in Berlin sees only the day.
-- **What it should do:** the rule "no time of day" is decided on the Berlin hour, whatever the browser's zone, and the event shows no time.
-- **Where:** `components/modules/event.tsx › getTime`
-- **Proven by:** `test/events/event-time-zone.test.tsx › event times in Berlin: event page [BUG] FE-5904 a date whose begin and end are Berlin midnight shows no time`
-
 ## Accessibility
 
 ### FE-5601 An event with its own place shows the accessibility terms of its linked location

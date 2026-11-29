@@ -14,6 +14,7 @@ import { htmlToTrimmedString } from "~/utils";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
+import { formatBerlinDay } from "~/utils/berlinDate";
 import NextLink from "next/link";
 
 export const CardEvent = ({
@@ -28,6 +29,8 @@ export const CardEvent = ({
 
   const config = useConfigContext();
 
+  const locale = i18n.language === "de" ? "de-DE" : "en-GB";
+
   let meta: any;
   const color = config.colorDark;
 
@@ -41,25 +44,19 @@ export const CardEvent = ({
           meta = `${t(
             "event.label.dateFrom",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(begin, locale)}`;
         } else {
           meta = `${t(
             "event.label.dateUntil",
             "Until"
-          )} ${end.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(end, locale)}`;
         }
       } catch (err) {
         // An unreadable date leaves the label out.
       }
     } else {
       try {
-        meta = `${new Date(event.firstEventDate).toLocaleDateString(
-          i18n.language === "de" ? "de-DE" : "en-GB"
-        )}`;
+        meta = formatBerlinDay(event.firstEventDate, locale);
       } catch (err) {
         // An unreadable date leaves the label out.
       }

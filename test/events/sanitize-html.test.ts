@@ -211,13 +211,35 @@ describe("sanitizeHtml: hostile markup", () => {
   });
 
   // embed and frame are void elements in HTML: a browser ends them at their own tag, so the text after them is text
-  it("[BUG] FE-5701 a void embed or frame without a closing tag is removed alone and the text after it stays", () => {
+  it("a void embed or frame without a closing tag is removed alone and the text after it stays", () => {
     expect(sanitizeHtml('<p>a</p><embed src="video.swf"><p>b</p>')).toBe(
       "<p>a</p><p>b</p>"
     );
     expect(sanitizeHtml('<p>a</p><frame src="x"><p>b</p>')).toBe(
       "<p>a</p><p>b</p>"
     );
+  });
+
+  it("removes a self-closed embed or frame alone and keeps the text after it", () => {
+    expect(sanitizeHtml('a<embed src="x" />b')).toBe("ab");
+    expect(sanitizeHtml('a<frame src="x"/>b')).toBe("ab");
+    expect(sanitizeHtml('<p>a</p><embed src="x"/><p>b</p>')).toBe(
+      "<p>a</p><p>b</p>"
+    );
+  });
+
+  it("removes an embed or frame with a closing tag together with what lies between the tags", () => {
+    expect(sanitizeHtml('a<embed src="x">PAYLOAD</embed>b')).toBe("ab");
+    expect(sanitizeHtml('a<frame src="x">PAYLOAD</frame>b')).toBe("ab");
+  });
+
+  it("keeps the text after an embed or frame without a closing tag in a paragraph", () => {
+    expect(sanitizeHtml('<p>a<embed src="x">b</p>')).toBe("<p>ab</p>");
+    expect(sanitizeHtml('<p>a<frame src="x">b</p>')).toBe("<p>ab</p>");
+  });
+
+  it("an embed without a closing tag before a later closed one is removed up to that closing tag", () => {
+    expect(sanitizeHtml("<embed src=a><p>keep</p><embed>X</embed>")).toBe("");
   });
 
   it("removes svg and math with their content, also with a handler", () => {
@@ -388,6 +410,14 @@ describe("sanitizeHtml: hostile sizes and characters", () => {
       const { out, ms } = timed(input);
       expect(ms).toBeLessThan(200);
       expect(out).not.toMatch(/<[a-z]/i);
+    }
+  });
+
+  it("many embeds or frames without a closing tag take linear time and are removed alone", () => {
+    for (const name of ["embed", "frame"]) {
+      const { out, ms } = timed(`<${name}>`.repeat(40000) + "text");
+      expect(ms).toBeLessThan(200);
+      expect(out).toBe("text");
     }
   });
 

@@ -26,6 +26,8 @@ const KEPT_TAGS = new Set([
   "a",
 ]);
 const VOID_TAGS = new Set(["br"]);
+// Elements that have no closing tag in HTML: without one (or when self-closed) only the tag itself is removed.
+const DROPPED_VOID = new Set(["embed", "frame"]);
 // Elements whose content is code or markup, not text for the reader.
 const DROPPED_WITH_CONTENT = new Set([
   "script",
@@ -96,7 +98,13 @@ const TOO_LONG = "too long";
 type TOO_LONG = typeof TOO_LONG;
 type Ends = { lastGt: number; lastDouble: number; lastSingle: number };
 
-type Tag = { name: string; closing: boolean; href: string | null; end: number };
+type Tag = {
+  name: string;
+  closing: boolean;
+  selfClosing: boolean;
+  href: string | null;
+  end: number;
+};
 
 // Reads the tag that starts at `start` (a "<"). Quoted attribute values may hold ">". Returns null when it is not a
 // tag or has no end, so the "<" is then text.
@@ -120,6 +128,7 @@ const readTag = (
       return {
         name: head[2].toLowerCase(),
         closing: head[1] === "/",
+        selfClosing: html[i - 1] === "/",
         href,
         end: i + 1,
       };
@@ -172,11 +181,26 @@ const readTag = (
 };
 
 // The end of an element that is removed with its content: after the closing tag, or the end of the text when it has none.
-const skipContent = (html: string, from: number, name: string): number => {
+// An element that may stand without a closing tag ends at its own tag then, and so does a self-closed one.
+const skipContent = (
+  html: string,
+  from: number,
+  name: string,
+  selfClosing: boolean,
+  noClosingFrom: Map<string, number>
+): number => {
+  const alone = DROPPED_VOID.has(name);
+  if (alone && selfClosing) return from;
+  // a search that found no closing tag holds for every later start too: it is not repeated, so many unclosed tags stay linear
+  if (from >= (noClosingFrom.get(name) ?? Number.POSITIVE_INFINITY))
+    return alone ? from : html.length;
   const closing = new RegExp(`</${name}(?=[\\s/>])`, "gi");
   closing.lastIndex = from;
   const found = closing.exec(html);
-  if (!found) return html.length;
+  if (!found) {
+    noClosingFrom.set(name, from);
+    return alone ? from : html.length;
+  }
   const end = html.indexOf(">", found.index);
   return end === -1 ? html.length : end + 1;
 };
@@ -197,6 +221,7 @@ export const sanitizeHtml = (input: unknown): string => {
   // links removed because they sit inside a link: their closing tags are removed too
   let removedLinks = 0;
   let i = 0;
+  const noClosingFrom = new Map<string, number>();
 
   while (i < html.length) {
     const lt = html.indexOf("<", i);
@@ -233,7 +258,8 @@ export const sanitizeHtml = (input: unknown): string => {
     i = tag.end;
 
     if (DROPPED_WITH_CONTENT.has(tag.name)) {
-      if (!tag.closing) i = skipContent(html, i, tag.name);
+      if (!tag.closing)
+        i = skipContent(html, i, tag.name, tag.selfClosing, noClosingFrom);
       continue;
     }
     if (!KEPT_TAGS.has(tag.name)) continue;

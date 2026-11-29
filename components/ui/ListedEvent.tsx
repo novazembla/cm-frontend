@@ -8,6 +8,7 @@ import { SafeHtml } from "~/components/ui/SafeHtml";
 import { SVG } from "~/components/ui/SVG";
 import { useSettingsContext } from "~/provider";
 import { formatAddress } from "~/utils/formatAddress";
+import { formatBerlinDay, formatBerlinTime } from "~/utils/berlinDate";
 
 // The place of an event in a list: the full address when it has a part, else the free text, else the fallback.
 const EventPlace = ({ event }: { event: any }) => {
@@ -55,8 +56,8 @@ export const ListedEvent = ({ event }: { event: any }) => {
       try {
         const begin = readDate(event.firstEventDate);
         const end = readDate(event.lastEventDate);
-        beginText = begin.toLocaleDateString(locale);
-        endText = end.toLocaleDateString(locale);
+        beginText = formatBerlinDay(begin, locale);
+        endText = formatBerlinDay(end, locale);
         notBegun = new Date() < begin;
       } catch (err) {
         beginText = null;
@@ -89,15 +90,10 @@ export const ListedEvent = ({ event }: { event: any }) => {
       }
     } else {
       try {
-        dateInfo = `${readDate(event.firstEventDate).toLocaleDateString(
-          locale
-        )}`;
+        dateInfo = formatBerlinDay(readDate(event.firstEventDate), locale);
 
         const begin = readDate(event?.dates[0].begin);
-        timeInfo = `${begin.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}${i18n.language === "de" ? " UHR" : ""}`;
+        timeInfo = `${formatBerlinTime(begin, locale)}${i18n.language === "de" ? " UHR" : ""}`;
       } catch (err) {
         // a date that cannot be read leaves the "to be determined" text, or no time of day
       }

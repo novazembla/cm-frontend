@@ -45,7 +45,6 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 |---|---|---|---|
 | `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx`, `components/modules/location.tsx` | Add calendar days (`setDate(getDate() + n)`) |
 | `popup-touch-offset-fixed` | The popup of a pin or a spiderfy leg gets the fixed touch offset whatever the place, so near the right edge it leaves the map | `services/MapPopup.ts`, `services/CultureMap.ts`, `services/MapClusterDetail.ts` | Keep the popup inside the map: pick the anchor and offset from the space around the point |
-| `event-date-browser-zone` | Dates and times of an event are formatted without a time zone, so they follow the visitor's browser, not Berlin | `components/modules/event.tsx`, `components/ui/ListedEvent.tsx`, `components/ui/CardEvent.tsx` | Format with `timeZone: "Europe/Berlin"` (one shared helper), and read hours in Berlin, not with `getHours` |
 
 ## Decided as intended, not bugs
 

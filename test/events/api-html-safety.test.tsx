@@ -81,7 +81,9 @@ describe("event list card: free-text address", () => {
   it("the address is drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
     const card = await showCard(HOSTILE_HTML);
     // only the box of the address: the card's own arrow icon is the site's markup, not the API's
-    const address = within(card).getByText("Text").parentElement as HTMLElement;
+    const address = within(card).getByText(
+      (_, el) => el?.tagName === "P" && !!el.textContent?.startsWith("Text")
+    ).parentElement as HTMLElement;
     expect(unsafeFindings(address)).toEqual([]);
   });
 
