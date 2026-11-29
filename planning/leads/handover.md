@@ -5,11 +5,11 @@ Kind: upgrade (bug fixes, test gaps, rig work). Plan and decisions: `planning/le
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/leads`.
 
 ## 1. Result in one table
-| | Baseline (before the round, `023dee8`) | Now (`1550028`) |
+| | Baseline (before the round, `023dee8`) | Now (`44af638`) |
 |---|---|---|
-| Normal tests passed | 2190 (jsdom 1649, page main 464, page dev 77) | 2303 (jsdom 1755, page main 470, page dev 78), run `leads-final-2` |
+| Normal tests passed | 2190 (jsdom 1649, page main 464, page dev 77) | 2309 (jsdom 1761, page main 470, page dev 78), run `leads-final-3` |
 | `[BUG]` tests failing by assertion | 21 (jsdom 19, page 2) | 8 (jsdom 6, page 2: FE-2911) |
-| Regressions | – | 0 (`leads-final-2`: RESULT OK) |
+| Regressions | – | 0 (`leads-final-3`: RESULT OK) |
 | `check-bugs --final` | – | 0 errors, 0 warnings; 5 entries, all proven |
 | `security-view --check` | – | up to date |
 | `typecheck`, `lint` | clean | clean (0 errors, 0 warnings) |
@@ -19,10 +19,10 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 
 Count check:
 - `[BUG]`: 21 − 13 turned normal (FE-5701 ×1, FE-5901 ×3, FE-5902 ×3, FE-5903 ×3, FE-5904 ×1, FE-5801 ×1, FE-5201 ×1) + 0 new = 8.
-- passed: 2190 + 13 turned normal + 100 new tests − 0 deleted = 2303.
+- passed: 2190 + 13 turned normal + 106 new tests − 0 deleted = 2309 (100 in WP0–WP4, 6 in WP5).
 
-Final runs: the first full `verify:step` (`leads-final`) ended **FAILED** with one non-assertion failure, `test/browser/map/real-map.spec.ts › real map R-1 …` (a 10 s wait for the map to be ready), while another session ran the monorepo's integration tests (load average 32 to 41; the dev pass took 256 s against about 100 s before). Under the same load a repeat of `real-map.spec.ts` failed all four tests the same way; under normal load right after it passed 4 of 4, so it is recorded as FLAKE-9 (load, not the code: the code under test was unchanged since WP4's full page-test run, where the file passed). The second full `verify:step` (`leads-final-2`), alone under normal load, ended `RESULT: OK` with 0 regressions, and `test:visual` ran after it.
-Commits after the last full run, and what was re-run for them: `88258e1` (this handover and the FLAKE-9 entry) and `63586a3` (the handover names its commit), documents only; nothing re-run.
+Final runs: the first full `verify:step` (`leads-final`) ended **FAILED** with one non-assertion failure, `test/browser/map/real-map.spec.ts › real map R-1 …` (a 10 s wait for the map to be ready), while another session ran the monorepo's integration tests (load average 32 to 41; the dev pass took 256 s against about 100 s before). Under the same load a repeat of `real-map.spec.ts` failed all four tests the same way; under normal load right after it passed 4 of 4, so it is recorded as FLAKE-9 (load, not the code: the code under test was unchanged since WP4's full page-test run, where the file passed). The second full `verify:step` (`leads-final-2`), alone under normal load, ended `RESULT: OK` with 0 regressions, and `test:visual` ran after it. After WP5 (tests only, added at the owner's request after verification) the full `verify:step` ran again (`leads-final-3`): `RESULT: OK`, 0 regressions. `test:visual` was not repeated for WP5: it changed no production code.
+Commits after the last full run, and what was re-run for them: none besides the documents of this handover.
 
 ## 2. Security
 ### Closed
@@ -58,6 +58,7 @@ None.
 | WP2 | `e5c0a59` | popup link, quick search ids, embedded tour layer, tour map rule and pins, resize handlers. Closes FE-5801 |
 | WP3 | `1d645b3` | language switch with the other language's slug. Closes FE-5201 |
 | WP4 | `1550028` | build-time reads through the real client, rig follow-ups, backlog |
+| WP5 | `44af638` | owner request after verification: every card (venue, event, tour, tour stop) pins that the paragraphs of its description are joined by one space (tests only; the code already did it) |
 | – | `88258e1` | this handover |
 
 ## 7. Dependency versions
@@ -82,7 +83,7 @@ No dependency changed.
   - `test/browser/smoke/clock.spec.ts`: comment only.
 - rewritten at behaviour level: none.
 - owner-decided behaviour changes: none beyond D3–D6 (no existing assertion changed).
-- new tests: `test/pages/world-fetch.test.ts`, `test/events/berlin-date.test.ts`, new cases in `test/events/sanitize-html.test.ts` (self-closed, closing tag, embed in a paragraph, linear time on 40 000 tags, unclosed then closed), `test/map/popup-navigate.test.ts` (leg, box, embed), `test/map/quick-search-shared-ids.test.tsx`, `test/tours/tour-embed.test.tsx`, `test/app-shell/layout-resize.test.tsx`, `test/browser/content/tours.spec.ts` T2-13, `test/browser/content/tour-stops.spec.ts` T3-7, T3-8 (desktop and mobile), `test/app-shell/language-switch.test.tsx`, `test/pages/build-reads-real-client.test.ts`, `test/scripts/monorepo-checkout.test.ts`, `test/browser/smoke/preview-clock.spec.ts`.
+- new tests: `test/pages/world-fetch.test.ts`, `test/events/berlin-date.test.ts`, new cases in `test/events/sanitize-html.test.ts` (self-closed, closing tag, embed in a paragraph, linear time on 40 000 tags, unclosed then closed), `test/map/popup-navigate.test.ts` (leg, box, embed), `test/map/quick-search-shared-ids.test.tsx`, `test/tours/tour-embed.test.tsx`, `test/app-shell/layout-resize.test.tsx`, `test/browser/content/tours.spec.ts` T2-13, `test/browser/content/tour-stops.spec.ts` T3-7, T3-8 (desktop and mobile), `test/app-shell/language-switch.test.tsx`, `test/pages/build-reads-real-client.test.ts`, `test/scripts/monorepo-checkout.test.ts`, `test/browser/smoke/preview-clock.spec.ts`; WP5: six cases in `test/app-shell/card-description.test.tsx` (the owner's two paragraphs on the venue, event, tour and tour stop cards; a line break and a list on the venue card), shown red against tag-stripping without a space.
 
 Orchestrator edits after a review, each re-checked by a fresh reviewer: the `api-html-safety` lookup (above); `LayoutFull` split into a listener effect and an after-every-render measurement effect (the first review found that the stable handler would have measured the address bar only once); the tour-map rule's heading and qualifier; the T3-7 and spec comments; the language-switch rule wording ("where the page has one"); the backlog pointers to this handover.
 
@@ -94,6 +95,8 @@ To confirm by the owner:
 ## 10. Deploy notes for the owner
 - No lockfile change, no new environment variable, no contract change: a normal frontend deploy. Nothing needs the API to deploy together.
 - The deploy host checks stay open (backlog lead "[3] Deploy: host checks"): checklist in §15.3.
+- **The staging site showed old code after a deploy.** A venue card on staging read "Kulturlandschaft.Das" for two paragraphs, although `staging` has joined paragraphs with a space since round `joint-1` (`1b32caa`); the card text is drawn in the browser, so the site served an old bundle. The deploy log showed a good build of `35473a6` and then `'frontend' failed to stop (exit status 0) -- no output`: the script swapped the folders under a server that may have kept running, and the next deploy would build inside its folder. After that deploy a `next-server` started at 15:21 runs; whether it serves the new build is to be confirmed on the host (`readlink /proc/<pid>/cwd` → `cm-frontend-live`, and the page's `"buildId"` = `35473a6e3c082b7d21e4f932594083394dcd677d`).
+- **Deploy scripts changed in the monorepo, at the owner's request** (`scripts/cm_frontend_staging_deploy.sh`, `scripts/cm_frontend_deploy.sh`; uncommitted there): after `monit stop` they wait until no `next-server` of the user runs, end a left-over one with SIGTERM, and abort before the swap if it does not stop; after `monit start` they check that a server runs from `cm-frontend-live` and that its `.next/BUILD_ID` is the new build, and, with `CHECK_URL` set, that the site serves that build id. Every failure ends the script with `FAILED: …` and exit 1. Not run on a host yet (`bash -n` only); the first deploy with them shows whether `monit`'s stop works.
 
 ## 11. Flakes and noise
 - FLAKE-9 (new, open): the real-map specs time out waiting for the map under heavy machine load (another session's integration tests); `docs/testing/flaky-tests.md`.
@@ -103,7 +106,7 @@ To confirm by the owner:
 
 ## 12. Open points for the owner
 ### Q8 Untracked files in the monorepo checkout and the rig scripts
-- **Context:** `test:e2e`, `test:build` and the world recorder share one checkout check (`scripts/test/monorepo-checkout.mjs`): a clean tree, HEAD = the local `staging` commit. "Clean" is git's notion, so an untracked file counts as dirty, as it already did for the recorder. Your `../cm-monorepo` has the untracked `scripts/cm_frontend_staging_deploy.sh`, so `npm run test:e2e` and `npm run test:build` now refuse it, naming the file. An untracked migration or seed file could change what the API runs; a stray script does not.
+- **Context:** `test:e2e`, `test:build` and the world recorder share one checkout check (`scripts/test/monorepo-checkout.mjs`): a clean tree, HEAD = the local `staging` commit. "Clean" is git's notion, so an untracked file counts as dirty, as it already did for the recorder. During the round your `../cm-monorepo` had the untracked `scripts/cm_frontend_staging_deploy.sh` (since committed), so `npm run test:e2e` and `npm run test:build` refused it, naming the file; the two deploy scripts changed at your request are uncommitted there now and are refused the same way until committed. An untracked migration or seed file could change what the API runs; a stray script does not.
 - **Options:** (a) untracked files count as dirty for all three (as now): commit, move or ignore the script there, or pass `--monorepo` a clean checkout; (b) untracked files are ignored for `test:e2e` and `test:build`, the recorder keeps the strict rule (a small change with one test case).
 - **Recommendation:** (b). Until you answer, (a) stands.
 
