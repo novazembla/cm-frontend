@@ -432,6 +432,7 @@ const Home = ({ homepage }: { homepage: any }) => {
       isVerticalContent={!isTablet && !isDesktopAndUp}
     >
       <NextHeadSeo
+        canonical={`${config.baseUrl}${i18n.language === "en" ? "/en" : "/"}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
           getMultilangValue(homepage?.metaDesc),

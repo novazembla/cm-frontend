@@ -7,6 +7,7 @@ import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { seoProps, lastSeo } from "../pages/seoRecorder";
+import { appConfig } from "~/config";
 
 vi.mock(
   "~/services/CultureMap",
@@ -126,5 +127,15 @@ describe("home page: the head", () => {
   it("describes the site with the homepage's description", async () => {
     await render();
     expect(lastSeo().description).toContain(homepage.metaDesc.de);
+  });
+
+  it("names the site's root as the canonical address in German", async () => {
+    await render("de");
+    expect(lastSeo().canonical).toBe(`${appConfig.baseUrl}/`);
+  });
+
+  it("names the English home page as the canonical address in English", async () => {
+    await render("en");
+    expect(lastSeo().canonical).toBe(`${appConfig.baseUrl}/en`);
   });
 });

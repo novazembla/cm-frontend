@@ -38,6 +38,9 @@ In the event list, the date range "weekend" ends on Monday 00:00. From Monday to
 **Event lists show the full address**
 Each entry of the event list shows the full address (as on the event page) when street, house number, post code or city is filled in, else the free-text address, else the text "Wird zu einem späteren Zeitpunkt bekannt gegeben" / "TBD".
 
+**Every page names its canonical address**
+The home page carries a canonical link like the detail pages: the site's address from `NEXT_PUBLIC_URL` (`config.baseUrl`) with `/` in German and `/en` in English, written in the same form as the other pages' canonical links.
+
 ## The map
 
 **Events with an own place are pins on the map**
