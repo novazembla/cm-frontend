@@ -4,13 +4,8 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 ## From `next-16` (Next 16 and React 19, lint on Biome)
 
-### Lint: checks lost in the move from ESLint to Biome
-- **Context:** the round replaced ESLint (`next/core-web-vitals`) with Biome at a rule set equal to the old checks, scoped to `pages/` and `components/`. Biome has no rule for 21 of the checks that were on, so they are not checked today.
-- **The lost checks:** `react/no-unescaped-entities`, `react/display-name`, `react/no-deprecated`, `react/no-find-dom-node`, `react/no-is-mounted`, `react/require-render-return`, `react/jsx-uses-react`, `react/jsx-uses-vars`, `import/no-anonymous-default-export`, the Next rules `no-html-link-for-pages`, `no-typos`, `no-duplicate-head`, `no-assign-module-variable`, `no-css-tags`, `no-page-custom-font`, `no-title-in-document-head`, `no-styled-jsx-in-document` and `no-script-component-in-head`, the Google Analytics script rule (only a nursery rule in Biome, left off), and `jsx-no-undef` (typecheck covers it).
-- **Where it goes:** any tooling step. Round `lint` brought in the monorepo rule set over the whole repo, which replaces most of them; nobody has listed the ones it does not yet. List them and decide per check whether a review rule or nothing replaces it.
-
 ### Rig: the `ANALYZE` variable is dead
-- **Context:** the bundle analyser plugin left `next.config.js` (Next 16 has `next analyze`, which `build:analyze` now runs). The rig still sets `ANALYZE: "false"` in the environment of its builds and dev servers: `playwright.config.ts`, `test/e2e/playwright.config.ts`, `scripts/test/run-build.mjs`. Nothing reads it.
+- **Context:** the bundle analyser plugin left `next.config` (Next 16 has `next analyze`, which `build:analyze` now runs). The rig still sets `ANALYZE: "false"` in the environment of its builds and dev servers: `playwright.config.ts`, `test/e2e/playwright.config.ts`, `scripts/test/run-build.mjs`. Nothing reads it.
 - **What to do:** remove the three lines. Harmless; tooling round or any rig step.
 
 ### Rig: the recording API's clock preload inherits `Date.parse` and `Date.UTC`
@@ -23,7 +18,7 @@ Status: backlog, not planned. Loose ends that closed rounds left behind, each wi
 
 ### Deploy: three settings and one dependency for the owner
 - **Context:** the round kept deploy builds as they were on Next 14; these are the places where Next 16 offers a different default.
-  - `experimental.agentUpgrade: false` in `next.config.js`: Next 16's default asks the npm registry for security advisories during every build. Test builds must not reach the network, and Next 14 deploy builds made no such request. Whether deploy builds should run the check (for example through an environment switch) is open.
+  - `experimental.agentUpgrade: false` in `next.config.mjs`: Next 16's default asks the npm registry for security advisories during every build. Test builds must not reach the network, and Next 14 deploy builds made no such request. Whether deploy builds should run the check (for example through an environment switch) is open.
   - `agentRules: false`: otherwise `next dev` writes an `AGENTS.md` into the repo root when it detects a coding agent. Keep it off unless the repo wants Next's agent file.
   - The dev-tools badge: `next dev` draws it into every page. The screenshots hide it; `devIndicators: false` would remove it for developers too. Owner's taste.
   - `sharp` is now a transitive dependency of `next` (for `next/image`). The deploy host must be able to install it, and Next needs Node 20.9 or newer.
