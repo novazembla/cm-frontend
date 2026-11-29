@@ -18,6 +18,9 @@ import { IconButton } from "~/components/ui/IconButton";
 import { SVG } from "~/components/ui/SVG";
 import type { CultureMap } from "~/services/CultureMap";
 
+// Failed positions in a row after which the position watch ends.
+const maxGeolocationErrors = 5;
+
 const userGeoLocationOptions = {
   enableHighAccuracy: true,
   maximumAge: 30000,
@@ -97,16 +100,39 @@ export const Map = ({ layout }: { layout: string }) => {
   // the map back to the visitor on every position.
   const geolocationFirstPositionRef = useRef(false);
 
+  // Failed positions in a row; a good position starts the count again. A ref for the same reason as above.
+  const geolocationErrorCountRef = useRef(0);
+
+  const geolocationStop = () => {
+    setGeolocationActive(false);
+    geolocationFirstPositionRef.current = false;
+    geolocationErrorCountRef.current = 0;
+    cultureMap?.clearUserLocation();
+    if (geoLocationWatchIdRef.current !== 0) {
+      if ("geolocation" in navigator)
+        navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
+      geoLocationWatchIdRef.current = 0;
+    }
+  };
+
   const geolocationError = (err: GeolocationPositionError) => {
     console.error(err);
-    setGeolocationActive(false);
-    // The flag stays: the watch goes on after a transient error, and its next position must not pan the map again.
-    // Pressing the button resets it.
     cultureMap?.clearUserLocation();
+    geolocationErrorCountRef.current += 1;
+    // A refused permission cannot recover, so the watch ends at once. Other failures (unavailable, timeout) are
+    // usually short: the button stays on and the watch goes on until five fail in a row. The first-position flag
+    // stays, so the next position draws the dot again without panning the map.
+    if (
+      err?.code === 1 ||
+      geolocationErrorCountRef.current >= maxGeolocationErrors
+    ) {
+      geolocationStop();
+    }
   };
 
   const geolocationUpdate = (position: GeolocationPosition) => {
     if (position?.coords?.longitude && position?.coords?.latitude) {
+      geolocationErrorCountRef.current = 0;
       if (
         position?.coords?.longitude >= config.bounds[0][0] &&
         position?.coords?.longitude <= config.bounds[1][0] &&
@@ -125,31 +151,18 @@ export const Map = ({ layout }: { layout: string }) => {
           geolocationFirstPositionRef.current = true;
         }
       } else {
-        setGeolocationActive(false);
-        geolocationFirstPositionRef.current = false;
-        cultureMap?.clearUserLocation();
-        if (geoLocationWatchIdRef.current !== 0) {
-          if ("geolocation" in navigator)
-            navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
-          geoLocationWatchIdRef.current = 0;
-        }
+        geolocationStop();
       }
     }
   };
 
   const geolocationToggle = () => {
     if (geolocationActive) {
-      if (geoLocationWatchIdRef.current !== 0) {
-        if ("geolocation" in navigator)
-          navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
-        geoLocationWatchIdRef.current = 0;
-      }
-      setGeolocationActive(false);
-      geolocationFirstPositionRef.current = false;
-      cultureMap?.clearUserLocation();
+      geolocationStop();
     } else {
       setGeolocationActive(true);
       geolocationFirstPositionRef.current = false;
+      geolocationErrorCountRef.current = 0;
       if (geoLocationWatchIdRef.current !== 0) {
         if ("geolocation" in navigator)
           navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);

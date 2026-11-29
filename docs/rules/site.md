@@ -70,6 +70,9 @@ The rules for groups hold on `/karte`, `/en/map` and the embeds that show groups
 **The view after a filter**
 The first view of the map is the configured centre at zoom 13, placed in the part of the screen the drawer leaves free; it is not a fit to the places. After a filter, in an embed with a filter or chosen places, and for a tour the map fits the places (an embed without a filter shows the first view): every place is on the screen, clear of the drawer, the controls and the edges. The fit comes no closer than zoom 14 and no further out than the map's own limit (zoom 10), and it leaves no padding on the map, so the map cannot be dragged past its limits. A filter with no place leaves the view as it is. A reset of the filter brings back every place and leaves the view as it is. An embed has no drawer: its fit keeps only a margin to the frame.
 
+**The position button stays on while the watch runs**
+The position button shows "on" for as long as the browser's position watch runs. A failed position (unavailable, timed out) does not end it: the dot goes, the button stays on, and the next position draws the dot again without moving the map. After five failed positions in a row (a good position starts the count again) the watch ends and the button shows "off". A refused permission ends the watch at once, because no position can follow. A position outside the map area ends it as before.
+
 ## Languages
 
 **Two languages, German first**
