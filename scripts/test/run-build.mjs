@@ -186,9 +186,15 @@ async function main() {
     return "Docker does not answer (`docker info` failed); start Docker.";
 
   // a running `next dev` keeps <distDir>/dev/lock open, and `next build` keeps <distDir>/lock open
-  const holders = nextHolders(REPO_ROOT, DIST_DIR);
+  // and a running `next start` takes no lock, so it is found through the process list
+  let holders;
+  try {
+    holders = nextHolders(REPO_ROOT, DIST_DIR);
+  } catch (error) {
+    return error.message;
+  }
   if (holders.length)
-    return `another process (pid ${holders.join(", ")}) has a lock in ${DIST_DIR}: another Next.js process of this repo is using ${DIST_DIR}. Stop it first.`;
+    return `another process (pid ${holders.join(", ")}) is a Next.js process of this repo running in ${DIST_DIR} (it holds a lock there or serves it with \`next start\`). Stop it first.`;
 
   // ---- the API ----
   console.log("starting the API (container, migrations, seed) ...");

@@ -52,9 +52,14 @@ if (!mapOk) {
 }
 
 // `next dev` keeps .next/dev/lock open; a second Next process in this repo would corrupt the shared .next.
-const holders = nextHolders(root, ".next");
+let holders;
+try {
+  holders = nextHolders(root, ".next");
+} catch (error) {
+  fail(error.message);
+}
 if (holders.length) {
   fail(
-    `another process (pid ${holders.join(", ")}) has a lock in .next: a Next.js process of this repo is running. Stop it; page tests share .next/ and cannot run beside \`npm run dev\`.`
+    `another process (pid ${holders.join(", ")}) is a Next.js process of this repo running in .next (it holds a lock there or serves it with \`next start\`). Stop it; page tests share .next/ and cannot run beside \`npm run dev\`.`
   );
 }

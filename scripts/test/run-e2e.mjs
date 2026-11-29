@@ -116,10 +116,15 @@ const nextConfig = readFileSync(resolve(REPO_ROOT, "next.config.mjs"), "utf8");
 const e2eDistDir =
   process.env.CM_COVERAGE === "1" ? ".next-e2ecov" : ".next-e2e";
 const distDir = nextConfig.includes("NEXT_DIST_DIR") ? e2eDistDir : ".next";
-const holders = nextHolders(REPO_ROOT, distDir);
+let holders;
+try {
+  holders = nextHolders(REPO_ROOT, distDir);
+} catch (error) {
+  fail(error.message);
+}
 if (holders.length)
   fail(
-    `another process (pid ${holders.join(", ")}) has a lock in ${distDir}: a Next.js process of this repo is running (page tests or \`npm run dev\`). Stop it first.`
+    `another process (pid ${holders.join(", ")}) is a Next.js process of this repo running in ${distDir} (it holds a lock there or serves it with \`next start\`; page tests or \`npm run dev\`). Stop it first.`
   );
 
 const env = {
