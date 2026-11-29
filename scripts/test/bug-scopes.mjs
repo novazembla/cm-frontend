@@ -266,6 +266,7 @@ export const SCOPES = {
   "leads-wp2": { ids: ["FE-5801"], ranges: block(79) },
   "leads-wp3": { ids: ["FE-5201"], ranges: block(80) },
   "leads-wp4": { ranges: block(81) },
+  "leads-wp5": { ranges: block(82) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
