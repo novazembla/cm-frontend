@@ -1,11 +1,13 @@
 // Preloaded into every Node process of the page-test Next.js server (via NODE_OPTIONS).
-// Refuses every socket connection that does not go to this machine: undici fetch, http(s),
+// Refuses every socket connection that does not go to 127.0.0.1 or a unix socket: undici fetch, http(s),
 // tls and everything else end up in net.Socket.prototype.connect.
 const net = require("node:net");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+// Only the IPv4 loopback address (and unix sockets, below). A connection without a host counts as "localhost" and is refused too.
+// If Next.js turns out to need another name, add it here: it is the one line that decides.
+const LOOPBACK = new Set(["127.0.0.1"]);
 const originalConnect = net.Socket.prototype.connect;
 
 /** Returns "ipc" or the host a connect() call is aimed at. */

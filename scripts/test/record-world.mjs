@@ -11,7 +11,7 @@
 // It starts `npm run e2e:serve-api` with an offset clock that starts at the pin (scripts/test/record-clock-preload.cjs),
 // so nothing has to be shifted (--date-mode shift is the fallback), and it reaches only http://127.0.0.1:4599.
 // It sends no mutation and does not log in.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
@@ -33,6 +33,10 @@ import {
   extractDocuments,
   validateAnswer,
 } from "../../test/fixtures/world/documents.mjs";
+import {
+  assertRecordableCheckout,
+  checkMonorepoCheckout,
+} from "./monorepo-checkout.mjs";
 import { WORLD_DIR, fileOfKey } from "../../test/fixtures/world/files.mjs";
 import {
   API_ORIGIN,
@@ -257,49 +261,15 @@ export const portBusy = () =>
 
 // ---------------------------------------------------------------- the monorepo and the API process
 
-function git(dir, ...args) {
-  const run = spawnSync("git", ["-C", dir, ...args], { encoding: "utf8" });
-  if (run.status !== 0)
-    throw new Error(
-      `git ${args.join(" ")} failed in ${dir}: ${run.stderr.trim()}`
-    );
-  return run.stdout.trim();
-}
-
-/**
- * The rule for the monorepo checkout: a clean tree whose HEAD is the commit of `staging` (or the one passed with --allow-commit).
- * The main checkout and a linked worktree are both fine. Pure: the git answers come in as arguments.
- * @param {{ dir: string, dirty: boolean, head: string, staging: string, allowCommit?: string }} state
- */
-export function assertRecordableCheckout({
-  dir,
-  dirty,
-  head,
-  staging,
-  allowCommit,
-}) {
-  if (dirty)
-    throw new Error(
-      `${dir} has uncommitted changes; record only from a clean checkout`
-    );
-  if (head !== staging && head !== allowCommit) {
-    throw new Error(
-      "the checkout's HEAD is not the commit of staging; check out staging there, or pass --allow-commit <sha>"
-    );
-  }
-}
+// The rule lives in monorepo-checkout.mjs; the recorder keeps exporting the pure part.
+export { assertRecordableCheckout };
 
 function checkMonorepo(dir, allowCommit) {
   if (!existsSync(join(dir, "package.json")))
     throw new Error(
       `${dir} is not a monorepo checkout (no package.json); set --monorepo or CM_MONOREPO_DIR`
     );
-  const dirty = Boolean(git(dir, "status", "--porcelain"));
-  const head = git(dir, "rev-parse", "HEAD");
-  const staging = git(dir, "rev-parse", "staging");
-  console.log(`monorepo ${dir}\n  HEAD    ${head}\n  staging ${staging}`);
-  assertRecordableCheckout({ dir, dirty, head, staging, allowCommit });
-  return head;
+  return checkMonorepoCheckout(dir, allowCommit);
 }
 
 export const PASS_ENV = [

@@ -13,7 +13,7 @@
  * string counts as set).
  *
  * The monorepo directory is --monorepo, else $CM_MONOREPO_DIR, else ../cm-monorepo (as run-e2e.mjs and
- * record-world.mjs); its HEAD must be the commit of `staging` (--allow-commit <sha> overrides).
+ * record-world.mjs); its tree must be clean and its HEAD the commit of `staging` (--allow-commit <sha> overrides the commit).
  * Run id: --run-id, else $CM_TEST_RUN_ID, else "build". The full log is test-results/<run id>/build.log, the log of
  * the API test-results/<run id>/serve-api.log. The last line is `BUILD: OK` or `BUILD: FAILED (<reason>)`.
  *
@@ -28,6 +28,7 @@ import {
   readFileSync,
 } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
+import { checkMonorepoCheckout } from "./monorepo-checkout.mjs";
 import { nextHolders } from "./next-holders.mjs";
 import { fileURLToPath } from "node:url";
 import {
@@ -158,25 +159,10 @@ async function main() {
     return `the monorepo at ${monorepo} has no script "e2e:serve-api"; it is not on a commit that serves the API for the frontend.`;
   if (!existsSync(join(monorepo, "node_modules")))
     return `the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`;
-  const git = (...a) => {
-    const run = spawnSync("git", ["-C", monorepo, ...a], { encoding: "utf8" });
-    if (run.status !== 0)
-      throw new Error(
-        `git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`
-      );
-    return run.stdout.trim();
-  };
-  let head;
-  let staging;
   try {
-    head = git("rev-parse", "HEAD");
-    staging = git("rev-parse", "staging");
+    checkMonorepoCheckout(monorepo, opt("--allow-commit"));
   } catch (err) {
     return err.message;
-  }
-  console.log(`monorepo ${monorepo}\n  HEAD    ${head}\n  staging ${staging}`);
-  if (head !== staging && head !== opt("--allow-commit")) {
-    return "the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>.";
   }
 
   if (

@@ -11,8 +11,8 @@
  *            Specs that write data (test/e2e/*.source.spec.ts) do not run.
  *   source : the API is started by Playwright from the monorepo (`npm run e2e:serve-api`: a throwaway Postgres,
  *            the dev seed, the API on 127.0.0.1:4599). The monorepo directory is --monorepo, else $CM_MONOREPO_DIR,
- *            else ../cm-monorepo (the same setting as scripts/test/record-world.mjs); its HEAD must be the commit of
- *            `staging` (--allow-commit <sha> overrides). Docker must run.
+ *            else ../cm-monorepo (the same setting as scripts/test/record-world.mjs); its tree must be clean and its HEAD
+ *            the commit of `staging` (--allow-commit <sha> overrides the commit). Docker must run.
  *
  * Before it starts anything it checks, with a plain message on failure: the config exists; port 4502 (Next.js of the
  * e2e tests) is free; the cm-map container answers on 127.0.0.1:4590; no other Next.js dev server of this repo holds
@@ -20,14 +20,16 @@
  * in source mode the monorepo, the commit, Docker and port 4599; in url mode that the API answers.
  * Reports go to test-results/<run-id>/ (run id: --run-id, else $CM_TEST_RUN_ID, else "e2e"); the directory is emptied first.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { request } from "node:http";
 import net from "node:net";
+import { constants } from "node:os";
 import { BUG_IN_TITLE, readReport } from "./check-bugs.mjs";
 import { resolveMonorepo } from "./record-world.mjs";
+import { checkMonorepoCheckout } from "./monorepo-checkout.mjs";
 import { nextHolders } from "./next-holders.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -185,20 +187,10 @@ if (mode === "url") {
     fail(
       `the monorepo at ${monorepo} has no node_modules; run npm install there (see packages/api/src/db/seed/dev/README.md).`
     );
-  const git = (...a) => {
-    const run = spawnSync("git", ["-C", monorepo, ...a], { encoding: "utf8" });
-    if (run.status !== 0)
-      fail(`git ${a.join(" ")} failed in ${monorepo}: ${run.stderr.trim()}`);
-    return run.stdout.trim();
-  };
-  const head = git("rev-parse", "HEAD");
-  const staging = git("rev-parse", "staging");
-  const allowed = opt("--allow-commit");
-  console.log(`monorepo ${monorepo}\n  HEAD    ${head}\n  staging ${staging}`);
-  if (head !== staging && head !== allowed) {
-    fail(
-      "the checkout's HEAD is not the commit of staging; check out staging (detached) there, or pass --allow-commit <sha>."
-    );
+  try {
+    checkMonorepoCheckout(monorepo, opt("--allow-commit"));
+  } catch (error) {
+    fail(error.message);
   }
   if (
     spawnSync("docker", ["info"], { stdio: "ignore", timeout: 15000 })
@@ -216,7 +208,10 @@ if (mode === "url") {
 
 const json = resolve(outDir, "e2e.json");
 const t0 = Date.now();
-const r = spawnSync(
+// Playwright runs as a child that this script can stop. Its runner shuts the web servers down (the monorepo's API with
+// its database container, the Next.js server) only after SIGINT; SIGTERM and SIGHUP would end it without that, so each
+// of the three signals reaches it as SIGINT. A second signal while it still runs is passed on as SIGTERM.
+const child = spawn(
   resolve(REPO_ROOT, "node_modules/.bin/playwright"),
   ["test", "--config", configFile, "--reporter=list,json", ...passArgs],
   {
@@ -225,7 +220,41 @@ const r = spawnSync(
     env: { ...env, PLAYWRIGHT_JSON_OUTPUT_FILE: json },
   }
 );
+let signalsSeen = 0;
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    signalsSeen += 1;
+    console.error(
+      `run-e2e: ${signal} received; stopping Playwright and the servers it started ...`
+    );
+    if (signalsSeen > 1)
+      console.error(
+        `run-e2e: the servers may be left running; check ports ${NEXT_PORT} and ${SOURCE_API_PORT} (lsof -iTCP:<port> -sTCP:LISTEN) and \`docker ps\` for the database container.`
+      );
+    child.kill(signalsSeen === 1 ? "SIGINT" : "SIGTERM");
+  });
+}
+const r = await new Promise((done) => {
+  child.once("error", (error) => {
+    console.error(`run-e2e: cannot start Playwright: ${error.message}`);
+    done({ status: 1 });
+  });
+  child.once("close", (code, signal) =>
+    done({
+      status: code ?? (signal ? 128 + (constants.signals[signal] ?? 0) : 1),
+      signal,
+    })
+  );
+});
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
+if (signalsSeen > 0) {
+  // stopped from outside: Playwright has shut its servers down; its code is the answer, no summary of a partial run
+  console.error(
+    `run-e2e: stopped after ${secs} s (Playwright exit ${r.status})`
+  );
+  process.exit(r.status || 130);
+}
 
 let tests = [];
 let problem = "";

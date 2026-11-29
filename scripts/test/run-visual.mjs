@@ -6,11 +6,13 @@
  * port 4501), so one run shows every difference; the exit code is non-zero when either failed. A pass that no test matches
  * (a `-g` that names a test of the other pass, a spec file with no serial test) is skipped, not failed. Each pass writes its
  * own report: test-results/<run id>/playwright-visual-parallel.json and playwright-visual-serial.json (run id: $CM_TEST_RUN_ID,
- * else "browser"). Extra arguments (--update-snapshots=changed, -g ..., a spec path, --project, ...) go to both passes.
+ * else "browser"). After the passes it lists every shot that was cut at the height cap (the "cut off" annotation of
+ * test/browser/visual/helpers.ts), with the page's height and the cap. Extra arguments (--update-snapshots=changed, -g ..., a spec path, --project, ...) go to both passes.
  *
  *   node scripts/test/run-visual.mjs [--pass parallel|serial] [playwright arguments]
  */
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,6 +37,20 @@ const countTests = (suite) =>
   (suite.specs ?? []).reduce((n, spec) => n + (spec.tests ?? []).length, 0) +
   (suite.suites ?? []).reduce((n, sub) => n + countTests(sub), 0);
 
+/** Every test of a Playwright JSON report that carries a "cut off" annotation. */
+function collectCut(suite, found = []) {
+  for (const spec of suite.specs ?? [])
+    for (const t of spec.tests ?? [])
+      for (const a of t.annotations ?? [])
+        if (a.type === "cut off")
+          found.push(
+            `${spec.file} › ${spec.title} [${t.projectName}]: ${a.description}`
+          );
+  for (const sub of suite.suites ?? []) collectCut(sub, found);
+  return found;
+}
+
+const cutShots = [];
 let failed = false;
 for (const pass of passes) {
   const env = {
@@ -90,5 +106,18 @@ for (const pass of passes) {
     `=== ${pass} pass: exit ${r.status}, ${((Date.now() - started) / 1000).toFixed(0)} s`
   );
   if (r.status !== 0) failed = true;
+  try {
+    const report = JSON.parse(
+      readFileSync(env.PLAYWRIGHT_JSON_OUTPUT_FILE, "utf8")
+    );
+    for (const suite of report.suites ?? []) collectCut(suite, cutShots);
+  } catch {
+    // no report (the pass failed early): Playwright's own output says why
+  }
+}
+const cutList = [...new Set(cutShots)].sort();
+if (cutList.length) {
+  console.log(`\n=== shots cut at the height cap (${cutList.length}):`);
+  for (const line of cutList) console.log(`  ${line}`);
 }
 process.exit(failed ? 1 : 0);

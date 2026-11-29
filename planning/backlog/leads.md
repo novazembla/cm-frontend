@@ -6,29 +6,17 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 **Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-- **[3] Build-time reads: error answers not proven against a real client** (test gap and owner/monorepo question; from `bugs-1` and `deps`)
+- **[3] Deploy: host checks of the Next 16 and deps upgrades** (deploy; from `next-16` and `deps`)
   - **What:**
-    - An API answer whose GraphQL errors are all `NOT_FOUND` gives a 404. Only hand-made `CombinedGraphQLErrors` stubs prove this (`test/pages/backend-errors.test.ts`), and the draft slugs are not among the cases.
-    - A preview read with an expired token may answer another code (for example `UNAUTHENTICATED`) and then gives a 500.
-    - Under Apollo 4, a non-2xx answer that carries both `data` and `errors` rejects with `ServerError`, and the build keeps the old page. Nobody has checked whether the API ever answers that way.
-  - **To do:**
-    - One real-client test through the build-time read against the recorded world, with a NOT_FOUND slug and a draft slug.
-    - An owner decision on what the expired-token answer should give.
-    - A question to the monorepo about non-2xx answers with data.
-  - **Why this score:** a wrong 404 or 500 decides what crawlers and preview users get. The facts are mostly known, so the work is a test and two questions.
-
-- **[3] Deploy: open points of the Next 16 and deps upgrades** (deploy and owner question; from `next-16` and `deps`)
-  - **What:**
-    - `next.config.mjs` sets `experimental.agentUpgrade: false`, so deploy builds skip Next's advisory check against the npm registry. It is open whether deploy builds should run it, for example through an environment switch.
-    - `devIndicators` is not set, so `next dev` draws its badge for developers. Whether to keep it is the owner's taste.
-    - `sharp` is now a transitive dependency of `next` (for `next/image`), and the deploy host must be able to install it.
-    - After the large lockfile change, `npm ci` on the host may still warn about `maplibre-gl`'s install script, which it does not need. `allowScripts` in `package.json` now covers `esbuild`.
-  - **To do:** at the next deploy, check that `npm ci` and `sharp` install on the host, and decide the two settings.
+    - `sharp` is a transitive dependency of `next` (for `next/image`), and the deploy host must be able to install it.
+    - `npm ci` on the host must install without errors. Only `@swc/core`, `esbuild` and `fsevents` have an install script in the lockfile, and `allowScripts` in `package.json` names all three; `maplibre-gl` has none.
+    - Decided, as they stand: `experimental.agentUpgrade` stays `false` in `next.config.mjs` (deploy builds skip Next's advisory check against the npm registry), and `devIndicators` stays unset (`next dev` draws its badge).
+  - **To do:** at the next deploy, check on the host that `npm ci` installs without errors, that the `sharp` binary for Linux x64 with glibc installs, and that `next/image` serves a resized image. The steps are in the checklist of the handover of round `leads` (`git show round/leads:planning/leads/handover.md`).
   - **Why this score:** a failing `sharp` would break images on the live site. It is cheap, but it can only be checked on the deploy host.
 
 - **[3] Calendar export and dialog: real imports and screen readers not tried** (hand check; from `ics`)
-  - **What:** no exported file has been imported into Apple Calendar, Google Calendar, Outlook or an in-app browser. VoiceOver and NVDA have not been run on the export dialog.
-  - **To do:** import one file with a timed date and one with an all-day date into each app. Do one VoiceOver pass on the dialog.
+  - **What:** no exported file has been imported into Apple Calendar, Google Calendar, Outlook or an in-app browser. VoiceOver has not been run on the export dialog.
+  - **To do:** import the files into each app and do one VoiceOver pass on the dialog. The checklist, and how to make the calendar files with the site's own export, are in the handover of round `leads` (`git show round/leads:planning/leads/handover.md`; files: timed, several dates, around the clock change, a multi-day range and an all-day date; the recorded world has no all-day date, so that one is hand-made).
   - **Why this score:** this is the only feature whose result depends on outside software, and unit tests cannot prove the import. It takes an hour by hand.
 
 - **[2] Event list filters: "today", "tomorrow" and "weekend" use the browser's day** (owner question; found while recording FE-5901–FE-5904)

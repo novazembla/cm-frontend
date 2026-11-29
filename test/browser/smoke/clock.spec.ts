@@ -19,7 +19,7 @@ test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
   }) => {
     await page.goto("/veranstaltung/smoke-event");
 
-    // server-rendered: the range of the two event dates, the day before and the day after the pin
+    // rendered in the browser (the server HTML holds the data only): the range of the two event dates, the day before and the day after the pin
     await expect(
       page.getByRole("heading", { level: 1, name: "Smoke-Veranstaltung" })
     ).toBeVisible();
