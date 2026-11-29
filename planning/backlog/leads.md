@@ -6,16 +6,6 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 **Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-- **[3] Map popup: a click on "View …" navigates twice** (bug candidate; from `event-place`)
-  - **What:** in `services/MapPopup.ts › show` (mouse branch), the link's click handler calls `navigate()` without `stopPropagation`. The click bubbles to `containerElem`, whose own click handler calls `navigate()` again. The result is two `router.push` calls to the same path and, for an event, two map pans. The touch branch has no container handler.
-  - **To do:** record the bug, then stop the link's click from reaching the body.
-  - **Why this score:** confirmed by reading the code and a one-line fix. Visitors barely notice it, but a double pan can fight with the map moves that `cluster-zoom` made strict.
-
-- **[3] Event times: Berlin time or the visitor's zone?** (owner question; from `ics`)
-  - **What:** the event page and the lists format times with the browser's zone (`toLocaleDateString` and similar in `components/modules/event.tsx`). The map popup (`docs/rules/site.md`: "in Berlin time") and the calendar file use Berlin time. A visitor outside Germany therefore sees two different times for the same event.
-  - **To do:** an owner decision, written into `docs/rules/site.md`. If the answer is Berlin, the event page and the lists become a bug.
-  - **Why this score:** few visitors are abroad, but the site contradicts itself today, and a single decision settles it for every page.
-
 - **[3] Build-time reads: error answers not proven against a real client** (test gap and owner/monorepo question; from `bugs-1` and `deps`)
   - **What:**
     - An API answer whose GraphQL errors are all `NOT_FOUND` gives a 404. Only hand-made `CombinedGraphQLErrors` stubs prove this (`test/pages/backend-errors.test.ts`), and the draft slugs are not among the cases.
@@ -41,45 +31,25 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
   - **To do:** import one file with a timed date and one with an all-day date into each app. Do one VoiceOver pass on the dialog.
   - **Why this score:** this is the only feature whose result depends on outside software, and unit tests cannot prove the import. It takes an hour by hand.
 
-- **[2] Geolocation: after an error the button shows "off" but the watch runs on** (owner question; from `bugs-1`)
-  - **What:** `components/app/Map.tsx › geolocationError` resets the button and the dot but keeps the position watch on purpose (a code comment says a short error must not end it). The next position draws the dot again while the button says "off".
-  - **To do:** the owner chooses. Either `clearWatch` on error, or keep the button on while the watch runs. Then add a jsdom test.
-  - **Why this score:** visitors see a confusing state, and the watch uses battery. The current behaviour is deliberate, so it waits for a decision.
+- **[2] Event list filters: "today", "tomorrow" and "weekend" use the browser's day** (owner question; found while recording FE-5901–FE-5904)
+  - **What:** `components/modules/events.tsx` builds the day windows with `setHours(0,0,0,0)` and `getDay()`, and `formatDate` builds the own-date filter from `getFullYear`/`getMonth`/`getDate`, all in the browser's zone. The rule "Event times are Berlin time" (`docs/rules/site.md`) covers shown times, not filters.
+  - **To do:** an owner decision whether the filters also follow Berlin days; if yes, record the bug (it shares code with FE-512/FE-513, pattern `day-by-milliseconds`).
+  - **Why this score:** only visitors outside Berlin's zone near midnight see another day's list; one decision settles it.
 
-- **[2] Embed: `locationsEmbed.tsx` sets the map view directly, the shape of FE-909** (bug candidate; from `bugs-1`)
-  - **What:** `components/modules/locationsEmbed.tsx` calls `cultureMap?.setView(...)` directly. The list page lost its view after a filter in this shape until `cluster-zoom` fixed FE-909.
-  - **To do:** a page test that the embed keeps its view after a filter. If it fails, record the bug.
-  - **Why this score:** if real, it affects every embed on partner sites. It is unproven, and `planning/backlog/embed-event-category.md` will touch the same file, so check it there.
+- **[2] Event suggestion form: picked times in the browser's zone** (owner question; found while recording FE-5901–FE-5904)
+  - **What:** `utils/dateHelpers.ts › parseDateToTime`, used by the date fields of the event suggestion form, formats a picked time in the browser's zone, so a suggester abroad enters a time that is sent shifted.
+  - **To do:** an owner decision whether the form's times are Berlin times; if yes, record the bug.
+  - **Why this score:** suggesters are almost all local; a wrong time reaches the editors, who check suggestions anyway.
 
-- **[2] Consent banner on portrait phones** (bug candidate, needs a browser; from `bugs-1`)
-  - **What:** the observation was that the banner in `components/app/UserTracking.tsx` pushes overflowing content up, where it cannot be scrolled to. The box has `overflowY="auto"` and a fixed height, so the code alone does not settle it.
-  - **To do:** a page test or a screenshot at a small portrait phone size with the long text. Then either record the bug or drop the lead.
-  - **Why this score:** if real, every first visit on a phone shows the banner. The code suggests the content can scroll, so the lead is probably weak.
+- **[2] No English event suggestion page** (owner question; found in the review of the upload change)
+  - **What:** the location suggestion form has two routes (`pages/ort-vorschlagen.tsx`, `pages/suggest-a-location.tsx`); the event suggestion form has only `pages/veranstaltung-vorschlagen.tsx`, and `next.config.mjs` names no English address for it.
+  - **To do:** ask whether an English route twin is wanted (and whether the English site links to the German one today); if yes, record it as a bug.
+  - **Why this score:** English visitors reach a form at a German address, if at all; cheap once decided.
 
 - **[2] Map feed: the `.catch` in `CultureMap.init` also catches processing errors** (bug candidate; from `bugs-1`)
   - **What:** in `services/CultureMap.ts › init`, the fetch of `/geojson` ends in `.catch(fallBackToEmptyData)`, and that catch also covers `response.json()` and the feature filtering. A throw while a good answer is processed empties the map with no trace.
   - **To do:** narrow the catch to the request and its parse, and let processing errors surface.
   - **Why this score:** the only path left is a throw from filtering a feed that has already been checked, which is unlikely. It is hardening, not a visible bug.
-
-- **[2] Map spider legs pan to the cluster's point, not the leaf's own point** (bug candidate, not checked; from `event-place`)
-  - **What:** the legs of a mixed cluster carry only the leaf's properties, so a click moves the map to the cluster's point. For an event with its own place, that is not where the event is.
-  - **To do:** check it in the spider code in `services/CultureMap.ts`, then pass the leaf's own point to the legs.
-  - **Why this score:** this check did not read the spider code. The offset is small because the legs sit around that point anyway.
-
-- **[2] Home page has no canonical link** (owner question; from `next-16`)
-  - **What:** the place, tour, event and list pages emit a canonical link. `pages/index.tsx › Home` emits none, in either language. No rule in `docs/rules/site.md` covers it.
-  - **To do:** an owner decision. If the home page should have one, write the rule and record a `[BUG]`.
-  - **Why this score:** it only matters for duplicate addresses such as tracking parameters, so the risk is low. One decision settles it.
-
-- **[2] Safe HTML: absolute links to the site's own host open in a new tab** (owner question; from `cluster-zoom`)
-  - **What:** `utils/sanitizeHtml.ts` gives every `http(s)` link `target="_blank"` and `rel="… nofollow"`. The page's click handling routes own-host links within the site, but before hydration and for crawlers they open a new tab as `nofollow`.
-  - **To do:** accept it, or rewrite own-host links to site paths in the cleaner, which would need the host. Decide before writing a test.
-  - **Why this score:** a minor SEO and no-JS effect.
-
-- **[2] Calendar dialog: select-all name does not start with the visible word** (bug candidate, accessibility; from `ics`)
-  - **What:** the visible label is "All" / "Alle", but the accessible name is "Select all dates" / "Alle Termine auswählen" (`public/locales/*/common.json`, `selectAll`). Speech-input users say the visible word (WCAG 2.5.3, label in name).
-  - **To do:** make the name start with the visible word in both languages, for example "All dates" / "Alle Termine". Add a jsdom test of the name.
-  - **Why this score:** a text change with a small, real accessibility gain, in both languages.
 
 - **[2] Test world: two recorded answers are not pinned** (test gap; from `joint-1`)
   - **What:** since the re-record in `joint-1`, the map data has no venue without coordinates, and the embed's answer for an empty id list is an error. No test asserts either (`test/fixtures/world/world.test.ts` checks shapes only).
@@ -116,10 +86,10 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
   - **To do:** report it upstream, and drop the workaround when Next fixes it.
   - **Why this score:** the workaround holds and is tested, so only the report is open.
 
-- **[2] Rig: the dev-server guard does not see `next start`** (rig; from `next-16`)
-  - **What:** `scripts/test/next-holders.mjs` finds a running Next through the locks that `next dev` and `next build` take. `next start` takes no lock. The page tests' main pass runs `next start` on `.next-pagetest` itself, so a server left over from an aborted run goes unseen.
-  - **To do:** if a stray server ever causes a failure, add a port check for the rig's known ports.
-  - **Why this score:** the cost is a confusing test failure, not a risk to visitors, and it has not happened.
+- **[1] Map: the position watch is not cleared on unmount** (bug candidate; found in the review of the position-button change)
+  - **What:** `components/app/Map.tsx` starts `navigator.geolocation.watchPosition` from the button and has no effect cleanup that calls `clearWatch`. The map stays mounted across page changes inside `LayoutFull`/`LayoutLight`, so it matters only when the layout itself unmounts (for example between the full and the light layout).
+  - **To do:** check whether a layout switch unmounts the map while a watch runs; if yes, record it and clear the watch on unmount.
+  - **Why this score:** rare, invisible (battery only), and older than the change.
 
 - **[1] Calendar file: small gaps** (test gap; from `ics`)
   - **What:** `utils/ics.ts` builds the UID as `${event.id}-…` with no guard, so an event without an id would get a UID starting with "-". No test asserts that the blob address is revoked. The entry's `URL` is not percent-encoded, which is fine while slugs stay ASCII.
