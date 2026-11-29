@@ -94,7 +94,7 @@ To confirm by the owner:
 
 ## 10. Deploy notes for the owner
 - No lockfile change, no new environment variable, no contract change: a normal frontend deploy. Nothing needs the API to deploy together.
-- The deploy host checks stay open (backlog lead "[3] Deploy: host checks"): checklist in §15.3.
+- The deploy host checks are done: the owner reports that the deploy scripts work and `sharp` installs on the server (2026-11-29); the backlog lead is deleted.
 - **The staging site showed old code after a deploy.** A venue card on staging read "Kulturlandschaft.Das" for two paragraphs, although `staging` has joined paragraphs with a space since round `joint-1` (`1b32caa`); the card text is drawn in the browser, so the site served an old bundle. The deploy log showed a good build of `35473a6` and then `'frontend' failed to stop (exit status 0) -- no output`: the script swapped the folders under a server that may have kept running, and the next deploy would build inside its folder. After that deploy a `next-server` started at 15:21 runs; whether it serves the new build is to be confirmed on the host (`readlink /proc/<pid>/cwd` → `cm-frontend-live`, and the page's `"buildId"` = `35473a6e3c082b7d21e4f932594083394dcd677d`).
 - **Deploy scripts changed in the monorepo, at the owner's request** (`scripts/cm_frontend_staging_deploy.sh`, `scripts/cm_frontend_deploy.sh`; committed there by the owner): after `monit stop` they wait until no `next-server` of the user runs, end a left-over one with SIGTERM, and abort before the swap if it does not stop; after `monit start` they check that a server runs from `cm-frontend-live` and that its `.next/BUILD_ID` is the new build, and, with `CHECK_URL` set, that the site serves that build id. Every failure ends the script with `FAILED: …` and exit 1. The owner's staging deploy with the new script worked: it found the server that `monit stop` left running, ended it, and the new server runs build `35473a6…` from `cm-frontend-live`. `monit stop frontend` still reports a failed stop on every deploy (monorepo: `bin/stop-frontend` and the monit check).
 
@@ -129,7 +129,7 @@ Questions for the monorepo, answered by a monorepo session from its code (2026-1
 - **Preview tokens:** an expired token reads as an anonymous caller (tested there). A malformed or revoked token is refused before execution with `UNAUTHENTICATED`, `data: null`, HTTP 200; untested for the preview documents. Whether a revoked token should fall back to anonymous instead is an owner decision (the website pins 500 today, D6).
 - **Seed drafts:** slug = slugified title: `location-draft-de`/`-en`, `event-draft-de`/`-en`, `tour-draft-de`/`-en`, `page-draft-de`/`-en`. A draft content page exists already ("Kiezporträt Wartenberg" / "Neighbourhood Portrait Wartenberg"); its slug is to be read from the recorded world.
 - **`test:e2e` network:** confirmed: mail goes to `127.0.0.1:1`, every HTTP(S) proxy variable points at `127.0.0.1:9` with Node's environment proxy on, so neither mail nor the geocoder can leave the machine; cron jobs are off.
-- **Deploy host for `sharp`:** not recorded in the repo; the owner checks with `uname -m; ldd --version` on the host.
+- **Deploy host for `sharp`:** not recorded in the repo; the owner reports that `sharp` installs on the server.
 - **Deploy scripts:** committed in the monorepo (`7b52fa14`). `bin/stop-frontend` and the monit check live on the server, not in the repo: with the owner.
 - **The highlight fix (Q10):** every place where the API strips HTML keeps word breaks now (homepage highlights, tour teasers, quick-search excerpts), with the rule in the monorepo's `docs/rules/contract.md`. The seed has a new venue "Location: two paragraph description (DE)/(EN)" as the second of six homepage highlights, without image or map point; other seeded records keep their ids and texts. The fix is uncommitted there until the owner commits it; re-record the world after that.
 
@@ -148,7 +148,7 @@ Questions for the monorepo, answered by a monorepo session from its code (2026-1
 
 ## 14. Not verified for this handover
 - `npm run test:build` (no dependency or build change).
-- The calendar imports, the screen-reader pass and the deploy host checks: hand checks for the owner (§15).
+- The calendar imports and the screen-reader pass: hand checks for the owner (§15). The deploy host checks are done (§15.3).
 - Real phone behaviour of `--locationBarHeight` after the `LayoutFull` refactor (kept per render by design; emulated browsers have no address bar).
 - Pages to look at in a browser: an event page and the event list from a browser in another time zone (dates must be Berlin's); a location page with English slug, switch DE→EN and back; a tour stop page on a phone.
 
@@ -195,10 +195,10 @@ Event page with several dates, German and once English (German names in brackets
 - [ ] (optional) the same with NVDA on Windows
 
 ### 15.3 Deploy host
-From a clean checkout of the branch on the host:
-- [ ] `npm ci` finishes without errors (only `@swc/core`, `esbuild` and `fsevents` have an install script; `allowScripts` in `package.json` names all three)
-- [ ] `sharp`'s binary for Linux x64 with glibc installs (`node -e "console.log(require('sharp').versions)"` prints versions)
-- [ ] `next/image` serves a resized image: a `/_next/image?url=…&w=…&q=…` address answers 200 with an image smaller than the original
+Done: the owner reports all good on the server (2026-11-29). From a clean checkout of the branch on the host:
+- [x] `npm ci` finishes without errors (only `@swc/core`, `esbuild` and `fsevents` have an install script; `allowScripts` in `package.json` names all three)
+- [x] `sharp`'s binary for Linux x64 with glibc installs (`node -e "console.log(require('sharp').versions)"` prints versions)
+- [x] `next/image` serves a resized image: a `/_next/image?url=…&w=…&q=…` address answers 200 with an image smaller than the original
 
 ### 15.4 The generator
 ```js

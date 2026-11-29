@@ -6,14 +6,6 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 **Score:** 5 = do it in the next round; 4 = real visitor impact and cheap, plan soon; 3 = worth a slot in a round of its area; 2 = small, latent or waits for a decision; 1 = a note, take it along when the file is touched anyway. **Kind:** bug candidate (record under the bug policy before fixing), owner question, hand check, test gap, refactor, rig, deploy, monorepo, upstream.
 
-- **[3] Deploy: host checks of the Next 16 and deps upgrades** (deploy; from `next-16` and `deps`)
-  - **What:**
-    - `sharp` is a transitive dependency of `next` (for `next/image`), and the deploy host must be able to install it.
-    - `npm ci` on the host must install without errors. Only `@swc/core`, `esbuild` and `fsevents` have an install script in the lockfile, and `allowScripts` in `package.json` names all three; `maplibre-gl` has none.
-    - Decided, as they stand: `experimental.agentUpgrade` stays `false` in `next.config.mjs` (deploy builds skip Next's advisory check against the npm registry), and `devIndicators` stays unset (`next dev` draws its badge).
-  - **To do:** at the next deploy, check on the host that `npm ci` installs without errors, that the `sharp` binary for Linux x64 with glibc installs, and that `next/image` serves a resized image. The steps are in the checklist of the handover of round `leads` (`git show round/leads:planning/leads/handover.md`).
-  - **Why this score:** a failing `sharp` would break images on the live site. It is cheap, but it can only be checked on the deploy host.
-
 - **[3] Calendar export and dialog: real imports and screen readers not tried** (hand check; from `ics`)
   - **What:** no exported file has been imported into Apple Calendar, Google Calendar, Outlook or an in-app browser. VoiceOver has not been run on the export dialog.
   - **To do:** import the files into each app and do one VoiceOver pass on the dialog. The checklist, and how to make the calendar files with the site's own export, are in the handover of round `leads` (`git show round/leads:planning/leads/handover.md`; files: timed, several dates, around the clock change, a multi-day range and an all-day date; the recorded world has no all-day date, so that one is hand-made).
