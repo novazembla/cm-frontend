@@ -1,6 +1,6 @@
 # Handover: round `leads`
 
-Range: `023dee8` to `<handover commit>` (after the owner's plan commit `3f5dca7`), branch `fix/leads` from `staging` (`35473a6`).
+Range: `023dee8` to `88258e1` (after the owner's plan commit `3f5dca7`), branch `fix/leads` from `staging` (`35473a6`).
 Kind: upgrade (bug fixes, test gaps, rig work). Plan and decisions: `planning/leads/`. Runbook: `docs/runbook.md` §4 step 9.
 This file is self-contained: it cites nothing in `work/`. After the round closes it is read from the tag `round/leads`.
 
@@ -58,7 +58,7 @@ None.
 | WP2 | `e5c0a59` | popup link, quick search ids, embedded tour layer, tour map rule and pins, resize handlers. Closes FE-5801 |
 | WP3 | `1d645b3` | language switch with the other language's slug. Closes FE-5201 |
 | WP4 | `1550028` | build-time reads through the real client, rig follow-ups, backlog |
-| – | `<handover commit>` | this handover |
+| – | `88258e1` | this handover |
 
 ## 7. Dependency versions
 No dependency changed.
