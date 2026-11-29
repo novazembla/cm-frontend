@@ -1,6 +1,6 @@
 # Plan: round `leads`
 
-Status: draft; the owner answered the questions on 2026-11-29 (`planning/leads/decisions.md`), approval of this plan is open
+Status: approved by the owner on 2026-11-29 (answers: `planning/leads/decisions.md`)
 Kind: upgrade (a batch of bug fixes, test gaps and rig work)
 Branch: `fix/leads` (from `staging`)
 Decisions: `planning/leads/decisions.md` (`D1`…, each with its kind: rule, process or round)
