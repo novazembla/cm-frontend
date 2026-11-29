@@ -17,7 +17,7 @@ This file is self-contained: it cites nothing in `work/`. After the round closes
 
 Count check:
 - `[BUG]`: 8 − 0 turned normal + 0 new open `[BUG]` tests = 8. FE-8401 and FE-8402 were opened and closed inside the round, so they are net zero.
-- passed: 2311 + 1 (the M9-1 flake) + the WP1 tests turned normal + the new tests = 2435. The new tests are the jsdom tests in `test/lists/` and the page tests in `test/browser/lists/`.
+- passed: 2311 + 1 (the M9-1 flake, passing again) + 123 new = 2435. The new tests are 67 jsdom tests in `test/lists/` and 56 page tests in `test/browser/lists/` (the closed FE-8401/FE-8402 tests among them).
 
 Commits after the last full run (`8c78410`):
 - `5fbbddc`: screenshot baselines and one changed selector in `test/browser/visual/interactive.visual.spec.ts`. Re-run: `npm run test:visual`, 131 of 131 passed.
@@ -36,11 +36,12 @@ Unchanged by the round.
 | pattern `list-restore-on-back` | WP1–3 | Row removed with the two entries |
 
 ## 4. Bugs found and fixed in steps
-- **A fresh visit could keep the old scroll position.** A footer link or `router.push` from a scrolled detail page left the list scrolled (D4: a new visit starts at the top). This was suspected in WP1; the worker could not reproduce it on the new world, so no code was added for it.
 - **The reviewer found three defects in the step's own new code. All were fixed before the commit, each with a jsdom test proven red:**
   - a failed or empty automatic load retried without limit;
   - the saved place was dropped when a restore was interrupted;
   - the re-placement ignored scrollbar drags.
+
+Not a bug fixed: in WP1 a footer link from a scrolled detail page seemed to leave the list scrolled. On the new world it did not reproduce, and no code was added. Normal page tests now pin it: `test/browser/lists/back-restore.spec.ts › a new visit to a list …` (header link and footer link, first page at the top).
 
 ## 5. New IDs
 None open. FE-8401 and FE-8402 were opened and closed in this round.
@@ -71,10 +72,11 @@ The four new paragraphs in `docs/rules/site.md`:
 - **"Load more" stays for keyboards and screen readers (D7):**
   - While automatic loading works, the button is visually hidden but stays in the accessibility tree, and it is visible on focus.
   - A live region announces "n von m angezeigt" / "n of m shown".
+  - While a page loads, the button is `aria-disabled` (not removed). An error is shown only when the first page fails to load; a failed later page shows the button again.
 
 **Contract:** no GraphQL document changed.
 - The restore sends the existing `events` and `locations` queries with larger `pageSize` values: 50–300 for events, 20–300 for locations, with `pageIndex` aligned to the size.
-- The API must accept a `pageSize` of up to 300 on both queries.
+- The API caps `pageSize` at 500 (`maxPageSize` in its config, applied in `dao/model.ts › pageOf`), so batches of 300 are inside the limit; nothing for the monorepo to do.
 
 ## 9. Review list of test changes (runbook §10)
 - **`[BUG] ID` removed on closure:** `test/browser/lists/back-restore.spec.ts` (FE-8401, FE-8402).
@@ -98,7 +100,8 @@ To confirm by the owner: the seed-data assertion changes in `test/homepage/*` an
 ## 10. Deploy notes for the owner
 - No `npm ci` is needed (the lockfile did not change), and no new environment variables.
 - The frontend works with the API as it is. The new seed is test data only.
-- Before going live, check that the live API answers `pageSize` 300 for `events` and `locations` in good time: there are 1000+ locations.
+- The new dev seed (monorepo 8920ded0) is already on the monorepo's `origin/staging`, so pushing this branch does not break `test:e2e` or `test:build` for others.
+- Worth a look on the live API: how fast it answers `pageSize` 300 for `locations` (1000+ places, three requests for a restore of 700).
 
 ## 11. Flakes and noise
 - FLAKE-10 (`test/browser/map/markers.spec.ts` M9-1): one failure at the baseline that did not reproduce. It did not show again in this round.
