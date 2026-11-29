@@ -22,7 +22,7 @@ Count check:
 - passed: 2190 + 13 turned normal + 100 new tests − 0 deleted = 2303.
 
 Final runs: the first full `verify:step` (`leads-final`) ended **FAILED** with one non-assertion failure, `test/browser/map/real-map.spec.ts › real map R-1 …` (a 10 s wait for the map to be ready), while another session ran the monorepo's integration tests (load average 32 to 41; the dev pass took 256 s against about 100 s before). Under the same load a repeat of `real-map.spec.ts` failed all four tests the same way; under normal load right after it passed 4 of 4, so it is recorded as FLAKE-9 (load, not the code: the code under test was unchanged since WP4's full page-test run, where the file passed). The second full `verify:step` (`leads-final-2`), alone under normal load, ended `RESULT: OK` with 0 regressions, and `test:visual` ran after it.
-Commits after the last full run, and what was re-run for them: none (the handover commit holds documents only).
+Commits after the last full run, and what was re-run for them: `88258e1` (this handover and the FLAKE-9 entry) and `63586a3` (the handover names its commit), documents only; nothing re-run.
 
 ## 2. Security
 ### Closed
