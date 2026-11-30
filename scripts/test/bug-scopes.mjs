@@ -274,6 +274,7 @@ export const SCOPES = {
   "highlights-wp1": { ranges: block(87) },
   "highlights-wp2": { ranges: block(88) },
   "highlights-wp3": { ranges: block(89) },
+  "highlights-wp4": { ranges: block(90) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

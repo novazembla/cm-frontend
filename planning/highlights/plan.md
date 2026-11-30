@@ -92,6 +92,18 @@ Runbook: `docs/runbook.md`
 - **Gate:** `CM_TEST_RUN_ID=highlights-wp3 npm run verify:step`.
 - **Undo:** `git revert <commit>`.
 
+### WP4 The world from the monorepo's new seed (follow-up, owner approved the timing)
+- **Kind:** implementing (test data)
+- **Changes:** none in production.
+  - Re-record `test/fixtures/world/recorded/` from the monorepo's local `staging` (`highlight-place`: homepage highlight events carry `hasOwnPlace`/`lat`/`lng`; the seed's homepage highlights are: location 81, location 111 (now with a point), "Event: no location (address only)" (no point), "Event: homepage highlight" (own place), the tour, `filler-30`, the expired event).
+  - Adapt the tests that read the seed: the homepage card helper learns the event's own place.
+  - Add a page test for the own-place highlight.
+  - Re-shoot the screenshots the new seed changes, for the owner's review.
+- **Owns:** `test/fixtures/world/recorded/`, `test/fixtures/world/record-set.mjs` (only if a new variable set is needed), `test/browser/content/helpers.ts` (`homeCards`), `test/browser/content/home.spec.ts`, `test/homepage/`, any test file the new seed breaks (data-driven setup or expected seed values only, listed in the handover), screenshot baselines after the owner's approval.
+- **Test changes expected:** seed-driven expected values (ids, counts, titles) follow the recording, like a snapshot update approved with the re-record; setup changes keep each test's intent. A failure that is not explained by the seed is a finding.
+- **Gate:** `verify:step`; `test:visual` with the review page; `test:e2e` against the monorepo's local `staging`.
+- **Undo:** `git revert <commit>`.
+
 ## 6. Owner questions
 Answered in `work/highlights-questions.md`:
 - Q1 (a): skip every card without a point.
