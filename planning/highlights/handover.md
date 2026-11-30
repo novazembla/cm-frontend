@@ -81,7 +81,10 @@ None changed.
   - `test/homepage/home.test.tsx` (2 in WP1, 13 in WP2);
   - `test/browser/content/home.spec.ts`: H2-6 and H2-7 (phone bands) and H3-3 (bands from 720 px).
 
-To confirm by the owner: the H2-5 change above. It was decided by the orchestrator while the owner was away.
+To confirm by the owner (decided by the orchestrator while the owner was away):
+- the H2-5 change above;
+- D5: the phone carousel's first card moves the map like the desktop list (`pages/index.tsx` index −1, test H2-7);
+- the wording of the rule paragraph "Homepage highlights on the map".
 
 ## 10. Deploy notes for the owner
 - No `npm ci` needed (lockfile unchanged). No new environment variables.
@@ -127,4 +130,4 @@ To confirm by the owner: the H2-5 change above. It was decided by the orchestrat
 - **Pages to look at in a browser** (`/` and `/en`, desktop and phone):
   - scroll through the highlights: the map never leaves the area. Cards 2 and 3 in the dev seed leave it where it is, and card 1 moves it back after them;
   - close the mission statement: the highlight rings now stay as first drawn, below the pins, where before they were re-drawn above them;
-  - once the API sends the own place: the event card's ring sits at the event's own place, in the "Veranstaltungsort" colour.
+  - once the API sends the own place: the event card's ring sits at the event's own place, in the "Veranstaltungsort" colour. Clicking the ring opens `/veranstaltung/<slug>` (the click path follows the pin's type; no test covers it with an own-place highlight).

@@ -16,7 +16,7 @@
 - **Who:** owner, 2026-11-29 (Q3).
 
 ### D4 An event highlight at its own place (rule, contract)
-- **What:** an event highlight with an own place is highlighted at that place, in the colour of its own pin; without one, at its venue. The API adds `hasOwnPlace`, `lat` and `lng` to the event entries of `homepage.highlights` (monorepo partner change, deployed together).
+- **What:** an event highlight with an own place is highlighted at that place, in the colour of its own pin; without one, at its venue. The API adds `hasOwnPlace`, `lat` and `lng` to the event entries of `homepage.highlights` (monorepo partner change; the website reads the fields only when present, so either side can be deployed first).
 - **Alternatives:** venue only; own place in a later round.
 - **Who:** owner, 2026-11-29 (Q4 a).
 - **Undo:** revert WP2. The API's extra fields do no harm.
