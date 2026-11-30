@@ -71,7 +71,7 @@ const Home = ({ homepage }: { homepage: any }) => {
   const footerRef = useRef<HTMLDivElement>(null);
   const highlightsCardsContainerRef = useRef<HTMLDivElement>(null);
 
-  const [currentHightlightIndex, setCurrentHightlightIndex] = useState(0);
+  const [currentHightlightIndex, setCurrentHightlightIndex] = useState(-1);
 
   const [isMSOpen, setIsMSOpen] = useState(true);
 
@@ -216,7 +216,10 @@ const Home = ({ homepage }: { homepage: any }) => {
     const highlights = homepage?.highlights.reduce(
       (hAcc: any, highlight: any) => {
         const countBefore = hAcc.length;
-        if (highlight.type === "location") {
+        // a highlight is a place only with a point: without one it is neither drawn nor panned to
+        const hasPoint = (place: any) =>
+          Number.isFinite(place?.lng) && Number.isFinite(place?.lat);
+        if (highlight.type === "location" && hasPoint(highlight)) {
           hAcc.push({
             id: highlight.id,
             lng: highlight?.lng,
@@ -229,7 +232,7 @@ const Home = ({ homepage }: { homepage: any }) => {
 
         if (
           highlight.type === "event" &&
-          highlight?.location &&
+          hasPoint(highlight?.location) &&
           new Date() <= new Date(highlight.lastEventDate ?? new Date())
         ) {
           hAcc.push({
@@ -245,7 +248,7 @@ const Home = ({ homepage }: { homepage: any }) => {
         if (
           highlight.type === "tour" &&
           highlight?.tourStops?.length &&
-          highlight?.tourStops[0]?.location
+          hasPoint(highlight?.tourStops[0]?.location)
         ) {
           hAcc.push({
             id: highlight?.tourStops[0]?.location.id,

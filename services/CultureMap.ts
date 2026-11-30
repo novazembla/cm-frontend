@@ -671,12 +671,18 @@ export class CultureMap {
       const run = async (resolve?: any) => {
         const data = {
           features: highlights.reduce((features: any, highlight: any) => {
+            // a highlight without a point is not drawn
+            if (
+              !Number.isFinite(highlight.lng) ||
+              !Number.isFinite(highlight.lat)
+            )
+              return features;
             const kind = highlight.type === "event" ? "event" : "location";
             const prefix = kind === "event" ? "evt-" : "loc-";
             features.push({
               type: "Feature",
               geometry: {
-                coordinates: [highlight.lng ?? 0.0, highlight.lat ?? 0.0],
+                coordinates: [highlight.lng, highlight.lat],
                 type: "Point",
               },
               properties: {
@@ -693,7 +699,7 @@ export class CultureMap {
             features.push({
               type: "Feature",
               geometry: {
-                coordinates: [highlight.lng ?? 0.0, highlight.lat ?? 0.0],
+                coordinates: [highlight.lng, highlight.lat],
                 type: "Point",
               },
               properties: {
@@ -884,7 +890,7 @@ export class CultureMap {
   ) {
     if (this.map) {
       const run = async (resolve?: any) => {
-        if (isNaN(lng) || isNaN(lat)) return;
+        if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
         this.map?.stop();
         // a move by the code, not the visitor's
         this.map?.setPadding(
@@ -927,7 +933,7 @@ export class CultureMap {
   ) {
     if (this.map) {
       const run = async (resolve?: any) => {
-        if (isNaN(lng) || isNaN(lat)) return;
+        if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
         this.map?.stop();
         // a move by the code, not the visitor's
         this.map?.setPadding(
@@ -969,6 +975,8 @@ export class CultureMap {
     withVerticalScroller?: boolean
   ) {
     if (this.map) {
+      // a missing point moves nothing and keeps the first move a jump
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
       if (this.firstPanOrMove) {
         this.moveTo(lng, lat, withDrawer, withVerticalScroller);
         this.firstPanOrMove = false;

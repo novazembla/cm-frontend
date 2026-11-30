@@ -64,9 +64,9 @@ describe("home page: highlights", () => {
   it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its venue", async () => {
     await render();
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
-    // location 81, location 111, event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
-    expect(highlights.map((h) => h.id)).toEqual([81, 111, 81, 59]);
-    expect(highlights[3]).toMatchObject({
+    // location 81, location 111 (no coordinates: left out), event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
+    expect(highlights.map((h) => h.id)).toEqual([81, 81, 59]);
+    expect(highlights[2]).toMatchObject({
       lat: 52.502674,
       slug: { de: "schloss-friedrichsfelde" },
     });
@@ -93,6 +93,37 @@ describe("home page: highlights", () => {
     await render("de", withVenue);
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
     expect(highlights.map((h) => h.id)).toEqual([venue.id]);
+  });
+
+  it("an event whose venue has no coordinates is left out of the map", async () => {
+    const byId = (id: number) =>
+      homepage.highlights.find((h: any) => h.id === id);
+    const venue = byId(59);
+    await render("de", {
+      ...homepage,
+      highlights: [
+        { ...byId(97), location: { ...venue, lat: null, lng: null } },
+      ],
+    });
+    expect(callsTo("setHighlights")).toEqual([]);
+  });
+
+  it("a tour whose first stop has no coordinates is left out of the map", async () => {
+    const tour = homepage.highlights.find((h: any) => h.type === "tour");
+    const [first, ...rest] = tour.tourStops;
+    await render("de", {
+      ...homepage,
+      highlights: [
+        {
+          ...tour,
+          tourStops: [
+            { ...first, location: { ...first.location, lat: null, lng: null } },
+            ...rest,
+          ],
+        },
+      ],
+    });
+    expect(callsTo("setHighlights")).toEqual([]);
   });
 });
 

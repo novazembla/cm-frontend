@@ -33,6 +33,37 @@ const tourCard = home.cards.findIndex((c) => c.kind === "tour");
 
 const group = (page: Page) => cardsGroup(page, "Highlights");
 
+// The cards without a point (a location without coordinates, an event without a venue) leave the map where it is.
+const withoutPoint = home.cards
+  .map((c, i) => ({ c, i }))
+  .filter(({ c }) => !c.spot)
+  .map(({ i }) => i);
+const lastWithPoint = home.cards.findLastIndex((c) => c.spot);
+
+/**
+ * Runs `action`, lets the page handle the scroll it caused (two frames), and waits until the map has stopped
+ * moving. A move the scroll starts has begun by then, so the map is idle only when it has arrived.
+ */
+async function settleAfter(
+  page: Page,
+  map: { waitForIdle(): Promise<void> },
+  action: () => Promise<void>
+) {
+  await action();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+  );
+  await map.waitForIdle();
+}
+
+const dist = (
+  a: { lng: number; lat: number },
+  b: { lng: number; lat: number }
+) => Math.hypot(a.lng - b.lng, a.lat - b.lat);
+
 test.describe("home: mission statement", { tag: ALL_BANDS }, () => {
   test.beforeEach(async ({ context }) => declineTracking(context));
 
@@ -139,13 +170,20 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
   }, info) => {
     await openWithMap(page, map, HOME, HIGHLIGHTS);
     await bandSettled(group(page), info);
+    // start on the card before the tour card (it has no point), so the swipe lands on a card with a point
+    await settleAfter(page, map, () =>
+      scrollCarouselTo(group(page), tourCard - 1)
+    );
     const before = await map.center();
+    const startLeft = await group(page).evaluate((el) => el.scrollLeft);
     const box = must(await group(page).boundingBox());
     const view = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
     const y = Math.min(box.y + 60, view.h - 30);
     await swipe(page, { x: view.w - 40, y }, { x: 20, y }, 10);
     await expect
-      .poll(() => group(page).evaluate((el) => el.scrollLeft))
+      .poll(() =>
+        group(page).evaluate((el, start) => el.scrollLeft - start, startLeft)
+      )
       .toBeGreaterThan(100);
     await expect
       .poll(async () => {
@@ -153,6 +191,51 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
         return Math.hypot(c.lng - before.lng, c.lat - before.lat);
       })
       .toBeGreaterThan(1e-4);
+  });
+
+  test("H2-6 a card without a point leaves the map where it is, and the next card with a point moves it", async ({
+    page,
+    map,
+  }, info) => {
+    expect(withoutPoint.length, "a card without a point").toBeGreaterThan(0);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    const before = await map.center();
+    for (const index of withoutPoint) {
+      await settleAfter(page, map, () => scrollCarouselTo(group(page), index));
+      expect(
+        dist(await map.center(), before),
+        `card ${index + 1}`
+      ).toBeLessThan(1e-6);
+    }
+    await settleAfter(page, map, () =>
+      scrollCarouselTo(group(page), lastWithPoint)
+    );
+    expect(dist(await map.center(), before)).toBeGreaterThan(1e-4);
+  });
+
+  test("H2-7 back on the first card after a card without a point, the map moves to the first card's place", async ({
+    page,
+    map,
+  }, info) => {
+    expect(home.cards[0].spot, "the first card has a point").not.toBeNull();
+    expect(withoutPoint, "the second card has no point").toContain(1);
+    expect(
+      home.cards[tourCard].spot?.id,
+      "the tour's first stop is the first card's place"
+    ).toBe(home.cards[0].spot?.id);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    const before = await map.center();
+    await settleAfter(page, map, () => scrollCarouselTo(group(page), 1));
+    await settleAfter(page, map, () => scrollCarouselTo(group(page), 0));
+    const back = await map.center();
+    expect(dist(back, before)).toBeGreaterThan(1e-4);
+    // the tour card's first stop is the first card's place, so the same view
+    await settleAfter(page, map, () => scrollCarouselTo(group(page), tourCard));
+    expect(dist(await map.center(), back)).toBeLessThan(1e-6);
   });
 });
 
@@ -194,5 +277,27 @@ test.describe("home: the list from 720 px", { tag: FROM_720 }, () => {
         return Math.hypot(c.lng - before.lng, c.lat - before.lat);
       })
       .toBeGreaterThan(1e-4);
+  });
+
+  test("H3-3 a card without a point leaves the map where it is, and the next card with a point moves it", async ({
+    page,
+    map,
+  }, info) => {
+    expect(withoutPoint.length, "a card without a point").toBeGreaterThan(0);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    const before = await map.center();
+    for (const index of withoutPoint) {
+      await settleAfter(page, map, () => scrollPageToCard(group(page), index));
+      expect(
+        dist(await map.center(), before),
+        `card ${index + 1}`
+      ).toBeLessThan(1e-6);
+    }
+    await settleAfter(page, map, () =>
+      scrollPageToCard(group(page), lastWithPoint)
+    );
+    expect(dist(await map.center(), before)).toBeGreaterThan(1e-4);
   });
 });
