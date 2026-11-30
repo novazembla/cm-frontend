@@ -236,12 +236,40 @@ describe("home page: an event highlight at its own place", () => {
   });
 
   it("scrolling to its card moves the map to the own point", async () => {
-    await render("de", pageOf(eventWith()));
-    // jsdom has no layout: the first card is the one in view
-    act(() => {
-      window.dispatchEvent(new Event("scroll"));
+    // jsdom has no layout: the card starts at 20 px and is 480 px high, so it is the one in the window at scroll 0
+    const proto = HTMLElement.prototype;
+    const original = {
+      offsetTop: Object.getOwnPropertyDescriptor(proto, "offsetTop"),
+      offsetHeight: Object.getOwnPropertyDescriptor(proto, "offsetHeight"),
+      scrollY: Object.getOwnPropertyDescriptor(window, "scrollY"),
+    };
+    Object.defineProperty(proto, "offsetTop", {
+      configurable: true,
+      get: () => 20,
     });
-    expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([13.4, 52.52]);
+    Object.defineProperty(proto, "offsetHeight", {
+      configurable: true,
+      get: () => 480,
+    });
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+    try {
+      await render("de", pageOf(eventWith()));
+      act(() => {
+        window.dispatchEvent(new Event("scroll"));
+      });
+      expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([13.4, 52.52]);
+    } finally {
+      // put jsdom's own properties back, a delete would take them away
+      for (const [name, target] of [
+        ["offsetTop", proto],
+        ["offsetHeight", proto],
+        ["scrollY", window],
+      ] as const) {
+        const descriptor = original[name];
+        if (descriptor) Object.defineProperty(target, name, descriptor);
+        else delete (target as unknown as Record<string, unknown>)[name];
+      }
+    }
   });
 
   it("when the map's data arrives after the page, the highlight takes the pin's colour, and the map is not moved again", async () => {

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
-import { swipe } from "../shell/helpers";
+import { resizeTo, swipe } from "../shell/helpers";
 import {
   ALL_BANDS,
   BELOW_720,
@@ -237,6 +237,40 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     await settleAfter(page, map, () => scrollCarouselTo(group(page), tourCard));
     expect(dist(await map.center(), back)).toBeLessThan(1e-6);
   });
+
+  test("H2-8 closing the mission statement keeps the map at the card it is on", async ({
+    page,
+    map,
+  }, info) => {
+    const spot = must(home.cards[lastWithPoint].spot);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    const firstView = await map.center();
+    await settleAfter(page, map, () =>
+      scrollCarouselTo(group(page), lastWithPoint)
+    );
+    expect(dist(await map.center(), firstView)).toBeGreaterThan(1e-4);
+    await settleAfter(page, map, () =>
+      page.getByRole("button", { name: TEXT.close, exact: true }).click()
+    );
+    // closing the bar changes the offset, so the centre moves a little: it must stay far nearer to the card's place
+    // than to the first view, and the place must still be on the visible map
+    const after = await map.center();
+    expect(
+      dist(after, firstView),
+      "not back at the first view"
+    ).toBeGreaterThan(1e-4);
+    expect(dist(after, spot), "at the card's place").toBeLessThan(
+      dist(after, firstView) / 2
+    );
+    const at = await screenOf(map, spot);
+    const view = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    expect(at.x).toBeGreaterThanOrEqual(0);
+    expect(at.x).toBeLessThanOrEqual(view.w);
+    expect(at.y).toBeGreaterThanOrEqual(0);
+    expect(at.y).toBeLessThanOrEqual(view.h);
+  });
 });
 
 test.describe("home: the list from 720 px", { tag: FROM_720 }, () => {
@@ -299,5 +333,97 @@ test.describe("home: the list from 720 px", { tag: FROM_720 }, () => {
       scrollPageToCard(group(page), lastWithPoint)
     );
     expect(dist(await map.center(), before)).toBeGreaterThan(1e-4);
+  });
+
+  test("H3-4 below the last card the map stays at the last card's place", async ({
+    page,
+    map,
+  }, info) => {
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    await settleAfter(page, map, () =>
+      scrollPageToCard(group(page), lastWithPoint)
+    );
+    const atCard = await map.center();
+    await settleAfter(page, map, () =>
+      page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    );
+    expect(dist(await map.center(), atCard)).toBeLessThan(1e-6);
+  });
+
+  test("H3-5 a small scroll above the first card leaves the map on the first view", async ({
+    page,
+    map,
+  }, info) => {
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    const firstView = await map.center();
+    // the first card is still below the line the page's scroll handler uses (its container's own offsetTop)
+    const cardTop = await group(page).evaluate(
+      (el) => (el.querySelector(".cardContainer") as HTMLElement).offsetTop
+    );
+    expect(
+      cardTop - 20,
+      "the first card starts below the line"
+    ).toBeGreaterThan(10 + 100);
+    await settleAfter(page, map, () =>
+      page.evaluate(() => window.scrollTo(0, 10))
+    );
+    expect(dist(await map.center(), firstView)).toBeLessThan(1e-6);
+  });
+});
+
+test.describe("home: starting on the list, then crossing 720 px and back", {
+  tag: ["@desktop"],
+}, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("H3-6 after a card moved the map below 720 px, the list's first card moves it again", async ({
+    page,
+    map,
+  }, info) => {
+    const desktop = must(info.project.use.viewport);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    await settleAfter(page, map, () => scrollPageToCard(group(page), 0));
+    const atFirstCard = await map.center();
+    await resizeTo(page, { width: 390, height: 800 });
+    await expect(group(page)).toHaveAttribute("tabindex", "0");
+    await map.waitForIdle();
+    await settleAfter(page, map, () =>
+      scrollCarouselTo(group(page), lastWithPoint)
+    );
+    expect(dist(await map.center(), atFirstCard)).toBeGreaterThan(1e-4);
+    await resizeTo(page, desktop);
+    await expect(group(page)).not.toHaveAttribute("tabindex", /.*/);
+    await map.waitForIdle();
+    // out of every card first, so that the next scroll is a change
+    await settleAfter(page, map, () =>
+      page.evaluate(() => window.scrollTo(0, 0))
+    );
+    await settleAfter(page, map, () => scrollPageToCard(group(page), 0));
+    expect(dist(await map.center(), atFirstCard)).toBeLessThan(1e-6);
+  });
+
+  test("H3-7 switching the language opens the page again on the first view", async ({
+    page,
+    map,
+  }) => {
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await map.waitForIdle();
+    const firstView = await map.center();
+    await settleAfter(page, map, () =>
+      scrollPageToCard(group(page), lastWithPoint)
+    );
+    expect(dist(await map.center(), firstView)).toBeGreaterThan(1e-4);
+    await page.getByRole("banner").getByRole("link", { name: /^en$/i }).click();
+    await expect(page).toHaveURL(/\/en\/?$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await map.waitForIdle();
+    expect(dist(await map.center(), firstView)).toBeLessThan(1e-6);
   });
 });

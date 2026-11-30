@@ -72,11 +72,11 @@ const Home = ({ homepage }: { homepage: any }) => {
   const parsedHighlightsRef = useRef<any>(null);
   // One entry per card shown, in card order; null for a card without a place.
   const placeByCardRef = useRef<any[]>([]);
+  // The card that moved the map last and its place, one for both layouts: a new centring goes back there.
   const currentHightlightIndexRef = useRef<number>(-1);
+  const lastPlaceRef = useRef<{ lng: number; lat: number } | null>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const highlightsCardsContainerRef = useRef<HTMLDivElement>(null);
-
-  const [currentHightlightIndex, setCurrentHightlightIndex] = useState(-1);
 
   const [isMSOpen, setIsMSOpen] = useState(true);
   // On a direct load the map's data comes after the page: the own pin colours
@@ -169,13 +169,15 @@ const Home = ({ homepage }: { homepage: any }) => {
 
           return acc;
         },
-        0
+        // outside every card the last active card stays
+        currentHightlightIndexRef.current
       );
 
       if (currentHightlightIndexRef.current !== newIndex) {
         const place = placeByCardRef.current?.[newIndex];
         if (place) {
           currentHightlightIndexRef.current = newIndex;
+          lastPlaceRef.current = place;
           cultureMap.panTo(
             place.lng,
             place.lat,
@@ -308,21 +310,39 @@ const Home = ({ homepage }: { homepage: any }) => {
 
   const hasHighlights = highlights.length > 0;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is panned again when the breakpoint changes
+  // Another language is a new opening: the map goes to the first view, as on any opening. This runs before the pan below.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the language resets the remembered card
+  useEffect(() => {
+    currentHightlightIndexRef.current = -1;
+    lastPlaceRef.current = null;
+  }, [i18n.language]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is centred again when the breakpoint, the mission statement or the language changes
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     if (settings && cultureMap) {
-      cultureMap?.setCenter(
-        settings?.centerOfGravity?.lng ?? config?.lng,
-        settings?.centerOfGravity?.lat ?? config?.lat
-      );
-      cultureMap?.panOrMoveTo(
-        settings?.centerOfGravity?.lng ?? config?.lng,
-        settings?.centerOfGravity?.lat ?? config?.lat,
-        !isMobileRef.current,
-        isMobileRef.current && !isMSOpen
-      );
+      const remembered = lastPlaceRef.current;
+      if (remembered) {
+        // centred again (the bar opened or closed, a breakpoint crossed): stay at the card's place, not the first view
+        cultureMap?.panOrMoveTo(
+          remembered.lng,
+          remembered.lat,
+          !isMobileRef.current,
+          isMobileRef.current && !isMSOpen
+        );
+      } else {
+        cultureMap?.setCenter(
+          settings?.centerOfGravity?.lng ?? config?.lng,
+          settings?.centerOfGravity?.lat ?? config?.lat
+        );
+        cultureMap?.panOrMoveTo(
+          settings?.centerOfGravity?.lng ?? config?.lng,
+          settings?.centerOfGravity?.lat ?? config?.lat,
+          !isMobileRef.current,
+          isMobileRef.current && !isMSOpen
+        );
+      }
     }
 
     if (homepage?.highlights?.length > 0 && settings && cultureMap) {
@@ -338,6 +358,7 @@ const Home = ({ homepage }: { homepage: any }) => {
     cultureMap,
     config,
     isMobile,
+    i18n.language,
   ]);
 
   // The highlights are set apart from the pan above: a new colour sets them again and must not move the map.
@@ -575,16 +596,19 @@ const Home = ({ homepage }: { homepage: any }) => {
                               );
 
                               if (
-                                currentHightlightIndex !== newIndex &&
+                                currentHightlightIndexRef.current !==
+                                  newIndex &&
                                 placeByCardRef.current?.[newIndex]
                               ) {
+                                currentHightlightIndexRef.current = newIndex;
+                                lastPlaceRef.current =
+                                  placeByCardRef.current[newIndex];
                                 cultureMap.panTo(
                                   placeByCardRef.current[newIndex].lng,
                                   placeByCardRef.current[newIndex].lat,
                                   !isMobile,
                                   isMobile && !isMSOpen
                                 );
-                                setCurrentHightlightIndex(newIndex);
                               }
                             }
                           }

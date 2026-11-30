@@ -39,3 +39,10 @@
 - **Alternatives:** leave it.
 - **Who:** owner, 2026-11-30 (Q7 a).
 - **Undo:** revert WP3.
+
+### D8 A language switch opens the homepage again (rule)
+- **What:** switching between `/` and `/en` keeps the page mounted, but the homepage treats it as a new opening: the remembered card and place are reset, and the map goes to the first view.
+- **Alternatives:** keep the last card's place across the switch.
+- **Why:** after the switch the page stands at the top, so the first view matches what the visitor sees.
+- **Who:** orchestrator, 2026-11-30, from the WP3 review; to confirm at the handover.
+- **Undo:** revert the reset in `pages/index.tsx`.
