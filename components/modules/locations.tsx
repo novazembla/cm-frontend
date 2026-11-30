@@ -558,9 +558,13 @@ export const ModuleComponentLocations = ({
     }
 
     // Setting the view loads the data of every location. When the answer of the filter came first, the map is asked
-    // for the filtered places again, so they are the last thing it is asked to show.
-    if (shownIdsRef.current)
+    // for the filtered places again, so they are the last thing it is asked to show. Setting the data hides the pins,
+    // and the answer of the filter may have come first (a page that comes back from the history gets it at once from
+    // the cache), so no later answer would show them: they are shown here.
+    if (shownIdsRef.current) {
       cultureMap?.setFilteredViewData(shownIdsRef.current);
+      cultureMap?.showCurrentView();
+    }
 
     const query: any = {
       s: allVars?.s?.trim() ?? "",
