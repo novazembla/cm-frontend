@@ -20,3 +20,10 @@
 - **Alternatives:** venue only; own place in a later round.
 - **Who:** owner, 2026-11-29 (Q4 a).
 - **Undo:** revert WP2. The API's extra fields do no harm.
+
+### D5 The phone carousel's first card moves the map like the desktop list (rule)
+- **What:** the phone carousel's active index starts at -1, as the desktop one does. Scrolling back to card 1 after a card without a point moves the map to card 1. This is part of the rule "Homepage highlights on the map".
+- **Alternatives:** keep 0 and document the difference between the layouts.
+- **Why:** found in review once the Baitz jump no longer hid it; the rule (D2) applies to both layouts.
+- **Who:** orchestrator, 2026-11-30, while the owner was away; to confirm at the handover.
+- **Undo:** revert the line in `pages/index.tsx` and H2-7.
