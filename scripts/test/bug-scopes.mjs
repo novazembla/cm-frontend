@@ -273,6 +273,7 @@ export const SCOPES = {
   "listrestore-wp3": { ranges: block(86) },
   "highlights-wp1": { ranges: block(87) },
   "highlights-wp2": { ranges: block(88) },
+  "highlights-wp3": { ranges: block(89) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

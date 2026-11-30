@@ -27,3 +27,15 @@
 - **Why:** found in review once the Baitz jump no longer hid it; the rule (D2) applies to both layouts.
 - **Who:** orchestrator, 2026-11-30, while the owner was away; to confirm at the handover.
 - **Undo:** revert the line in `pages/index.tsx` and H2-7.
+
+### D6 A re-centring keeps the last card's place (rule)
+- **What:** when the homepage centres the map again (the mission statement opens or closes, the window crosses a breakpoint), the map goes to the place a card last moved it to, not to the first view. Before any card has moved it, the first view stays.
+- **Alternatives:** reset the active card; leave it.
+- **Who:** owner, 2026-11-30 (Q6 a).
+- **Undo:** revert WP3.
+
+### D7 Outside every card, the last active card stays (rule)
+- **What:** on the list from 720 px, a scroll position where no card is in the window (above the first card, below the last, the footer) keeps the last active card. It no longer counts as the first card.
+- **Alternatives:** leave it.
+- **Who:** owner, 2026-11-30 (Q7 a).
+- **Undo:** revert WP3.

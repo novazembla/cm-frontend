@@ -76,6 +76,21 @@ Runbook: `docs/runbook.md`
 - **Gate:** `CM_TEST_RUN_ID=highlights-wp2 npm run verify:step`.
 - **Undo:** `git revert <commit>`.
 
+### WP3 Re-centring and the space outside the cards (follow-up, D6, D7)
+- **Kind:** implementing
+- **Changes:** `pages/index.tsx`:
+  - (D6) the page remembers the place a card last moved the map to (both layouts). When the map effect centres the map again (the mission statement is closed or opened below 720 px, the window crosses a breakpoint), it goes to that place, with the offsets of the new state, instead of the first view. Before any card has moved the map, the first view stays (also on the first render and on the breakpoint flip at mount).
+  - (D7) the desktop scroll handler keeps the last active card when no card is in its window, instead of taking card 1.
+- **Owns:** `pages/index.tsx`, `test/browser/content/home.spec.ts`, `docs/rules/site.md` (the paragraph "Homepage highlights on the map").
+- **Tests (page tests, red first; browser-only reason: layout, scrolling, the real map):**
+  - phone: scroll the carousel to a card with a point other than card 1, then close the mission statement. The map stays at that card's place and does not go back to the first view;
+  - desktop: scroll to the last card with a point, then to the end of the page (the footer). The map stays at that card's place;
+  - desktop: the page opened near the top, before any card is in the window, does not move the map.
+- **Keeps:** all of `home.spec.ts` (H1-2 closes the mission statement), `test/homepage/`.
+- **Contract impact:** none.
+- **Gate:** `CM_TEST_RUN_ID=highlights-wp3 npm run verify:step`.
+- **Undo:** `git revert <commit>`.
+
 ## 6. Owner questions
 Answered in `work/highlights-questions.md`:
 - Q1 (a): skip every card without a point.
@@ -83,6 +98,7 @@ Answered in `work/highlights-questions.md`:
 - Q3 (c): all highlights with a point stay drawn.
 - Q4 (a): own place in this round, with the monorepo.
 - Q5 (a): shared guard.
+- Q6 (a) and Q7 (a), asked at the handover: WP3 (D6, D7).
 
 ## 7. Orchestration
 - WP1, then WP2, one after the other (both own `pages/index.tsx`). One `worker` per step, one `reviewer` per step, gate alone.
