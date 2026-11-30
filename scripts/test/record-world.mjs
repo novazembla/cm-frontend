@@ -406,6 +406,37 @@ async function discover(kind) {
   }
 }
 
+/**
+ * Records the public list never answers (an event whose last day is over) but that `event(slug)` does: the
+ * record set marks them `direct`. The slug is the seed's pattern (`<slugified title>-<lang>`), looked up by
+ * hand. The record must answer and carry the expected title, so a marked entry stays checked.
+ */
+async function discoverDirect(intents, listed) {
+  const direct = intents.filter((i) => i.by?.direct);
+  const query = `query ($slug: String) { event(slug: $slug) { id title slug firstEventDate lastEventDate dates { date begin end } locations { id slug } } }`;
+  const added = [];
+  for (const i of direct) {
+    if (i.by.kind !== "event")
+      throw new Error(
+        `${i.by.kind} "${i.by.title}": a direct lookup exists for events only`
+      );
+    const slug = `${slugify(i.by.title)}-${i.lang}`;
+    if (listed.concat(added).some((r) => r.slug?.[i.lang] === slug)) continue;
+    const { json } = await graphql(query, { slug });
+    const rec = json?.data?.event;
+    if (!rec)
+      throw new Error(
+        `${i.by.kind} "${i.by.title}": the direct lookup of "${slug}" answered no record (${JSON.stringify(json?.errors ?? json).slice(0, 200)})`
+      );
+    if (!findRecord([rec], i.by))
+      throw new Error(
+        `${i.by.kind} "${i.by.title}": the direct lookup of "${slug}" answered another record (${rec.title?.[i.lang]})`
+      );
+    added.push(rec);
+  }
+  return added;
+}
+
 const stripLang = (s) =>
   typeof s === "string" ? s.replace(/ \((DE|EN)\)$/, "") : s;
 
@@ -611,6 +642,8 @@ async function main(args) {
     const found = {};
     for (const kind of Object.keys(DISCOVERY))
       found[kind] = await discover(kind);
+    const directIntents = buildIntents({ pin });
+    found.event.push(...(await discoverDirect(directIntents, found.event)));
     const { shiftDays, recordDay } = selfCheck({
       events: found.event,
       pin,
@@ -776,7 +809,9 @@ async function main(args) {
       throw new Error(`geojson:\n  ${geoProblems.join("\n  ")}`);
 
     // the day must not have changed during the run: the same self-check, again
-    const again = selfCheck({ events: await discover("event"), pin, args });
+    const againEvents = await discover("event");
+    againEvents.push(...(await discoverDirect(directIntents, againEvents)));
+    const again = selfCheck({ events: againEvents, pin, args });
     if (
       again.recordDay !== recordDay ||
       berlinDay(pinNow()) !==

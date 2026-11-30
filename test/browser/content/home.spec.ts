@@ -225,8 +225,8 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     expect(withoutPoint, "a card without a point").not.toHaveLength(0);
     expect(
       home.cards[tourCard].spot?.id,
-      "the tour's first stop is the first card's place"
-    ).toBe(home.cards[0].spot?.id);
+      "the tour's first stop is not the first card's place"
+    ).not.toBe(home.cards[0].spot?.id);
     await openWithMap(page, map, HOME, HIGHLIGHTS);
     await bandSettled(group(page), info);
     await map.waitForIdle();
@@ -238,9 +238,14 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     await settleAfter(page, map, () => scrollCarouselTo(group(page), 0));
     const back = await map.center();
     expect(dist(back, before)).toBeGreaterThan(1e-4);
-    // the tour card's first stop is the first card's place, so the same view
+    // the first card's place is where the map puts a card's place: the tour card (another place) lands on the same spot
+    const firstSpot = await screenOf(map, must(home.cards[0].spot));
     await settleAfter(page, map, () => scrollCarouselTo(group(page), tourCard));
-    expect(dist(await map.center(), back)).toBeLessThan(1e-6);
+    expect(dist(await map.center(), back)).toBeGreaterThan(1e-4);
+    expect(
+      near(await screenOf(map, must(home.cards[tourCard].spot)), firstSpot),
+      "the tour's first stop lands where the first card's place was"
+    ).toBeLessThan(5);
   });
 
   test("H2-8 closing the mission statement keeps the map at the card it is on", async ({

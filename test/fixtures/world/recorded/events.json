@@ -30,43 +30,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -103,41 +68,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -3881,42 +3811,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, first load (de) page 1",
-      "variables": {
-        "where": {
-          "dates": {
-            "some": {
-              "date": {
-                "lt": "2030-07-05T23:00:00.000Z"
-              }
-            }
-          }
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_de": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 1
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 6,
               "title": {
@@ -4049,7 +3944,42 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (de) page 1",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 1
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 26,
               "title": {
@@ -8729,42 +8659,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, first load (de) page 2",
-      "variables": {
-        "where": {
-          "dates": {
-            "some": {
-              "date": {
-                "lt": "2030-07-05T23:00:00.000Z"
-              }
-            }
-          }
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_de": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 2
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 56,
               "title": {
@@ -8802,13 +8697,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -8885,7 +8780,42 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (de) page 2",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 58,
               "title": {
@@ -9025,43 +8955,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -9098,41 +8993,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -12876,42 +12736,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, first load (en) page 1",
-      "variables": {
-        "where": {
-          "dates": {
-            "some": {
-              "date": {
-                "lt": "2030-07-05T23:00:00.000Z"
-              }
-            }
-          }
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_en": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 1
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 6,
               "title": {
@@ -13044,7 +12869,42 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (en) page 1",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 1
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 26,
               "title": {
@@ -17724,42 +17584,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, first load (en) page 2",
-      "variables": {
-        "where": {
-          "dates": {
-            "some": {
-              "date": {
-                "lt": "2030-07-05T23:00:00.000Z"
-              }
-            }
-          }
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_en": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 2
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 56,
               "title": {
@@ -17797,13 +17622,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -17880,7 +17705,42 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, first load (en) page 2",
+      "variables": {
+        "where": {
+          "dates": {
+            "some": {
+              "date": {
+                "lt": "2030-07-05T23:00:00.000Z"
+              }
+            }
+          }
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 58,
               "title": {
@@ -25298,43 +25158,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -25371,41 +25196,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -29149,46 +28939,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, look-ahead only page 1",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "dates": {
-                "some": {
-                  "date": {
-                    "lt": "2030-07-05T23:00:00.000Z"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_de": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 1
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 6,
               "title": {
@@ -29321,7 +29072,46 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only page 1",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 1
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 26,
               "title": {
@@ -34001,46 +33791,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, look-ahead only page 2",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "dates": {
-                "some": {
-                  "date": {
-                    "lt": "2030-07-05T23:00:00.000Z"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_de": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 2
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 56,
               "title": {
@@ -34078,13 +33829,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -34161,7 +33912,46 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only page 2",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_de": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 58,
               "title": {
@@ -34305,43 +34095,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -34378,41 +34133,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -39422,14 +39142,14 @@
               "dates": [
                 {
                   "date": "2030-05-09T22:00:00.000Z",
-                  "begin": "2030-05-10T09:15:00.000Z",
-                  "end": "2030-05-10T10:00:00.000Z",
+                  "begin": "2030-05-10T10:15:00.000Z",
+                  "end": "2030-05-10T11:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-09T22:00:00.000Z",
-                  "begin": "2030-05-10T10:15:00.000Z",
-                  "end": "2030-05-10T11:00:00.000Z",
+                  "begin": "2030-05-10T09:15:00.000Z",
+                  "end": "2030-05-10T10:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
@@ -43007,13 +42727,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -45166,43 +44886,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 16,
+          "totalCount": 15,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 76,
               "title": {
@@ -49426,7 +49111,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 8,
+          "totalCount": 7,
           "events": [
             {
               "id": 83,
@@ -49464,41 +49149,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -73197,43 +72847,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -73270,41 +72885,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -77048,46 +76628,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, look-ahead only (en) page 1",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "dates": {
-                "some": {
-                  "date": {
-                    "lt": "2030-07-05T23:00:00.000Z"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_en": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 1
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 6,
               "title": {
@@ -77220,7 +76761,46 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only (en) page 1",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 1
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 26,
               "title": {
@@ -81900,46 +81480,7 @@
                 }
               ],
               "__typename": "Event"
-            }
-          ],
-          "__typename": "EventQueryResult"
-        }
-      }
-    },
-    {
-      "label": "events, look-ahead only (en) page 2",
-      "variables": {
-        "where": {
-          "AND": [
-            {
-              "dates": {
-                "some": {
-                  "date": {
-                    "lt": "2030-07-05T23:00:00.000Z"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        "orderBy": [
-          {
-            "firstEventDate": "asc"
-          },
-          {
-            "title_en": "asc"
-          },
-          {
-            "id": "asc"
-          }
-        ],
-        "pageSize": 50,
-        "pageIndex": 2
-      },
-      "data": {
-        "events": {
-          "totalCount": 104,
-          "events": [
+            },
             {
               "id": 56,
               "title": {
@@ -81977,13 +81518,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -82060,7 +81601,46 @@
                 }
               ],
               "__typename": "Event"
-            },
+            }
+          ],
+          "__typename": "EventQueryResult"
+        }
+      }
+    },
+    {
+      "label": "events, look-ahead only (en) page 2",
+      "variables": {
+        "where": {
+          "AND": [
+            {
+              "dates": {
+                "some": {
+                  "date": {
+                    "lt": "2030-07-05T23:00:00.000Z"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "orderBy": [
+          {
+            "firstEventDate": "asc"
+          },
+          {
+            "title_en": "asc"
+          },
+          {
+            "id": "asc"
+          }
+        ],
+        "pageSize": 50,
+        "pageIndex": 2
+      },
+      "data": {
+        "events": {
+          "totalCount": 102,
+          "events": [
             {
               "id": 58,
               "title": {
@@ -82204,43 +81784,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 104,
+          "totalCount": 102,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 83,
               "title": {
@@ -82277,41 +81822,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -87321,14 +86831,14 @@
               "dates": [
                 {
                   "date": "2030-05-09T22:00:00.000Z",
-                  "begin": "2030-05-10T09:15:00.000Z",
-                  "end": "2030-05-10T10:00:00.000Z",
+                  "begin": "2030-05-10T10:15:00.000Z",
+                  "end": "2030-05-10T11:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-09T22:00:00.000Z",
-                  "begin": "2030-05-10T10:15:00.000Z",
-                  "end": "2030-05-10T11:00:00.000Z",
+                  "begin": "2030-05-10T09:15:00.000Z",
+                  "end": "2030-05-10T10:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
@@ -90906,13 +90416,13 @@
               "dates": [
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T09:30:00.000Z",
+                  "begin": "2030-05-28T08:00:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
                   "date": "2030-05-27T22:00:00.000Z",
-                  "begin": "2030-05-28T08:00:00.000Z",
+                  "begin": "2030-05-28T09:30:00.000Z",
                   "end": "2030-05-28T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
@@ -93065,43 +92575,8 @@
       },
       "data": {
         "events": {
-          "totalCount": 16,
+          "totalCount": 15,
           "events": [
-            {
-              "id": 82,
-              "title": {
-                "de": "Event: past (DE)",
-                "en": "Event: past (EN)"
-              },
-              "slug": {
-                "de": "event-past-de",
-                "en": "event-past-en"
-              },
-              "firstEventDate": "2030-02-25T23:00:00.000Z",
-              "lastEventDate": "2030-02-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 21,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Ausstellungen",
-                    "en": "Exhibitions"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-02-25T23:00:00.000Z",
-                  "begin": "2030-02-26T17:00:00.000Z",
-                  "end": "2030-02-26T19:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
             {
               "id": 76,
               "title": {
@@ -97325,7 +96800,7 @@
       },
       "data": {
         "events": {
-          "totalCount": 8,
+          "totalCount": 7,
           "events": [
             {
               "id": 83,
@@ -97363,41 +96838,6 @@
                   "date": "2030-04-10T22:00:00.000Z",
                   "begin": "2030-04-11T16:00:00.000Z",
                   "end": "2030-04-11T18:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 98,
-              "title": {
-                "de": "Event: expired homepage highlight (DE)",
-                "en": "Event: expired homepage highlight (EN)"
-              },
-              "slug": {
-                "de": "event-expired-homepage-highlight-de",
-                "en": "event-expired-homepage-highlight-en"
-              },
-              "firstEventDate": "2030-03-25T23:00:00.000Z",
-              "lastEventDate": "2030-03-25T23:00:00.000Z",
-              "address": "",
-              "fullAddress": {},
-              "terms": [
-                {
-                  "id": 22,
-                  "taxonomyId": 4,
-                  "name": {
-                    "de": "Lesung",
-                    "en": "Lecture"
-                  },
-                  "__typename": "Term"
-                }
-              ],
-              "dates": [
-                {
-                  "date": "2030-03-25T23:00:00.000Z",
-                  "begin": "2030-03-26T18:00:00.000Z",
-                  "end": "2030-03-26T20:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],

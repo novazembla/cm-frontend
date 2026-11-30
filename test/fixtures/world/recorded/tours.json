@@ -1242,8 +1242,8 @@
                 {
                   "id": 1,
                   "title": {
-                    "de": "AAA Location: complete (DE)",
-                    "en": "AAA Location: complete (EN)"
+                    "de": "Erlöserkirche Lichtenberg",
+                    "en": "Church of the Redeemer, Lichtenberg"
                   },
                   "number": 1,
                   "__typename": "TourStop"

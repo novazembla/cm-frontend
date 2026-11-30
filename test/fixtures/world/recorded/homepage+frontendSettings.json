@@ -361,89 +361,22 @@
                   "id": 1,
                   "number": 1,
                   "title": {
-                    "de": "AAA Location: complete (DE)",
-                    "en": "AAA Location: complete (EN)"
+                    "de": "Erlöserkirche Lichtenberg",
+                    "en": "Church of the Redeemer, Lichtenberg"
                   },
                   "location": {
-                    "id": 81,
-                    "lng": 13.482621,
-                    "lat": 52.512337,
+                    "id": 35,
+                    "lng": 13.48124,
+                    "lat": 52.501418,
                     "title": {
-                      "de": "AAA Location: complete (DE)",
-                      "en": "AAA Location: complete (EN)"
+                      "de": "Erlöserkirche Lichtenberg",
+                      "en": "Church of the Redeemer, Lichtenberg"
                     },
                     "slug": {
-                      "de": "location-complete-de",
-                      "en": "location-complete-en"
+                      "de": "erloeserkirche-lichtenberg",
+                      "en": "church-of-the-redeemer-lichtenberg"
                     },
                     "primaryTerms": [
-                      {
-                        "id": 6,
-                        "color": "#0069B4",
-                        "colorDark": "#00447A",
-                        "name": {
-                          "de": "Kultureinrichtungen",
-                          "en": "Cultural Institutions"
-                        },
-                        "slug": {
-                          "de": "kultureinrichtungen",
-                          "en": "cultural-institutions"
-                        }
-                      }
-                    ],
-                    "terms": [
-                      {
-                        "id": 1,
-                        "color": "#E5007D",
-                        "colorDark": "#9E0057",
-                        "name": {
-                          "de": "Begegnungsstätten",
-                          "en": "Community Places"
-                        },
-                        "slug": {
-                          "de": "begegnungsstaetten",
-                          "en": "community-places"
-                        }
-                      },
-                      {
-                        "id": 2,
-                        "color": "#F39200",
-                        "colorDark": "#A86500",
-                        "name": {
-                          "de": "Einrichtungen der kulturellen Bildung",
-                          "en": "Institution of cultural education"
-                        },
-                        "slug": {
-                          "de": "einrichtungen-der-kulturellen-bildung",
-                          "en": "institution-of-cultural-education"
-                        }
-                      },
-                      {
-                        "id": 3,
-                        "color": "#6F6F6E",
-                        "colorDark": "#3C3C3B",
-                        "name": {
-                          "de": "Erinnerungsorte",
-                          "en": "Memorials"
-                        },
-                        "slug": {
-                          "de": "erinnerungsorte",
-                          "en": "memorials"
-                        }
-                      },
-                      {
-                        "id": 4,
-                        "color": "#951B81",
-                        "colorDark": "#64125A",
-                        "name": {
-                          "de": "Freischaffende Künstler*innen",
-                          "en": "Artists"
-                        },
-                        "slug": {
-                          "de": "freischaffende-kuenstlerinnen",
-                          "en": "artists"
-                        }
-                      },
                       {
                         "id": 5,
                         "color": "#8B5A2B",
@@ -456,83 +389,20 @@
                           "de": "kirchen",
                           "en": "churches"
                         }
-                      },
+                      }
+                    ],
+                    "terms": [
                       {
-                        "id": 6,
-                        "color": "#0069B4",
-                        "colorDark": "#00447A",
+                        "id": 5,
+                        "color": "#8B5A2B",
+                        "colorDark": "#5C3B1C",
                         "name": {
-                          "de": "Kultureinrichtungen",
-                          "en": "Cultural Institutions"
+                          "de": "Kirchen",
+                          "en": "Churches"
                         },
                         "slug": {
-                          "de": "kultureinrichtungen",
-                          "en": "cultural-institutions"
-                        }
-                      },
-                      {
-                        "id": 7,
-                        "color": "#009EE3",
-                        "colorDark": "#006A99",
-                        "name": {
-                          "de": "Kulturinitiativen",
-                          "en": "Cultural Initiatives"
-                        },
-                        "slug": {
-                          "de": "kulturinitiativen",
-                          "en": "cultural-initiatives"
-                        }
-                      },
-                      {
-                        "id": 8,
-                        "color": "#E30613",
-                        "colorDark": "#99040D",
-                        "name": {
-                          "de": "Kunst im Stadtraum",
-                          "en": "Public Art"
-                        },
-                        "slug": {
-                          "de": "kunst-im-stadtraum",
-                          "en": "public-art"
-                        }
-                      },
-                      {
-                        "id": 9,
-                        "color": "#BE9E55",
-                        "colorDark": "#80693A",
-                        "name": {
-                          "de": "Stiftungen",
-                          "en": "Foundations"
-                        },
-                        "slug": {
-                          "de": "stiftungen",
-                          "en": "foundations"
-                        }
-                      },
-                      {
-                        "id": 10,
-                        "color": "#3AAA35",
-                        "colorDark": "#267023",
-                        "name": {
-                          "de": "Universitäten/ Hochschulen",
-                          "en": "Universities"
-                        },
-                        "slug": {
-                          "de": "universitaeten-hochschulen",
-                          "en": "universities"
-                        }
-                      },
-                      {
-                        "id": 11,
-                        "color": "#00A19A",
-                        "colorDark": "#006B66",
-                        "name": {
-                          "de": "Unternehmen der Kreativwirtschaft",
-                          "en": "Creative Industry"
-                        },
-                        "slug": {
-                          "de": "unternehmen-der-kreativwirtschaft",
-                          "en": "creative-industry"
+                          "de": "kirchen",
+                          "en": "churches"
                         }
                       }
                     ]

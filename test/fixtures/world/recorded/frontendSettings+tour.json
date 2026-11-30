@@ -1223,12 +1223,12 @@
             "en": "tour-complete-en"
           },
           "distance": {
-            "de": "3,7 km",
-            "en": "3,7 km"
+            "de": "4,8 km",
+            "en": "4,8 km"
           },
           "duration": {
-            "de": "ca. 135 Minuten",
-            "en": "about 135 minutes"
+            "de": "ca. 150 Minuten",
+            "en": "about 150 minutes"
           },
           "teaser": {
             "de": "Jedes Feld ausgefüllt: Teaser, Beschreibung, Dauer, Strecke, Bilder, Stationen mit Bildern.",
@@ -1254,8 +1254,8 @@
                   "type": "LineString",
                   "coordinates": [
                     [
-                      13.482621,
-                      52.512337
+                      13.48124,
+                      52.501418
                     ],
                     [
                       13.487485,
@@ -1349,17 +1349,17 @@
             {
               "id": 1,
               "title": {
-                "de": "AAA Location: complete (DE)",
-                "en": "AAA Location: complete (EN)"
+                "de": "Erlöserkirche Lichtenberg",
+                "en": "Church of the Redeemer, Lichtenberg"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: AAA Location: complete (DE)",
-                "en": "Stop 1: AAA Location: complete (EN)"
+                "de": "Station 1: Erlöserkirche Lichtenberg",
+                "en": "Stop 1: Church of the Redeemer, Lichtenberg"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: complete (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. AAA Location: complete (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. Erlöserkirche Lichtenberg ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. Church of the Redeemer, Lichtenberg is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -1555,65 +1555,23 @@
                 "__typename": "Image"
               },
               "location": {
-                "id": 81,
+                "id": 35,
                 "title": {
-                  "de": "AAA Location: complete (DE)",
-                  "en": "AAA Location: complete (EN)"
+                  "de": "Erlöserkirche Lichtenberg",
+                  "en": "Church of the Redeemer, Lichtenberg"
                 },
                 "slug": {
-                  "de": "location-complete-de",
-                  "en": "location-complete-en"
+                  "de": "erloeserkirche-lichtenberg",
+                  "en": "church-of-the-redeemer-lichtenberg"
                 },
                 "description": {
-                  "de": "<p>Dieser Kartenpunkt hat jedes Feld ausgefüllt: alle Begriffe aller Taxonomien, Bilder, Kontakt, Social Media, Angebote, Barrierefreiheit und ein Sichtbarkeitsfenster.</p>",
-                  "en": "<p>This location has every field filled in: every term of every taxonomy, images, contact, social media, offers, accessibility and a visibility window.</p>"
+                  "de": "<p>Die Gemeinde von Erlöserkirche Lichtenberg lädt regelmäßig zu Orgelmusik und offenen Kirchenführungen ein.</p>",
+                  "en": "<p>The congregation of Church of the Redeemer, Lichtenberg regularly invites to organ music and open church tours.</p>"
                 },
-                "lat": 52.512337,
-                "lng": 13.482621,
+                "lat": 52.501418,
+                "lng": 13.48124,
                 "status": 4,
                 "primaryTerms": [
-                  {
-                    "id": 6,
-                    "name": {
-                      "de": "Kultureinrichtungen",
-                      "en": "Cultural Institutions"
-                    },
-                    "__typename": "Term"
-                  }
-                ],
-                "terms": [
-                  {
-                    "id": 1,
-                    "name": {
-                      "de": "Begegnungsstätten",
-                      "en": "Community Places"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 2,
-                    "name": {
-                      "de": "Einrichtungen der kulturellen Bildung",
-                      "en": "Institution of cultural education"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 3,
-                    "name": {
-                      "de": "Erinnerungsorte",
-                      "en": "Memorials"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 4,
-                    "name": {
-                      "de": "Freischaffende Künstler*innen",
-                      "en": "Artists"
-                    },
-                    "__typename": "Term"
-                  },
                   {
                     "id": 5,
                     "name": {
@@ -1621,92 +1579,14 @@
                       "en": "Churches"
                     },
                     "__typename": "Term"
-                  },
+                  }
+                ],
+                "terms": [
                   {
-                    "id": 6,
+                    "id": 5,
                     "name": {
-                      "de": "Kultureinrichtungen",
-                      "en": "Cultural Institutions"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 7,
-                    "name": {
-                      "de": "Kulturinitiativen",
-                      "en": "Cultural Initiatives"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 8,
-                    "name": {
-                      "de": "Kunst im Stadtraum",
-                      "en": "Public Art"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 9,
-                    "name": {
-                      "de": "Stiftungen",
-                      "en": "Foundations"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 10,
-                    "name": {
-                      "de": "Universitäten/ Hochschulen",
-                      "en": "Universities"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 11,
-                    "name": {
-                      "de": "Unternehmen der Kreativwirtschaft",
-                      "en": "Creative Industry"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 13,
-                    "name": {
-                      "de": "Familien",
-                      "en": "Families"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 14,
-                    "name": {
-                      "de": "Kinder/Jugendliche",
-                      "en": "Children/Adolecents"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 15,
-                    "name": {
-                      "de": "Menschen mit Beeinträchtigungen",
-                      "en": "People with impairments"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 16,
-                    "name": {
-                      "de": "Migrant*innen",
-                      "en": "Migrants"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 17,
-                    "name": {
-                      "de": "Senior*innen",
-                      "en": "Senior Citizens"
+                      "de": "Kirchen",
+                      "en": "Churches"
                     },
                     "__typename": "Term"
                   },
@@ -1719,157 +1599,15 @@
                     "__typename": "Term"
                   },
                   {
-                    "id": 19,
-                    "name": {
-                      "de": "Öffentlicher Träger",
-                      "en": "Public Institution"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 20,
-                    "name": {
-                      "de": "Privatwirtschaftlich",
-                      "en": "Private Institution"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 44,
-                    "name": {
-                      "de": "Rollstuhlgerecht",
-                      "en": "Wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 45,
-                    "name": {
-                      "de": "WC Rollstuhlgerecht",
-                      "en": "WC wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 46,
-                    "name": {
-                      "de": "WC für Rollstuhl geeignet",
-                      "en": "WC suitable for wheelchair"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 47,
-                    "name": {
-                      "de": "WC für Rollstuhl bedingt geeignet",
-                      "en": "WC conditionally wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 48,
-                    "name": {
-                      "de": "Aufzug rollstuhlgerecht",
-                      "en": "Elevator wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
                     "id": 49,
                     "name": {
                       "de": "Rollstuhl geeignet",
                       "en": "Wheelchair suitable"
                     },
                     "__typename": "Term"
-                  },
-                  {
-                    "id": 50,
-                    "name": {
-                      "de": "Nicht rollstuhlgeeignet",
-                      "en": "Not suitable for wheelchair"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 51,
-                    "name": {
-                      "de": "Fahrradabstellplatz",
-                      "en": "Bicycle parking"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 52,
-                    "name": {
-                      "de": "Ausgewiesener Behindertenparkplatz",
-                      "en": "Designated handicapped parking space"
-                    },
-                    "__typename": "Term"
                   }
                 ],
-                "heroImage": {
-                  "id": 74,
-                  "status": 4,
-                  "meta": {
-                    "availableSizes": {
-                      "original": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 1600,
-                        "height": 1067,
-                        "isWebP": false
-                      },
-                      "480-320-jpg": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 480,
-                        "height": 320,
-                        "isWebP": false
-                      },
-                      "1080-720-jpg": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 1080,
-                        "height": 720,
-                        "isWebP": false
-                      },
-                      "480-320-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 480,
-                        "height": 320,
-                        "isWebP": true
-                      },
-                      "720-480-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 720,
-                        "height": 480,
-                        "isWebP": true
-                      },
-                      "1080-720-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 1080,
-                        "height": 720,
-                        "isWebP": true
-                      }
-                    },
-                    "mimeType": "image/jpeg",
-                    "size": 253420,
-                    "imageType": "normal"
-                  },
-                  "alt": {
-                    "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
-                    "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
-                  },
-                  "credits": {
-                    "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                    "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-                  },
-                  "cropPosition": 0,
-                  "__typename": "Image"
-                },
+                "heroImage": null,
                 "__typename": "Location"
               },
               "__typename": "TourStop"
@@ -3711,12 +3449,12 @@
             "en": "tour-complete-en"
           },
           "distance": {
-            "de": "3,7 km",
-            "en": "3,7 km"
+            "de": "4,8 km",
+            "en": "4,8 km"
           },
           "duration": {
-            "de": "ca. 135 Minuten",
-            "en": "about 135 minutes"
+            "de": "ca. 150 Minuten",
+            "en": "about 150 minutes"
           },
           "teaser": {
             "de": "Jedes Feld ausgefüllt: Teaser, Beschreibung, Dauer, Strecke, Bilder, Stationen mit Bildern.",
@@ -3742,8 +3480,8 @@
                   "type": "LineString",
                   "coordinates": [
                     [
-                      13.482621,
-                      52.512337
+                      13.48124,
+                      52.501418
                     ],
                     [
                       13.487485,
@@ -3837,17 +3575,17 @@
             {
               "id": 1,
               "title": {
-                "de": "AAA Location: complete (DE)",
-                "en": "AAA Location: complete (EN)"
+                "de": "Erlöserkirche Lichtenberg",
+                "en": "Church of the Redeemer, Lichtenberg"
               },
               "number": 1,
               "teaser": {
-                "de": "Station 1: AAA Location: complete (DE)",
-                "en": "Stop 1: AAA Location: complete (EN)"
+                "de": "Station 1: Erlöserkirche Lichtenberg",
+                "en": "Stop 1: Church of the Redeemer, Lichtenberg"
               },
               "description": {
-                "de": "<p>Hier lohnt sich ein genauer Blick. AAA Location: complete (DE) ist Station 1 des Rundgangs.</p>",
-                "en": "<p>Worth a closer look. AAA Location: complete (EN) is stop 1 of the walk.</p>"
+                "de": "<p>Hier lohnt sich ein genauer Blick. Erlöserkirche Lichtenberg ist Station 1 des Rundgangs.</p>",
+                "en": "<p>Worth a closer look. Church of the Redeemer, Lichtenberg is stop 1 of the walk.</p>"
               },
               "metaDesc": {
                 "de": null,
@@ -4043,65 +3781,23 @@
                 "__typename": "Image"
               },
               "location": {
-                "id": 81,
+                "id": 35,
                 "title": {
-                  "de": "AAA Location: complete (DE)",
-                  "en": "AAA Location: complete (EN)"
+                  "de": "Erlöserkirche Lichtenberg",
+                  "en": "Church of the Redeemer, Lichtenberg"
                 },
                 "slug": {
-                  "de": "location-complete-de",
-                  "en": "location-complete-en"
+                  "de": "erloeserkirche-lichtenberg",
+                  "en": "church-of-the-redeemer-lichtenberg"
                 },
                 "description": {
-                  "de": "<p>Dieser Kartenpunkt hat jedes Feld ausgefüllt: alle Begriffe aller Taxonomien, Bilder, Kontakt, Social Media, Angebote, Barrierefreiheit und ein Sichtbarkeitsfenster.</p>",
-                  "en": "<p>This location has every field filled in: every term of every taxonomy, images, contact, social media, offers, accessibility and a visibility window.</p>"
+                  "de": "<p>Die Gemeinde von Erlöserkirche Lichtenberg lädt regelmäßig zu Orgelmusik und offenen Kirchenführungen ein.</p>",
+                  "en": "<p>The congregation of Church of the Redeemer, Lichtenberg regularly invites to organ music and open church tours.</p>"
                 },
-                "lat": 52.512337,
-                "lng": 13.482621,
+                "lat": 52.501418,
+                "lng": 13.48124,
                 "status": 4,
                 "primaryTerms": [
-                  {
-                    "id": 6,
-                    "name": {
-                      "de": "Kultureinrichtungen",
-                      "en": "Cultural Institutions"
-                    },
-                    "__typename": "Term"
-                  }
-                ],
-                "terms": [
-                  {
-                    "id": 1,
-                    "name": {
-                      "de": "Begegnungsstätten",
-                      "en": "Community Places"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 2,
-                    "name": {
-                      "de": "Einrichtungen der kulturellen Bildung",
-                      "en": "Institution of cultural education"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 3,
-                    "name": {
-                      "de": "Erinnerungsorte",
-                      "en": "Memorials"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 4,
-                    "name": {
-                      "de": "Freischaffende Künstler*innen",
-                      "en": "Artists"
-                    },
-                    "__typename": "Term"
-                  },
                   {
                     "id": 5,
                     "name": {
@@ -4109,92 +3805,14 @@
                       "en": "Churches"
                     },
                     "__typename": "Term"
-                  },
+                  }
+                ],
+                "terms": [
                   {
-                    "id": 6,
+                    "id": 5,
                     "name": {
-                      "de": "Kultureinrichtungen",
-                      "en": "Cultural Institutions"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 7,
-                    "name": {
-                      "de": "Kulturinitiativen",
-                      "en": "Cultural Initiatives"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 8,
-                    "name": {
-                      "de": "Kunst im Stadtraum",
-                      "en": "Public Art"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 9,
-                    "name": {
-                      "de": "Stiftungen",
-                      "en": "Foundations"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 10,
-                    "name": {
-                      "de": "Universitäten/ Hochschulen",
-                      "en": "Universities"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 11,
-                    "name": {
-                      "de": "Unternehmen der Kreativwirtschaft",
-                      "en": "Creative Industry"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 13,
-                    "name": {
-                      "de": "Familien",
-                      "en": "Families"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 14,
-                    "name": {
-                      "de": "Kinder/Jugendliche",
-                      "en": "Children/Adolecents"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 15,
-                    "name": {
-                      "de": "Menschen mit Beeinträchtigungen",
-                      "en": "People with impairments"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 16,
-                    "name": {
-                      "de": "Migrant*innen",
-                      "en": "Migrants"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 17,
-                    "name": {
-                      "de": "Senior*innen",
-                      "en": "Senior Citizens"
+                      "de": "Kirchen",
+                      "en": "Churches"
                     },
                     "__typename": "Term"
                   },
@@ -4207,157 +3825,15 @@
                     "__typename": "Term"
                   },
                   {
-                    "id": 19,
-                    "name": {
-                      "de": "Öffentlicher Träger",
-                      "en": "Public Institution"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 20,
-                    "name": {
-                      "de": "Privatwirtschaftlich",
-                      "en": "Private Institution"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 44,
-                    "name": {
-                      "de": "Rollstuhlgerecht",
-                      "en": "Wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 45,
-                    "name": {
-                      "de": "WC Rollstuhlgerecht",
-                      "en": "WC wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 46,
-                    "name": {
-                      "de": "WC für Rollstuhl geeignet",
-                      "en": "WC suitable for wheelchair"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 47,
-                    "name": {
-                      "de": "WC für Rollstuhl bedingt geeignet",
-                      "en": "WC conditionally wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 48,
-                    "name": {
-                      "de": "Aufzug rollstuhlgerecht",
-                      "en": "Elevator wheelchair accessible"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
                     "id": 49,
                     "name": {
                       "de": "Rollstuhl geeignet",
                       "en": "Wheelchair suitable"
                     },
                     "__typename": "Term"
-                  },
-                  {
-                    "id": 50,
-                    "name": {
-                      "de": "Nicht rollstuhlgeeignet",
-                      "en": "Not suitable for wheelchair"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 51,
-                    "name": {
-                      "de": "Fahrradabstellplatz",
-                      "en": "Bicycle parking"
-                    },
-                    "__typename": "Term"
-                  },
-                  {
-                    "id": 52,
-                    "name": {
-                      "de": "Ausgewiesener Behindertenparkplatz",
-                      "en": "Designated handicapped parking space"
-                    },
-                    "__typename": "Term"
                   }
                 ],
-                "heroImage": {
-                  "id": 74,
-                  "status": 4,
-                  "meta": {
-                    "availableSizes": {
-                      "original": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 1600,
-                        "height": 1067,
-                        "isWebP": false
-                      },
-                      "480-320-jpg": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 480,
-                        "height": 320,
-                        "isWebP": false
-                      },
-                      "1080-720-jpg": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": true,
-                        "width": 1080,
-                        "height": 720,
-                        "isWebP": false
-                      },
-                      "480-320-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 480,
-                        "height": 320,
-                        "isWebP": true
-                      },
-                      "720-480-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 720,
-                        "height": 480,
-                        "isWebP": true
-                      },
-                      "1080-720-webp": {
-                        "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
-                        "isJpg": false,
-                        "width": 1080,
-                        "height": 720,
-                        "isWebP": true
-                      }
-                    },
-                    "mimeType": "image/jpeg",
-                    "size": 253420,
-                    "imageType": "normal"
-                  },
-                  "alt": {
-                    "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
-                    "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
-                  },
-                  "credits": {
-                    "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                    "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-                  },
-                  "cropPosition": 0,
-                  "__typename": "Image"
-                },
+                "heroImage": null,
                 "__typename": "Location"
               },
               "__typename": "TourStop"

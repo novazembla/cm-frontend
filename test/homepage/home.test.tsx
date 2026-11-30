@@ -86,8 +86,16 @@ describe("home page: highlights", () => {
   it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its own place or its venue", async () => {
     await render();
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
-    // location 81, location 111, event 93 (no own place and no venue: left out), event 97 (own place), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
-    expect(highlights.map((h) => h.id)).toEqual([81, 111, 97, 81, 59]);
+    // location 81, location 111, event 93 (no own place and no venue: left out), event 97 (own place), tour 1 (first stop's location), location 59, event 98 (over: left out)
+    const tour = homepage.highlights.find((h: any) => h.tourStops);
+    const firstStop = tour.tourStops.find((s: any) => s.number === 1);
+    expect(highlights.map((h) => h.id)).toEqual([
+      81,
+      111,
+      97,
+      firstStop.location.id,
+      59,
+    ]);
     expect(highlights[4]).toMatchObject({
       lat: 52.502674,
       slug: { de: "schloss-friedrichsfelde" },

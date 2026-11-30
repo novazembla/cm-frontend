@@ -216,7 +216,7 @@ const EVENTS = titles("event", [
   "Event: today",
   "Event: this weekend",
   "Event: multi-day",
-  "Event: past",
+  { title: "Event: past", direct: true },
   "Event: past and upcoming",
   "Event: next year",
   "Event: free",
