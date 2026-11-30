@@ -9,7 +9,7 @@ Rules: `docs/known-bugs/README.md`.
 - **Class:** MAP
 - **Module:** map
 - **Pattern:** `popup-touch-offset-fixed`
-- **What the code does:** with touch the popup is shifted by a fixed offset to the right of the pin (`POPUP_OFFSET_TOUCH`), for a pin and for a spiderfy leg alike. The map's own flip of the anchor to the other side is not enough near the right edge: a leg popup ends 30 px beyond the map, one of a pin 45 px from the edge 8 px beyond it, so the link arrow is cut off.
+- **What the code does:** with touch the popup is shifted by a fixed offset to the right of the pin (`POPUP_OFFSET_TOUCH`), for a pin and for a spiderfy leg alike. The map's own flip of the anchor to the other side is not enough near the right edge: the popup of a leg near the right edge, and one of a pin 45 px from the edge, end beyond the map, so the link arrow is cut off.
 - **What it should do:** the popup lies inside the map's box, whatever the place of the pin or leg.
 - **Where:** `services/MapPopup.ts › MapPopup.show`, `services/CultureMap.ts › CultureMap` (`POPUP_OFFSET_TOUCH`), `services/MapClusterDetail.ts › MapClusterDetail.createSpiderfier` (leg popup offset)
 - **Proven by:**

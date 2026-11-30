@@ -135,8 +135,8 @@
             },
             {
               "id": 111,
-              "lng": null,
-              "lat": null,
+              "lng": 13.517405,
+              "lat": 52.510144,
               "type": "location",
               "title": {
                 "de": "AAA Location: two paragraph description (DE)",
@@ -178,6 +178,36 @@
               ]
             },
             {
+              "id": 93,
+              "type": "event",
+              "title": {
+                "de": "Event: no location (address only) (DE)",
+                "en": "Event: no location (address only) (EN)"
+              },
+              "slug": {
+                "de": "event-no-location-address-only-de",
+                "en": "event-no-location-address-only-en"
+              },
+              "description": {
+                "de": "Diese Veranstaltung zeigt: no location (address only).",
+                "en": "This event shows: no location (address only)."
+              },
+              "dates": [
+                {
+                  "id": 689,
+                  "date": "2030-04-05T22:00:00.000Z",
+                  "begin": "2030-04-06T12:00:00.000Z",
+                  "end": "2030-04-06T14:00:00.000Z"
+                }
+              ],
+              "hasOwnPlace": false,
+              "lat": null,
+              "lng": null,
+              "location": null,
+              "firstEventDate": "2030-04-05T22:00:00.000Z",
+              "lastEventDate": "2030-04-05T22:00:00.000Z"
+            },
+            {
               "id": 97,
               "type": "event",
               "title": {
@@ -200,7 +230,52 @@
                   "end": "2030-04-17T19:00:00.000Z"
                 }
               ],
-              "location": null,
+              "hasOwnPlace": true,
+              "lat": 52.486227,
+              "lng": 13.539333,
+              "location": {
+                "id": 1,
+                "lng": 13.47984,
+                "lat": 52.515785,
+                "title": {
+                  "de": "Rathaus Lichtenberg",
+                  "en": "Lichtenberg Town Hall"
+                },
+                "slug": {
+                  "de": "rathaus-lichtenberg",
+                  "en": "lichtenberg-town-hall"
+                },
+                "primaryTerms": [
+                  {
+                    "id": 1,
+                    "color": "#E5007D",
+                    "colorDark": "#9E0057",
+                    "name": {
+                      "de": "Begegnungsstätten",
+                      "en": "Community Places"
+                    },
+                    "slug": {
+                      "de": "begegnungsstaetten",
+                      "en": "community-places"
+                    }
+                  }
+                ],
+                "terms": [
+                  {
+                    "id": 1,
+                    "color": "#E5007D",
+                    "colorDark": "#9E0057",
+                    "name": {
+                      "de": "Begegnungsstätten",
+                      "en": "Community Places"
+                    },
+                    "slug": {
+                      "de": "begegnungsstaetten",
+                      "en": "community-places"
+                    }
+                  }
+                ]
+              },
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "heroImage": {
@@ -848,6 +923,9 @@
                   "end": "2030-03-26T20:00:00.000Z"
                 }
               ],
+              "hasOwnPlace": false,
+              "lat": null,
+              "lng": null,
               "location": null,
               "firstEventDate": "2030-03-25T23:00:00.000Z",
               "lastEventDate": "2030-03-25T23:00:00.000Z",

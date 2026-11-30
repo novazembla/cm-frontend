@@ -52,7 +52,8 @@ export const recordedTour = (slug: string) =>
 export const centerOfGravity = (): { lng: number; lat: number } =>
   recordedData("frontendSettings", () => true).frontendSettings.centerOfGravity;
 
-export type Spot = { id: number; lng: number; lat: number };
+/** `own` marks the own place of an event: the map draws it as an event feature (`evt-<id>`), not as a location. */
+export type Spot = { id: number; lng: number; lat: number; own?: boolean };
 export type Stop = { number: number; title: Record<Lang, string>; spot: Spot };
 
 export function tourStops(slug: string): Stop[] {
@@ -66,20 +67,24 @@ export function tourStops(slug: string): Stop[] {
     .sort((a: Stop, b: Stop) => a.number - b.number);
 }
 
-/** The id the map gives to the feature of a location (`setHighlights`, `setTourStops`). */
-export const featureId = (spot: Spot) => `loc-${spot.id}`;
+/** The id the map gives to the feature of a place (`setHighlights`, `setTourStops`): `loc-<id>`, `evt-<id>` for an own place. */
+export const featureId = (spot: Spot) =>
+  `${spot.own ? "evt" : "loc"}-${spot.id}`;
 
 export type HomeCard = {
   kind: "location" | "event" | "tour";
   title: Record<Lang, string>;
   slug: Record<Lang, string>;
   spot: Spot | null;
+  /** The place of the event's venue, when the card is an event that has one (its own place, if any, is `spot`). */
+  venue: Spot | null;
 };
 
 /**
  * The highlight cards of the home page in the order they are shown, with the place each one stands for.
- * The rule is the page's: an event whose last date has passed is not shown; an event is placed at its location (if
- * it has one) and a tour at its first stop.
+ * The rule is the page's: an event whose last date has passed is not shown; a tour stands at its first stop; an event
+ * stands at its own place (the flag on, numeric `lat` and `lng`, not 0 and 0; its feature id is that of the event),
+ * else at its venue, else nowhere.
  */
 export function homeCards(): {
   missionStatement: Record<Lang, string>;
@@ -97,6 +102,13 @@ export function homeCards(): {
     l && l.lat != null && l.lng != null
       ? { id: l.id, lng: l.lng, lat: l.lat }
       : null;
+  const ownPlaceOf = (e: any): Spot | null =>
+    e.hasOwnPlace === true &&
+    typeof e.lat === "number" &&
+    typeof e.lng === "number" &&
+    (e.lat !== 0 || e.lng !== 0)
+      ? { id: e.id, lng: e.lng, lat: e.lat, own: true }
+      : null;
   const cards: HomeCard[] = [];
   const expired: Record<Lang, string>[] = [];
   for (const h of homepage.highlights) {
@@ -104,13 +116,14 @@ export function homeCards(): {
       expired.push(h.title);
       continue;
     }
+    const venue = h.type === "event" ? spotOf(h.location) : null;
     const spot =
       h.type === "location"
         ? spotOf(h)
         : h.type === "event"
-          ? spotOf(h.location)
+          ? (ownPlaceOf(h) ?? venue)
           : spotOf(h.tourStops?.[0]?.location);
-    cards.push({ kind: h.type, title: h.title, slug: h.slug, spot });
+    cards.push({ kind: h.type, title: h.title, slug: h.slug, spot, venue });
   }
   return {
     missionStatement: homepage.missionStatement,

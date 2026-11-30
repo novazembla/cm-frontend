@@ -270,7 +270,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 23,
+            "totalCount": 24,
             "items": [
               {
                 "id": 105,
@@ -623,6 +623,27 @@
                 "geopoint": {
                   "lat": 52.504127,
                   "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 111,
+                "title": {
+                  "de": "AAA Location: two paragraph description (DE)",
+                  "en": "AAA Location: two paragraph description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-two-paragraph-description-de",
+                  "en": "location-two-paragraph-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510144,
+                  "lng": 13.517405,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -1077,7 +1098,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 22,
+            "totalCount": 23,
             "items": [
               {
                 "id": 92,
@@ -1472,6 +1493,27 @@
                 "geopoint": {
                   "lat": 52.504127,
                   "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 111,
+                "title": {
+                  "de": "AAA Location: two paragraph description (DE)",
+                  "en": "AAA Location: two paragraph description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-two-paragraph-description-de",
+                  "en": "location-two-paragraph-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510144,
+                  "lng": 13.517405,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -1974,9 +2016,28 @@
                   "en": "event-homepage-highlight-en"
                 },
                 "countTourStops": null,
-                "geopoint": null,
+                "geopoint": {
+                  "lat": 52.486227,
+                  "lng": 13.539333,
+                  "__typename": "GeoPoint"
+                },
                 "dates": null,
-                "locations": [],
+                "locations": [
+                  {
+                    "id": 1,
+                    "slug": {
+                      "de": "rathaus-lichtenberg",
+                      "en": "lichtenberg-town-hall"
+                    },
+                    "title": {
+                      "de": "Rathaus Lichtenberg",
+                      "en": "Lichtenberg Town Hall"
+                    },
+                    "lat": 52.515785,
+                    "lng": 13.47984,
+                    "__typename": "Location"
+                  }
+                ],
                 "__typename": "SearchResultItem"
               },
               {
@@ -2433,7 +2494,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 23,
+            "totalCount": 24,
             "items": [
               {
                 "id": 92,
@@ -2786,6 +2847,27 @@
                 "geopoint": {
                   "lat": 52.504127,
                   "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 111,
+                "title": {
+                  "de": "AAA Location: two paragraph description (DE)",
+                  "en": "AAA Location: two paragraph description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-two-paragraph-description-de",
+                  "en": "location-two-paragraph-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510144,
+                  "lng": 13.517405,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,
@@ -3985,7 +4067,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 22,
+            "totalCount": 23,
             "items": [
               {
                 "id": 91,
@@ -4387,6 +4469,27 @@
                 "__typename": "SearchResultItem"
               },
               {
+                "id": 111,
+                "title": {
+                  "de": "AAA Location: two paragraph description (DE)",
+                  "en": "AAA Location: two paragraph description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-two-paragraph-description-de",
+                  "en": "location-two-paragraph-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510144,
+                  "lng": 13.517405,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
                 "id": 98,
                 "title": {
                   "de": "AAA Location: used by tour stop (DE)",
@@ -4485,7 +4588,7 @@
         "quickSearch": [
           {
             "module": "location",
-            "totalCount": 23,
+            "totalCount": 24,
             "items": [
               {
                 "id": 91,
@@ -4838,6 +4941,27 @@
                 "geopoint": {
                   "lat": 52.504127,
                   "lng": 13.513189,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": null,
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 111,
+                "title": {
+                  "de": "AAA Location: two paragraph description (DE)",
+                  "en": "AAA Location: two paragraph description (EN)"
+                },
+                "type": "location",
+                "slug": {
+                  "de": "location-two-paragraph-description-de",
+                  "en": "location-two-paragraph-description-en"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.510144,
+                  "lng": 13.517405,
                   "__typename": "GeoPoint"
                 },
                 "dates": null,

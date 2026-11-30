@@ -5,6 +5,7 @@ import { setViewport } from "../support/viewport";
 import HomeRoute from "~/pages/index";
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
+import { must } from "../support/must";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 
 vi.mock(
@@ -33,9 +34,30 @@ const render = (locale: "de" | "en" = "de") =>
     router: createTestRouter(locale, { asPath: locale === "en" ? "/en" : "/" }),
   });
 
-// the cards that are still current, with the place each one stands for (an event without a venue has none)
-const [location81, location111, event97, tour1, location59, event98] =
-  homepage.highlights;
+// the cards that are still current, found by what they are: the card of the event that has no place at all, the
+// event with its own place, the tour, and the location the cards end with
+const byId = (id: number) =>
+  must(
+    homepage.highlights.find((h: any) => h.id === id),
+    `the highlight ${id}`
+  );
+const location81 = byId(81);
+const location111 = byId(111);
+const event93 = byId(93);
+const event97 = byId(97);
+const tour1 = must(
+  homepage.highlights.find((h: any) => h.type === "tour"),
+  "the tour highlight"
+);
+const location59 = byId(59);
+const event98 = byId(98);
+const cardIndex = (highlight: any) => {
+  const index = homepage.highlights
+    .filter((h: any) => h !== event98)
+    .indexOf(highlight);
+  if (index < 0) throw new Error(`no card for the highlight ${highlight?.id}`);
+  return index;
+};
 const SCHLOSS = { lng: location59.lng, lat: location59.lat };
 
 beforeEach(() => {
@@ -56,7 +78,14 @@ describe.each(["de", "en"] as const)(
         locale === "de"
           ? { location: "/ort", event: "/veranstaltung", tour: "/tour" }
           : { location: "/en/location", event: "/en/event", tour: "/en/tour" };
-      for (const h of [location81, location111, event97, tour1, location59]) {
+      for (const h of [
+        location81,
+        location111,
+        event93,
+        event97,
+        tour1,
+        location59,
+      ]) {
         const link = screen.getByRole("link", { name: h.title[locale] });
         expect(link.getAttribute("href")?.replace(/\/$/, "")).toBe(
           `${prefix[h.type as "location" | "event" | "tour"]}/${h.slug[locale]}`
@@ -109,8 +138,10 @@ describe("home page: the map follows the current card", () => {
     const group = screen.getByRole("group", {
       name: tr("de", "homepage.title.highlights"),
     });
-    // one card is 295 px wide: the fifth card (a location, after the event that has no place) is the current one
-    fireEvent.scroll(group, { target: { scrollLeft: 4 * 295 } });
+    // one card is 295 px wide: the card of the location after the tour is the current one
+    fireEvent.scroll(group, {
+      target: { scrollLeft: cardIndex(location59) * 295 },
+    });
     expect(panTargets().at(-1)).toEqual(SCHLOSS);
   });
 
@@ -159,7 +190,7 @@ describe("home page: the map follows the current card", () => {
   }
 
   it("the page scroll from 720 px brings the place of the card it shows to the map", async () => {
-    await scrollPageTo(4);
+    await scrollPageTo(cardIndex(location59));
     expect(panTargets().at(-1)).toEqual(SCHLOSS);
   });
 
@@ -186,8 +217,14 @@ describe("home page: the map follows the current card", () => {
       name: tr("de", "homepage.title.highlights"),
     });
     expect(panTargets()).toEqual([]);
-    // the fourth card (a tour, at its first stop) has a place; the third card, an event without a place, would not move it
-    fireEvent.scroll(group, { target: { scrollLeft: 3 * 295 } });
+    // the card of the tour (at its first stop) has a place and moves the map; the card of the event without a place does not
+    fireEvent.scroll(group, {
+      target: { scrollLeft: cardIndex(event93) * 295 },
+    });
+    expect(panTargets()).toEqual([]);
+    fireEvent.scroll(group, {
+      target: { scrollLeft: cardIndex(tour1) * 295 },
+    });
     expect(panTargets()).toHaveLength(1);
   });
 });

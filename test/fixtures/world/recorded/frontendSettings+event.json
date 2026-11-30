@@ -75245,11 +75245,18 @@
             "en": "event-homepage-highlight-en"
           },
           "address": "",
-          "fullAddress": {},
+          "fullAddress": {
+            "co": "",
+            "city": "Berlin",
+            "street1": "Zwieseler Straße",
+            "street2": "",
+            "postCode": "10318",
+            "houseNumber": "4"
+          },
           "directions": null,
-          "hasOwnPlace": false,
-          "lat": null,
-          "lng": null,
+          "hasOwnPlace": true,
+          "lat": 52.486227,
+          "lng": 13.539333,
           "organiser": "",
           "socialMedia": {},
           "isFree": false,
@@ -75280,7 +75287,197 @@
               "__typename": "Term"
             }
           ],
-          "locations": [],
+          "locations": [
+            {
+              "id": 1,
+              "title": {
+                "de": "Rathaus Lichtenberg",
+                "en": "Lichtenberg Town Hall"
+              },
+              "slug": {
+                "de": "rathaus-lichtenberg",
+                "en": "lichtenberg-town-hall"
+              },
+              "description": {
+                "de": "<p>Im Rathaus Lichtenberg kommen Menschen aus dem Kiez zusammen: beim Erzählcafé, beim Repair-Café oder bei der Sprechstunde der Mieterberatung.</p>",
+                "en": "<p>At Lichtenberg Town Hall people from the neighbourhood come together: at the storytelling café, the repair café or the tenants' advice hour.</p>"
+              },
+              "lat": 52.515785,
+              "lng": 13.47984,
+              "heroImage": {
+                "id": 2,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 884,
+                      "isWebP": false
+                    },
+                    "480-265-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": false
+                    },
+                    "1080-597-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": false
+                    },
+                    "480-265-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": true
+                    },
+                    "720-398-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 398,
+                      "isWebP": true
+                    },
+                    "1080-597-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 247234,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
+                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
+                },
+                "credits": {
+                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "address": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Möllendorffstraße",
+                "street2": "",
+                "postCode": "10367",
+                "houseNumber": "6"
+              },
+              "terms": [
+                {
+                  "id": 1,
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "taxonomyId": 1,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 13,
+                  "name": {
+                    "de": "Familien",
+                    "en": "Families"
+                  },
+                  "slug": {
+                    "de": "familien",
+                    "en": "families"
+                  },
+                  "taxonomyId": 2,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 17,
+                  "name": {
+                    "de": "Senior*innen",
+                    "en": "Senior Citizens"
+                  },
+                  "slug": {
+                    "de": "seniorinnen",
+                    "en": "senior-citizens"
+                  },
+                  "taxonomyId": 2,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 19,
+                  "name": {
+                    "de": "Öffentlicher Träger",
+                    "en": "Public Institution"
+                  },
+                  "slug": {
+                    "de": "oeffentlicher-traeger",
+                    "en": "public-institution"
+                  },
+                  "taxonomyId": 3,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 44,
+                  "name": {
+                    "de": "Rollstuhlgerecht",
+                    "en": "Wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "rollstuhlgerecht",
+                    "en": "wheelchair-accessible"
+                  },
+                  "taxonomyId": 5,
+                  "iconKey": "zugang_rollstuhlgerecht.png",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 48,
+                  "name": {
+                    "de": "Aufzug rollstuhlgerecht",
+                    "en": "Elevator wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "aufzug-rollstuhlgerecht",
+                    "en": "elevator-wheelchair-accessible"
+                  },
+                  "taxonomyId": 5,
+                  "iconKey": "aufzug_rollstuhlgerecht.png",
+                  "__typename": "Term"
+                }
+              ],
+              "primaryTerms": [
+                {
+                  "id": 1,
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Location"
+            }
+          ],
           "dates": [
             {
               "begin": "2030-04-17T17:00:00.000Z",
@@ -76577,11 +76774,18 @@
             "en": "event-homepage-highlight-en"
           },
           "address": "",
-          "fullAddress": {},
+          "fullAddress": {
+            "co": "",
+            "city": "Berlin",
+            "street1": "Zwieseler Straße",
+            "street2": "",
+            "postCode": "10318",
+            "houseNumber": "4"
+          },
           "directions": null,
-          "hasOwnPlace": false,
-          "lat": null,
-          "lng": null,
+          "hasOwnPlace": true,
+          "lat": 52.486227,
+          "lng": 13.539333,
           "organiser": "",
           "socialMedia": {},
           "isFree": false,
@@ -76612,7 +76816,197 @@
               "__typename": "Term"
             }
           ],
-          "locations": [],
+          "locations": [
+            {
+              "id": 1,
+              "title": {
+                "de": "Rathaus Lichtenberg",
+                "en": "Lichtenberg Town Hall"
+              },
+              "slug": {
+                "de": "rathaus-lichtenberg",
+                "en": "lichtenberg-town-hall"
+              },
+              "description": {
+                "de": "<p>Im Rathaus Lichtenberg kommen Menschen aus dem Kiez zusammen: beim Erzählcafé, beim Repair-Café oder bei der Sprechstunde der Mieterberatung.</p>",
+                "en": "<p>At Lichtenberg Town Hall people from the neighbourhood come together: at the storytelling café, the repair café or the tenants' advice hour.</p>"
+              },
+              "lat": 52.515785,
+              "lng": 13.47984,
+              "heroImage": {
+                "id": 2,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 884,
+                      "isWebP": false
+                    },
+                    "480-265-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": false
+                    },
+                    "1080-597-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": false
+                    },
+                    "480-265-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": true
+                    },
+                    "720-398-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 398,
+                      "isWebP": true
+                    },
+                    "1080-597-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 247234,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
+                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
+                },
+                "credits": {
+                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "address": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Möllendorffstraße",
+                "street2": "",
+                "postCode": "10367",
+                "houseNumber": "6"
+              },
+              "terms": [
+                {
+                  "id": 1,
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "taxonomyId": 1,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 13,
+                  "name": {
+                    "de": "Familien",
+                    "en": "Families"
+                  },
+                  "slug": {
+                    "de": "familien",
+                    "en": "families"
+                  },
+                  "taxonomyId": 2,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 17,
+                  "name": {
+                    "de": "Senior*innen",
+                    "en": "Senior Citizens"
+                  },
+                  "slug": {
+                    "de": "seniorinnen",
+                    "en": "senior-citizens"
+                  },
+                  "taxonomyId": 2,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 19,
+                  "name": {
+                    "de": "Öffentlicher Träger",
+                    "en": "Public Institution"
+                  },
+                  "slug": {
+                    "de": "oeffentlicher-traeger",
+                    "en": "public-institution"
+                  },
+                  "taxonomyId": 3,
+                  "iconKey": "",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 44,
+                  "name": {
+                    "de": "Rollstuhlgerecht",
+                    "en": "Wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "rollstuhlgerecht",
+                    "en": "wheelchair-accessible"
+                  },
+                  "taxonomyId": 5,
+                  "iconKey": "zugang_rollstuhlgerecht.png",
+                  "__typename": "Term"
+                },
+                {
+                  "id": 48,
+                  "name": {
+                    "de": "Aufzug rollstuhlgerecht",
+                    "en": "Elevator wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "aufzug-rollstuhlgerecht",
+                    "en": "elevator-wheelchair-accessible"
+                  },
+                  "taxonomyId": 5,
+                  "iconKey": "aufzug_rollstuhlgerecht.png",
+                  "__typename": "Term"
+                }
+              ],
+              "primaryTerms": [
+                {
+                  "id": 1,
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Location"
+            }
+          ],
           "dates": [
             {
               "begin": "2030-04-17T17:00:00.000Z",

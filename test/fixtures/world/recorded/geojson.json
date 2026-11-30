@@ -2333,6 +2333,56 @@
       "type": "Feature",
       "geometry": {
         "coordinates": [
+          13.517405,
+          52.510144
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "loc-111",
+        "type": "location",
+        "color": "#0069B4",
+        "primaryTermId": 6,
+        "slug": {
+          "de": "location-two-paragraph-description-de",
+          "en": "location-two-paragraph-description-en"
+        },
+        "title": {
+          "de": "AAA Location: two paragraph description (DE)",
+          "en": "AAA Location: two paragraph description (EN)"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
+          13.539333,
+          52.486227
+        ],
+        "type": "Point"
+      },
+      "properties": {
+        "id": "evt-97",
+        "type": "event",
+        "color": "#7A4FD6",
+        "primaryTermId": 12,
+        "slug": {
+          "de": "event-homepage-highlight-de",
+          "en": "event-homepage-highlight-en"
+        },
+        "title": {
+          "de": "Event: homepage highlight (DE)",
+          "en": "Event: homepage highlight (EN)"
+        },
+        "firstEventDate": "2030-04-16T22:00:00.000Z",
+        "lastEventDate": "2030-04-16T22:00:00.000Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "coordinates": [
           13.495,
           52.5105
         ],

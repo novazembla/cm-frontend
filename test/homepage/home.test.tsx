@@ -83,12 +83,12 @@ describe("home page: highlights", () => {
     ).toBeNull();
   });
 
-  it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its venue", async () => {
+  it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its own place or its venue", async () => {
     await render();
     const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
-    // location 81, location 111 (no coordinates: left out), event 97 (no venue: left out), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
-    expect(highlights.map((h) => h.id)).toEqual([81, 81, 59]);
-    expect(highlights[2]).toMatchObject({
+    // location 81, location 111, event 93 (no own place and no venue: left out), event 97 (own place), tour 1 (first stop is location 81), location 59, event 98 (over: left out)
+    expect(highlights.map((h) => h.id)).toEqual([81, 111, 97, 81, 59]);
+    expect(highlights[4]).toMatchObject({
       lat: 52.502674,
       slug: { de: "schloss-friedrichsfelde" },
     });
@@ -108,7 +108,7 @@ describe("home page: highlights", () => {
     const withVenue = {
       ...homepage,
       highlights: [
-        { ...byId(97), location: venue },
+        { ...byId(93), location: venue },
         { ...byId(98), location: { ...venue, id: 5 } },
       ],
     };
@@ -124,7 +124,7 @@ describe("home page: highlights", () => {
     await render("de", {
       ...homepage,
       highlights: [
-        { ...byId(97), location: { ...venue, lat: null, lng: null } },
+        { ...byId(93), location: { ...venue, lat: null, lng: null } },
       ],
     });
     expect(callsTo("setHighlights")).toEqual([]);

@@ -12,6 +12,7 @@ import {
   featureId,
   homeCards,
   idsIn,
+  near,
   openWithMap,
   scrollCarouselTo,
   scrollPageToCard,
@@ -33,7 +34,7 @@ const tourCard = home.cards.findIndex((c) => c.kind === "tour");
 
 const group = (page: Page) => cardsGroup(page, "Highlights");
 
-// The cards without a point (a location without coordinates, an event without a venue) leave the map where it is.
+// The cards without a point (a location without coordinates, an event without an own place or venue) leave the map where it is.
 const withoutPoint = home.cards
   .map((c, i) => ({ c, i }))
   .filter(({ c }) => !c.spot)
@@ -170,7 +171,8 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
   }, info) => {
     await openWithMap(page, map, HOME, HIGHLIGHTS);
     await bandSettled(group(page), info);
-    // start on the card before the tour card (it has no point), so the swipe lands on a card with a point
+    // start on the card before the tour card (the event with its own place), so the swipe lands on the tour card, a
+    // card with another point
     await settleAfter(page, map, () =>
       scrollCarouselTo(group(page), tourCard - 1)
     );
@@ -220,7 +222,7 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     map,
   }, info) => {
     expect(home.cards[0].spot, "the first card has a point").not.toBeNull();
-    expect(withoutPoint, "the second card has no point").toContain(1);
+    expect(withoutPoint, "a card without a point").not.toHaveLength(0);
     expect(
       home.cards[tourCard].spot?.id,
       "the tour's first stop is the first card's place"
@@ -229,7 +231,10 @@ test.describe("home: the carousel below 720 px", { tag: BELOW_720 }, () => {
     await bandSettled(group(page), info);
     await map.waitForIdle();
     const before = await map.center();
-    await settleAfter(page, map, () => scrollCarouselTo(group(page), 1));
+    await settleAfter(page, map, () =>
+      scrollCarouselTo(group(page), withoutPoint[0])
+    );
+    expect(dist(await map.center(), before)).toBeLessThan(1e-6);
     await settleAfter(page, map, () => scrollCarouselTo(group(page), 0));
     const back = await map.center();
     expect(dist(back, before)).toBeGreaterThan(1e-4);
@@ -425,5 +430,43 @@ test.describe("home: starting on the list, then crossing 720 px and back", {
     await page.evaluate(() => new Promise(requestAnimationFrame));
     await map.waitForIdle();
     expect(dist(await map.center(), firstView)).toBeLessThan(1e-6);
+  });
+});
+
+test.describe("home: an event with an own place", { tag: ["@desktop"] }, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("H3-8 scrolling to the card of an event with an own place moves the map to that point, not to the venue", async ({
+    page,
+    map,
+  }, info) => {
+    const index = home.cards.findIndex((c) => c.spot?.own);
+    expect(
+      index,
+      "a card of an event with an own place"
+    ).toBeGreaterThanOrEqual(0);
+    const card = home.cards[index];
+    const own = must(card.spot, "the own-place card has a point");
+    const venue = must(card.venue, "the event also has a venue");
+    expect(featureId(own)).toMatch(/^evt-/);
+    await openWithMap(page, map, HOME, HIGHLIGHTS);
+    await bandSettled(group(page), info);
+    await map.waitForIdle();
+    // a card's place lands on the map where the drawer leaves room for it: that spot is taken from the first card
+    const first = must(home.cards[0].spot, "the first card has a point");
+    await settleAfter(page, map, () => scrollPageToCard(group(page), 0));
+    const focus = await screenOf(map, first);
+    await settleAfter(page, map, () => scrollPageToCard(group(page), index));
+    expect(
+      near(await screenOf(map, own), focus),
+      "the own point is where a card's place is put"
+    ).toBeLessThan(5);
+    expect(
+      near(await screenOf(map, venue), focus),
+      "the venue is not"
+    ).toBeGreaterThan(50);
+    const ids = await idsIn(map, HIGHLIGHTS);
+    expect(ids).toContain(featureId(own));
+    expect(ids).not.toContain(featureId(venue));
   });
 });

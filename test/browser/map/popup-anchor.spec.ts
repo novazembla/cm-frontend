@@ -160,19 +160,27 @@ test.describe("popup stays inside the map with touch", {
     await spiderfy(page, map, true);
     await map.waitForMapReady();
     // The legs open where the map brought the cluster, where a leg's popup still fits. Pan the legs to the right edge,
-    // the place where the touch offset pushes a popup out.
-    const [lng, lat] = geoPin(SAME_A).geometry.coordinates;
-    const at = await map.screenPoint(lng, lat);
+    // the place where the touch offset pushes a popup out. The legs stand around the cluster in a fixed pattern: the
+    // one that lies farthest right is the one to bring to the edge and to tap.
+    await expect(legs(page)).toHaveCount(3);
+    const ids = await legs(page).evaluateAll((els) =>
+      els.map((el) => el.getAttribute("data-id") ?? "")
+    );
+    const centers = await Promise.all(
+      ids.map(async (id) => ({ id, ...(await legCenter(page, id)) }))
+    );
+    const rightmost = centers.reduce((a, b) => (b.x > a.x ? b : a));
     const width = must(page.viewportSize()).width;
     const [[west], [east]] = await map.bounds();
     await map.jumpTo(
-      lng - ((width - 15 - at.x) / width) * (east - west),
-      lat,
+      (await map.center()).lng -
+        ((width - 15 - rightmost.x) / width) * (east - west),
+      (await map.center()).lat,
       await map.zoom()
     );
     await map.waitForMapReady();
     await expect(legs(page)).toHaveCount(3);
-    const leg = await legCenter(page, SAME_A);
+    const leg = await legCenter(page, rightmost.id);
     await page.touchscreen.tap(leg.x, leg.y);
     expectInside(await boxes(page));
   });

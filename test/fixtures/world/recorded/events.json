@@ -1190,7 +1190,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -10178,7 +10185,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -26444,7 +26458,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -35444,7 +35465,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -45625,7 +45653,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -74322,7 +74357,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -83322,7 +83364,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,
@@ -93503,7 +93552,14 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "address": "",
-              "fullAddress": {},
+              "fullAddress": {
+                "co": "",
+                "city": "Berlin",
+                "street1": "Zwieseler Straße",
+                "street2": "",
+                "postCode": "10318",
+                "houseNumber": "4"
+              },
               "terms": [
                 {
                   "id": 21,

@@ -15,8 +15,9 @@ const features: any[] = recorded.features;
 const events = features.filter((f) => f.properties.type === "event");
 
 describe("the recorded map data: events with an own place", () => {
-  it("holds exactly the five own-place events as event features", () => {
+  it("holds exactly the six own-place events as event features", () => {
     expect(events.map((f) => f.properties.title.de).sort()).toEqual([
+      "Event: homepage highlight (DE)",
       "Event: own place and venue (DE)",
       "Event: own place, host 1 (DE)",
       "Event: own place, host 2 (DE)",
@@ -32,8 +33,12 @@ describe("the recorded map data: events with an own place", () => {
       expect(Number.isFinite(lng) && Number.isFinite(lat)).toBe(true);
       expect(f.properties.id).toMatch(/^evt-\d+$/);
       expect(f.properties.color).toMatch(/^#[0-9A-Fa-f]{6}$/);
-      expect(f.properties.slug.de).toMatch(/^event-own-place-/);
-      expect(f.properties.slug.en).toMatch(/^event-own-place-/);
+      expect(f.properties.slug.de).toMatch(
+        /^event-(own-place|homepage-highlight)-/
+      );
+      expect(f.properties.slug.en).toMatch(
+        /^event-(own-place|homepage-highlight)-/
+      );
       expect(Date.parse(f.properties.firstEventDate)).toBeLessThanOrEqual(
         Date.parse(f.properties.lastEventDate)
       );
