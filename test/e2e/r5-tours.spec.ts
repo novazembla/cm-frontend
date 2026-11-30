@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 import { expectPath, h1, SEED, TEXT, TOUR_STOPS, type Lang } from "./helpers";
 
-// R5 tours: the list, a tour, and its first stop. The seed's `Tour: complete` has `Location: complete` as its first stop.
+// R5 tours: the list, a tour, and its first stop (the seed's `Tour: complete` starts at a filler location).
 
 const LANGS: Lang[] = ["de", "en"];
 const LIST: Record<Lang, string> = { de: "/touren", en: "/en/tours" };
@@ -12,7 +12,7 @@ for (const lang of LANGS) {
     map,
   }) => {
     const tour = SEED.tour.complete;
-    const stop = SEED.location.complete;
+    const stop = tour.firstStop;
     await page.goto(LIST[lang]);
     await expect(h1(page, TEXT[lang].tours)).toBeVisible();
     await map.waitForCanvas();

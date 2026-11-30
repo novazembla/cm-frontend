@@ -41,11 +41,17 @@ export const SEED = {
     },
   },
   tour: {
-    /** Its first stop is `Location: complete`. */
     complete: {
       title: { de: "Tour: complete (DE)", en: "Tour: complete (EN)" },
       path: { de: "/tour/tour-complete-de", en: "/en/tour/tour-complete-en" },
       stopPrefix: { de: "Tourstop", en: "Tour stop" },
+      /** Its first stop: a filler location with a point of its own, not a feature location. */
+      firstStop: {
+        title: {
+          de: "Erlöserkirche Lichtenberg",
+          en: "Church of the Redeemer, Lichtenberg",
+        },
+      },
     },
   },
   page: {
