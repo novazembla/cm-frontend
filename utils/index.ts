@@ -7,3 +7,4 @@ export * from "./dateHelpers";
 
 export * from "./safeHref";
 export * from "./sanitizeHtml";
+export * from "./eventOwnPoint";

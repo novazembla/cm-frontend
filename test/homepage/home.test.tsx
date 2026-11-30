@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import HomeRoute from "~/pages/index";
@@ -8,11 +8,31 @@ import { tr } from "../pages/locale";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 import { seoProps, lastSeo } from "../pages/seoRecorder";
 import { appConfig } from "~/config";
+import { getLocationColors } from "~/utils";
 
-vi.mock(
-  "~/services/CultureMap",
-  async () => (await import("../pages/mapRecorder")).cultureMapModule
-);
+// The map stand-in is the recorder with a base data the test can set.
+const baseData: { current: any; promise: any } = vi.hoisted(() => ({
+  current: null,
+  promise: undefined,
+}));
+vi.mock("~/services/CultureMap", async () => {
+  const { cultureMapModule } = await import("../pages/mapRecorder");
+  const Recorder = cultureMapModule.CultureMap as any;
+  class WithData extends Recorder {
+    constructor() {
+      super();
+      return new Proxy(this, {
+        get: (target, prop, receiver) =>
+          prop === "geoJsonAllData"
+            ? baseData.current
+            : prop === "baseData"
+              ? baseData.promise
+              : Reflect.get(target, prop, receiver),
+      });
+    }
+  }
+  return { CultureMap: WithData };
+});
 vi.mock(
   "next-head-seo",
   async () => (await import("../pages/seoRecorder")).seoModule
@@ -35,6 +55,8 @@ const render = (locale: "de" | "en" = "de", page: any = homepage) =>
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   mapCalls.length = 0;
+  baseData.current = null;
+  baseData.promise = undefined;
   seoProps.length = 0;
   setViewport("desktop");
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -124,6 +146,148 @@ describe("home page: highlights", () => {
       ],
     });
     expect(callsTo("setHighlights")).toEqual([]);
+  });
+});
+
+describe("home page: an event highlight at its own place", () => {
+  const byId = (id: number) =>
+    homepage.highlights.find((h: any) => h.id === id);
+  const venue = () => byId(59);
+  const pageSettings = () => ({
+    terms: Object.fromEntries(
+      world.settings.taxonomies.flatMap((tax: any) =>
+        tax.terms.map((term: any) => [term.id, term])
+      )
+    ),
+  });
+  const venueColor = () => getLocationColors(venue(), pageSettings()).color;
+  const eventWith = (over: Record<string, unknown> = {}) => ({
+    ...byId(97),
+    location: venue(),
+    hasOwnPlace: true,
+    lat: 52.52,
+    lng: 13.4,
+    ...over,
+  });
+  const pageOf = (event: any) => ({ ...homepage, highlights: [event] });
+  const lastHighlights = () =>
+    (callsTo("setHighlights").at(-1) as [any[]] | undefined)?.[0];
+  const pinOf = (id: number, color: string) => ({
+    features: [{ properties: { id: `evt-${id}`, color } }],
+  });
+
+  it("is highlighted at its own point as an event, not at the venue", async () => {
+    await render("de", pageOf(eventWith()));
+    expect(lastHighlights()).toEqual([
+      expect.objectContaining({
+        id: 97,
+        type: "event",
+        lat: 52.52,
+        lng: 13.4,
+        title: byId(97).title,
+        slug: byId(97).slug,
+      }),
+    ]);
+  });
+
+  it("with the flag off the venue is used, whatever lat and lng are stored", async () => {
+    await render("de", pageOf(eventWith({ hasOwnPlace: false })));
+    const [highlight] = lastHighlights() as any[];
+    expect(highlight.id).toBe(venue().id);
+    expect(highlight.type).toBeUndefined();
+    expect(highlight.lat).toBe(venue().lat);
+  });
+
+  it("an own place at 0 and 0 is not a point: the venue is used", async () => {
+    await render("de", pageOf(eventWith({ lat: 0, lng: 0 })));
+    expect((lastHighlights() as any[])[0].id).toBe(venue().id);
+  });
+
+  it("an own place at 0 and 0 without a venue is left out", async () => {
+    await render("de", pageOf(eventWith({ lat: 0, lng: 0, location: null })));
+    expect(callsTo("setHighlights")).toEqual([]);
+  });
+
+  it("an own place without a venue is highlighted in the default colour", async () => {
+    await render("de", pageOf(eventWith({ location: null })));
+    expect(lastHighlights()).toEqual([
+      expect.objectContaining({ id: 97, type: "event", color: "#660D36" }),
+    ]);
+  });
+
+  it("an own place that is over is left out", async () => {
+    await render(
+      "de",
+      pageOf(eventWith({ lastEventDate: byId(98).lastEventDate }))
+    );
+    expect(callsTo("setHighlights")).toEqual([]);
+  });
+
+  it("takes the colour of the event's own pin when the map has it", async () => {
+    baseData.current = pinOf(97, "#123456");
+    await render("de", pageOf(eventWith()));
+    expect((lastHighlights() as any[])[0].color).toBe("#123456");
+  });
+
+  it("without that pin it takes the venue's colour", async () => {
+    baseData.current = pinOf(999999, "#123456");
+    await render("de", pageOf(eventWith()));
+    expect((lastHighlights() as any[])[0].color).toBe(venueColor());
+  });
+
+  it("scrolling to its card moves the map to the own point", async () => {
+    await render("de", pageOf(eventWith()));
+    // jsdom has no layout: the first card is the one in view
+    act(() => {
+      window.dispatchEvent(new Event("scroll"));
+    });
+    expect(callsTo("panTo").at(-1)?.slice(0, 2)).toEqual([13.4, 52.52]);
+  });
+
+  it("when the map's data arrives after the page, the highlight takes the pin's colour, and the map is not moved again", async () => {
+    let arrive!: () => void;
+    baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
+    await render("de", pageOf(eventWith()));
+    expect((lastHighlights() as any[])[0].color).toBe(venueColor());
+    const panned = callsTo("panTo").length;
+    const moved = callsTo("panOrMoveTo").length;
+
+    baseData.current = pinOf(97, "#123456");
+    await act(async () => arrive());
+    expect((lastHighlights() as any[])[0].color).toBe("#123456");
+    expect((lastHighlights() as any[])[0].id).toBe(97);
+    expect(callsTo("panTo")).toHaveLength(panned);
+    expect(callsTo("panOrMoveTo")).toHaveLength(moved);
+  });
+
+  it("when the data arrives with the same colour, nothing is set again", async () => {
+    let arrive!: () => void;
+    baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
+    await render("de", pageOf(eventWith()));
+    const before = callsTo("setHighlights").length;
+    await act(async () => arrive());
+    expect(callsTo("setHighlights")).toHaveLength(before);
+  });
+
+  it("a venue-only event is untouched by the map's data", async () => {
+    let arrive!: () => void;
+    baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
+    await render("de", pageOf(eventWith({ hasOwnPlace: false })));
+    const before = callsTo("setHighlights").length;
+    baseData.current = pinOf(97, "#123456");
+    await act(async () => arrive());
+    expect(callsTo("setHighlights")).toHaveLength(before);
+  });
+
+  it("data that arrives after the page is gone sets nothing", async () => {
+    let arrive!: () => void;
+    baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
+    const { unmount } = await render("de", pageOf(eventWith()));
+    unmount();
+    const before = callsTo("setHighlights").length;
+    baseData.current = pinOf(97, "#123456");
+    await act(async () => arrive());
+    expect(callsTo("setHighlights")).toHaveLength(before);
   });
 });
 

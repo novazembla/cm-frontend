@@ -34,6 +34,8 @@ import { useRouter } from "next/router";
 import {
   isEmptyHtml,
   getLocationColors,
+  getOwnPinColor,
+  hasOwnPoint,
   getSeoAppTitle,
   getSeoImage,
   getMetaDescriptionContent,
@@ -166,26 +168,6 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
   return "";
 };
 
-// An event with its own place is shown at its own point; lat and lng are only
-// meant when the flag is on, 0 is not a point.
-const hasOwnPoint = (event: any) =>
-  !!event?.hasOwnPlace &&
-  typeof event?.lat === "number" &&
-  typeof event?.lng === "number" &&
-  (event.lat !== 0 || event.lng !== 0);
-
-// The colour of the event's own pin on the map; when the map's data is not
-// there yet or has no such pin, the linked venue's colour, and the default
-// colour without a venue.
-const getOwnPinColor = (cultureMap: any, event: any, settings: any) => {
-  const pinColor = cultureMap?.geoJsonAllData?.features?.find(
-    (feature: any) => feature?.properties?.id === `evt-${event.id}`
-  )?.properties?.color;
-  return typeof pinColor === "string" && pinColor !== ""
-    ? pinColor
-    : getLocationColors(event?.locations?.[0] ?? {}, settings).color;
-};
-
 // The dates still to come, as the page shows them: the day, and the time of day.
 const getUpcomingDates = (
   dates: any[] | null | undefined,
@@ -293,7 +275,7 @@ export const ModuleComponentEvent = ({
   const ownPinColor: string | null = ownPlace
     ? lateColor && lateColor.id === event.id
       ? lateColor.color
-      : getOwnPinColor(cultureMap, event, settings)
+      : getOwnPinColor(cultureMap, event, event?.locations?.[0], settings)
     : null;
 
   const highlight: MapHighlightType | null = useMemo(() => {
@@ -355,7 +337,12 @@ export const ModuleComponentEvent = ({
     if (typeof baseData?.then === "function") {
       baseData.then(() => {
         if (cancelled) return;
-        const color = getOwnPinColor(cultureMap, event, settings);
+        const color = getOwnPinColor(
+          cultureMap,
+          event,
+          event?.locations?.[0],
+          settings
+        );
         setLateColor((current) =>
           current && current.id === event.id && current.color === color
             ? current

@@ -26,7 +26,12 @@ import { SVG } from "~/components/ui/SVG";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { getLocationColors, getMetaDescriptionContent } from "~/utils";
+import {
+  getLocationColors,
+  getMetaDescriptionContent,
+  getOwnPinColor,
+  hasOwnPoint,
+} from "~/utils";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
@@ -74,6 +79,9 @@ const Home = ({ homepage }: { homepage: any }) => {
   const [currentHightlightIndex, setCurrentHightlightIndex] = useState(-1);
 
   const [isMSOpen, setIsMSOpen] = useState(true);
+  // On a direct load the map's data comes after the page: the own pin colours
+  // found then, by event id.
+  const [lateColors, setLateColors] = useState<Record<string, string>>({});
 
   const mobileCardWrapper = isMobile
     ? { flexBasis: "295px", minW: "295px", maxW: "295px" }
@@ -232,17 +240,36 @@ const Home = ({ homepage }: { homepage: any }) => {
 
         if (
           highlight.type === "event" &&
-          hasPoint(highlight?.location) &&
           new Date() <= new Date(highlight.lastEventDate ?? new Date())
         ) {
-          hAcc.push({
-            id: highlight?.location.id,
-            lng: highlight?.location?.lng,
-            lat: highlight?.location?.lat,
-            title: highlight?.location?.title,
-            slug: highlight?.location?.slug,
-            color: getLocationColors(highlight?.location, settings).color,
-          });
+          // an event counts by its own place first, else by its venue
+          if (hasOwnPoint(highlight)) {
+            hAcc.push({
+              id: highlight.id,
+              lng: highlight.lng,
+              lat: highlight.lat,
+              title: highlight.title,
+              slug: highlight.slug,
+              color:
+                lateColors[highlight.id] ??
+                getOwnPinColor(
+                  cultureMap,
+                  highlight,
+                  highlight?.location,
+                  settings
+                ),
+              type: "event",
+            });
+          } else if (hasPoint(highlight?.location)) {
+            hAcc.push({
+              id: highlight?.location.id,
+              lng: highlight?.location?.lng,
+              lat: highlight?.location?.lat,
+              title: highlight?.location?.title,
+              slug: highlight?.location?.slug,
+              color: getLocationColors(highlight?.location, settings).color,
+            });
+          }
         }
 
         if (
@@ -277,7 +304,9 @@ const Home = ({ homepage }: { homepage: any }) => {
       []
     );
     return { highlights, placeByCard };
-  }, [homepage?.highlights, settings]);
+  }, [homepage?.highlights, settings, cultureMap, lateColors]);
+
+  const hasHighlights = highlights.length > 0;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the map is panned again when the breakpoint changes
   useEffect(() => {
@@ -299,29 +328,59 @@ const Home = ({ homepage }: { homepage: any }) => {
     if (homepage?.highlights?.length > 0 && settings && cultureMap) {
       cultureMap.showCurrentView();
 
-      if (highlights.length) {
-        cultureMap.setInitallyFitToBounds(false);
-
-        cultureMap.setHighlights(highlights);
-        parsedHighlightsRef.current = highlights;
-        placeByCardRef.current = placeByCard;
-      }
+      if (hasHighlights) cultureMap.setInitallyFitToBounds(false);
     }
-    return () => {
-      if (cultureMap) {
-        cultureMap.clearHighlights();
-      }
-    };
   }, [
     homepage?.highlights,
-    highlights,
-    placeByCard,
+    hasHighlights,
     settings,
     isMSOpen,
     cultureMap,
     config,
     isMobile,
   ]);
+
+  // The highlights are set apart from the pan above: a new colour sets them again and must not move the map.
+  useEffect(() => {
+    if (!(highlights.length && cultureMap)) return;
+    cultureMap.setHighlights(highlights);
+    parsedHighlightsRef.current = highlights;
+    placeByCardRef.current = placeByCard;
+    return () => {
+      cultureMap.clearHighlights();
+    };
+  }, [highlights, placeByCard, cultureMap]);
+
+  // The pin colour of an event with its own place is found again when the map's data has arrived.
+  useEffect(() => {
+    if (!(settings && cultureMap && homepage?.highlights?.length > 0)) return;
+    let cancelled = false;
+    const baseData = cultureMap.baseData;
+    if (typeof baseData?.then === "function") {
+      baseData.then(() => {
+        if (cancelled) return;
+        const changed: Record<string, string> = {};
+        for (const highlight of homepage.highlights) {
+          if (highlight.type !== "event" || !hasOwnPoint(highlight)) continue;
+          const color = getOwnPinColor(
+            cultureMap,
+            highlight,
+            highlight?.location,
+            settings
+          );
+          const shown = parsedHighlightsRef.current?.find(
+            (h: any) => h.type === "event" && h.id === highlight.id
+          );
+          if (shown && shown.color !== color) changed[highlight.id] = color;
+        }
+        if (Object.keys(changed).length)
+          setLateColors((current) => ({ ...current, ...changed }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [homepage?.highlights, settings, cultureMap]);
 
   if (!homepage) return <></>;
 
