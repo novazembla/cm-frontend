@@ -3152,42 +3152,6 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 53,
-                "title": {
-                  "de": "Der tanzende Sonntag",
-                  "en": "Der tanzende Sonntag"
-                },
-                "type": "event",
-                "slug": {
-                  "de": "veranstaltung-der-tanzende-sonntag-199822",
-                  "en": "event-der-tanzende-sonntag-199822"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.482236,
-                  "lng": 13.523876,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": [
-                  {
-                    "id": 19,
-                    "slug": {
-                      "de": "kulturhaus-karlshorst",
-                      "en": "kulturhaus-karlshorst"
-                    },
-                    "title": {
-                      "de": "Kulturhaus Karlshorst",
-                      "en": "Kulturhaus Karlshorst"
-                    },
-                    "lat": 52.482236,
-                    "lng": 13.523876,
-                    "__typename": "Location"
-                  }
-                ],
-                "__typename": "SearchResultItem"
-              },
-              {
                 "id": 11,
                 "title": {
                   "de": "Der tanzende Sonntag",
@@ -3215,6 +3179,42 @@
                     "title": {
                       "de": "Kulturhaus Karlshorst, Großer Saal",
                       "en": "Kulturhaus Karlshorst, Great Hall"
+                    },
+                    "lat": 52.482236,
+                    "lng": 13.523876,
+                    "__typename": "Location"
+                  }
+                ],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 53,
+                "title": {
+                  "de": "Der tanzende Sonntag",
+                  "en": "Der tanzende Sonntag"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "veranstaltung-der-tanzende-sonntag-199822",
+                  "en": "event-der-tanzende-sonntag-199822"
+                },
+                "countTourStops": null,
+                "geopoint": {
+                  "lat": 52.482236,
+                  "lng": 13.523876,
+                  "__typename": "GeoPoint"
+                },
+                "dates": null,
+                "locations": [
+                  {
+                    "id": 19,
+                    "slug": {
+                      "de": "kulturhaus-karlshorst",
+                      "en": "kulturhaus-karlshorst"
+                    },
+                    "title": {
+                      "de": "Kulturhaus Karlshorst",
+                      "en": "Kulturhaus Karlshorst"
                     },
                     "lat": 52.482236,
                     "lng": 13.523876,
@@ -3368,15 +3368,15 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 55,
+                "id": 33,
                 "title": {
                   "de": "Karlshorster im Gespräch",
                   "en": "Karlshorster im Gespräch"
                 },
                 "type": "event",
                 "slug": {
-                  "de": "veranstaltung-karlshorster-im-gespraech-199831",
-                  "en": "event-karlshorster-im-gespraech-199831"
+                  "de": "veranstaltung-karlshorster-im-gespraech-198029",
+                  "en": "event-karlshorster-im-gespraech-198029"
                 },
                 "countTourStops": null,
                 "geopoint": {
@@ -3404,15 +3404,15 @@
                 "__typename": "SearchResultItem"
               },
               {
-                "id": 33,
+                "id": 55,
                 "title": {
                   "de": "Karlshorster im Gespräch",
                   "en": "Karlshorster im Gespräch"
                 },
                 "type": "event",
                 "slug": {
-                  "de": "veranstaltung-karlshorster-im-gespraech-198029",
-                  "en": "event-karlshorster-im-gespraech-198029"
+                  "de": "veranstaltung-karlshorster-im-gespraech-199831",
+                  "en": "event-karlshorster-im-gespraech-199831"
                 },
                 "countTourStops": null,
                 "geopoint": {

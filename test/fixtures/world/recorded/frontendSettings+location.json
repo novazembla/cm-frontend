@@ -13444,292 +13444,34 @@
           ],
           "events": [
             {
-              "id": 84,
+              "id": 83,
               "slug": {
-                "de": "event-next-year-de",
-                "en": "event-next-year-en"
+                "de": "event-past-and-upcoming-de",
+                "en": "event-past-and-upcoming-en"
               },
               "title": {
-                "de": "Event: next year (DE)",
-                "en": "Event: next year (EN)"
+                "de": "Event: past and upcoming (DE)",
+                "en": "Event: past and upcoming (EN)"
               },
               "description": {
-                "de": "<p>Diese Veranstaltung zeigt: next year.</p>",
-                "en": "<p>This event shows: next year.</p>"
+                "de": "<p>Diese Veranstaltung zeigt: past and upcoming.</p>",
+                "en": "<p>This event shows: past and upcoming.</p>"
               },
               "hasOwnPlace": false,
               "heroImage": null,
-              "firstEventDate": "2031-03-27T23:00:00.000Z",
-              "lastEventDate": "2031-03-27T23:00:00.000Z",
+              "firstEventDate": "2030-03-13T23:00:00.000Z",
+              "lastEventDate": "2030-04-10T22:00:00.000Z",
               "dates": [
                 {
-                  "begin": "2031-03-28T19:00:00.000Z",
-                  "end": "2031-03-28T21:00:00.000Z",
-                  "date": "2031-03-27T23:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 85,
-              "slug": {
-                "de": "event-free-de",
-                "en": "event-free-en"
-              },
-              "title": {
-                "de": "Event: free (DE)",
-                "en": "Event: free (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: free.</p>",
-                "en": "<p>This event shows: free.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-01T22:00:00.000Z",
-              "lastEventDate": "2030-04-01T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-02T14:00:00.000Z",
-                  "end": "2030-04-02T16:00:00.000Z",
-                  "date": "2030-04-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 86,
-              "slug": {
-                "de": "event-ticket-fee-de",
-                "en": "event-ticket-fee-en"
-              },
-              "title": {
-                "de": "Event: ticket fee (DE)",
-                "en": "Event: ticket fee (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: ticket fee.</p>",
-                "en": "<p>This event shows: ticket fee.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-02T22:00:00.000Z",
-              "lastEventDate": "2030-04-02T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-03T18:00:00.000Z",
-                  "end": "2030-04-03T20:00:00.000Z",
-                  "date": "2030-04-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 87,
-              "slug": {
-                "de": "event-price-range-text-de",
-                "en": "event-price-range-text-en"
-              },
-              "title": {
-                "de": "Event: price range text (DE)",
-                "en": "Event: price range text (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: price range text.</p>",
-                "en": "<p>This event shows: price range text.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-04T22:00:00.000Z",
-              "lastEventDate": "2030-04-04T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-05T18:00:00.000Z",
-                  "end": "2030-04-05T21:00:00.000Z",
-                  "date": "2030-04-04T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 91,
-              "slug": {
-                "de": "",
-                "en": "event-en-only-en"
-              },
-              "title": {
-                "de": "",
-                "en": "Event: EN only (EN)"
-              },
-              "description": {
-                "de": "",
-                "en": "<p>English only.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-09T22:00:00.000Z",
-              "lastEventDate": "2030-04-09T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-10T16:00:00.000Z",
-                  "end": "2030-04-10T18:00:00.000Z",
-                  "date": "2030-04-09T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 88,
-              "slug": {
-                "de": "event-ends-at-midnight-de",
-                "en": "event-ends-at-midnight-en"
-              },
-              "title": {
-                "de": "Event: ends at midnight (DE)",
-                "en": "Event: ends at midnight (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: ends at midnight.</p>",
-                "en": "<p>This event shows: ends at midnight.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-03-31T22:00:00.000Z",
-              "lastEventDate": "2030-03-31T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-01T19:00:00.000Z",
-                  "end": "2030-04-01T22:00:00.000Z",
-                  "date": "2030-03-31T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 89,
-              "slug": {
-                "de": "event-organiser-de",
-                "en": "event-organiser-en"
-              },
-              "title": {
-                "de": "Event: organiser (DE)",
-                "en": "Event: organiser (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: organiser.</p>",
-                "en": "<p>This event shows: organiser.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-07T22:00:00.000Z",
-              "lastEventDate": "2030-04-07T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-08T15:00:00.000Z",
-                  "end": "2030-04-08T17:00:00.000Z",
-                  "date": "2030-04-07T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 90,
-              "slug": {
-                "de": "event-de-only-de",
-                "en": ""
-              },
-              "title": {
-                "de": "Event: DE only (DE)",
-                "en": ""
-              },
-              "description": {
-                "de": "<p>Nur auf Deutsch.</p>",
-                "en": ""
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-08T22:00:00.000Z",
-              "lastEventDate": "2030-04-08T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-09T16:00:00.000Z",
-                  "end": "2030-04-09T18:00:00.000Z",
-                  "date": "2030-04-08T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 77,
-              "slug": {
-                "de": "event-1-date-de",
-                "en": "event-1-date-en"
-              },
-              "title": {
-                "de": "Event: 1 date (DE)",
-                "en": "Event: 1 date (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: 1 date.</p>",
-                "en": "<p>This event shows: 1 date.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-03T22:00:00.000Z",
-              "lastEventDate": "2030-04-03T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-04T17:00:00.000Z",
-                  "end": "2030-04-04T19:00:00.000Z",
-                  "date": "2030-04-03T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 78,
-              "slug": {
-                "de": "event-12-dates-de",
-                "en": "event-12-dates-en"
-              },
-              "title": {
-                "de": "Event: 12 dates (DE)",
-                "en": "Event: 12 dates (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: 12 dates.</p>",
-                "en": "<p>This event shows: 12 dates.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-03-30T23:00:00.000Z",
-              "lastEventDate": "2030-06-15T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-03-31T08:00:00.000Z",
-                  "end": "2030-03-31T10:00:00.000Z",
-                  "date": "2030-03-30T23:00:00.000Z",
+                  "begin": "2030-03-14T17:00:00.000Z",
+                  "end": "2030-03-14T19:00:00.000Z",
+                  "date": "2030-03-13T23:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
-                  "begin": "2030-04-07T08:00:00.000Z",
-                  "end": "2030-04-07T10:00:00.000Z",
-                  "date": "2030-04-06T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-04-14T08:00:00.000Z",
-                  "end": "2030-04-14T10:00:00.000Z",
-                  "date": "2030-04-13T22:00:00.000Z",
+                  "begin": "2030-04-11T16:00:00.000Z",
+                  "end": "2030-04-11T18:00:00.000Z",
+                  "date": "2030-04-10T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -13798,6 +13540,186 @@
               "__typename": "Event"
             },
             {
+              "id": 78,
+              "slug": {
+                "de": "event-12-dates-de",
+                "en": "event-12-dates-en"
+              },
+              "title": {
+                "de": "Event: 12 dates (DE)",
+                "en": "Event: 12 dates (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: 12 dates.</p>",
+                "en": "<p>This event shows: 12 dates.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-03-30T23:00:00.000Z",
+              "lastEventDate": "2030-06-15T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-03-31T08:00:00.000Z",
+                  "end": "2030-03-31T10:00:00.000Z",
+                  "date": "2030-03-30T23:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-07T08:00:00.000Z",
+                  "end": "2030-04-07T10:00:00.000Z",
+                  "date": "2030-04-06T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-14T08:00:00.000Z",
+                  "end": "2030-04-14T10:00:00.000Z",
+                  "date": "2030-04-13T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 88,
+              "slug": {
+                "de": "event-ends-at-midnight-de",
+                "en": "event-ends-at-midnight-en"
+              },
+              "title": {
+                "de": "Event: ends at midnight (DE)",
+                "en": "Event: ends at midnight (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: ends at midnight.</p>",
+                "en": "<p>This event shows: ends at midnight.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-03-31T22:00:00.000Z",
+              "lastEventDate": "2030-03-31T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-01T19:00:00.000Z",
+                  "end": "2030-04-01T22:00:00.000Z",
+                  "date": "2030-03-31T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 85,
+              "slug": {
+                "de": "event-free-de",
+                "en": "event-free-en"
+              },
+              "title": {
+                "de": "Event: free (DE)",
+                "en": "Event: free (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: free.</p>",
+                "en": "<p>This event shows: free.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-01T22:00:00.000Z",
+              "lastEventDate": "2030-04-01T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-02T14:00:00.000Z",
+                  "end": "2030-04-02T16:00:00.000Z",
+                  "date": "2030-04-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 86,
+              "slug": {
+                "de": "event-ticket-fee-de",
+                "en": "event-ticket-fee-en"
+              },
+              "title": {
+                "de": "Event: ticket fee (DE)",
+                "en": "Event: ticket fee (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: ticket fee.</p>",
+                "en": "<p>This event shows: ticket fee.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-02T22:00:00.000Z",
+              "lastEventDate": "2030-04-02T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-03T18:00:00.000Z",
+                  "end": "2030-04-03T20:00:00.000Z",
+                  "date": "2030-04-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 77,
+              "slug": {
+                "de": "event-1-date-de",
+                "en": "event-1-date-en"
+              },
+              "title": {
+                "de": "Event: 1 date (DE)",
+                "en": "Event: 1 date (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: 1 date.</p>",
+                "en": "<p>This event shows: 1 date.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-03T22:00:00.000Z",
+              "lastEventDate": "2030-04-03T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-04T17:00:00.000Z",
+                  "end": "2030-04-04T19:00:00.000Z",
+                  "date": "2030-04-03T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 87,
+              "slug": {
+                "de": "event-price-range-text-de",
+                "en": "event-price-range-text-en"
+              },
+              "title": {
+                "de": "Event: price range text (DE)",
+                "en": "Event: price range text (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: price range text.</p>",
+                "en": "<p>This event shows: price range text.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-04T22:00:00.000Z",
+              "lastEventDate": "2030-04-04T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-05T18:00:00.000Z",
+                  "end": "2030-04-05T21:00:00.000Z",
+                  "date": "2030-04-04T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 81,
               "slug": {
                 "de": "event-multi-day-de",
@@ -13826,34 +13748,112 @@
               "__typename": "Event"
             },
             {
-              "id": 83,
+              "id": 89,
               "slug": {
-                "de": "event-past-and-upcoming-de",
-                "en": "event-past-and-upcoming-en"
+                "de": "event-organiser-de",
+                "en": "event-organiser-en"
               },
               "title": {
-                "de": "Event: past and upcoming (DE)",
-                "en": "Event: past and upcoming (EN)"
+                "de": "Event: organiser (DE)",
+                "en": "Event: organiser (EN)"
               },
               "description": {
-                "de": "<p>Diese Veranstaltung zeigt: past and upcoming.</p>",
-                "en": "<p>This event shows: past and upcoming.</p>"
+                "de": "<p>Diese Veranstaltung zeigt: organiser.</p>",
+                "en": "<p>This event shows: organiser.</p>"
               },
               "hasOwnPlace": false,
               "heroImage": null,
-              "firstEventDate": "2030-03-13T23:00:00.000Z",
-              "lastEventDate": "2030-04-10T22:00:00.000Z",
+              "firstEventDate": "2030-04-07T22:00:00.000Z",
+              "lastEventDate": "2030-04-07T22:00:00.000Z",
               "dates": [
                 {
-                  "begin": "2030-03-14T17:00:00.000Z",
-                  "end": "2030-03-14T19:00:00.000Z",
-                  "date": "2030-03-13T23:00:00.000Z",
+                  "begin": "2030-04-08T15:00:00.000Z",
+                  "end": "2030-04-08T17:00:00.000Z",
+                  "date": "2030-04-07T22:00:00.000Z",
                   "__typename": "EventDate"
-                },
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 90,
+              "slug": {
+                "de": "event-de-only-de",
+                "en": ""
+              },
+              "title": {
+                "de": "Event: DE only (DE)",
+                "en": ""
+              },
+              "description": {
+                "de": "<p>Nur auf Deutsch.</p>",
+                "en": ""
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-08T22:00:00.000Z",
+              "lastEventDate": "2030-04-08T22:00:00.000Z",
+              "dates": [
                 {
-                  "begin": "2030-04-11T16:00:00.000Z",
-                  "end": "2030-04-11T18:00:00.000Z",
-                  "date": "2030-04-10T22:00:00.000Z",
+                  "begin": "2030-04-09T16:00:00.000Z",
+                  "end": "2030-04-09T18:00:00.000Z",
+                  "date": "2030-04-08T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 91,
+              "slug": {
+                "de": "",
+                "en": "event-en-only-en"
+              },
+              "title": {
+                "de": "",
+                "en": "Event: EN only (EN)"
+              },
+              "description": {
+                "de": "",
+                "en": "<p>English only.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-09T22:00:00.000Z",
+              "lastEventDate": "2030-04-09T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-10T16:00:00.000Z",
+                  "end": "2030-04-10T18:00:00.000Z",
+                  "date": "2030-04-09T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 84,
+              "slug": {
+                "de": "event-next-year-de",
+                "en": "event-next-year-en"
+              },
+              "title": {
+                "de": "Event: next year (DE)",
+                "en": "Event: next year (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: next year.</p>",
+                "en": "<p>This event shows: next year.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2031-03-27T23:00:00.000Z",
+              "lastEventDate": "2031-03-27T23:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2031-03-28T19:00:00.000Z",
+                  "end": "2031-03-28T21:00:00.000Z",
+                  "date": "2031-03-27T23:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -15256,292 +15256,34 @@
           ],
           "events": [
             {
-              "id": 84,
+              "id": 83,
               "slug": {
-                "de": "event-next-year-de",
-                "en": "event-next-year-en"
+                "de": "event-past-and-upcoming-de",
+                "en": "event-past-and-upcoming-en"
               },
               "title": {
-                "de": "Event: next year (DE)",
-                "en": "Event: next year (EN)"
+                "de": "Event: past and upcoming (DE)",
+                "en": "Event: past and upcoming (EN)"
               },
               "description": {
-                "de": "<p>Diese Veranstaltung zeigt: next year.</p>",
-                "en": "<p>This event shows: next year.</p>"
+                "de": "<p>Diese Veranstaltung zeigt: past and upcoming.</p>",
+                "en": "<p>This event shows: past and upcoming.</p>"
               },
               "hasOwnPlace": false,
               "heroImage": null,
-              "firstEventDate": "2031-03-27T23:00:00.000Z",
-              "lastEventDate": "2031-03-27T23:00:00.000Z",
+              "firstEventDate": "2030-03-13T23:00:00.000Z",
+              "lastEventDate": "2030-04-10T22:00:00.000Z",
               "dates": [
                 {
-                  "begin": "2031-03-28T19:00:00.000Z",
-                  "end": "2031-03-28T21:00:00.000Z",
-                  "date": "2031-03-27T23:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 85,
-              "slug": {
-                "de": "event-free-de",
-                "en": "event-free-en"
-              },
-              "title": {
-                "de": "Event: free (DE)",
-                "en": "Event: free (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: free.</p>",
-                "en": "<p>This event shows: free.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-01T22:00:00.000Z",
-              "lastEventDate": "2030-04-01T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-02T14:00:00.000Z",
-                  "end": "2030-04-02T16:00:00.000Z",
-                  "date": "2030-04-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 86,
-              "slug": {
-                "de": "event-ticket-fee-de",
-                "en": "event-ticket-fee-en"
-              },
-              "title": {
-                "de": "Event: ticket fee (DE)",
-                "en": "Event: ticket fee (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: ticket fee.</p>",
-                "en": "<p>This event shows: ticket fee.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-02T22:00:00.000Z",
-              "lastEventDate": "2030-04-02T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-03T18:00:00.000Z",
-                  "end": "2030-04-03T20:00:00.000Z",
-                  "date": "2030-04-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 87,
-              "slug": {
-                "de": "event-price-range-text-de",
-                "en": "event-price-range-text-en"
-              },
-              "title": {
-                "de": "Event: price range text (DE)",
-                "en": "Event: price range text (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: price range text.</p>",
-                "en": "<p>This event shows: price range text.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-04T22:00:00.000Z",
-              "lastEventDate": "2030-04-04T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-05T18:00:00.000Z",
-                  "end": "2030-04-05T21:00:00.000Z",
-                  "date": "2030-04-04T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 91,
-              "slug": {
-                "de": "",
-                "en": "event-en-only-en"
-              },
-              "title": {
-                "de": "",
-                "en": "Event: EN only (EN)"
-              },
-              "description": {
-                "de": "",
-                "en": "<p>English only.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-09T22:00:00.000Z",
-              "lastEventDate": "2030-04-09T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-10T16:00:00.000Z",
-                  "end": "2030-04-10T18:00:00.000Z",
-                  "date": "2030-04-09T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 88,
-              "slug": {
-                "de": "event-ends-at-midnight-de",
-                "en": "event-ends-at-midnight-en"
-              },
-              "title": {
-                "de": "Event: ends at midnight (DE)",
-                "en": "Event: ends at midnight (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: ends at midnight.</p>",
-                "en": "<p>This event shows: ends at midnight.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-03-31T22:00:00.000Z",
-              "lastEventDate": "2030-03-31T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-01T19:00:00.000Z",
-                  "end": "2030-04-01T22:00:00.000Z",
-                  "date": "2030-03-31T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 89,
-              "slug": {
-                "de": "event-organiser-de",
-                "en": "event-organiser-en"
-              },
-              "title": {
-                "de": "Event: organiser (DE)",
-                "en": "Event: organiser (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: organiser.</p>",
-                "en": "<p>This event shows: organiser.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-07T22:00:00.000Z",
-              "lastEventDate": "2030-04-07T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-08T15:00:00.000Z",
-                  "end": "2030-04-08T17:00:00.000Z",
-                  "date": "2030-04-07T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 90,
-              "slug": {
-                "de": "event-de-only-de",
-                "en": ""
-              },
-              "title": {
-                "de": "Event: DE only (DE)",
-                "en": ""
-              },
-              "description": {
-                "de": "<p>Nur auf Deutsch.</p>",
-                "en": ""
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-08T22:00:00.000Z",
-              "lastEventDate": "2030-04-08T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-09T16:00:00.000Z",
-                  "end": "2030-04-09T18:00:00.000Z",
-                  "date": "2030-04-08T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 77,
-              "slug": {
-                "de": "event-1-date-de",
-                "en": "event-1-date-en"
-              },
-              "title": {
-                "de": "Event: 1 date (DE)",
-                "en": "Event: 1 date (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: 1 date.</p>",
-                "en": "<p>This event shows: 1 date.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-03T22:00:00.000Z",
-              "lastEventDate": "2030-04-03T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-04T17:00:00.000Z",
-                  "end": "2030-04-04T19:00:00.000Z",
-                  "date": "2030-04-03T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 78,
-              "slug": {
-                "de": "event-12-dates-de",
-                "en": "event-12-dates-en"
-              },
-              "title": {
-                "de": "Event: 12 dates (DE)",
-                "en": "Event: 12 dates (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: 12 dates.</p>",
-                "en": "<p>This event shows: 12 dates.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-03-30T23:00:00.000Z",
-              "lastEventDate": "2030-06-15T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-03-31T08:00:00.000Z",
-                  "end": "2030-03-31T10:00:00.000Z",
-                  "date": "2030-03-30T23:00:00.000Z",
+                  "begin": "2030-03-14T17:00:00.000Z",
+                  "end": "2030-03-14T19:00:00.000Z",
+                  "date": "2030-03-13T23:00:00.000Z",
                   "__typename": "EventDate"
                 },
                 {
-                  "begin": "2030-04-07T08:00:00.000Z",
-                  "end": "2030-04-07T10:00:00.000Z",
-                  "date": "2030-04-06T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-04-14T08:00:00.000Z",
-                  "end": "2030-04-14T10:00:00.000Z",
-                  "date": "2030-04-13T22:00:00.000Z",
+                  "begin": "2030-04-11T16:00:00.000Z",
+                  "end": "2030-04-11T18:00:00.000Z",
+                  "date": "2030-04-10T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -15610,6 +15352,186 @@
               "__typename": "Event"
             },
             {
+              "id": 78,
+              "slug": {
+                "de": "event-12-dates-de",
+                "en": "event-12-dates-en"
+              },
+              "title": {
+                "de": "Event: 12 dates (DE)",
+                "en": "Event: 12 dates (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: 12 dates.</p>",
+                "en": "<p>This event shows: 12 dates.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-03-30T23:00:00.000Z",
+              "lastEventDate": "2030-06-15T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-03-31T08:00:00.000Z",
+                  "end": "2030-03-31T10:00:00.000Z",
+                  "date": "2030-03-30T23:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-07T08:00:00.000Z",
+                  "end": "2030-04-07T10:00:00.000Z",
+                  "date": "2030-04-06T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-14T08:00:00.000Z",
+                  "end": "2030-04-14T10:00:00.000Z",
+                  "date": "2030-04-13T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 88,
+              "slug": {
+                "de": "event-ends-at-midnight-de",
+                "en": "event-ends-at-midnight-en"
+              },
+              "title": {
+                "de": "Event: ends at midnight (DE)",
+                "en": "Event: ends at midnight (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: ends at midnight.</p>",
+                "en": "<p>This event shows: ends at midnight.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-03-31T22:00:00.000Z",
+              "lastEventDate": "2030-03-31T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-01T19:00:00.000Z",
+                  "end": "2030-04-01T22:00:00.000Z",
+                  "date": "2030-03-31T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 85,
+              "slug": {
+                "de": "event-free-de",
+                "en": "event-free-en"
+              },
+              "title": {
+                "de": "Event: free (DE)",
+                "en": "Event: free (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: free.</p>",
+                "en": "<p>This event shows: free.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-01T22:00:00.000Z",
+              "lastEventDate": "2030-04-01T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-02T14:00:00.000Z",
+                  "end": "2030-04-02T16:00:00.000Z",
+                  "date": "2030-04-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 86,
+              "slug": {
+                "de": "event-ticket-fee-de",
+                "en": "event-ticket-fee-en"
+              },
+              "title": {
+                "de": "Event: ticket fee (DE)",
+                "en": "Event: ticket fee (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: ticket fee.</p>",
+                "en": "<p>This event shows: ticket fee.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-02T22:00:00.000Z",
+              "lastEventDate": "2030-04-02T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-03T18:00:00.000Z",
+                  "end": "2030-04-03T20:00:00.000Z",
+                  "date": "2030-04-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 77,
+              "slug": {
+                "de": "event-1-date-de",
+                "en": "event-1-date-en"
+              },
+              "title": {
+                "de": "Event: 1 date (DE)",
+                "en": "Event: 1 date (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: 1 date.</p>",
+                "en": "<p>This event shows: 1 date.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-03T22:00:00.000Z",
+              "lastEventDate": "2030-04-03T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-04T17:00:00.000Z",
+                  "end": "2030-04-04T19:00:00.000Z",
+                  "date": "2030-04-03T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 87,
+              "slug": {
+                "de": "event-price-range-text-de",
+                "en": "event-price-range-text-en"
+              },
+              "title": {
+                "de": "Event: price range text (DE)",
+                "en": "Event: price range text (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: price range text.</p>",
+                "en": "<p>This event shows: price range text.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-04T22:00:00.000Z",
+              "lastEventDate": "2030-04-04T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-05T18:00:00.000Z",
+                  "end": "2030-04-05T21:00:00.000Z",
+                  "date": "2030-04-04T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
               "id": 81,
               "slug": {
                 "de": "event-multi-day-de",
@@ -15638,34 +15560,112 @@
               "__typename": "Event"
             },
             {
-              "id": 83,
+              "id": 89,
               "slug": {
-                "de": "event-past-and-upcoming-de",
-                "en": "event-past-and-upcoming-en"
+                "de": "event-organiser-de",
+                "en": "event-organiser-en"
               },
               "title": {
-                "de": "Event: past and upcoming (DE)",
-                "en": "Event: past and upcoming (EN)"
+                "de": "Event: organiser (DE)",
+                "en": "Event: organiser (EN)"
               },
               "description": {
-                "de": "<p>Diese Veranstaltung zeigt: past and upcoming.</p>",
-                "en": "<p>This event shows: past and upcoming.</p>"
+                "de": "<p>Diese Veranstaltung zeigt: organiser.</p>",
+                "en": "<p>This event shows: organiser.</p>"
               },
               "hasOwnPlace": false,
               "heroImage": null,
-              "firstEventDate": "2030-03-13T23:00:00.000Z",
-              "lastEventDate": "2030-04-10T22:00:00.000Z",
+              "firstEventDate": "2030-04-07T22:00:00.000Z",
+              "lastEventDate": "2030-04-07T22:00:00.000Z",
               "dates": [
                 {
-                  "begin": "2030-03-14T17:00:00.000Z",
-                  "end": "2030-03-14T19:00:00.000Z",
-                  "date": "2030-03-13T23:00:00.000Z",
+                  "begin": "2030-04-08T15:00:00.000Z",
+                  "end": "2030-04-08T17:00:00.000Z",
+                  "date": "2030-04-07T22:00:00.000Z",
                   "__typename": "EventDate"
-                },
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 90,
+              "slug": {
+                "de": "event-de-only-de",
+                "en": ""
+              },
+              "title": {
+                "de": "Event: DE only (DE)",
+                "en": ""
+              },
+              "description": {
+                "de": "<p>Nur auf Deutsch.</p>",
+                "en": ""
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-08T22:00:00.000Z",
+              "lastEventDate": "2030-04-08T22:00:00.000Z",
+              "dates": [
                 {
-                  "begin": "2030-04-11T16:00:00.000Z",
-                  "end": "2030-04-11T18:00:00.000Z",
-                  "date": "2030-04-10T22:00:00.000Z",
+                  "begin": "2030-04-09T16:00:00.000Z",
+                  "end": "2030-04-09T18:00:00.000Z",
+                  "date": "2030-04-08T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 91,
+              "slug": {
+                "de": "",
+                "en": "event-en-only-en"
+              },
+              "title": {
+                "de": "",
+                "en": "Event: EN only (EN)"
+              },
+              "description": {
+                "de": "",
+                "en": "<p>English only.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-04-09T22:00:00.000Z",
+              "lastEventDate": "2030-04-09T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-10T16:00:00.000Z",
+                  "end": "2030-04-10T18:00:00.000Z",
+                  "date": "2030-04-09T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 84,
+              "slug": {
+                "de": "event-next-year-de",
+                "en": "event-next-year-en"
+              },
+              "title": {
+                "de": "Event: next year (DE)",
+                "en": "Event: next year (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: next year.</p>",
+                "en": "<p>This event shows: next year.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2031-03-27T23:00:00.000Z",
+              "lastEventDate": "2031-03-27T23:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2031-03-28T19:00:00.000Z",
+                  "end": "2031-03-28T21:00:00.000Z",
+                  "date": "2031-03-27T23:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -46604,154 +46604,6 @@
           ],
           "events": [
             {
-              "id": 1,
-              "slug": {
-                "de": "veranstaltung-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229",
-                "en": "event-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229"
-              },
-              "title": {
-                "de": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!",
-                "en": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!"
-              },
-              "description": {
-                "de": "<p>Das Museum Lichtenberg im Stadthaus zeigt seit 2021 die neue Dauerausstellung. Die Besucher:innen erwartet ein Museum für alle: Kinder und Jugendliche, Zugezogene, Neugierige, Alteingesessene und Kenner der Stadtgeschichte – sie alle sind eingeladen, Lichtenberg und seine Geschichte aus unterschiedlichen Blickwinkeln, auf verschiedenen Wegen und mit allen Sinnen zu entdecken.</p><p>Die Ausstellung erzählt, wie Lichtenberg zu dem wurde, was es heute ist, und was es so besonders macht. Im Mittelpunkt stehen dabei die Themen Arbeiten – Leben – Verändern, zu erleben in vier Ausstellungsräumen: Im Raum WAS werden Ereignisse aus der Geschichte des Bezirks erzählt. WO präsentiert die Vielfalt an Ortsteilen. WER dreht sich um Personen und ist offen für neue Ideen. WOW zeigt Überraschendes aus Lichtenberg.</p><p>Die Dauerausstellung möchte es Besucher:innen ermöglichen, den Bezirk und seine Geschichte auf ihre eigene Weise zu erkunden. Sie können verschiedenen Fährten folgen und Dinge aus einer anderen, überraschenden Perspektive sehen. Geschichte wird in der Dauerausstellung nicht nur erzählt, sie wird durch die Inszenierung auch lebendig gemacht.</p><p>Aus dem Leben der Stadt und der Bewohner:innen Lichtenbergs wurden viele Gegenstände gesammelt, die jetzt ausgestellt werden. Viele davon können berührt oder selbst ausprobiert werden. Hands-on-Objekte, Medienstationen und eine Werkstatt laden dazu ein, selbst aktiv zu werden. Besondere Erlebnisse bieten die Kinderspur und ein inklusiver Pfad, mit dem gesellschaftliche und kulturelle Teilhabe für alle ermöglicht wird.</p><p>Das Museum lebt vom Austausch. Die Ausstellungen und Veranstaltungen sollen den Dialog anstoßen. Dazu sind alle eingeladen.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-01T22:00:00.000Z",
-              "lastEventDate": "2030-06-13T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-02T09:00:00.000Z",
-                  "end": "2030-05-02T16:00:00.000Z",
-                  "date": "2030-05-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-03T09:00:00.000Z",
-                  "end": "2030-05-03T16:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-05T09:00:00.000Z",
-                  "end": "2030-05-05T16:00:00.000Z",
-                  "date": "2030-05-04T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 2,
-              "slug": {
-                "de": "veranstaltung-ausstellung-111-jahre-sparta-lichtenberg-161091",
-                "en": "event-ausstellung-111-jahre-sparta-lichtenberg-161091"
-              },
-              "title": {
-                "de": "Ausstellung 111 Jahre Sparta Lichtenberg",
-                "en": "Ausstellung 111 Jahre Sparta Lichtenberg"
-              },
-              "description": {
-                "de": "<p>Am 30. Juni 1911 ließ der 17-jährige jugendliche Fußball-Enthusiast Wilhelm Wendt aus Rummelsburg als ältester seiner Mannschaft den Verein Sparta 1911 eintragen. Der Verein entwickelte sich bald zu einem der erfolgreichsten Arbeitersportvereine in Berlin und Deutschland und ging im 20. Jahrhundert durch Höhen und Tiefen. Die Sonderausstellung „111 Jahre Sparta Lichtenberg“ im Museum Lichtenberg spiegelt Facetten der Geschichte des Vereins anhand von Personen, Ereignissen und Objekten wieder. </p><p>In der DDR spielte Sparta als Betriebssportgruppe eine wichtige Rolle für den Breitensport. Die Wende bedeutete auch für Sparta einen schweren Neuanfang, den sie jedoch schnell überwanden. Ab 1990 stellte sich Sparta als modernen, weltoffenen und kiezverbundenen Verein auf und spielt seit 2017 in der Berlin-Liga. Neben Fußball gibt es heute die Abteilungen Volleyball, Prellball, Tischtennis, Gymnastik, Kegeln und Tauchsport – mit einer starken Jugendmannschaft ist der Verein auch für die Zukunft gut aufgestellt.</p><p>Die Sonderausstellung wird ergänzt durch eine Kinderebene „Mein Sparta“, die von Kindern und Jugendlichen aus Lichtenberg und Hohenschönhausen gestaltet wurde. <br>Das Projekt wird vom Museum Lichtenberg in Kooperation mit dem Albus e.V. und dem SV Sparta Lichtenberg e.V. realisiert. Gefördert wird das Projekt durch das Programm „Kultur macht stark. Bündnisse für Bildung“ des Bundesministeriums für Bildung und Forschung (BMBF) und dem Deutschen Museumsbund e. V. im Rahmen der Förderung „Museum macht stark“.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-01T22:00:00.000Z",
-              "lastEventDate": "2030-05-02T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-02T09:00:00.000Z",
-                  "end": "2030-05-02T16:00:00.000Z",
-                  "date": "2030-05-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-03T09:00:00.000Z",
-                  "end": "2030-05-03T16:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 63,
-              "slug": {
-                "de": "veranstaltung-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267",
-                "en": "event-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267"
-              },
-              "title": {
-                "de": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg",
-                "en": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg"
-              },
-              "description": {
-                "de": "<p>Eröffnung: 14.12.2023, 18.30 Uhr im Museum Lichtenberg</p><p>Neben Gedenkveranstaltungen sind es allen voran Gedenkorte, die an lokale und überregionale Ereignisse oder Personen erinnern, die für den Bezirk und seine Bürgerinnen und Bürger eine Bedeutung haben. Sie sind in unterschiedlichen Formen im öffentlichen Raum präsent, als Straßenschilder, Mahntafeln oder Denkmale. Nicht alle erfahren die gleiche Beachtung. Zudem ändert sich im Laufe der Zeit der Blick, mit dem historische Ereignisse und Personen betrachtet werden. Jede Generation legt von Neuem fest, welche Traditionen sie wahren und wo sie neue Akzente setzten will. </p><p>Die Ausstellung „Erinnern in Lichtenberg“ beleuchtet acht Ereignisse und Themen, die in der Lichtenberger Gedenklandschaft verankert sind. Sie lädt dazu ein, diese gemeinsam neu zu entdecken. Die Ausstellung schlägt einen Bogen von der Erstürmung des Ministeriums für Staatsicherheit zum Zentralfriedhof Friedrichsfelde; vom Schloss Friedrichsfelde zu einem städtebaulichen Projekt für ein Kolonialviertel in Karlshorst; vom Arbeitshaus Rummelsburg und dem „Arbeitserziehungslager Wuhlheide“ in der NS-Zeit bis zu den Vertragsarbeiterinnen und -arbeitern der DDR.</p><p></p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-27T22:00:00.000Z",
-              "lastEventDate": "2031-04-29T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-28T09:00:00.000Z",
-                  "end": "2030-05-28T16:00:00.000Z",
-                  "date": "2030-05-27T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-29T09:00:00.000Z",
-                  "end": "2030-05-29T16:00:00.000Z",
-                  "date": "2030-05-28T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-30T09:00:00.000Z",
-                  "end": "2030-05-30T16:00:00.000Z",
-                  "date": "2030-05-29T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 64,
-              "slug": {
-                "de": "veranstaltung-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561",
-                "en": "event-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561"
-              },
-              "title": {
-                "de": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“",
-                "en": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“"
-              },
-              "description": {
-                "de": "<p>Unter dem Motto „Ihr seid Teil der Geschichte Lichtenbergs“ waren die Performerinnen von K.I.E.Z. To Go im Auftrag des Museums ab Mai im Bezirk unterwegs. Ihre Pop-Up-Ausstellung auf öffentlichen Plätzen inspirierte Lichtenberger:innen, selbst einen Gegenstand aus ihrem Besitz zusammen mit einer Erinnerung als Leihgabe an das Museum zu übergeben.</p><p>Nun wird die daraus entstandene und ständig wachsende Sammlung an Objekten für die Öffentlichkeit zugänglich. Alle darin zu findenden Gegenstände erzählen von kleinen und großen Geschichten und tragen ihre ganz eigenen Erinnerungen. Am Sonntag, den 19. November und 3. Dezember präsentieren die Performerinnen zwischen 12 und 15 Uhr die Objekte mitsamt ihrer Geschichten im Museum. Das Publikum ist eingeladen, die Sammlung durch eigene Leihgaben zu erweitern, mit Dingen aus der Lebens-, Familien- oder Zeitgeschichte. Diese werden vor Ort feierlich in die Ausstellung aufgenommen.</p><p>Die Veranstaltungen sind kostenfrei. Eine Anmeldung ist nicht erforderlich.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-02T22:00:00.000Z",
-              "lastEventDate": "2030-05-16T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-03T10:00:00.000Z",
-                  "end": "2030-05-03T13:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-17T10:00:00.000Z",
-                  "end": "2030-05-17T13:00:00.000Z",
-                  "date": "2030-05-16T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
               "id": 76,
               "slug": {
                 "de": "event-complete-de",
@@ -46848,6 +46700,154 @@
                   "begin": "2030-04-13T16:00:00.000Z",
                   "end": "2030-04-13T19:00:00.000Z",
                   "date": "2030-04-12T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 1,
+              "slug": {
+                "de": "veranstaltung-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229",
+                "en": "event-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229"
+              },
+              "title": {
+                "de": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!",
+                "en": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!"
+              },
+              "description": {
+                "de": "<p>Das Museum Lichtenberg im Stadthaus zeigt seit 2021 die neue Dauerausstellung. Die Besucher:innen erwartet ein Museum für alle: Kinder und Jugendliche, Zugezogene, Neugierige, Alteingesessene und Kenner der Stadtgeschichte – sie alle sind eingeladen, Lichtenberg und seine Geschichte aus unterschiedlichen Blickwinkeln, auf verschiedenen Wegen und mit allen Sinnen zu entdecken.</p><p>Die Ausstellung erzählt, wie Lichtenberg zu dem wurde, was es heute ist, und was es so besonders macht. Im Mittelpunkt stehen dabei die Themen Arbeiten – Leben – Verändern, zu erleben in vier Ausstellungsräumen: Im Raum WAS werden Ereignisse aus der Geschichte des Bezirks erzählt. WO präsentiert die Vielfalt an Ortsteilen. WER dreht sich um Personen und ist offen für neue Ideen. WOW zeigt Überraschendes aus Lichtenberg.</p><p>Die Dauerausstellung möchte es Besucher:innen ermöglichen, den Bezirk und seine Geschichte auf ihre eigene Weise zu erkunden. Sie können verschiedenen Fährten folgen und Dinge aus einer anderen, überraschenden Perspektive sehen. Geschichte wird in der Dauerausstellung nicht nur erzählt, sie wird durch die Inszenierung auch lebendig gemacht.</p><p>Aus dem Leben der Stadt und der Bewohner:innen Lichtenbergs wurden viele Gegenstände gesammelt, die jetzt ausgestellt werden. Viele davon können berührt oder selbst ausprobiert werden. Hands-on-Objekte, Medienstationen und eine Werkstatt laden dazu ein, selbst aktiv zu werden. Besondere Erlebnisse bieten die Kinderspur und ein inklusiver Pfad, mit dem gesellschaftliche und kulturelle Teilhabe für alle ermöglicht wird.</p><p>Das Museum lebt vom Austausch. Die Ausstellungen und Veranstaltungen sollen den Dialog anstoßen. Dazu sind alle eingeladen.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-01T22:00:00.000Z",
+              "lastEventDate": "2030-06-13T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-02T09:00:00.000Z",
+                  "end": "2030-05-02T16:00:00.000Z",
+                  "date": "2030-05-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-03T09:00:00.000Z",
+                  "end": "2030-05-03T16:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-05T09:00:00.000Z",
+                  "end": "2030-05-05T16:00:00.000Z",
+                  "date": "2030-05-04T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 2,
+              "slug": {
+                "de": "veranstaltung-ausstellung-111-jahre-sparta-lichtenberg-161091",
+                "en": "event-ausstellung-111-jahre-sparta-lichtenberg-161091"
+              },
+              "title": {
+                "de": "Ausstellung 111 Jahre Sparta Lichtenberg",
+                "en": "Ausstellung 111 Jahre Sparta Lichtenberg"
+              },
+              "description": {
+                "de": "<p>Am 30. Juni 1911 ließ der 17-jährige jugendliche Fußball-Enthusiast Wilhelm Wendt aus Rummelsburg als ältester seiner Mannschaft den Verein Sparta 1911 eintragen. Der Verein entwickelte sich bald zu einem der erfolgreichsten Arbeitersportvereine in Berlin und Deutschland und ging im 20. Jahrhundert durch Höhen und Tiefen. Die Sonderausstellung „111 Jahre Sparta Lichtenberg“ im Museum Lichtenberg spiegelt Facetten der Geschichte des Vereins anhand von Personen, Ereignissen und Objekten wieder. </p><p>In der DDR spielte Sparta als Betriebssportgruppe eine wichtige Rolle für den Breitensport. Die Wende bedeutete auch für Sparta einen schweren Neuanfang, den sie jedoch schnell überwanden. Ab 1990 stellte sich Sparta als modernen, weltoffenen und kiezverbundenen Verein auf und spielt seit 2017 in der Berlin-Liga. Neben Fußball gibt es heute die Abteilungen Volleyball, Prellball, Tischtennis, Gymnastik, Kegeln und Tauchsport – mit einer starken Jugendmannschaft ist der Verein auch für die Zukunft gut aufgestellt.</p><p>Die Sonderausstellung wird ergänzt durch eine Kinderebene „Mein Sparta“, die von Kindern und Jugendlichen aus Lichtenberg und Hohenschönhausen gestaltet wurde. <br>Das Projekt wird vom Museum Lichtenberg in Kooperation mit dem Albus e.V. und dem SV Sparta Lichtenberg e.V. realisiert. Gefördert wird das Projekt durch das Programm „Kultur macht stark. Bündnisse für Bildung“ des Bundesministeriums für Bildung und Forschung (BMBF) und dem Deutschen Museumsbund e. V. im Rahmen der Förderung „Museum macht stark“.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-01T22:00:00.000Z",
+              "lastEventDate": "2030-05-02T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-02T09:00:00.000Z",
+                  "end": "2030-05-02T16:00:00.000Z",
+                  "date": "2030-05-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-03T09:00:00.000Z",
+                  "end": "2030-05-03T16:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 64,
+              "slug": {
+                "de": "veranstaltung-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561",
+                "en": "event-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561"
+              },
+              "title": {
+                "de": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“",
+                "en": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“"
+              },
+              "description": {
+                "de": "<p>Unter dem Motto „Ihr seid Teil der Geschichte Lichtenbergs“ waren die Performerinnen von K.I.E.Z. To Go im Auftrag des Museums ab Mai im Bezirk unterwegs. Ihre Pop-Up-Ausstellung auf öffentlichen Plätzen inspirierte Lichtenberger:innen, selbst einen Gegenstand aus ihrem Besitz zusammen mit einer Erinnerung als Leihgabe an das Museum zu übergeben.</p><p>Nun wird die daraus entstandene und ständig wachsende Sammlung an Objekten für die Öffentlichkeit zugänglich. Alle darin zu findenden Gegenstände erzählen von kleinen und großen Geschichten und tragen ihre ganz eigenen Erinnerungen. Am Sonntag, den 19. November und 3. Dezember präsentieren die Performerinnen zwischen 12 und 15 Uhr die Objekte mitsamt ihrer Geschichten im Museum. Das Publikum ist eingeladen, die Sammlung durch eigene Leihgaben zu erweitern, mit Dingen aus der Lebens-, Familien- oder Zeitgeschichte. Diese werden vor Ort feierlich in die Ausstellung aufgenommen.</p><p>Die Veranstaltungen sind kostenfrei. Eine Anmeldung ist nicht erforderlich.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-02T22:00:00.000Z",
+              "lastEventDate": "2030-05-16T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-03T10:00:00.000Z",
+                  "end": "2030-05-03T13:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-17T10:00:00.000Z",
+                  "end": "2030-05-17T13:00:00.000Z",
+                  "date": "2030-05-16T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 63,
+              "slug": {
+                "de": "veranstaltung-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267",
+                "en": "event-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267"
+              },
+              "title": {
+                "de": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg",
+                "en": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg"
+              },
+              "description": {
+                "de": "<p>Eröffnung: 14.12.2023, 18.30 Uhr im Museum Lichtenberg</p><p>Neben Gedenkveranstaltungen sind es allen voran Gedenkorte, die an lokale und überregionale Ereignisse oder Personen erinnern, die für den Bezirk und seine Bürgerinnen und Bürger eine Bedeutung haben. Sie sind in unterschiedlichen Formen im öffentlichen Raum präsent, als Straßenschilder, Mahntafeln oder Denkmale. Nicht alle erfahren die gleiche Beachtung. Zudem ändert sich im Laufe der Zeit der Blick, mit dem historische Ereignisse und Personen betrachtet werden. Jede Generation legt von Neuem fest, welche Traditionen sie wahren und wo sie neue Akzente setzten will. </p><p>Die Ausstellung „Erinnern in Lichtenberg“ beleuchtet acht Ereignisse und Themen, die in der Lichtenberger Gedenklandschaft verankert sind. Sie lädt dazu ein, diese gemeinsam neu zu entdecken. Die Ausstellung schlägt einen Bogen von der Erstürmung des Ministeriums für Staatsicherheit zum Zentralfriedhof Friedrichsfelde; vom Schloss Friedrichsfelde zu einem städtebaulichen Projekt für ein Kolonialviertel in Karlshorst; vom Arbeitshaus Rummelsburg und dem „Arbeitserziehungslager Wuhlheide“ in der NS-Zeit bis zu den Vertragsarbeiterinnen und -arbeitern der DDR.</p><p></p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-27T22:00:00.000Z",
+              "lastEventDate": "2031-04-29T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-28T09:00:00.000Z",
+                  "end": "2030-05-28T16:00:00.000Z",
+                  "date": "2030-05-27T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-29T09:00:00.000Z",
+                  "end": "2030-05-29T16:00:00.000Z",
+                  "date": "2030-05-28T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-30T09:00:00.000Z",
+                  "end": "2030-05-30T16:00:00.000Z",
+                  "date": "2030-05-29T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -48298,154 +48298,6 @@
           ],
           "events": [
             {
-              "id": 1,
-              "slug": {
-                "de": "veranstaltung-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229",
-                "en": "event-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229"
-              },
-              "title": {
-                "de": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!",
-                "en": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!"
-              },
-              "description": {
-                "de": "<p>Das Museum Lichtenberg im Stadthaus zeigt seit 2021 die neue Dauerausstellung. Die Besucher:innen erwartet ein Museum für alle: Kinder und Jugendliche, Zugezogene, Neugierige, Alteingesessene und Kenner der Stadtgeschichte – sie alle sind eingeladen, Lichtenberg und seine Geschichte aus unterschiedlichen Blickwinkeln, auf verschiedenen Wegen und mit allen Sinnen zu entdecken.</p><p>Die Ausstellung erzählt, wie Lichtenberg zu dem wurde, was es heute ist, und was es so besonders macht. Im Mittelpunkt stehen dabei die Themen Arbeiten – Leben – Verändern, zu erleben in vier Ausstellungsräumen: Im Raum WAS werden Ereignisse aus der Geschichte des Bezirks erzählt. WO präsentiert die Vielfalt an Ortsteilen. WER dreht sich um Personen und ist offen für neue Ideen. WOW zeigt Überraschendes aus Lichtenberg.</p><p>Die Dauerausstellung möchte es Besucher:innen ermöglichen, den Bezirk und seine Geschichte auf ihre eigene Weise zu erkunden. Sie können verschiedenen Fährten folgen und Dinge aus einer anderen, überraschenden Perspektive sehen. Geschichte wird in der Dauerausstellung nicht nur erzählt, sie wird durch die Inszenierung auch lebendig gemacht.</p><p>Aus dem Leben der Stadt und der Bewohner:innen Lichtenbergs wurden viele Gegenstände gesammelt, die jetzt ausgestellt werden. Viele davon können berührt oder selbst ausprobiert werden. Hands-on-Objekte, Medienstationen und eine Werkstatt laden dazu ein, selbst aktiv zu werden. Besondere Erlebnisse bieten die Kinderspur und ein inklusiver Pfad, mit dem gesellschaftliche und kulturelle Teilhabe für alle ermöglicht wird.</p><p>Das Museum lebt vom Austausch. Die Ausstellungen und Veranstaltungen sollen den Dialog anstoßen. Dazu sind alle eingeladen.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-01T22:00:00.000Z",
-              "lastEventDate": "2030-06-13T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-02T09:00:00.000Z",
-                  "end": "2030-05-02T16:00:00.000Z",
-                  "date": "2030-05-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-03T09:00:00.000Z",
-                  "end": "2030-05-03T16:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-05T09:00:00.000Z",
-                  "end": "2030-05-05T16:00:00.000Z",
-                  "date": "2030-05-04T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 2,
-              "slug": {
-                "de": "veranstaltung-ausstellung-111-jahre-sparta-lichtenberg-161091",
-                "en": "event-ausstellung-111-jahre-sparta-lichtenberg-161091"
-              },
-              "title": {
-                "de": "Ausstellung 111 Jahre Sparta Lichtenberg",
-                "en": "Ausstellung 111 Jahre Sparta Lichtenberg"
-              },
-              "description": {
-                "de": "<p>Am 30. Juni 1911 ließ der 17-jährige jugendliche Fußball-Enthusiast Wilhelm Wendt aus Rummelsburg als ältester seiner Mannschaft den Verein Sparta 1911 eintragen. Der Verein entwickelte sich bald zu einem der erfolgreichsten Arbeitersportvereine in Berlin und Deutschland und ging im 20. Jahrhundert durch Höhen und Tiefen. Die Sonderausstellung „111 Jahre Sparta Lichtenberg“ im Museum Lichtenberg spiegelt Facetten der Geschichte des Vereins anhand von Personen, Ereignissen und Objekten wieder. </p><p>In der DDR spielte Sparta als Betriebssportgruppe eine wichtige Rolle für den Breitensport. Die Wende bedeutete auch für Sparta einen schweren Neuanfang, den sie jedoch schnell überwanden. Ab 1990 stellte sich Sparta als modernen, weltoffenen und kiezverbundenen Verein auf und spielt seit 2017 in der Berlin-Liga. Neben Fußball gibt es heute die Abteilungen Volleyball, Prellball, Tischtennis, Gymnastik, Kegeln und Tauchsport – mit einer starken Jugendmannschaft ist der Verein auch für die Zukunft gut aufgestellt.</p><p>Die Sonderausstellung wird ergänzt durch eine Kinderebene „Mein Sparta“, die von Kindern und Jugendlichen aus Lichtenberg und Hohenschönhausen gestaltet wurde. <br>Das Projekt wird vom Museum Lichtenberg in Kooperation mit dem Albus e.V. und dem SV Sparta Lichtenberg e.V. realisiert. Gefördert wird das Projekt durch das Programm „Kultur macht stark. Bündnisse für Bildung“ des Bundesministeriums für Bildung und Forschung (BMBF) und dem Deutschen Museumsbund e. V. im Rahmen der Förderung „Museum macht stark“.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-01T22:00:00.000Z",
-              "lastEventDate": "2030-05-02T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-02T09:00:00.000Z",
-                  "end": "2030-05-02T16:00:00.000Z",
-                  "date": "2030-05-01T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-03T09:00:00.000Z",
-                  "end": "2030-05-03T16:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 63,
-              "slug": {
-                "de": "veranstaltung-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267",
-                "en": "event-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267"
-              },
-              "title": {
-                "de": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg",
-                "en": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg"
-              },
-              "description": {
-                "de": "<p>Eröffnung: 14.12.2023, 18.30 Uhr im Museum Lichtenberg</p><p>Neben Gedenkveranstaltungen sind es allen voran Gedenkorte, die an lokale und überregionale Ereignisse oder Personen erinnern, die für den Bezirk und seine Bürgerinnen und Bürger eine Bedeutung haben. Sie sind in unterschiedlichen Formen im öffentlichen Raum präsent, als Straßenschilder, Mahntafeln oder Denkmale. Nicht alle erfahren die gleiche Beachtung. Zudem ändert sich im Laufe der Zeit der Blick, mit dem historische Ereignisse und Personen betrachtet werden. Jede Generation legt von Neuem fest, welche Traditionen sie wahren und wo sie neue Akzente setzten will. </p><p>Die Ausstellung „Erinnern in Lichtenberg“ beleuchtet acht Ereignisse und Themen, die in der Lichtenberger Gedenklandschaft verankert sind. Sie lädt dazu ein, diese gemeinsam neu zu entdecken. Die Ausstellung schlägt einen Bogen von der Erstürmung des Ministeriums für Staatsicherheit zum Zentralfriedhof Friedrichsfelde; vom Schloss Friedrichsfelde zu einem städtebaulichen Projekt für ein Kolonialviertel in Karlshorst; vom Arbeitshaus Rummelsburg und dem „Arbeitserziehungslager Wuhlheide“ in der NS-Zeit bis zu den Vertragsarbeiterinnen und -arbeitern der DDR.</p><p></p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-27T22:00:00.000Z",
-              "lastEventDate": "2031-04-29T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-28T09:00:00.000Z",
-                  "end": "2030-05-28T16:00:00.000Z",
-                  "date": "2030-05-27T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-29T09:00:00.000Z",
-                  "end": "2030-05-29T16:00:00.000Z",
-                  "date": "2030-05-28T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-30T09:00:00.000Z",
-                  "end": "2030-05-30T16:00:00.000Z",
-                  "date": "2030-05-29T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 64,
-              "slug": {
-                "de": "veranstaltung-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561",
-                "en": "event-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561"
-              },
-              "title": {
-                "de": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“",
-                "en": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“"
-              },
-              "description": {
-                "de": "<p>Unter dem Motto „Ihr seid Teil der Geschichte Lichtenbergs“ waren die Performerinnen von K.I.E.Z. To Go im Auftrag des Museums ab Mai im Bezirk unterwegs. Ihre Pop-Up-Ausstellung auf öffentlichen Plätzen inspirierte Lichtenberger:innen, selbst einen Gegenstand aus ihrem Besitz zusammen mit einer Erinnerung als Leihgabe an das Museum zu übergeben.</p><p>Nun wird die daraus entstandene und ständig wachsende Sammlung an Objekten für die Öffentlichkeit zugänglich. Alle darin zu findenden Gegenstände erzählen von kleinen und großen Geschichten und tragen ihre ganz eigenen Erinnerungen. Am Sonntag, den 19. November und 3. Dezember präsentieren die Performerinnen zwischen 12 und 15 Uhr die Objekte mitsamt ihrer Geschichten im Museum. Das Publikum ist eingeladen, die Sammlung durch eigene Leihgaben zu erweitern, mit Dingen aus der Lebens-, Familien- oder Zeitgeschichte. Diese werden vor Ort feierlich in die Ausstellung aufgenommen.</p><p>Die Veranstaltungen sind kostenfrei. Eine Anmeldung ist nicht erforderlich.</p>",
-                "en": "<p></p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-05-02T22:00:00.000Z",
-              "lastEventDate": "2030-05-16T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-05-03T10:00:00.000Z",
-                  "end": "2030-05-03T13:00:00.000Z",
-                  "date": "2030-05-02T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-05-17T10:00:00.000Z",
-                  "end": "2030-05-17T13:00:00.000Z",
-                  "date": "2030-05-16T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
               "id": 76,
               "slug": {
                 "de": "event-complete-de",
@@ -48542,6 +48394,154 @@
                   "begin": "2030-04-13T16:00:00.000Z",
                   "end": "2030-04-13T19:00:00.000Z",
                   "date": "2030-04-12T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 1,
+              "slug": {
+                "de": "veranstaltung-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229",
+                "en": "event-dauerausstellung-im-museum-lichtenberg-was-wo-wer-wow-151229"
+              },
+              "title": {
+                "de": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!",
+                "en": "Dauerausstellung im Museum Lichtenberg: WAS? WO? WER? WOW!"
+              },
+              "description": {
+                "de": "<p>Das Museum Lichtenberg im Stadthaus zeigt seit 2021 die neue Dauerausstellung. Die Besucher:innen erwartet ein Museum für alle: Kinder und Jugendliche, Zugezogene, Neugierige, Alteingesessene und Kenner der Stadtgeschichte – sie alle sind eingeladen, Lichtenberg und seine Geschichte aus unterschiedlichen Blickwinkeln, auf verschiedenen Wegen und mit allen Sinnen zu entdecken.</p><p>Die Ausstellung erzählt, wie Lichtenberg zu dem wurde, was es heute ist, und was es so besonders macht. Im Mittelpunkt stehen dabei die Themen Arbeiten – Leben – Verändern, zu erleben in vier Ausstellungsräumen: Im Raum WAS werden Ereignisse aus der Geschichte des Bezirks erzählt. WO präsentiert die Vielfalt an Ortsteilen. WER dreht sich um Personen und ist offen für neue Ideen. WOW zeigt Überraschendes aus Lichtenberg.</p><p>Die Dauerausstellung möchte es Besucher:innen ermöglichen, den Bezirk und seine Geschichte auf ihre eigene Weise zu erkunden. Sie können verschiedenen Fährten folgen und Dinge aus einer anderen, überraschenden Perspektive sehen. Geschichte wird in der Dauerausstellung nicht nur erzählt, sie wird durch die Inszenierung auch lebendig gemacht.</p><p>Aus dem Leben der Stadt und der Bewohner:innen Lichtenbergs wurden viele Gegenstände gesammelt, die jetzt ausgestellt werden. Viele davon können berührt oder selbst ausprobiert werden. Hands-on-Objekte, Medienstationen und eine Werkstatt laden dazu ein, selbst aktiv zu werden. Besondere Erlebnisse bieten die Kinderspur und ein inklusiver Pfad, mit dem gesellschaftliche und kulturelle Teilhabe für alle ermöglicht wird.</p><p>Das Museum lebt vom Austausch. Die Ausstellungen und Veranstaltungen sollen den Dialog anstoßen. Dazu sind alle eingeladen.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-01T22:00:00.000Z",
+              "lastEventDate": "2030-06-13T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-02T09:00:00.000Z",
+                  "end": "2030-05-02T16:00:00.000Z",
+                  "date": "2030-05-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-03T09:00:00.000Z",
+                  "end": "2030-05-03T16:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-05T09:00:00.000Z",
+                  "end": "2030-05-05T16:00:00.000Z",
+                  "date": "2030-05-04T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 2,
+              "slug": {
+                "de": "veranstaltung-ausstellung-111-jahre-sparta-lichtenberg-161091",
+                "en": "event-ausstellung-111-jahre-sparta-lichtenberg-161091"
+              },
+              "title": {
+                "de": "Ausstellung 111 Jahre Sparta Lichtenberg",
+                "en": "Ausstellung 111 Jahre Sparta Lichtenberg"
+              },
+              "description": {
+                "de": "<p>Am 30. Juni 1911 ließ der 17-jährige jugendliche Fußball-Enthusiast Wilhelm Wendt aus Rummelsburg als ältester seiner Mannschaft den Verein Sparta 1911 eintragen. Der Verein entwickelte sich bald zu einem der erfolgreichsten Arbeitersportvereine in Berlin und Deutschland und ging im 20. Jahrhundert durch Höhen und Tiefen. Die Sonderausstellung „111 Jahre Sparta Lichtenberg“ im Museum Lichtenberg spiegelt Facetten der Geschichte des Vereins anhand von Personen, Ereignissen und Objekten wieder. </p><p>In der DDR spielte Sparta als Betriebssportgruppe eine wichtige Rolle für den Breitensport. Die Wende bedeutete auch für Sparta einen schweren Neuanfang, den sie jedoch schnell überwanden. Ab 1990 stellte sich Sparta als modernen, weltoffenen und kiezverbundenen Verein auf und spielt seit 2017 in der Berlin-Liga. Neben Fußball gibt es heute die Abteilungen Volleyball, Prellball, Tischtennis, Gymnastik, Kegeln und Tauchsport – mit einer starken Jugendmannschaft ist der Verein auch für die Zukunft gut aufgestellt.</p><p>Die Sonderausstellung wird ergänzt durch eine Kinderebene „Mein Sparta“, die von Kindern und Jugendlichen aus Lichtenberg und Hohenschönhausen gestaltet wurde. <br>Das Projekt wird vom Museum Lichtenberg in Kooperation mit dem Albus e.V. und dem SV Sparta Lichtenberg e.V. realisiert. Gefördert wird das Projekt durch das Programm „Kultur macht stark. Bündnisse für Bildung“ des Bundesministeriums für Bildung und Forschung (BMBF) und dem Deutschen Museumsbund e. V. im Rahmen der Förderung „Museum macht stark“.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-01T22:00:00.000Z",
+              "lastEventDate": "2030-05-02T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-02T09:00:00.000Z",
+                  "end": "2030-05-02T16:00:00.000Z",
+                  "date": "2030-05-01T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-03T09:00:00.000Z",
+                  "end": "2030-05-03T16:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 64,
+              "slug": {
+                "de": "veranstaltung-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561",
+                "en": "event-objektsuche-im-museum-ihr-seid-teil-der-geschichte-lichtenbergs-200561"
+              },
+              "title": {
+                "de": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“",
+                "en": "Objektsuche im Museum: „Ihr seid Teil der Geschichte Lichtenbergs“"
+              },
+              "description": {
+                "de": "<p>Unter dem Motto „Ihr seid Teil der Geschichte Lichtenbergs“ waren die Performerinnen von K.I.E.Z. To Go im Auftrag des Museums ab Mai im Bezirk unterwegs. Ihre Pop-Up-Ausstellung auf öffentlichen Plätzen inspirierte Lichtenberger:innen, selbst einen Gegenstand aus ihrem Besitz zusammen mit einer Erinnerung als Leihgabe an das Museum zu übergeben.</p><p>Nun wird die daraus entstandene und ständig wachsende Sammlung an Objekten für die Öffentlichkeit zugänglich. Alle darin zu findenden Gegenstände erzählen von kleinen und großen Geschichten und tragen ihre ganz eigenen Erinnerungen. Am Sonntag, den 19. November und 3. Dezember präsentieren die Performerinnen zwischen 12 und 15 Uhr die Objekte mitsamt ihrer Geschichten im Museum. Das Publikum ist eingeladen, die Sammlung durch eigene Leihgaben zu erweitern, mit Dingen aus der Lebens-, Familien- oder Zeitgeschichte. Diese werden vor Ort feierlich in die Ausstellung aufgenommen.</p><p>Die Veranstaltungen sind kostenfrei. Eine Anmeldung ist nicht erforderlich.</p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-02T22:00:00.000Z",
+              "lastEventDate": "2030-05-16T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-03T10:00:00.000Z",
+                  "end": "2030-05-03T13:00:00.000Z",
+                  "date": "2030-05-02T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-17T10:00:00.000Z",
+                  "end": "2030-05-17T13:00:00.000Z",
+                  "date": "2030-05-16T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 63,
+              "slug": {
+                "de": "veranstaltung-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267",
+                "en": "event-erinnern-in-lichtenberg-wie-was-warum-eine-ausstellung-im-museum-lichtenbgerg-200267"
+              },
+              "title": {
+                "de": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg",
+                "en": "Erinnern in Lichtenberg – Wie? Was? Warum? - Eine Ausstellung im Museum Lichtenbgerg"
+              },
+              "description": {
+                "de": "<p>Eröffnung: 14.12.2023, 18.30 Uhr im Museum Lichtenberg</p><p>Neben Gedenkveranstaltungen sind es allen voran Gedenkorte, die an lokale und überregionale Ereignisse oder Personen erinnern, die für den Bezirk und seine Bürgerinnen und Bürger eine Bedeutung haben. Sie sind in unterschiedlichen Formen im öffentlichen Raum präsent, als Straßenschilder, Mahntafeln oder Denkmale. Nicht alle erfahren die gleiche Beachtung. Zudem ändert sich im Laufe der Zeit der Blick, mit dem historische Ereignisse und Personen betrachtet werden. Jede Generation legt von Neuem fest, welche Traditionen sie wahren und wo sie neue Akzente setzten will. </p><p>Die Ausstellung „Erinnern in Lichtenberg“ beleuchtet acht Ereignisse und Themen, die in der Lichtenberger Gedenklandschaft verankert sind. Sie lädt dazu ein, diese gemeinsam neu zu entdecken. Die Ausstellung schlägt einen Bogen von der Erstürmung des Ministeriums für Staatsicherheit zum Zentralfriedhof Friedrichsfelde; vom Schloss Friedrichsfelde zu einem städtebaulichen Projekt für ein Kolonialviertel in Karlshorst; vom Arbeitshaus Rummelsburg und dem „Arbeitserziehungslager Wuhlheide“ in der NS-Zeit bis zu den Vertragsarbeiterinnen und -arbeitern der DDR.</p><p></p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-27T22:00:00.000Z",
+              "lastEventDate": "2031-04-29T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-28T09:00:00.000Z",
+                  "end": "2030-05-28T16:00:00.000Z",
+                  "date": "2030-05-27T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-29T09:00:00.000Z",
+                  "end": "2030-05-29T16:00:00.000Z",
+                  "date": "2030-05-28T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-05-30T09:00:00.000Z",
+                  "end": "2030-05-30T16:00:00.000Z",
+                  "date": "2030-05-29T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -50092,28 +50092,158 @@
           ],
           "events": [
             {
-              "id": 32,
+              "id": 76,
               "slug": {
-                "de": "veranstaltung-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026",
-                "en": "event-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026"
+                "de": "event-complete-de",
+                "en": "event-complete-en"
               },
               "title": {
-                "de": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien",
-                "en": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien"
+                "de": "Event: complete (DE)",
+                "en": "Event: complete (EN)"
               },
               "description": {
-                "de": "<p>Indonesien ist das bevölkerungsreichste und größte Land, dessen Bevölkerung mehrheitlich muslimisch ist. Und trotzdem definiert es sich selbst durch die Staatsideologie des Pancasila. Auf 17.000 Inseln gibt es eine Unzahl an Ethnien, animistischen Ritualen, Artenreichtum und Köstlichkeiten für den Gaumen.<br>Anhand der 3 wichtigsten Inseln möchten wir uns diesem Land nähern – mit Diavortrag und im Dialog. Der Dozent lebte 1,5 Jahre auf Sumatra und Java.<br>Eine Zusammenarbeit mit der VHS Lichtenberg.</p><p>Beginn 18.00 Uhr | Aufgang A | Eintritt 6 €<br></p>",
-                "en": "<p></p>"
+                "de": "<p>Diese Veranstaltung hat jedes Feld ausgefüllt: alle Veranstaltungsarten, alle Begriffe der Barrierefreiheit, vier Termine, drei Orte, Bilder, Eintritt, Veranstalter*in und Social Media.</p>",
+                "en": "<p>This event has every field filled in: every event category, every accessibility term, four dates, three venues, images, ticket fee, organiser and social media.</p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": {
+                "id": 119,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1150,
+                      "isWebP": false
+                    },
+                    "480-345-jpg": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 345,
+                      "isWebP": false
+                    },
+                    "1080-776-jpg": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 776,
+                      "isWebP": false
+                    },
+                    "480-345-webp": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 345,
+                      "isWebP": true
+                    },
+                    "720-518-webp": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 518,
+                      "isWebP": true
+                    },
+                    "1080-776-webp": {
+                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 776,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 244316,
+                  "imageType": "normal"
+                },
+                "credits": {
+                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "alt": {
+                  "de": "Das Weite Theater (2), Parkaue, 2018-03-04, ama fec",
+                  "en": "Das Weite Theater (2), Parkaue, 2018-03-04, ama fec"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "firstEventDate": "2030-03-29T23:00:00.000Z",
+              "lastEventDate": "2030-04-19T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-03-30T17:00:00.000Z",
+                  "end": "2030-03-30T20:00:00.000Z",
+                  "date": "2030-03-29T23:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-06T16:00:00.000Z",
+                  "end": "2030-04-06T19:00:00.000Z",
+                  "date": "2030-04-05T22:00:00.000Z",
+                  "__typename": "EventDate"
+                },
+                {
+                  "begin": "2030-04-13T16:00:00.000Z",
+                  "end": "2030-04-13T19:00:00.000Z",
+                  "date": "2030-04-12T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 94,
+              "slug": {
+                "de": "event-3-locations-de",
+                "en": "event-3-locations-en"
+              },
+              "title": {
+                "de": "Event: 3 locations (DE)",
+                "en": "Event: 3 locations (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: 3 locations.</p>",
+                "en": "<p>This event shows: 3 locations.</p>"
               },
               "hasOwnPlace": false,
               "heroImage": null,
-              "firstEventDate": "2030-05-11T22:00:00.000Z",
-              "lastEventDate": "2030-05-11T22:00:00.000Z",
+              "firstEventDate": "2030-04-12T22:00:00.000Z",
+              "lastEventDate": "2030-04-12T22:00:00.000Z",
               "dates": [
                 {
-                  "begin": "2030-05-12T16:00:00.000Z",
-                  "end": "2030-05-12T22:00:00.000Z",
-                  "date": "2030-05-11T22:00:00.000Z",
+                  "begin": "2030-04-13T08:00:00.000Z",
+                  "end": "2030-04-13T15:00:00.000Z",
+                  "date": "2030-04-12T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 111,
+              "slug": {
+                "de": "event-own-place-and-venue-de",
+                "en": "event-own-place-and-venue-en"
+              },
+              "title": {
+                "de": "Event: own place and venue (DE)",
+                "en": "Event: own place and venue (EN)"
+              },
+              "description": {
+                "de": "<p>Diese Veranstaltung zeigt: own place and venue.</p>",
+                "en": "<p>This event shows: own place and venue.</p>"
+              },
+              "hasOwnPlace": true,
+              "heroImage": null,
+              "firstEventDate": "2030-04-26T22:00:00.000Z",
+              "lastEventDate": "2030-04-26T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-04-27T17:00:00.000Z",
+                  "end": "2030-04-27T19:00:00.000Z",
+                  "date": "2030-04-26T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -50254,6 +50384,34 @@
                   "begin": "2030-05-10T15:00:00.000Z",
                   "end": "2030-05-10T22:00:00.000Z",
                   "date": "2030-05-09T22:00:00.000Z",
+                  "__typename": "EventDate"
+                }
+              ],
+              "__typename": "Event"
+            },
+            {
+              "id": 32,
+              "slug": {
+                "de": "veranstaltung-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026",
+                "en": "event-multimediavortrag-sumatra-java-und-bali-dreimal-indonesien-198026"
+              },
+              "title": {
+                "de": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien",
+                "en": "Multimediavortrag: Sumatra, Java und Bali – dreimal Indonesien"
+              },
+              "description": {
+                "de": "<p>Indonesien ist das bevölkerungsreichste und größte Land, dessen Bevölkerung mehrheitlich muslimisch ist. Und trotzdem definiert es sich selbst durch die Staatsideologie des Pancasila. Auf 17.000 Inseln gibt es eine Unzahl an Ethnien, animistischen Ritualen, Artenreichtum und Köstlichkeiten für den Gaumen.<br>Anhand der 3 wichtigsten Inseln möchten wir uns diesem Land nähern – mit Diavortrag und im Dialog. Der Dozent lebte 1,5 Jahre auf Sumatra und Java.<br>Eine Zusammenarbeit mit der VHS Lichtenberg.</p><p>Beginn 18.00 Uhr | Aufgang A | Eintritt 6 €<br></p>",
+                "en": "<p></p>"
+              },
+              "hasOwnPlace": false,
+              "heroImage": null,
+              "firstEventDate": "2030-05-11T22:00:00.000Z",
+              "lastEventDate": "2030-05-11T22:00:00.000Z",
+              "dates": [
+                {
+                  "begin": "2030-05-12T16:00:00.000Z",
+                  "end": "2030-05-12T22:00:00.000Z",
+                  "date": "2030-05-11T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
@@ -50422,164 +50580,6 @@
                   "begin": "2030-06-04T17:30:00.000Z",
                   "end": "2030-06-04T22:00:00.000Z",
                   "date": "2030-06-03T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 76,
-              "slug": {
-                "de": "event-complete-de",
-                "en": "event-complete-en"
-              },
-              "title": {
-                "de": "Event: complete (DE)",
-                "en": "Event: complete (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung hat jedes Feld ausgefüllt: alle Veranstaltungsarten, alle Begriffe der Barrierefreiheit, vier Termine, drei Orte, Bilder, Eintritt, Veranstalter*in und Social Media.</p>",
-                "en": "<p>This event has every field filled in: every event category, every accessibility term, four dates, three venues, images, ticket fee, organiser and social media.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": {
-                "id": 119,
-                "status": 4,
-                "meta": {
-                  "availableSizes": {
-                    "original": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": true,
-                      "width": 1600,
-                      "height": 1150,
-                      "isWebP": false
-                    },
-                    "480-345-jpg": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": true,
-                      "width": 480,
-                      "height": 345,
-                      "isWebP": false
-                    },
-                    "1080-776-jpg": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 776,
-                      "isWebP": false
-                    },
-                    "480-345-webp": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": false,
-                      "width": 480,
-                      "height": 345,
-                      "isWebP": true
-                    },
-                    "720-518-webp": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": false,
-                      "width": 720,
-                      "height": 518,
-                      "isWebP": true
-                    },
-                    "1080-776-webp": {
-                      "url": "http://127.0.0.1:4580/images/24-das-weite-theater-2-parkaue-2018-03-04-ama-fec.jpg",
-                      "isJpg": false,
-                      "width": 1080,
-                      "height": 776,
-                      "isWebP": true
-                    }
-                  },
-                  "mimeType": "image/jpeg",
-                  "size": 244316,
-                  "imageType": "normal"
-                },
-                "credits": {
-                  "de": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons",
-                  "en": "Angela M. Arnold, Berlin (=44Pinguine))), CC BY-SA 3.0, via Wikimedia Commons"
-                },
-                "alt": {
-                  "de": "Das Weite Theater (2), Parkaue, 2018-03-04, ama fec",
-                  "en": "Das Weite Theater (2), Parkaue, 2018-03-04, ama fec"
-                },
-                "cropPosition": 0,
-                "__typename": "Image"
-              },
-              "firstEventDate": "2030-03-29T23:00:00.000Z",
-              "lastEventDate": "2030-04-19T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-03-30T17:00:00.000Z",
-                  "end": "2030-03-30T20:00:00.000Z",
-                  "date": "2030-03-29T23:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-04-06T16:00:00.000Z",
-                  "end": "2030-04-06T19:00:00.000Z",
-                  "date": "2030-04-05T22:00:00.000Z",
-                  "__typename": "EventDate"
-                },
-                {
-                  "begin": "2030-04-13T16:00:00.000Z",
-                  "end": "2030-04-13T19:00:00.000Z",
-                  "date": "2030-04-12T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 94,
-              "slug": {
-                "de": "event-3-locations-de",
-                "en": "event-3-locations-en"
-              },
-              "title": {
-                "de": "Event: 3 locations (DE)",
-                "en": "Event: 3 locations (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: 3 locations.</p>",
-                "en": "<p>This event shows: 3 locations.</p>"
-              },
-              "hasOwnPlace": false,
-              "heroImage": null,
-              "firstEventDate": "2030-04-12T22:00:00.000Z",
-              "lastEventDate": "2030-04-12T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-13T08:00:00.000Z",
-                  "end": "2030-04-13T15:00:00.000Z",
-                  "date": "2030-04-12T22:00:00.000Z",
-                  "__typename": "EventDate"
-                }
-              ],
-              "__typename": "Event"
-            },
-            {
-              "id": 111,
-              "slug": {
-                "de": "event-own-place-and-venue-de",
-                "en": "event-own-place-and-venue-en"
-              },
-              "title": {
-                "de": "Event: own place and venue (DE)",
-                "en": "Event: own place and venue (EN)"
-              },
-              "description": {
-                "de": "<p>Diese Veranstaltung zeigt: own place and venue.</p>",
-                "en": "<p>This event shows: own place and venue.</p>"
-              },
-              "hasOwnPlace": true,
-              "heroImage": null,
-              "firstEventDate": "2030-04-26T22:00:00.000Z",
-              "lastEventDate": "2030-04-26T22:00:00.000Z",
-              "dates": [
-                {
-                  "begin": "2030-04-27T17:00:00.000Z",
-                  "end": "2030-04-27T19:00:00.000Z",
-                  "date": "2030-04-26T22:00:00.000Z",
                   "__typename": "EventDate"
                 }
               ],
