@@ -1,14 +1,13 @@
 import {
   expect,
   type APIRequestContext,
-  type BrowserContext,
   type Locator,
   type Page,
 } from "@playwright/test";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 import { must } from "../../support/must";
 
-export const CONSENT_COOKIE = "cm-allow-tracking";
+export { CONSENT_KEY, declineTracking } from "../fixtures/consent";
 
 /** The bands of the page specs of this step, by header layout (see the band table of the plan). */
 export const MOBILE = ["@mobile", "@mobile-landscape"]; // below 720: bottom toolbar
@@ -27,13 +26,6 @@ export const PATHS = {
   suggestDe: "/ort-vorschlagen",
   suggestEn: "/en/suggest-a-location",
 };
-
-/** Stores "no tracking" so the consent banner does not cover the page; only the consent spec goes without. */
-export async function declineTracking(context: BrowserContext) {
-  await context.addCookies([
-    { name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN },
-  ]);
-}
 
 /** The shell is drawn after the fonts are ready: the header is the first sign that it stands. */
 export async function shellReady(page: Page) {

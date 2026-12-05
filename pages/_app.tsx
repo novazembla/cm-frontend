@@ -17,6 +17,7 @@ import {
 import { system } from "~/theme";
 // Installs the listener that tells a list the visitor came back with the back or forward button.
 import "~/hooks/useListRestore";
+import { useStoredLanguage } from "~/hooks/useStoredLanguage";
 
 type NextPageWithLayout = NextPage & {
   getLayout?: (page: ReactElement) => ReactNode;
@@ -38,6 +39,9 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   const Page: NextPageWithLayout =
     errorPage && isErrorProps ? errorPage : Component;
   const getLayout = Page.getLayout || ((page) => page);
+
+  // The home page follows the language the visitor picked with the language switch.
+  useStoredLanguage();
 
   // Panels open and close with a CSS animation and stay in place until it has ended (theme/recipes/motion.ts). Where the
   // browser cannot run animations at all, as in the unit tests' jsdom, the mark stays off and they switch at once.

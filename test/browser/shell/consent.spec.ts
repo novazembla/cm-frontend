@@ -1,8 +1,14 @@
 import { expect, test } from "../fixtures";
-import { CONSENT_COOKIE, PATHS, settledBox, shellReady } from "./helpers";
+import { CONSENT_KEY, PATHS, settledBox, shellReady } from "./helpers";
 import { must } from "../../support/must";
 
-// S5 consent banner, in German. No cookie is set here: a fresh browser context has none.
+// S5 consent banner, in German. No choice is stored here: a fresh browser context has none.
+
+const storedChoice = (page: import("@playwright/test").Page) =>
+  page.evaluate(
+    (key) => JSON.parse(localStorage.getItem(key) ?? "null")?.choice,
+    CONSENT_KEY
+  );
 const text = {
   de: {
     path: PATHS.notFoundDe,
@@ -12,22 +18,21 @@ const text = {
   },
 };
 
-// Browser-only reasons: the stored choice lives in a cookie that survives a reload, and the focus is kept by the real
-// keyboard. What the banner says and how it reacts (texts, Escape, the cookie value) is pinned in
+// Browser-only reasons: the stored choice lives in local storage that survives a reload, and the focus is kept by the real
+// keyboard. What the banner says and how it reacts (texts, Escape, the stored value) is pinned in
 // test/app-shell/user-tracking.test.tsx.
-test.describe("consent banner: cookie and focus", { tag: ["@desktop"] }, () => {
+test.describe("consent banner: stored choice and focus", {
+  tag: ["@desktop"],
+}, () => {
   test(`S5-2 declining stores "no", closes the banner and it stays away after a reload`, async ({
     page,
-    context,
   }) => {
     const t = text.de;
     await page.goto(t.path);
     const dialog = page.getByRole("region", { name: t.title });
     await dialog.getByRole("button", { name: t.no }).click();
     await expect(dialog).toHaveCount(0);
-    expect(
-      (await context.cookies()).find((c) => c.name === CONSENT_COOKIE)?.value
-    ).toBe("no");
+    expect(await storedChoice(page)).toBe("no");
     await page.reload();
     await shellReady(page);
     await expect(page.getByRole("region", { name: t.title })).toHaveCount(0);
@@ -35,16 +40,13 @@ test.describe("consent banner: cookie and focus", { tag: ["@desktop"] }, () => {
 
   test(`S5-3 accepting stores "yes", closes the banner and it stays away after a reload`, async ({
     page,
-    context,
   }) => {
     const t = text.de;
     await page.goto(t.path);
     const dialog = page.getByRole("region", { name: t.title });
     await dialog.getByRole("button", { name: t.yes }).click();
     await expect(dialog).toHaveCount(0);
-    expect(
-      (await context.cookies()).find((c) => c.name === CONSENT_COOKIE)?.value
-    ).toBe("yes");
+    expect(await storedChoice(page)).toBe("yes");
     await page.reload();
     await shellReady(page);
     await expect(page.getByRole("region", { name: t.title })).toHaveCount(0);
@@ -77,7 +79,6 @@ test.describe("consent banner: keyboard", { tag: ["@desktop"] }, () => {
   // opened it, so there is no focus to give back.
   test("S5-8 Escape closes the banner while the focus is in it, and no choice is stored", async ({
     page,
-    context,
   }) => {
     await page.goto(text.de.path);
     const dialog = page.getByRole("region", { name: text.de.title });
@@ -87,9 +88,7 @@ test.describe("consent banner: keyboard", { tag: ["@desktop"] }, () => {
     await expect(dialog.locator(":focus")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
-    expect(
-      (await context.cookies()).find((c) => c.name === CONSENT_COOKIE)
-    ).toBeUndefined();
+    expect(await storedChoice(page)).toBeUndefined();
   });
 });
 

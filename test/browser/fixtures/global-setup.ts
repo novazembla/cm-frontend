@@ -89,15 +89,16 @@ async function warmBrowser() {
 
     const settled = async (p: Page) => p.waitForLoadState("networkidle");
 
+    let consentAnswered = false;
     const pass = async () => {
       // consent banner, map, quick search and a result (a client-side navigation to a page)
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto("/gibt-es-nicht");
       const banner = page.getByRole("region", { name: "Nutzungsverlauf" });
-      if (
-        (await context.cookies()).every((c) => c.name !== "cm-allow-tracking")
-      ) {
+      // the first pass answers the banner; the choice is stored in the context, so later passes find none
+      if (!consentAnswered) {
         await banner.getByRole("button", { name: "Nein, danke" }).click();
+        consentAnswered = true;
       }
       await page
         .locator(".maplibregl-canvas")

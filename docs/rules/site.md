@@ -111,6 +111,9 @@ The notes of the calendar file hold the event's description as plain text with i
 **The language switch leads to the same page**
 On a detail page (location, event, content page, tour, tour stop, tour introduction) the switch leads to the same page in the other language, with that language's slug, or with the slug the page's own links use when that one is empty. Elsewhere it leads to the other route name, where the page has one. The query string and the hash are kept.
 
+**The home page follows the visitor's language choice**
+When the site is opened on its home page and the visitor has picked a language with the switch before (see "The language choice is kept in the browser"), the home page changes to that language right after loading. The server first decides the language of `/` by the browser's language (Next.js locale detection), so the change happens in the browser: the German home page always follows the choice; the English home page only when the server redirected the visitor there, so a link or address that names `/en` directly stays English. Only the home page follows the choice: every other page keeps the language of its address, and navigating inside the site never changes the language by itself.
+
 **Route twins**
 A page with a German and an English route name has one route file per name, and both render the same module. A navigation entry without a path for a language is hidden in that language.
 
@@ -133,7 +136,10 @@ A change of a UI library or a swap of a component keeps the look; screenshots ar
 The map canvas is hidden from screen readers (`aria-hidden`). Every map point is reachable by keyboard and screen reader through the lists.
 
 **Tracking needs consent**
-The analytics script (umami) is loaded only after the visitor has allowed tracking; the choice is stored in the cookie `cm-allow-tracking`.
+The analytics script (umami) is loaded only after the visitor has allowed tracking. The choice is kept only in the browser, in local storage under `cm-allow-tracking`, for a year; the server never sees it. After a year, or when the entry cannot be read, the banner asks again. A choice still stored in the former cookie `cm-allow-tracking` is moved to local storage once (for a year from the move) and the cookie is removed.
+
+**The language choice is kept in the browser**
+The language the visitor picks with the language switch is kept in local storage under `cm-language`, with no expiry and without asking for consent: it only remembers a choice the visitor made. Nothing else stores it, and no cookie is set for it.
 
 The consent banner asks but blocks nothing: it is a named region early in the page, not a modal dialog. It does not keep the focus or lock the scrolling of the page, and Escape hides it without storing a choice.
 

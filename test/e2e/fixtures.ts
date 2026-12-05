@@ -2,12 +2,10 @@ import { test as base, expect } from "@playwright/test";
 import { withPageCoverage } from "../browser/fixtures/coverage";
 import { MapHelper } from "../browser/fixtures/map";
 import { closePages, serverGuardLog } from "../browser/fixtures/network-guard";
-import { NEXT_ORIGIN } from "./env";
+import { declineTracking } from "../browser/fixtures/consent";
 import { installGuard } from "./guard";
 
 export { expect };
-
-const CONSENT_COOKIE = "cm-allow-tracking";
 
 type Fixtures = {
   /** Auto: the network guard (browser and server side) and the stored "no tracking" choice, before any page exists. */
@@ -20,9 +18,7 @@ export const test = base.extend<Fixtures>({
     async ({ context }, use) => {
       const server = serverGuardLog();
       const blocked = await installGuard(context);
-      await context.addCookies([
-        { name: CONSENT_COOKIE, value: "no", url: NEXT_ORIGIN },
-      ]);
+      await declineTracking(context);
       await use();
       // the pages go first (the guard stays installed on the context), so a late request cannot slip past
       await closePages(context);

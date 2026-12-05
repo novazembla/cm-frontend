@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import Cookies from "js-cookie";
 
 import { useRouter } from "next/router";
 import { useConfigContext } from "~/provider";
 import { Box, chakra, Flex } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-
-const COOKIE_NAME = "cm-allow-tracking";
+import { readTrackingChoice, storeTrackingChoice } from "~/utils/storedChoices";
 
 export const UserTracking = () => {
   const config = useConfigContext();
@@ -25,9 +23,7 @@ export const UserTracking = () => {
     if ((window as any)?.umami && trackUserRef.current) {
       (window as any).umami.trackView(url);
     } else {
-      const trackUser = Cookies.get(COOKIE_NAME);
-
-      if (trackUser !== "yes" && trackUser !== "no") {
+      if (readTrackingChoice() === null) {
         setShowPopup(true);
       }
     }
@@ -61,13 +57,13 @@ export const UserTracking = () => {
     };
   }, []);
 
-  // The cookie exists only in the browser: reading it while rendering would make the server's page differ from the
-  // browser's first render, so the choice is read once after mounting.
+  // The choice exists only in the browser's storage: reading it while rendering would make the server's page differ from
+  // the browser's first render, so the choice is read once after mounting.
   useEffect(() => {
-    const trackUser = Cookies.get(COOKIE_NAME);
+    const trackUser = readTrackingChoice();
 
     if (trackUser === "yes") {
-      // biome-ignore lint/nursery/useReactCompiler: state from the cookie after mount, to keep the first render equal to the server's
+      // biome-ignore lint/nursery/useReactCompiler: state from the storage after mount, to keep the first render equal to the server's
       setTrackUser(true);
       trackUserRef.current = true;
     } else if (trackUser !== "no") {
@@ -215,7 +211,7 @@ export const UserTracking = () => {
               <Flex flexDirection="column">
                 <Button
                   onClick={() => {
-                    Cookies.set(COOKIE_NAME, "no", { expires: 365 });
+                    storeTrackingChoice("no");
                     setTrackUser(false);
                     trackUserRef.current = false;
                     fadeOut();
@@ -229,7 +225,7 @@ export const UserTracking = () => {
                 </Button>
                 <Button
                   onClick={() => {
-                    Cookies.set(COOKIE_NAME, "yes", { expires: 365 });
+                    storeTrackingChoice("yes");
                     setTrackUser(true);
                     trackUserRef.current = true;
                     fadeOut();

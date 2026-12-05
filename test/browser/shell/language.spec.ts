@@ -1,5 +1,6 @@
 import { expect, test } from "../fixtures";
 import { declineTracking, shellReady } from "./helpers";
+import { NEXT_ORIGIN } from "../fixtures/ports";
 
 // S4 language switch on every route pair. On a detail page the switch leads to the same page with the other language's
 // slug (`to`); elsewhere it swaps the route name. The cases check the locale, the page and the new language's texts,
@@ -157,4 +158,62 @@ test.describe("language switch", { tag: ["@desktop"] }, () => {
       await expect(page).toHaveURL(new RegExp(`${from}$`));
     });
   }
+});
+
+// Browser-only reason: the server decides the language of `/` by the browser's language before any script runs; the
+// stored choice of the switch (local storage) takes over after loading. The decision rules are pinned in
+// test/app-shell/stored-language.test.tsx.
+test.describe("language switch: the choice is kept", {
+  tag: ["@desktop"],
+}, () => {
+  test.beforeEach(async ({ context }) => declineTracking(context));
+
+  test("S4-10 after switching to English, opening / again lands on the English home page", async ({
+    page,
+  }) => {
+    await page.goto("/touren");
+    await shellReady(page);
+    await page.getByRole("banner").getByRole("link", { name: /^en$/i }).click();
+    await expect(page).toHaveURL(/\/en\/tours$/);
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test.describe("with an English browser", () => {
+    test.use({ extraHTTPHeaders: { "Accept-Language": "en" } });
+
+    test("S4-11 after switching to German, opening / again lands on the German home page", async ({
+      page,
+    }) => {
+      await page.goto("/en/tours");
+      await shellReady(page);
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: /^de$/i })
+        .click();
+      await expect(page).toHaveURL(/\/touren$/);
+      await page.goto("/");
+      await expect(page).toHaveURL(new RegExp(`${NEXT_ORIGIN}/$`));
+      await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    });
+
+    test("S4-12 a German choice keeps /en when it is opened directly", async ({
+      page,
+    }) => {
+      await page.goto("/en/tours");
+      await shellReady(page);
+      await page
+        .getByRole("banner")
+        .getByRole("link", { name: /^de$/i })
+        .click();
+      await expect(page).toHaveURL(/\/touren$/);
+      await page.goto("/en");
+      await shellReady(page);
+      // the home page decides right after loading; once the page is quiet it has decided
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveURL(/\/en$/);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    });
+  });
 });

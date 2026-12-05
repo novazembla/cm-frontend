@@ -7,7 +7,15 @@ import { renderApp, type Locale } from "../support/renderApp";
 import { createEventRouter } from "./helpers";
 import { must } from "../support/must";
 
-const COOKIE = "cm-allow-tracking";
+const KEY = "cm-allow-tracking";
+const FAR = "2999-01-01T00:00:00.000Z";
+/** Stores a choice the way the banner does, valid until `expires`. */
+const storeChoice = (choice: string, expires = FAR) =>
+  localStorage.setItem(KEY, JSON.stringify({ choice, expires }));
+const storedChoice = () => {
+  const raw = localStorage.getItem(KEY);
+  return raw === null ? undefined : JSON.parse(raw).choice;
+};
 const original = { umamiId: appConfig.umamiId, umamiUrl: appConfig.umamiUrl };
 
 async function show(locale: Locale = "en", routerOverrides = {}) {
@@ -26,10 +34,12 @@ const scripts = () =>
   Array.from(document.head.querySelectorAll("script[data-website-id]"));
 
 beforeEach(() => {
-  Cookies.remove(COOKIE);
+  localStorage.clear();
+  Cookies.remove(KEY);
 });
 afterEach(() => {
-  Cookies.remove(COOKIE);
+  localStorage.clear();
+  Cookies.remove(KEY);
   appConfig.umamiId = original.umamiId;
   appConfig.umamiUrl = original.umamiUrl;
   scripts().forEach((s) => s.remove());
@@ -69,16 +79,16 @@ describe("UserTracking banner", () => {
   });
 
   it.each(["yes", "no"])(
-    "stays away when the cookie says %s",
+    "stays away when the stored choice is %s",
     async (value) => {
-      Cookies.set(COOKIE, value);
+      storeChoice(value);
       await show("en");
       expect(banner()).toBeNull();
     }
   );
 
-  it("ignores any other cookie value and asks again", async () => {
-    Cookies.set(COOKIE, "maybe");
+  it("ignores any other stored value and asks again", async () => {
+    storeChoice("maybe");
     await show("en");
     expect(banner()).not.toBeNull();
   });
@@ -87,7 +97,7 @@ describe("UserTracking banner", () => {
     vi.useFakeTimers();
     await show("en");
     fireEvent.click(screen.getByRole("button", { name: "Okay" }));
-    expect(Cookies.get(COOKIE)).toBe("yes");
+    expect(storedChoice()).toBe("yes");
     expect(banner()).not.toBeNull();
     act(() => {
       vi.advanceTimersByTime(749);
@@ -99,11 +109,54 @@ describe("UserTracking banner", () => {
     expect(banner()).toBeNull();
   });
 
+  it("the stored choice lasts a year", async () => {
+    await show("en");
+    const before = Date.now();
+    fireEvent.click(screen.getByRole("button", { name: "Okay" }));
+    const expires = Date.parse(
+      JSON.parse(must(localStorage.getItem(KEY))).expires
+    );
+    const year = 365 * 24 * 60 * 60 * 1000;
+    expect(expires).toBeGreaterThanOrEqual(before + year);
+    expect(expires).toBeLessThanOrEqual(Date.now() + year);
+  });
+
+  it("asks again when the stored choice has expired", async () => {
+    storeChoice("yes", "2000-01-01T00:00:00.000Z");
+    await show("en");
+    expect(banner()).not.toBeNull();
+  });
+
+  it("asks again when the stored value cannot be read", async () => {
+    localStorage.setItem(KEY, "yes");
+    await show("en");
+    expect(banner()).not.toBeNull();
+  });
+
+  it.each(["yes", "no"])(
+    "moves a choice %s from the old cookie to the storage and removes the cookie",
+    async (value) => {
+      Cookies.set(KEY, value);
+      await show("en");
+      expect(banner()).toBeNull();
+      expect(storedChoice()).toBe(value);
+      expect(Cookies.get(KEY)).toBeUndefined();
+    }
+  );
+
+  it("removes an old cookie with another value and asks", async () => {
+    Cookies.set(KEY, "maybe");
+    await show("en");
+    expect(banner()).not.toBeNull();
+    expect(Cookies.get(KEY)).toBeUndefined();
+    expect(localStorage.getItem(KEY)).toBeNull();
+  });
+
   it("declining stores no and removes the banner", async () => {
     vi.useFakeTimers();
     await show("en");
     fireEvent.click(screen.getByRole("button", { name: "No, thanks" }));
-    expect(Cookies.get(COOKIE)).toBe("no");
+    expect(storedChoice()).toBe("no");
     act(() => {
       vi.advanceTimersByTime(750);
     });
@@ -114,7 +167,7 @@ describe("UserTracking banner", () => {
     await show("en");
     fireEvent.keyUp(document.body, { key: "Escape" });
     expect(banner()).toBeNull();
-    expect(Cookies.get(COOKIE)).toBeUndefined();
+    expect(storedChoice()).toBeUndefined();
     expect(scripts().length).toBe(0);
   });
 
@@ -161,14 +214,14 @@ describe("UserTracking script", () => {
 
   it("adds no script after no", async () => {
     configure();
-    Cookies.set(COOKIE, "no");
+    storeChoice("no");
     await show("en");
     expect(scripts().length).toBe(0);
   });
 
-  it("adds the script once when the cookie says yes", async () => {
+  it("adds the script once when the stored choice is yes", async () => {
     configure();
-    Cookies.set(COOKIE, "yes");
+    storeChoice("yes");
     await show("en");
     expect(scripts().length).toBe(1);
     const script = scripts()[0] as HTMLScriptElement;
@@ -189,14 +242,14 @@ describe("UserTracking script", () => {
   it("adds no script when the site has no umami settings", async () => {
     appConfig.umamiId = "";
     appConfig.umamiUrl = "";
-    Cookies.set(COOKIE, "yes");
+    storeChoice("yes");
     await show("en");
     expect(scripts().length).toBe(0);
   });
 
   it("when the script has loaded, it reports the current page with the locale prefix for English", async () => {
     configure();
-    Cookies.set(COOKIE, "yes");
+    storeChoice("yes");
     const trackView = vi.fn();
     (window as unknown as { umami: unknown }).umami = { trackView };
     await show("en", { asPath: "/map?x=1", defaultLocale: "de" });
@@ -209,7 +262,7 @@ describe("UserTracking script", () => {
 
   it("reports the page of the default language without a prefix", async () => {
     configure();
-    Cookies.set(COOKIE, "yes");
+    storeChoice("yes");
     const trackView = vi.fn();
     (window as unknown as { umami: unknown }).umami = { trackView };
     await show("de", { asPath: "/karte" });
@@ -222,7 +275,7 @@ describe("UserTracking script", () => {
 
   it("reports each route change after yes, and none after no", async () => {
     configure();
-    Cookies.set(COOKIE, "yes");
+    storeChoice("yes");
     const trackView = vi.fn();
     (window as unknown as { umami: unknown }).umami = { trackView };
     const { events } = await show("de");
@@ -239,7 +292,7 @@ describe("UserTracking script", () => {
   });
 
   it("a stored choice keeps the banner away on route changes", async () => {
-    Cookies.set(COOKIE, "no");
+    storeChoice("no");
     const { events } = await show("en");
     events.emit("routeChangeComplete", "/touren");
     expect(banner()).toBeNull();

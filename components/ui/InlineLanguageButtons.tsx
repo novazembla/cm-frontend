@@ -4,6 +4,7 @@ import { useConfigContext, useLanguageSwitchEntry } from "~/provider";
 import { detailPath, slugForLanguage, splitAsPath } from "~/utils/detailPath";
 import { useRouter } from "next/router";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { storeLanguageChoice } from "~/utils/storedChoices";
 
 // The first path segment has a German and an English route name (the pages exist twice). A page without a twin
 // (the event suggestion form) is not listed and keeps its path.
@@ -81,7 +82,11 @@ export const InlineLanguageButtons = () => {
                       )
                 }
               >
-                <NextLink href={hrefFor(lang)} locale={lang}>
+                <NextLink
+                  href={hrefFor(lang)}
+                  locale={lang}
+                  onClick={() => storeLanguageChoice(lang)}
+                >
                   {lang}
                 </NextLink>
               </Link>
