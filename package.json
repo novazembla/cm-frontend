@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "sideEffects": false,
   "scripts": {
@@ -92,8 +92,8 @@
     "node": ">=26.0.0"
   },
   "allowScripts": {
-    "@swc/core@1.16.22": true,
-    "esbuild@0.28.2": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "esbuild": true,
+    "@swc/core": true
   }
 }
