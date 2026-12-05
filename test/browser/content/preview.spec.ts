@@ -14,7 +14,7 @@ test.describe("preview mode", { tag: ["@desktop"] }, () => {
       { maxRedirects: 0 }
     );
     expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe("/ort/location-complete-de");
+    expect(res.headers().location).toBe("/ort/location-complete-de");
     const cookies = res
       .headersArray()
       .filter((h) => h.name.toLowerCase() === "set-cookie")

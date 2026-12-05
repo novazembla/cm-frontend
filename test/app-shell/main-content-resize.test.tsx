@@ -14,7 +14,11 @@ function Controls() {
   useEffect(() => {
     setIsMainContentActive(true);
   }, [setIsMainContentActive]);
-  return <button onClick={() => mainContentClose()}>close drawer</button>;
+  return (
+    <button type="button" onClick={() => mainContentClose()}>
+      close drawer
+    </button>
+  );
 }
 
 const Page = () => {
@@ -22,7 +26,9 @@ const Page = () => {
   return (
     <ShellProviders>
       <Controls />
-      <button onClick={() => setVertical((v) => !v)}>toggle vertical</button>
+      <button type="button" onClick={() => setVertical((v) => !v)}>
+        toggle vertical
+      </button>
       <MainContent isVerticalContent={vertical}>
         <p>content</p>
       </MainContent>

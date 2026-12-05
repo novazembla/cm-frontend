@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import {
   Checkbox,
   Box,
@@ -8,12 +8,13 @@ import {
   VisuallyHidden,
 } from "@chakra-ui/react";
 import { useFormContext, Controller } from "react-hook-form";
+import type { TextValue } from "~/types/api";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { FieldErrorMessage } from "./FieldErrorMessage";
 import { flattenErrors } from "./helpers";
 
 export type FieldCheckboxGroupOption = {
-  label: string;
+  label: TextValue;
   id: string | number;
 };
 
@@ -33,14 +34,14 @@ export const FieldCheckboxGroup = ({
   name: string;
   type: string;
   options: FieldCheckboxGroupOption[];
-  defaultValues?: any[];
+  defaultValues?: string[];
 }) => {
   const {
     formState: { errors },
     control,
   } = useFormContext();
 
-  if (!options || options.length === 0) return <></>;
+  if (!options || options.length === 0) return null;
 
   const flattenedErrors = flattenErrors(errors);
 

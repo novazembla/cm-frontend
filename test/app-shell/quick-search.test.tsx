@@ -141,7 +141,11 @@ describe("QuickSearchForm answer", () => {
 describe("QuickSearchForm open and close", () => {
   const Toggled = () => {
     const { onQuickSearchToggle } = useQuickSearchContext();
-    return <button onClick={() => onQuickSearchToggle()}>toggle search</button>;
+    return (
+      <button type="button" onClick={() => onQuickSearchToggle()}>
+        toggle search
+      </button>
+    );
   };
   const input = () =>
     screen.getByRole("textbox", { name: "Search" }) as HTMLInputElement;

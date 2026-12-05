@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as ort from "~/pages/ort/[slug]";
 import * as location from "~/pages/location/[slug]";
 import { world } from "../fixtures/world";
+import { staticAnswer } from "../support/staticAnswer";
 import { stubWorldClient } from "../pages/worldApollo";
 import { itSendsPreviewHeaderOnlyOnPreviewReads } from "../pages/previewMatrix";
 
@@ -20,7 +21,7 @@ describe.each([
 ] as const)("location route %s", (_name, page, locale, slug) => {
   it("hands the location and the settings to the page, and asks for the slug", async () => {
     const calls = stubWorldClient();
-    const result: any = await page.getStaticProps(ctx(locale, slug));
+    const result = staticAnswer(await page.getStaticProps(ctx(locale, slug)));
     expect(calls.map((c) => c.variables)).toEqual([{ slug }]);
     expect(result.props.location.slug[locale]).toBe(slug);
     expect(result.props.frontendSettings).toEqual(world.settings);
@@ -32,7 +33,9 @@ describe.each([
   it("an unknown or unpublished slug is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
     for (const unknown of ["does-not-exist", "location-draft-de"]) {
-      const result: any = await page.getStaticProps(ctx(locale, unknown));
+      const result = staticAnswer(
+        await page.getStaticProps(ctx(locale, unknown))
+      );
       expect(result.notFound).toBe(true);
       expect(result.revalidate).toBe(240);
       expect(result.props.location).toBeUndefined();
@@ -58,9 +61,11 @@ describe.each([
 describe("the route twins agree", () => {
   it("both routes give the same props for the same location", async () => {
     stubWorldClient();
-    const a: any = await ort.getStaticProps(ctx("de", "location-complete-de"));
-    const b: any = await location.getStaticProps(
-      ctx("de", "location-complete-de")
+    const a = staticAnswer(
+      await ort.getStaticProps(ctx("de", "location-complete-de"))
+    );
+    const b = staticAnswer(
+      await location.getStaticProps(ctx("de", "location-complete-de"))
     );
     expect(b.props.location).toEqual(a.props.location);
     expect(b.revalidate).toBe(a.revalidate);

@@ -9,6 +9,7 @@ import * as tour from "~/pages/tour/[slug]";
 import * as tourStop from "~/pages/tour/[slug]/[stop]";
 import { CombinedGraphQLErrors, ServerError } from "@apollo/client/errors";
 import { stubWorldFetch } from "./worldFetch";
+import { staticAnswer } from "../support/staticAnswer";
 
 // The build-time reads (`getStaticProps` of the detail pages) run here through the real Apollo client
 // (its RetryLink, ErrorLink and error classes) against the recorded world; only `fetch` is replaced.
@@ -16,7 +17,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Gsp = (context: never) => Promise<any>;
+type Gsp = (context: never) => Promise<unknown>;
 type Route = {
   name: string;
   mod: { getStaticProps?: unknown };
@@ -100,7 +101,9 @@ describe("a slug the API does not know, through the real client", () => {
     it(`${r.name}: the unknown slug gives notFound and a revalidate of 240 seconds, after one request`, async () => {
       const { calls, unmatched, ready } = stubWorldFetch();
       await ready;
-      const result = await get(r)(ctx(r, "does-not-exist") as never);
+      const result = staticAnswer(
+        await get(r)(ctx(r, "does-not-exist") as never)
+      );
       expect(result.notFound).toBe(true);
       expect(result.revalidate).toBe(240);
       expect(calls).toHaveLength(1);
@@ -112,7 +115,9 @@ describe("a slug the API does not know, through the real client", () => {
       it(`${r.name}: the draft slug (${r.draft}) answers like an unknown one`, async () => {
         const { calls, unmatched, ready } = stubWorldFetch();
         await ready;
-        const result = await get(r)(ctx(r, r.draft as string) as never);
+        const result = staticAnswer(
+          await get(r)(ctx(r, r.draft as string) as never)
+        );
         expect(result.notFound).toBe(true);
         expect(result.revalidate).toBe(240);
         expect(calls).toHaveLength(1);
@@ -145,18 +150,19 @@ describe("a preview token the API refuses (UNAUTHENTICATED, no data, HTTP 200)",
         [key]: () => REFUSED_TOKEN,
       });
       await ready;
-      const error: any = await get(r)(
+      const error: unknown = await get(r)(
         ctx(r, "anything", {
           preview: true,
           previewData: { accessToken: "revoked-token" },
         }) as never
       ).then(
         () => undefined,
-        (e) => e
+        (e: unknown) => e
       );
       expect(CombinedGraphQLErrors.is(error)).toBe(true);
+      if (!CombinedGraphQLErrors.is(error)) return;
       expect(error.message).toBe("Unauthenticated");
-      expect(error.errors.map((e: any) => e.extensions?.code)).toEqual([
+      expect(error.errors.map((e) => e.extensions?.code)).toEqual([
         "UNAUTHENTICATED",
       ]);
       expect(calls).toHaveLength(1);
@@ -166,7 +172,7 @@ describe("a preview token the API refuses (UNAUTHENTICATED, no data, HTTP 200)",
 });
 
 describe("a non-2xx answer that carries data and errors", () => {
-  const bodyOf = (slug: string) => ({
+  const bodyOf = (slug: unknown) => ({
     data: {
       location: { id: "1", slug },
     },
@@ -182,13 +188,14 @@ describe("a non-2xx answer that carries data and errors", () => {
       }),
     });
     await ready;
-    const error: any = await get(r)(
+    const error: unknown = await get(r)(
       ctx(r, "location-complete-de") as never
     ).then(
       () => undefined,
-      (e) => e
+      (e: unknown) => e
     );
     expect(ServerError.is(error)).toBe(true);
+    if (!ServerError.is(error)) return;
     expect(error.statusCode).toBe(400);
     expect(calls).toHaveLength(1);
     expect(unmatched).toEqual([]);
@@ -206,11 +213,12 @@ describe("a non-2xx answer that carries data and errors", () => {
     await ready;
     const outcome = get(r)(ctx(r, "location-complete-de") as never).then(
       () => undefined,
-      (e: any) => e
+      (e: unknown) => e
     );
     await vi.advanceTimersByTimeAsync(60000);
-    const error: any = await outcome;
+    const error = await outcome;
     expect(ServerError.is(error)).toBe(true);
+    if (!ServerError.is(error)) return;
     expect(error.statusCode).toBe(500);
     expect(calls).toHaveLength(3);
     expect(unmatched).toEqual([]);

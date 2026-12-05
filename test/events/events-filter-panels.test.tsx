@@ -1,3 +1,6 @@
+import { eventClauses } from "../support/eventClauses";
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -26,14 +29,16 @@ vi.mock("~/services/CultureMap", () => ({
 // events-filter and events-date-ranges; here the clicks lead to those requests.
 // Terms of the test settings: 50 "Konzert" and 51 "Lesung" (event type), 40 "Rollstuhl" and 41 "Induktion" (accessibility).
 
-const Events = (props: any) => <EventsFilterPage {...props} />;
-const Veranstaltungen = (props: any) => (
-  <VeranstaltungenFilterPage {...props} />
+const Events = (props: ComponentProps<typeof EventsFilterPage>) => (
+  <EventsFilterPage {...props} />
 );
+const Veranstaltungen = (
+  props: ComponentProps<typeof VeranstaltungenFilterPage>
+) => <VeranstaltungenFilterPage {...props} />;
 
 let calls: GqlCall[];
 const lastEvents = () => must(callsOf(calls, "events").at(-1)).variables;
-const clauses = (where: any) => where.AND as any[];
+const clauses = eventClauses;
 const local = (y: number, m: number, d: number) =>
   new Date(y, m - 1, d).toISOString();
 
@@ -79,11 +84,11 @@ beforeEach(async () => {
   // Thursday 28 March 2030, 10:37 in Berlin: the clock change is on Sunday 31 March
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
   calls = stubGraphql({
-    events: (v) => ({
+    events: (v: GqlVariables) => ({
       events: {
         __typename: "EventList",
         totalCount: 3,
-        events: [eventRow(v.pageIndex * 50 + 1)],
+        events: [eventRow(Number(v.pageIndex) * 50 + 1)],
       },
     }),
   });
@@ -228,7 +233,7 @@ describe("own date and the calendar", () => {
     fireEvent.click(must(dayButton(30)));
     await waitFor(() => expect(clauses(lastEvents().where)).toHaveLength(2));
     const [{ dates }] = clauses(lastEvents().where);
-    expect(dates.some.AND.map((c: any) => Object.values(c.date)[0])).toEqual([
+    expect(dates.some.AND.map((c) => Object.values(c.date)[0])).toEqual([
       local(2030, 3, 30),
       local(2030, 3, 31),
     ]);
@@ -249,7 +254,7 @@ describe("own date and the calendar", () => {
       )
     );
     const [{ dates }] = clauses(lastEvents().where);
-    expect(dates.some.AND.map((c: any) => Object.values(c.date)[0])).toEqual([
+    expect(dates.some.AND.map((c) => Object.values(c.date)[0])).toEqual([
       local(2030, 4, 4),
       local(2030, 4, 5),
     ]);

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Switch, Field, Flex, chakra } from "@chakra-ui/react";
 import { useFormContext, Controller } from "react-hook-form";
 

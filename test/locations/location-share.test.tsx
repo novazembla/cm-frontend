@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -21,9 +23,11 @@ vi.mock(
 // test/app-shell/share-icons.test.tsx.
 
 const locationOf = (slug: string) =>
-  (world.answer("frontendSettings+location", { slug }) as any).data.location;
-const Ort = (props: any) => <OrtRoute {...props} />;
-const Location = (props: any) => <LocationRoute {...props} />;
+  must(world.data("frontendSettings+location", { slug }).location);
+const Ort = (props: ComponentProps<typeof OrtRoute>) => <OrtRoute {...props} />;
+const Location = (props: ComponentProps<typeof LocationRoute>) => (
+  <LocationRoute {...props} />
+);
 
 beforeEach(() => {
   mapCalls.length = 0;

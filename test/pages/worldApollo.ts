@@ -1,6 +1,8 @@
 import { vi } from "vitest";
-import type { DocumentNode } from "@apollo/client";
+import type { DefaultContext, DocumentNode } from "@apollo/client";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { Kind } from "graphql";
+import type { FieldNode, OperationDefinitionNode } from "graphql";
 import { getApolloClient } from "~/services";
 import { world } from "../fixtures/world";
 
@@ -9,17 +11,27 @@ import { world } from "../fixtures/world";
  * fields in document order joined with "+" (the rule of the mock API).
  */
 export function keyOf(query: DocumentNode): string {
-  const op: any = query.definitions.find(
-    (d) => d.kind === "OperationDefinition"
+  const op = query.definitions.find(
+    (d): d is OperationDefinitionNode => d.kind === Kind.OPERATION_DEFINITION
   );
   if (op?.name?.value) return op.name.value;
-  return (op?.selectionSet?.selections ?? [])
-    .filter((s: any) => s.kind === "Field")
-    .map((s: any) => s.name.value)
+  return (op?.selectionSet.selections ?? [])
+    .filter((s): s is FieldNode => s.kind === Kind.FIELD)
+    .map((s) => s.name.value)
     .join("+");
 }
 
-export type ClientCall = { key: string; variables: any; context: any };
+export type ClientCall = {
+  key: string;
+  variables: Record<string, unknown> | undefined;
+  context: DefaultContext | undefined;
+};
+
+type FakeQueryOptions = {
+  query: DocumentNode;
+  variables?: Record<string, unknown>;
+  context?: DefaultContext;
+};
 
 /**
  * Stubs `getApolloClient().query` with the recorded world: each call is
@@ -27,16 +39,17 @@ export type ClientCall = { key: string; variables: any; context: any };
  * the test. `overrides` answer a key from an inline function instead.
  */
 export function stubWorldClient(
-  overrides: Record<string, (variables: any) => any> = {}
+  overrides: Record<
+    string,
+    (variables: Record<string, unknown> | undefined) => unknown
+  > = {}
 ) {
   const calls: ClientCall[] = [];
-  vi.spyOn(getApolloClient(), "query").mockImplementation((async (
-    options: any
-  ) => {
+  const fakeQuery = async (options: FakeQueryOptions) => {
     const key = keyOf(options.query);
     calls.push({ key, variables: options.variables, context: options.context });
     if (overrides[key]) return { data: overrides[key](options.variables) };
-    const answer: any = world.answer(key, options.variables);
+    const answer = world.answer(key, options.variables);
     if ("unmatched" in answer) throw new Error(`world: ${answer.unmatched}`);
     // Apollo 4 with errorPolicy "all": the GraphQL errors come back in `error`, next to the data
     if (answer.errors?.length) {
@@ -47,7 +60,9 @@ export function stubWorldClient(
       };
     }
     return { data: answer.data ?? null };
-  }) as any);
+  };
+  // `query` is generic and overloaded; the stub answers any document
+  vi.spyOn(getApolloClient(), "query").mockImplementation(fakeQuery as never);
   return calls;
 }
 

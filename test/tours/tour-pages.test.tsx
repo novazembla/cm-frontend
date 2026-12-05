@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -5,7 +7,9 @@ import StopRoute from "~/pages/tour/[slug]/[stop]";
 import TourRoute from "~/pages/tour/[slug]";
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
-import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { callsTo, mapCalls, typedCallsTo } from "../pages/mapRecorder";
+import type { TourStopDetail } from "~/types/api";
+import type { MapTourType } from "~/services/mapTypes";
 import { lastSeo, seoProps } from "../pages/seoRecorder";
 
 vi.mock(
@@ -18,18 +22,22 @@ vi.mock(
 );
 
 const tourOf = (slug: string) =>
-  (world.answer("frontendSettings+tour", { slug }) as any).data.tour;
+  must(world.data("frontendSettings+tour", { slug }).tour);
 const complete = tourOf("tour-complete-de");
 
 // The route pages without their map layout.
-const Stop = (props: any) => <StopRoute {...props} />;
-const Tour = (props: any) => <TourRoute {...props} />;
+const Stop = (props: ComponentProps<typeof StopRoute>) => (
+  <StopRoute {...props} />
+);
+const Tour = (props: ComponentProps<typeof TourRoute>) => (
+  <TourRoute {...props} />
+);
 
 const renderStop = (
   stop: string,
   locale: "de" | "en" = "de",
   tour = complete,
-  tourStop?: any
+  tourStop?: TourStopDetail | null
 ) =>
   renderApp({
     Component: Stop,
@@ -116,14 +124,14 @@ describe("tour stop route: introduction or stop", () => {
     await renderStop("2");
     expect(callsTo("hideCurrentView")).toHaveLength(1);
     expect(callsTo("setTourPath")[0][0]).toEqual(complete.path);
-    const stops: any[] = callsTo("setTourStops")[0][0] as any[];
+    const [stops] = must(typedCallsTo<[MapTourType[]]>("setTourStops")[0]);
     expect(stops.map((s) => s.number)).toEqual([1, 2, 3, 4]);
     expect(stops.filter((s) => s.highlight).map((s) => s.number)).toEqual([2]);
   });
 
   it("the introduction highlights no stop", async () => {
     await renderStop("0");
-    const stops: any[] = callsTo("setTourStops")[0][0] as any[];
+    const [stops] = must(typedCallsTo<[MapTourType[]]>("setTourStops")[0]);
     expect(stops.some((s) => s.highlight)).toBe(false);
   });
 
@@ -167,7 +175,10 @@ describe("photo credits on the tour pages", () => {
   it("the introduction shows no credit line for an image without credits", async () => {
     const tour = {
       ...structuredClone(complete),
-      heroImage: { ...structuredClone(complete.heroImage), credits: null },
+      heroImage: {
+        ...must(structuredClone(complete.heroImage)),
+        credits: null,
+      },
     };
     await renderStop("0", "de", tour);
     expect(photoLine()).toHaveLength(0);
@@ -176,19 +187,20 @@ describe("photo credits on the tour pages", () => {
   it("a stop shows the credit of its own image", async () => {
     // the recorded stop image may carry the same credit as the tour's image: give the stop its own, so one match is its
     const tour = structuredClone(complete);
-    tour.tourStops[0].heroImage.credits = {
+    const stopImage = must(must(tour.tourStops[0]).heroImage);
+    stopImage.credits = {
       de: "Bildautor des Stopps",
       en: "Author of the stop image",
     };
     await renderStop("1", "de", tour);
     expect(
-      screen.getByText(new RegExp(tour.tourStops[0].heroImage.credits.de))
+      screen.getByText(new RegExp(must(stopImage.credits).de))
     ).toBeTruthy();
   });
 
   it("a stop that shows its location's image names that image's credit", async () => {
-    const stop = structuredClone(complete.tourStops[0]);
-    const locationImage = structuredClone(complete.heroImage);
+    const stop = structuredClone(must(complete.tourStops[0]));
+    const locationImage = must(structuredClone(complete.heroImage));
     locationImage.credits = {
       de: "Bildautorin vom Ort",
       en: "Image author of the place",

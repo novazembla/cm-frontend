@@ -20,7 +20,9 @@ import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
+import { previewAccessToken } from "~/utils/previewRead";
+import type { StaticPageProps, TourStopPageProps } from "~/types/props";
 import { useRouter } from "next/router";
 import {
   getLocationColors,
@@ -39,10 +41,7 @@ import { ShareIcons } from "../ui/ShareIcons";
 export const ModuleComponentTourStop = ({
   tour,
   tourStop,
-}: {
-  tour: any;
-  tourStop: any;
-}) => {
+}: TourStopPageProps) => {
   const cultureMap = useMapContext();
   const router = useRouter();
   const { isMobile } = useIsBreakPoint();
@@ -60,10 +59,10 @@ export const ModuleComponentTourStop = ({
       if (router.asPath.indexOf(scrollState.getPreviousPath()) > -1) {
         router.back();
       } else {
-        router.push(`/tour/${getMultilangValue(tour?.slug)}`);
+        void router.push(`/tour/${getMultilangValue(tour?.slug)}`);
       }
     } else {
-      router.push(`/tour/${getMultilangValue(tour?.slug)}`);
+      void router.push(`/tour/${getMultilangValue(tour?.slug)}`);
     }
   };
 
@@ -82,27 +81,25 @@ export const ModuleComponentTourStop = ({
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (tour?.tourStops?.length > 0 && settings && cultureMap) {
+    if ((tour?.tourStops?.length ?? 0) > 0 && settings && cultureMap) {
       const currentStop = tour?.tourStops.find(
-        (s: any) => s.number === tourStop?.number
+        (s) => s.number === tourStop?.number
       );
 
       if (tour?.path) {
         const stops = createTourStops(
           tour?.tourStops,
           getMultilangValue(tour?.slug),
-          currentStop?.number ? parseInt(currentStop?.number) - 1 : -1,
+          currentStop?.number
+            ? parseInt(String(currentStop?.number), 10) - 1
+            : -1,
           settings
         );
 
         cultureMap.setTourPath(tour?.path);
-        cultureMap.setTourStops(stops);
+        if (stops) cultureMap.setTourStops(stops);
 
-        if (
-          currentStop &&
-          currentStop?.location?.lng &&
-          currentStop?.location?.lat
-        ) {
+        if (currentStop?.location?.lng && currentStop?.location?.lat) {
           setTimeout(() => {
             const commingFromTour =
               scrollState.getPreviousPath() !== "" &&
@@ -134,14 +131,16 @@ export const ModuleComponentTourStop = ({
     scrollState,
   ]);
 
-  const meta: any = t("card.meta.tour", "Tour");
+  const meta = t("card.meta.tour", "Tour");
 
-  const image =
-    tourStop?.heroImage && tourStop?.heroImage.id
-      ? tourStop?.heroImage
-      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
-        ? tourStop?.location?.heroImage
-        : null;
+  // The page only shows a stop that exists.
+  if (!tourStop) return null;
+
+  const image = tourStop?.heroImage?.id
+    ? tourStop?.heroImage
+    : tourStop?.location?.heroImage?.id
+      ? tourStop?.location?.heroImage
+      : null;
 
   return (
     <MainContent>
@@ -290,7 +289,7 @@ export const ModuleComponentTourStop = ({
                 <SafeHtmlMultiLang json={tourStop.description} />
               </Box>
 
-              {tourStop?.images?.length > 0 && (
+              {(tourStop?.images?.length ?? 0) > 0 && (
                 <Box mt="0.5em">
                   <Images images={tourStop?.images} />
                 </Box>
@@ -344,8 +343,10 @@ export const ModuleComponentTourStop = ({
   );
 };
 
-export const ModuleTourStopGetStaticProps: GetStaticProps = async (context) => {
-  const accessToken = (context?.previewData as any)?.accessToken;
+export const ModuleTourStopGetStaticProps: GetStaticProps<
+  StaticPageProps<TourStopPageProps>
+> = async (context) => {
+  const accessToken = previewAccessToken(context?.previewData);
 
   const data = await queryForBuild({
     query: tourQuery,
@@ -368,7 +369,8 @@ export const ModuleTourStopGetStaticProps: GetStaticProps = async (context) => {
       ? Array.isArray(context?.params?.stop)
         ? context?.params?.stop[0]
         : context?.params?.stop
-      : "-1"
+      : "-1",
+    10
   );
 
   if (

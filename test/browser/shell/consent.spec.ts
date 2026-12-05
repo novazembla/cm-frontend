@@ -65,7 +65,9 @@ test.describe("consent banner: stored choice and focus", {
       const name = await dialog
         .locator("button:focus")
         .evaluateAll((els) => els.map((e) => e.textContent ?? ""));
-      name.forEach((n) => reached.includes(n) || reached.push(n));
+      name.forEach((n) => {
+        if (!reached.includes(n)) reached.push(n);
+      });
     }
     expect(reached.sort()).toEqual([text.de.no, text.de.yes].sort());
     await page.keyboard.press("Tab");

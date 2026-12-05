@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -21,8 +22,12 @@ vi.mock(
 // The panels of the location filter as controls: a panel opens and closes with its button and aria-expanded follows;
 // a box of a panel toggles through its label. (Which panels start open for an address is pinned in test/map.)
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
-const Map = (props: any) => <MapFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
+const MapPage = (props: ComponentProps<typeof MapFilterPage>) => (
+  <MapFilterPage {...props} />
+);
 
 const render = async (locale: "de" | "en") => {
   const calls = stubGraphql({
@@ -38,7 +43,7 @@ const render = async (locale: "de" | "en") => {
     }),
   });
   await renderApp({
-    Component: locale === "de" ? Karte : Map,
+    Component: locale === "de" ? Karte : MapPage,
     locale,
     pageProps: { filter: "", frontendSettings: settingsWithTaxonomies },
   });

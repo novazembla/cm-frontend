@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
-import { Map } from "~/components/app/Map";
+import { Map as MapControl } from "~/components/app/Map";
 import { renderApp } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { ShellProviders } from "./helpers";
@@ -38,7 +38,7 @@ const failure = (code: number) =>
 
 const Page = () => (
   <ShellProviders>
-    <Map layout="full" />
+    <MapControl layout="full" />
   </ShellProviders>
 );
 

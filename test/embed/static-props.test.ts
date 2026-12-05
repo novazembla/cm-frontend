@@ -4,6 +4,7 @@ import * as searchFilter from "~/pages/embed/search/[filter]";
 import * as createSearch from "~/pages/embed/create/search";
 import * as createSelect from "~/pages/embed/create/select";
 import { world } from "../fixtures/world";
+import { staticAnswer } from "../support/staticAnswer";
 import { stubWorldClient } from "../pages/worldApollo";
 
 afterEach(() => vi.restoreAllMocks());
@@ -14,7 +15,9 @@ describe.each([
 ] as const)("embed creator %s", (_name, route) => {
   it("hands the settings to the page, and is renewed every 5 minutes", async () => {
     const calls = stubWorldClient();
-    const result: any = await route.getStaticProps({ locale: "en" } as never);
+    const result = staticAnswer(
+      await route.getStaticProps({ locale: "en" } as never)
+    );
     expect(calls.map((c) => c.key)).toEqual(["frontendSettings"]);
     expect(result.props.frontendSettings).toEqual(world.settings);
     expect(result.props._nextI18Next.initialLocale).toBe("en");
@@ -26,8 +29,8 @@ describe.each([
   ["embed/search/[filter]", searchFilter],
   ["embed/search", searchIndex],
 ] as const)("embedded map route %s", (_name, route) => {
-  const get = (params: Record<string, unknown> = {}) =>
-    route.getStaticProps({ locale: "de", params } as never) as Promise<any>;
+  const get = async (params: Record<string, unknown> = {}) =>
+    staticAnswer(await route.getStaticProps({ locale: "de", params } as never));
 
   it("hands the filter segment and the settings to the page", async () => {
     stubWorldClient();

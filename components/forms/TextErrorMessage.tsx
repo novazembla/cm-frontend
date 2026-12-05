@@ -1,11 +1,16 @@
-import React from "react";
+import type React from "react";
 import { useTranslation } from "next-i18next/pages";
 import { Text } from "@chakra-ui/react";
+import { isRecord } from "~/utils/apiJson";
 
 type TypeErrorMessage = {
   key: string;
-  values: object;
+  values: unknown;
 };
+
+// A message key gives a text; anything else (a translation object) is no message.
+const textOf = (translated: unknown): string | undefined =>
+  typeof translated === "string" ? translated : undefined;
 
 export const TextErrorMessage = ({
   error,
@@ -14,12 +19,12 @@ export const TextErrorMessage = ({
 }): React.JSX.Element | null => {
   const { t } = useTranslation();
 
-  let message;
+  let message: string | undefined;
 
   if (typeof error === "string") {
-    message = t(error);
-  } else if (typeof error === "object" && error.key && error.values) {
-    message = t(error.key, error.values as Record<string, any>);
+    message = textOf(t(error));
+  } else if (typeof error === "object" && error.key && isRecord(error.values)) {
+    message = textOf(t(error.key, error.values));
   }
 
   if (!message || message.trim().length === 0) return null;

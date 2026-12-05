@@ -8,7 +8,6 @@ import {
   LOCATIONS_DE,
   LOCATIONS_EN,
   settled,
-  type ListCase,
 } from "../lists/helpers";
 import { drawnTotal } from "./helpers";
 
@@ -26,7 +25,7 @@ async function pinsInView(map: MapHelper): Promise<number> {
 // place's page, and forward in the history). The list and its scroll position are tested in lists/back-restore.spec.ts.
 
 /** Opens the first card of the list and waits until the place's page stands. */
-async function openFirstCard(page: Page, list: ListCase) {
+async function openFirstCard(page: Page) {
   const link = page.locator("article[data-id] a").first();
   const href = await link.getAttribute("href");
   await link.click();
@@ -57,7 +56,7 @@ for (const list of [LOCATIONS_EN, LOCATIONS_DE]) {
       await openList(page, map, list);
       const shown = await pinsInView(map);
       expect(shown).toBeGreaterThan(0);
-      await openFirstCard(page, list);
+      await openFirstCard(page);
       await goBackToList(page, mock, list);
       await expectPins(map, shown);
     });
@@ -70,7 +69,7 @@ for (const list of [LOCATIONS_EN, LOCATIONS_DE]) {
       await openList(page, map, list);
       const shown = await pinsInView(map);
       expect(shown).toBeGreaterThan(0);
-      await openFirstCard(page, list);
+      await openFirstCard(page);
       await goBackToList(page, mock, list);
       await expectPins(map, shown);
       await page.goForward();
@@ -83,7 +82,7 @@ for (const list of [LOCATIONS_EN, LOCATIONS_DE]) {
       await openList(page, map, list);
       const shown = await pinsInView(map);
       expect(shown).toBeGreaterThan(0);
-      await openFirstCard(page, list);
+      await openFirstCard(page);
       // to the map by its link (a new entry), back to the place's page, then forward onto the map
       await page.getByRole("link", { name: list.headerLink }).first().click();
       await expect(page).toHaveURL(list.settledUrl);
@@ -107,7 +106,7 @@ for (const list of [LOCATIONS_EN, LOCATIONS_DE]) {
       await openList(page, map, list);
       const shown = await pinsInView(map);
       expect(shown).toBeGreaterThan(0);
-      await openFirstCard(page, list);
+      await openFirstCard(page);
       const before = (await mock.requests({ key: list.kind })).length;
       await page
         .getByRole("link", { name: /back|zurück/i })

@@ -1,4 +1,9 @@
-import { ChangeEventHandler, ChangeEvent, useRef, useEffect } from "react";
+import {
+  type ChangeEventHandler,
+  type ChangeEvent,
+  useRef,
+  useEffect,
+} from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import {
@@ -24,7 +29,7 @@ export interface FieldTextAreaSettings {
   name?: string;
   className?: string;
   placeholder?: string;
-  defaultValue?: any;
+  defaultValue?: string;
   valid?: boolean;
   hideLabel?: boolean;
   maxLength?: number;
@@ -90,18 +95,17 @@ export const FieldTextArea = ({
   const onChangeHandler: ChangeEventHandler = (
     event: ChangeEvent<HTMLInputElement>
   ) => {
-    settings?.onChange && settings?.onChange.call(null, event);
+    settings?.onChange?.call(null, event);
 
     if (settings?.autoResize) {
       (event.target as HTMLInputElement).style.height = "";
-      (event.target as HTMLInputElement).style.height =
-        Math.max(
-          settings?.autoResize ? settings?.autoResize.min : 0,
-          Math.min(
-            settings?.autoResize ? settings?.autoResize.min : 1000,
-            (event.target as HTMLInputElement).scrollHeight
-          )
-        ) + "px";
+      (event.target as HTMLInputElement).style.height = `${Math.max(
+        settings?.autoResize ? settings?.autoResize.min : 0,
+        Math.min(
+          settings?.autoResize ? settings?.autoResize.min : 1000,
+          (event.target as HTMLInputElement).scrollHeight
+        )
+      )}px`;
     }
   };
 
@@ -119,11 +123,11 @@ export const FieldTextArea = ({
       aria-describedby={describedBy}
       name={name}
       onBlur={(event) => {
-        onBlur(event);
+        void onBlur(event);
         onChangeHandler(event);
       }}
       onChange={(event) => {
-        onChange(event);
+        void onChange(event);
         onChangeHandler(event);
       }}
       {...fieldProps}
@@ -141,7 +145,7 @@ export const FieldTextArea = ({
   useEffect(() => {
     let counter = 0;
     const interval = setInterval(() => {
-      if (fieldRef.current && fieldRef.current.value) {
+      if (fieldRef.current?.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
       }

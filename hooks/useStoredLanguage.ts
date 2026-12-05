@@ -28,6 +28,6 @@ export function useStoredLanguage() {
     const language = readLanguageChoice(router.locales);
     if (!language || language === router.locale) return;
     if (router.locale !== router.defaultLocale && !cameByRedirect()) return;
-    router.replace(router.asPath, undefined, { locale: language });
+    void router.replace(router.asPath, undefined, { locale: language });
   }, []);
 }

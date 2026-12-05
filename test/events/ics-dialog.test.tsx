@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -17,11 +18,11 @@ vi.mock(
 );
 
 const eventOf = (slug: string) =>
-  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+  must(world.data("frontendSettings+event", { slug }).event);
 
 const render = (slug: string, locale: "de" | "en" = "de") => {
   const event = eventOf(slug);
-  const Page = (props: any) =>
+  const Page = (props: ComponentProps<typeof veranstaltungPage.default>) =>
     locale === "de" ? (
       <veranstaltungPage.default {...props} />
     ) : (

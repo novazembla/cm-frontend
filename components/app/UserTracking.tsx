@@ -7,6 +7,11 @@ import { Button } from "~/components/ui/Button";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { readTrackingChoice, storeTrackingChoice } from "~/utils/storedChoices";
 
+// The tracking script of the analytics service adds itself to the window.
+type UmamiWindow = Window & {
+  umami?: { trackView: (url: string) => void };
+};
+
 export const UserTracking = () => {
   const config = useConfigContext();
   const { t } = useAppTranslations();
@@ -19,9 +24,10 @@ export const UserTracking = () => {
 
   const trackUserRef = useRef(false);
 
-  const trackView = useCallback((url: any) => {
-    if ((window as any)?.umami && trackUserRef.current) {
-      (window as any).umami.trackView(url);
+  const trackView = useCallback((url: string) => {
+    const { umami } = window as UmamiWindow;
+    if (umami && trackUserRef.current) {
+      umami.trackView(url);
     } else {
       if (readTrackingChoice() === null) {
         setShowPopup(true);

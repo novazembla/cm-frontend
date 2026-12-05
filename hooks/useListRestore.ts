@@ -11,7 +11,7 @@ export type ListKind = "events" | "locations";
 type Anchor = { id: string; top: number };
 type Phase = "loading" | "placing" | "idle";
 type QueryState = Record<string, unknown>;
-type Settled = { error?: unknown } | undefined | null | void;
+type Settled = { error?: unknown } | undefined | null;
 
 export type ListEntry = {
   v: 1;

@@ -1,4 +1,4 @@
-import { useState, useMemo, ChangeEventHandler, useEffect } from "react";
+import { useState, useMemo, type ChangeEventHandler, useEffect } from "react";
 import axios from "axios";
 import {
   Box,
@@ -19,16 +19,17 @@ import { useFormContext } from "react-hook-form";
 import { FieldErrorMessage } from "./FieldErrorMessage";
 import { flattenErrors } from "./helpers";
 
-import { ApiImage, ApiImageProps } from "~/components/ui/ApiImage";
+import { ApiImage, type ApiImageProps } from "~/components/ui/ApiImage";
 
 import { SVG } from "~/components/ui/SVG";
 
 import { useConfigContext } from "~/provider";
+import { isRecord } from "~/utils/apiJson";
 
 const humanFileSize = (size: number | undefined, decimalPlaces = 0): string => {
   if (!size || size === 0) return "0";
   const i: number = Math.floor(Math.log(size) / Math.log(1024));
-  return `${(size / Math.pow(1024, i)).toFixed(decimalPlaces)} ${
+  return `${(size / 1024 ** i).toFixed(decimalPlaces)} ${
     ["B", "KB", "MB", "GB", "TB"][i]
   }`;
 };
@@ -153,7 +154,6 @@ export const FieldImageUploader = ({
   name: string;
   onUpload?: (id?: number) => void;
   setActiveUploadCounter?: (update: (state: number) => number) => void;
-  connectWith?: any;
   route?: string;
   objectFit?: string;
   objectPosition?: string;
@@ -167,7 +167,7 @@ export const FieldImageUploader = ({
     useState<FieldImageUploaderProgessInfo>(initialProgressInfo);
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadError, setIsUploadError] = useState(false);
-  const [uploadedImgId, setUploadedImgId] = useState();
+  const [uploadedImgId, setUploadedImgId] = useState<number>();
   const [imageIsDeleted, setImageIsDeleted] = useState(false);
 
   const [showFileDropError, setShowFileDropError] = useState(false);
@@ -209,13 +209,15 @@ export const FieldImageUploader = ({
                 loaded: ev.loaded ?? 0,
                 total: ev.total ?? 0,
                 percent: ev.total
-                  ? Math.round((ev.loaded ?? 0 / ev.total) * 100)
+                  ? Math.round((ev.loaded / (ev.total ?? 1)) * 100)
                   : 0,
               });
             }
           },
         })
-        .then(({ data }: { data: any }) => {
+        .then(({ data }: { data: unknown }) => {
+          const answer = isRecord(data) ? data : {};
+          const imageId = typeof answer.id === "number" ? answer.id : undefined;
           if (getCancelToken()) {
             setIsUploading(false);
             setImageIsDeleted(false);
@@ -223,18 +225,18 @@ export const FieldImageUploader = ({
             if (setActiveUploadCounter)
               setActiveUploadCounter((state: number) => state - 1);
 
-            if (data?.id) {
+            if (imageId) {
               clearErrors(name);
-              setUploadedImgId(data?.id ?? undefined);
-              setValue(name, data?.id, {
+              setUploadedImgId(imageId);
+              setValue(name, imageId, {
                 shouldDirty: shouldSetFormDirtyOnUpload,
               });
               // The key proves to the API that this visitor made the upload; it travels with the id, so a new
               // upload replaces both.
-              setValue(`${name}ClaimKey`, data?.claimKey ?? undefined, {
+              setValue(`${name}ClaimKey`, answer.claimKey ?? undefined, {
                 shouldDirty: shouldSetFormDirtyOnUpload,
               });
-              if (typeof onUpload === "function") onUpload.call(this, data?.id);
+              if (typeof onUpload === "function") onUpload(imageId);
             }
           }
         })
@@ -266,7 +268,7 @@ export const FieldImageUploader = ({
     maxFileSize: settings?.maxFileSize ?? 1024 * 1024 * 2,
     minFileSize: settings?.minFileSize ?? 0,
     onFileAccept: ({ files }) => {
-      uploadFile(files[0]);
+      void uploadFile(files[0]);
     },
     onFileReject: ({ files }) => {
       const [refused] = files;
@@ -293,12 +295,13 @@ export const FieldImageUploader = ({
     [fileUpload.dragging, dragReject, dragAccept, showFileDropError]
   );
 
-  let currentImage: any =
-    settings?.image && settings?.image?.id ? settings.image : {};
+  let currentImage: Partial<ApiImageProps> = settings?.image?.id
+    ? settings.image
+    : {};
 
   if (imageIsDeleted) currentImage = {};
 
-  const showImage = (currentImage && currentImage?.id) || !!uploadedImgId;
+  const showImage = currentImage?.id || !!uploadedImgId;
 
   const hasMin = settings?.minFileSize && settings?.minFileSize > 0;
   const hasMax = settings?.maxFileSize && settings?.maxFileSize > 0;
@@ -392,163 +395,157 @@ export const FieldImageUploader = ({
       .join(" ") || undefined;
 
   return (
-    <>
-      <Field.Root
-        id={id}
-        invalid={!!(flattenedErrors[name]?.message || dragReject)}
-        required={isRequired}
-        disabled={isDisabled}
-      >
-        <FieldLabel id={`${id}_label`} htmlFor={`${id}_dropzone`} mb="0.5">
-          {label}
-        </FieldLabel>
+    <Field.Root
+      id={id}
+      invalid={!!(flattenedErrors[name]?.message || dragReject)}
+      required={isRequired}
+      disabled={isDisabled}
+    >
+      <FieldLabel id={`${id}_label`} htmlFor={`${id}_dropzone`} mb="0.5">
+        {label}
+      </FieldLabel>
 
-        {showImage && (
-          <Box position="relative">
-            <ApiImage
-              id={uploadedImgId ?? currentImage?.id ?? undefined}
-              status={currentImage?.status ?? 0}
-              meta={currentImage?.meta}
-              forceAspectRatioPB={settings?.image?.forceAspectRatioPB}
-              showPlaceholder={settings?.image?.showPlaceholder}
-              alt={settings?.image?.alt ?? ""}
-              sizes={settings?.image?.sizes}
-              objectFit={objectFit}
-              objectPosition={objectPosition}
-            />
-          </Box>
-        )}
+      {showImage && (
+        <Box position="relative">
+          <ApiImage
+            id={uploadedImgId ?? currentImage?.id ?? undefined}
+            status={currentImage?.status ?? 0}
+            meta={currentImage?.meta}
+            forceAspectRatioPB={settings?.image?.forceAspectRatioPB}
+            showPlaceholder={settings?.image?.showPlaceholder}
+            alt={settings?.image?.alt ?? ""}
+            sizes={settings?.image?.sizes}
+            objectFit={objectFit}
+            objectPosition={objectPosition}
+          />
+        </Box>
+      )}
 
-        {!showImage && (
-          <>
-            <input {...fileUpload.getHiddenInputProps()} />
+      {!showImage && (
+        <>
+          <input {...fileUpload.getHiddenInputProps()} />
 
-            <Box
-              {...fileUpload.getRootProps()}
-              position="relative"
-              pb={`${settings?.aspectRatioPB ?? 66.66}%`}
-              h="0"
-              w="100%"
+          <Box
+            {...fileUpload.getRootProps()}
+            position="relative"
+            pb={`${settings?.aspectRatioPB ?? 66.66}%`}
+            h="0"
+            w="100%"
+          >
+            <Flex
+              {...dropzoneProps}
+              className="dropzone"
+              // the zone is a button named by the label of its field, not by the machine's own "dropzone"
+              aria-label={undefined}
+              aria-labelledby={`${id}_label`}
+              aria-describedby={describedBy}
+              onKeyDown={(event) => {
+                dropzoneProps.onKeyDown?.(event);
+                // the picker opens on Space and Enter; the page must not scroll with it
+                if (event.key === " " || event.key === "Enter")
+                  event.preventDefault();
+              }}
+              onDragOver={(event) => {
+                dropzoneProps.onDragOver?.(event);
+                setDragVerdict(verdictOf(event.dataTransfer, accept));
+              }}
+              justifyContent="center"
+              textAlign="center"
+              alignItems="center"
+              flexDirection="column"
+              css={style}
             >
-              <Flex
-                {...dropzoneProps}
-                className="dropzone"
-                // the zone is a button named by the label of its field, not by the machine's own "dropzone"
-                aria-label={undefined}
-                aria-labelledby={`${id}_label`}
-                aria-describedby={describedBy}
-                onKeyDown={(event) => {
-                  dropzoneProps.onKeyDown?.(event);
-                  // the picker opens on Space and Enter; the page must not scroll with it
-                  if (event.key === " " || event.key === "Enter")
-                    event.preventDefault();
-                }}
-                onDragOver={(event) => {
-                  dropzoneProps.onDragOver?.(event);
-                  setDragVerdict(verdictOf(event.dataTransfer, accept));
-                }}
-                justifyContent="center"
-                textAlign="center"
-                alignItems="center"
-                flexDirection="column"
-                css={style}
-              >
-                {showIdle && (
-                  <>
-                    {showFileDropError && (
-                      <Text id={dropErrorId} color="white" fontWeight="bold">
-                        {fileDropErrorMessage}
-                      </Text>
-                    )}
-                    {!showFileDropError && (
-                      <Text id={promptId} w="90%">
-                        {t(
-                          "imageuploader.pleasedroporclick",
-                          "Drag & drop an image here, or click to select one"
-                        )}
-                      </Text>
-                    )}
+              {showIdle && (
+                <>
+                  {showFileDropError && (
+                    <Text id={dropErrorId} color="white" fontWeight="bold">
+                      {fileDropErrorMessage}
+                    </Text>
+                  )}
+                  {!showFileDropError && (
+                    <Text id={promptId} w="90%">
+                      {t(
+                        "imageuploader.pleasedroporclick",
+                        "Drag & drop an image here, or click to select one"
+                      )}
+                    </Text>
+                  )}
 
-                    {fileSizeInfo && (
-                      <Text id={sizeInfoId} fontSize="sm">
-                        {fileSizeInfo}
-                      </Text>
-                    )}
-                  </>
-                )}
-
-                {showProgress && (
-                  <>
-                    <chakra.span fontSize="md">
-                      {t("imageuploader.uploading", "Uploading")}
-                      <br />
-                      <chakra.span fontSize="xl">
-                        {`${Math.round(
-                          (progressInfo.loaded / progressInfo.total) * 100
-                        )}`}
-                        %
-                      </chakra.span>
-                    </chakra.span>
-                  </>
-                )}
-              </Flex>
-              {showProgress && (
-                <IconButton
-                  position="absolute"
-                  top="calc({spacing.3} + 1px)"
-                  right="calc({spacing.3} + 1px)"
-                  fontSize="2xl"
-                  width="40px"
-                  height="40px"
-                  icon={
-                    <SVG type="cross" wrapped width={60} height={60} fill />
-                  }
-                  color="cm.accentLight"
-                  bg="transparent"
-                  borderColor="transparent"
-                  _hover={{
-                    color: "cm.accentDark",
-                  }}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    const canceler = getCanceler();
-                    if (typeof canceler === "function") canceler();
-                    setIsUploading(false);
-                  }}
-                  aria-label={t("imageuploader.cancelupload", "Cancel upload")}
-                  title={t("imageuploader.cancelupload", "Cancel upload")}
-                  className="svgHover tabbedFocus"
-                  _focus={{
-                    bg: "transparent",
-                    boxShadow: "none",
-                  }}
-                />
+                  {fileSizeInfo && (
+                    <Text id={sizeInfoId} fontSize="sm">
+                      {fileSizeInfo}
+                    </Text>
+                  )}
+                </>
               )}
-            </Box>
-          </>
-        )}
-        {isUploadError && (
-          <Text fontSize="sm" mt="0.5" color="red.500">
-            {t(
-              "imageuploader.error",
-              "Unfortunately, we could not finish you upload please try again later"
+
+              {showProgress && (
+                <chakra.span fontSize="md">
+                  {t("imageuploader.uploading", "Uploading")}
+                  <br />
+                  <chakra.span fontSize="xl">
+                    {`${Math.round(
+                      (progressInfo.loaded / progressInfo.total) * 100
+                    )}`}
+                    %
+                  </chakra.span>
+                </chakra.span>
+              )}
+            </Flex>
+            {showProgress && (
+              <IconButton
+                position="absolute"
+                top="calc({spacing.3} + 1px)"
+                right="calc({spacing.3} + 1px)"
+                fontSize="2xl"
+                width="40px"
+                height="40px"
+                icon={<SVG type="cross" wrapped width={60} height={60} fill />}
+                color="cm.accentLight"
+                bg="transparent"
+                borderColor="transparent"
+                _hover={{
+                  color: "cm.accentDark",
+                }}
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  const canceler = getCanceler();
+                  if (typeof canceler === "function") canceler();
+                  setIsUploading(false);
+                }}
+                aria-label={t("imageuploader.cancelupload", "Cancel upload")}
+                title={t("imageuploader.cancelupload", "Cancel upload")}
+                className="svgHover tabbedFocus"
+                _focus={{
+                  bg: "transparent",
+                  boxShadow: "none",
+                }}
+              />
             )}
-          </Text>
-        )}
+          </Box>
+        </>
+      )}
+      {isUploadError && (
+        <Text fontSize="sm" mt="0.5" color="red.500">
+          {t(
+            "imageuploader.error",
+            "Unfortunately, we could not finish you upload please try again later"
+          )}
+        </Text>
+      )}
 
-        <input
-          {...{ valid: !flattenedErrors[name]?.message ? "valid" : undefined }}
-          type="hidden"
-          aria-hidden="true"
-          defaultValue={currentImage?.id}
-          {...register(name, {
-            required: isRequired,
-          })}
-        />
+      <input
+        {...{ valid: !flattenedErrors[name]?.message ? "valid" : undefined }}
+        type="hidden"
+        aria-hidden="true"
+        defaultValue={currentImage?.id}
+        {...register(name, {
+          required: isRequired,
+        })}
+      />
 
-        <FieldErrorMessage error={flattenedErrors[name]?.message} />
-      </Field.Root>
-    </>
+      <FieldErrorMessage error={flattenedErrors[name]?.message} />
+    </Field.Root>
   );
 };

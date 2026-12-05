@@ -15,7 +15,6 @@ import { Logo } from "./Logo";
 // https://mmazzarolo.com/blog/2021-04-10-nextjs-scroll-restoration/
 
 export const Footer = ({
-  type = "full",
   noBackground,
 }: {
   type?: string;
@@ -131,11 +130,11 @@ export const Footer = ({
                 },
               }}
             >
-              {config.nav.main.map((link: any, index: number) => {
+              {config.nav.main.map((link) => {
                 if (link.path[i18n?.language]) {
                   return (
                     <ActiveLink
-                      key={`nav-link-${index}`}
+                      key={link.path.de}
                       href={getMultilangValue(link.path)}
                     >
                       <MultiLangValue json={link.title} />
@@ -146,11 +145,11 @@ export const Footer = ({
               })}
             </Flex>
             <Flex direction="column">
-              {config.nav.footer.map((link: any, index: number) => {
+              {config.nav.footer.map((link) => {
                 if (link.path[i18n?.language]) {
                   return (
                     <ActiveLink
-                      key={`nav-link-${index}`}
+                      key={link.path.de}
                       href={getMultilangValue(link.path)}
                     >
                       <MultiLangValue json={link.title} />

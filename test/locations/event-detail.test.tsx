@@ -1,8 +1,13 @@
+import { must } from "../support/must";
+import { staticAnswer } from "../support/staticAnswer";
+import type { EventDetail } from "~/types/api";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import * as eventPage from "~/pages/event/[slug]";
 import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
+import { readSocialMedia } from "~/utils/apiJson";
 import { world } from "../fixtures/world";
 import { stubWorldClient } from "../pages/worldApollo";
 import { itSendsPreviewHeaderOnlyOnPreviewReads } from "../pages/previewMatrix";
@@ -21,7 +26,7 @@ vi.mock(
 );
 
 const eventOf = (slug: string) =>
-  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+  must(world.data("frontendSettings+event", { slug }).event);
 const ctx = (
   locale: string,
   slug: string,
@@ -39,7 +44,7 @@ describe.each([
 ] as const)("event route %s", (_name, route, locale, slug) => {
   it("hands the event and the settings to the page", async () => {
     const calls = stubWorldClient();
-    const result: any = await route.getStaticProps(ctx(locale, slug));
+    const result = staticAnswer(await route.getStaticProps(ctx(locale, slug)));
     expect(calls.map((c) => c.variables)).toEqual([{ slug }]);
     expect(result.props.event.slug[locale]).toBe(slug);
     expect(result.props.frontendSettings).toEqual(world.settings);
@@ -48,8 +53,8 @@ describe.each([
 
   it("an unknown or unpublished event is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
-    const result: any = await route.getStaticProps(
-      ctx(locale, "does-not-exist")
+    const result = staticAnswer(
+      await route.getStaticProps(ctx(locale, "does-not-exist"))
     );
     expect(result.notFound).toBe(true);
     expect(result.revalidate).toBe(240);
@@ -73,8 +78,10 @@ describe.each([
 });
 
 describe("event detail page", () => {
-  const Page = (props: any) => <veranstaltungPage.default {...props} />;
-  const render = (event: any, locale: "de" | "en" = "de") =>
+  const Page = (props: ComponentProps<typeof veranstaltungPage.default>) => (
+    <veranstaltungPage.default {...props} />
+  );
+  const render = (event: EventDetail, locale: "de" | "en" = "de") =>
     renderApp({
       Component: Page,
       locale,
@@ -134,8 +141,11 @@ describe("event detail page", () => {
 
   it("a website value with an unsafe scheme is shown as text, not as a link", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
-    event.socialMedia.website = "data:text/html,<b>x</b>";
-    event.socialMedia.facebook = "https://www.facebook.com/complete";
+    event.socialMedia = {
+      ...readSocialMedia(event.socialMedia),
+      website: "data:text/html,<b>x</b>",
+      facebook: "https://www.facebook.com/complete",
+    };
     await render(event);
     expect(document.querySelector('a[href^="data:"]')).toBeNull();
     expect(
@@ -148,7 +158,9 @@ describe("event detail page", () => {
 });
 
 describe("event detail page: the photo credit", () => {
-  const Page = (props: any) => <veranstaltungPage.default {...props} />;
+  const Page = (props: ComponentProps<typeof veranstaltungPage.default>) => (
+    <veranstaltungPage.default {...props} />
+  );
 
   beforeEach(() => {
     seoProps.length = 0;
@@ -156,7 +168,7 @@ describe("event detail page: the photo credit", () => {
 
   it("a hero image without credits shows no credit line", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
-    event.heroImage.credits = null;
+    must(event.heroImage).credits = null;
     await renderApp({
       Component: Page,
       locale: "de",

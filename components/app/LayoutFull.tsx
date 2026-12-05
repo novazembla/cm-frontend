@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 
 import { Header } from "./Header";
-import { Map } from "./Map";
+import { Map as MapControl } from "./Map";
 import { QuickSearch } from "./QuickSearch";
 import { MobileNav } from "./MobileNav";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { AppProps } from "~/types";
+import type { AppProps } from "~/types";
 import { LoadingBar } from "./LoadingBar";
 import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
@@ -36,7 +36,7 @@ const LayoutFull = ({ children }: AppProps) => {
       debounce(() => {
         document.documentElement.style.setProperty(
           "--vh",
-          (window.innerHeight * 0.01).toFixed(5) + "px"
+          `${(window.innerHeight * 0.01).toFixed(5)}px`
         );
       }, 350),
     []
@@ -117,9 +117,9 @@ const LayoutFull = ({ children }: AppProps) => {
     [t, config.baseUrl]
   );
 
-  let mapJsonBaseUrl;
+  let mapJsonBaseUrl: string | undefined;
 
-  if (config.mapStyleJsonUrl && config.mapStyleJsonUrl.trim()) {
+  if (config.mapStyleJsonUrl?.trim()) {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
@@ -166,7 +166,7 @@ const LayoutFull = ({ children }: AppProps) => {
             {(isMobile || isTablet) && <MobileNav />}
             {fontsLoaded && <Header />}
 
-            <Map layout="full" />
+            <MapControl layout="full" />
 
             {fontsLoaded && children}
 

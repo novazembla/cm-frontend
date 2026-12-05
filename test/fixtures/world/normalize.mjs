@@ -21,7 +21,9 @@ const isObject = (v) =>
 export function walkValues(value, fn, path = "") {
   fn(value, path);
   if (Array.isArray(value))
-    value.forEach((v, i) => walkValues(v, fn, `${path}[${i}]`));
+    value.forEach((v, i) => {
+      walkValues(v, fn, `${path}[${i}]`);
+    });
   else if (isObject(value))
     for (const [k, v] of Object.entries(value))
       walkValues(v, fn, path ? `${path}.${k}` : k);

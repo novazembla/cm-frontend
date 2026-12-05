@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import axios from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 import { renderApp, type Locale } from "../support/renderApp";
 import {
   PINNED,
@@ -21,7 +21,8 @@ vi.mock("@apollo/client/react", async (orig) => ({
 const cancelSpies: ReturnType<typeof vi.fn>[] = [];
 vi.mock("axios", () => {
   const request = vi.fn();
-  const isCancel = (e: any) => e?.isCancelError === true;
+  const isCancel = (e: { isCancelError?: boolean } | null | undefined) =>
+    e?.isCancelError === true;
   const CancelToken = {
     source: () => {
       const cancel = vi.fn();
@@ -45,8 +46,16 @@ const request = vi.mocked(axios.request);
 type Deferred = {
   resolve: (v: unknown) => void;
   reject: (e: unknown) => void;
-  config: any;
+  config: AxiosRequestConfig;
 };
+/** The upload progress the axios request config reports, as the uploader reads it. */
+const reportProgress = (loaded: number, total: number) =>
+  must(pending[0]?.config.onUploadProgress)({
+    loaded,
+    total,
+    bytes: loaded,
+    lengthComputable: true,
+  });
 const pending: Deferred[] = [];
 
 const TEXT = {
@@ -92,7 +101,7 @@ beforeEach(() => {
   pending.length = 0;
   request.mockReset();
   request.mockImplementation(
-    (config: any) =>
+    (config) =>
       new Promise((resolve, reject) => {
         pending.push({ resolve, reject, config });
       }) as never
@@ -247,7 +256,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     await choose(file);
 
     await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
-    const config = request.mock.calls[0][0] as any;
+    const config = must(request.mock.calls[0])[0];
     expect(config.method).toBe("post");
     expect(config.url).toMatch(/\/suggestionImage$/);
     expect(config.withCredentials).toBe(true);
@@ -260,11 +269,11 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     await choose(GOOD());
     await waitFor(() => expect(pending).toHaveLength(1));
 
-    act(() => pending[0].config.onUploadProgress({ loaded: 250, total: 1000 }));
+    act(() => reportProgress(250, 1000));
     expect(screen.getByText(T.uploading)).toBeTruthy();
     expect(screen.getByText("25%")).toBeTruthy();
 
-    act(() => pending[0].config.onUploadProgress({ loaded: 900, total: 1000 }));
+    act(() => reportProgress(900, 1000));
     expect(screen.getByText("90%")).toBeTruthy();
   });
 
@@ -273,7 +282,7 @@ describe.each(["de", "en"] as const)("image upload (%s)", (locale) => {
     openUploader(locale);
     await choose(GOOD());
     await waitFor(() => expect(pending).toHaveLength(1));
-    act(() => pending[0].config.onUploadProgress({ loaded: 100, total: 1000 }));
+    act(() => reportProgress(100, 1000));
 
     fireEvent.click(screen.getByRole("button", { name: T.cancel }));
     expect(cancelSpies[0]).toHaveBeenCalledTimes(1);

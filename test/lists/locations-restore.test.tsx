@@ -1,3 +1,6 @@
+import { must } from "../support/must";
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listQueryKey } from "~/hooks/useListRestore";
@@ -42,8 +45,12 @@ vi.mock("~/services/CultureMap", () => {
   };
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
-const Embed = (props: any) => <EmbedSearchPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
+const Embed = (props: ComponentProps<typeof EmbedSearchPage>) => (
+  <EmbedSearchPage {...props} />
+);
 
 const ORDER = [{ title_de: "asc" }, { id: "asc" }];
 const REDUCED = { AND: { primaryTerms: { none: { id: { in: [12] } } } } };
@@ -53,7 +60,7 @@ const MUSEUM = {
 };
 
 const answer = (total: number) => ({
-  locations: (v: any) => ({
+  locations: (v: GqlVariables) => ({
     locations: {
       __typename: "LocationList",
       totalCount: total,
@@ -61,10 +68,13 @@ const answer = (total: number) => ({
         {
           length: Math.max(
             0,
-            Math.min(v.pageSize, total - v.pageIndex * v.pageSize)
+            Math.min(
+              Number(v.pageSize),
+              total - Number(v.pageIndex) * Number(v.pageSize)
+            )
           ),
         },
-        (_, i) => locationRow(v.pageIndex * v.pageSize + i + 1)
+        (_, i) => locationRow(Number(v.pageIndex) * Number(v.pageSize) + i + 1)
       ),
     },
   }),
@@ -75,7 +85,7 @@ const answer = (total: number) => ({
 
 type Calls = ReturnType<typeof holdGraphql>["calls"];
 const locationCalls = (calls: Calls) =>
-  callsOf(calls, "locations").filter((c) => c.variables.where.AND);
+  callsOf(calls, "locations").filter((c) => must(c.variables.where).AND);
 const sizes = (calls: Calls) =>
   locationCalls(calls).map((c) => [
     c.variables.pageIndex,

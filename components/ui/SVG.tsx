@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Box, chakra } from "@chakra-ui/react";
 import Image from "next/image";
 

@@ -24,7 +24,9 @@ const copyWithSelection = (text: string) => {
   focused?.focus({ preventScroll: true });
   if (selection) {
     selection.removeAllRanges();
-    ranges.forEach((range) => selection.addRange(range));
+    ranges.forEach((range) => {
+      selection.addRange(range);
+    });
   }
 };
 

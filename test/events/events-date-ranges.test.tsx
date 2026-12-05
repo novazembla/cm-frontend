@@ -1,3 +1,5 @@
+import { eventClauses, optionalEventClauses } from "../support/eventClauses";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -20,7 +22,9 @@ vi.mock("~/services/CultureMap", () => ({
   },
 }));
 
-const Page = (props: any) => <VeranstaltungenFilterPage {...props} />;
+const Page = (props: ComponentProps<typeof VeranstaltungenFilterPage>) => (
+  <VeranstaltungenFilterPage {...props} />
+);
 
 let calls: GqlCall[];
 
@@ -40,17 +44,15 @@ async function windowFor(now: Date, filter: string) {
   });
   const range = () =>
     callsOf(calls, "events")
-      .map((c) => c.variables.where?.AND)
+      .map((c) => optionalEventClauses(c.variables.where))
       .filter((and) => and?.[0]?.dates?.some?.AND)
       .at(-1);
   await waitFor(() => expect(range()).toBeDefined());
   const [{ dates }] = must(range());
-  const [gte, lt] = dates.some.AND.map(
-    (c: any) => Object.values<string>(c.date)[0]
-  );
+  const [gte, lt] = dates.some.AND.map((c) => Object.values<string>(c.date)[0]);
   const lookAhead = must(
-    callsOf(calls, "events").at(-1)
-  ).variables.where.AND.at(-1).dates.some.date.lt;
+    eventClauses(must(callsOf(calls, "events").at(-1)).variables.where).at(-1)
+  ).dates.some.date.lt;
   cleanup();
   vi.useRealTimers();
   return { gte, lt, lookAhead };
@@ -123,7 +125,7 @@ describe("event date ranges away from a clock change (March 4 to 10, 2030: Monda
       expect(callsOf(calls, "events").length).toBeGreaterThan(1)
     );
     expect(
-      must(callsOf(calls, "events").at(-1)).variables.where.AND
+      eventClauses(must(callsOf(calls, "events").at(-1)).variables.where)
     ).toHaveLength(1);
   });
 
@@ -253,12 +255,19 @@ describe("own date through the calendar", () => {
       must(screen.getAllByRole("button").find((b) => b.textContent === "20"))
     );
     await waitFor(() => {
-      const and = must(callsOf(calls, "events").at(-1)).variables.where.AND;
-      expect(and[0].dates.some.AND[0].date.gte).toBe(local(2030, 3, 20));
+      const and = eventClauses(
+        must(callsOf(calls, "events").at(-1)).variables.where
+      );
+      expect(must(must(and[0]).dates.some.AND[0]).date.gte).toBe(
+        local(2030, 3, 20)
+      );
     });
     expect(
-      must(callsOf(calls, "events").at(-1)).variables.where.AND[0].dates.some
-        .AND[1].date.lt
+      must(
+        must(
+          eventClauses(must(callsOf(calls, "events").at(-1)).variables.where)[0]
+        ).dates.some.AND[1]
+      ).date.lt
     ).toBe(local(2030, 3, 21));
   });
 });

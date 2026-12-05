@@ -1,24 +1,17 @@
 import { primaryInput } from "detect-it";
+import type { GeoJSONSource, MapLayerMouseEvent } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
+import { MapEventRegistry } from "./mapEvents";
 import { pinKind, pinPath, pinDateText } from "./mapPins";
-import type { DetailKind } from "~/utils/detailPath";
+import type { HighlightsCollection } from "./mapTypes";
 
-export type MapHighlightType = {
-  id: number;
-  lng: number;
-  lat: number;
-  color: string;
-  title: any;
-  slug: any;
-  // the default is a location
-  type?: DetailKind;
-};
+export type { MapHighlightType } from "./mapTypes";
 
 export class MapHighlights {
   cultureMap: CultureMap;
   isVisible = false;
 
-  events: Record<string, any> = {};
+  events = new MapEventRegistry();
 
   layers: string[] = ["highlights"];
 
@@ -26,27 +19,26 @@ export class MapHighlights {
     this.cultureMap = cultureMap;
   }
 
-  setData(data?: any) {
+  setData(data: HighlightsCollection) {
     if (this.cultureMap?.map) {
       if (!this.cultureMap?.map) return;
 
       if (!this.cultureMap.map.getSource("highlights")) {
         this.cultureMap.map.addSource("highlights", {
           type: "geojson",
-          data: data ?? {},
+          data,
         });
       } else {
-        (this.cultureMap?.map?.getSource("highlights") as any)?.setData(
-          data ?? {}
-        );
+        void this.cultureMap.map
+          .getSource<GeoJSONSource>("highlights")
+          ?.setData(data);
       }
     }
   }
 
   render() {
     if (this.cultureMap?.map) {
-      if (!this.cultureMap?.map || !this.cultureMap.map.getSource("highlights"))
-        return;
+      if (!this.cultureMap?.map?.getSource("highlights")) return;
 
       this.clear();
 
@@ -62,10 +54,14 @@ export class MapHighlights {
         },
       });
 
-      const showMapPop = (e: any) => {
+      const showMapPop = (e: MapLayerMouseEvent) => {
         const feature = e?.features?.[0];
-        if (!feature || !feature?.properties?.title) return;
-        const coordinates = feature.geometry.coordinates.slice();
+        if (!feature?.properties?.title) return;
+        if (feature.geometry.type !== "Point") return;
+        const coordinates = feature.geometry.coordinates.slice() as [
+          number,
+          number,
+        ];
         // Ensure that if the map is zoomed out such that multiple
         // copies of the feature are visible, the popup appears
         // over the copy being pointed to.
@@ -91,7 +87,8 @@ export class MapHighlights {
         }
       };
 
-      this.events["zoom"] = () => {
+      const map = this.cultureMap.map;
+      this.events.on(map, "zoom", () => {
         if (this.cultureMap.isAnimating) return;
 
         if (
@@ -106,40 +103,27 @@ export class MapHighlights {
           this.cultureMap.overlayZoomLevel = 0;
           this.cultureMap.popup.hide();
         }
-      };
-      this.cultureMap.map.on("zoom", this.events["zoom"]);
+      });
 
       if (primaryInput !== "touch") {
-        this.events["mouseenter-highlights"] = (e: any) => {
+        this.events.onLayer(map, "mouseenter", "highlights", (e) => {
           if (this.cultureMap.isAnimating) return;
           if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
             this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
-        };
+        });
 
-        this.cultureMap.map.on(
-          "mouseenter",
-          "highlights",
-          this.events["mouseenter-highlights"]
-        );
-
-        this.events["mouseleave-highlights"] = () => {
+        this.events.onLayer(map, "mouseleave", "highlights", () => {
           if (this.cultureMap.map) {
             this.cultureMap.map.getCanvas().style.cursor = "";
             this.cultureMap.popup.hide();
           }
-        };
-
-        this.cultureMap.map.on(
-          "mouseleave",
-          "highlights",
-          this.events["mouseleave-highlights"]
-        );
+        });
       }
 
-      this.events["click-highlights"] = (e: any) => {
+      this.events.onLayer(map, "click", "highlights", (e) => {
         if (primaryInput !== "touch") {
           this.cultureMap.clusterDetail.hideClickOpened();
           const feature = e?.features?.[0];
@@ -148,8 +132,9 @@ export class MapHighlights {
             try {
               this.cultureMap.onMapPointNavigate(
                 path,
-                pinKind(feature.properties) === "event"
-                  ? feature.geometry.coordinates.slice()
+                pinKind(feature?.properties) === "event" &&
+                  feature?.geometry.type === "Point"
+                  ? (feature?.geometry.coordinates.slice() as [number, number])
                   : undefined
               );
             } catch (err) {
@@ -159,13 +144,7 @@ export class MapHighlights {
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
-      };
-
-      this.cultureMap.map.on(
-        "click",
-        "highlights",
-        this.events["click-highlights"]
-      );
+      });
     }
   }
 
@@ -175,23 +154,7 @@ export class MapHighlights {
 
       this.cultureMap.removeLayers(this.layers);
 
-      if (Object.keys(this.events).length) {
-        Object.keys(this.events).forEach((key) => {
-          if (this.cultureMap?.map) {
-            const params: string[] = key.split("-");
-            if (params.length > 1) {
-              this.cultureMap.map.off(
-                params[0] as any,
-                params[1],
-                this.events[key]
-              );
-            } else {
-              this.cultureMap.map.off(key as any, this.events[key]);
-            }
-          }
-        });
-        this.events = {};
-      }
+      this.events.clear(this.cultureMap.map);
     }
   }
 }

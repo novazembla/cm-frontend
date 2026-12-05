@@ -44,7 +44,7 @@ type Fixtures = {
   mock: MockApi;
   map: MapHelper;
   pageConsole: { messages(): ConsoleEntry[] };
-  harness: void;
+  harness: undefined;
 };
 
 export const test = base.extend<Options & Fixtures>({
@@ -153,7 +153,7 @@ export const test = base.extend<Options & Fixtures>({
         if (clock === "fixed")
           await context.clock.setFixedTime(new Date(PINNED_NOW));
       }
-      await use();
+      await use(undefined);
     },
     { auto: true },
   ],

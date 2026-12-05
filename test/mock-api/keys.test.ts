@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { print } from "@apollo/client/utilities";
 import type { DocumentNode } from "@apollo/client";
+import { Kind, type OperationDefinitionNode } from "graphql";
 import { operationKey } from "./operation-key.mjs";
 import { settingsQuery, settingsQueryPartial } from "~/graphql/settings";
 import {
@@ -18,13 +19,15 @@ import { locationCreateMutationGQL } from "~/components/modules/suggest-location
 // The key is what Apollo sends: the printed document, plus operationName when the document has one.
 const sent = (doc: DocumentNode, variables: Record<string, unknown> = {}) => {
   const def = doc.definitions.find(
-    (d) => d.kind === "OperationDefinition"
-  ) as any;
-  return operationKey({
+    (d): d is OperationDefinitionNode => d.kind === Kind.OPERATION_DEFINITION
+  );
+  // a variable is not part of the key; the body carries it as Apollo sends it
+  const body = {
     operationName: def?.name?.value,
     query: print(doc),
     variables,
-  } as any);
+  };
+  return operationKey(body);
 };
 
 describe("mock API operation key, for the app's real documents", () => {

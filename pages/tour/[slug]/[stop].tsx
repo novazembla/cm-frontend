@@ -1,7 +1,8 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
+import type { TourStopPageProps, StaticPageProps } from "~/types/props";
 
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleTourStopGetStaticProps,
   ModuleComponentTourStop,
@@ -15,18 +16,15 @@ const Tour = ({
   tour,
   tourStop,
   ...props
-}: {
-  tour: any;
-  tourStop: any;
-  props: any;
-}) => {
+}: StaticPageProps<TourStopPageProps>) => {
   const router = useRouter();
   const stop = parseInt(
     router?.query?.stop
       ? Array.isArray(router?.query?.stop)
         ? router?.query?.stop[0]
         : router?.query?.stop
-      : "-1"
+      : "-1",
+    10
   );
 
   return (
@@ -50,13 +48,13 @@ export const getStaticProps: GetStaticProps = async (context) => {
     locale,
   } = context;
 
-  const out: any = await ModuleTourStopGetStaticProps(context);
+  const out = await ModuleTourStopGetStaticProps(context);
 
   return {
     ...out,
     props: {
       ...(await serverSideTranslations(locale ?? "en")),
-      ...out?.props,
+      ...("props" in out ? out.props : {}),
     },
   };
 };

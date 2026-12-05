@@ -1,4 +1,9 @@
-import React, { ChangeEvent, CSSProperties, ReactElement } from "react";
+import React, {
+  type ChangeEvent,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactElement,
+} from "react";
 
 const DEFAULT_COLON = ":";
 const DEFAULT_VALUE_SHORT = `00${DEFAULT_COLON}00`;
@@ -6,7 +11,7 @@ const DEFAULT_VALUE_FULL = `00${DEFAULT_COLON}00${DEFAULT_COLON}00`;
 
 function isNumber<T>(value: T): boolean {
   const number = Number(value);
-  return !isNaN(number) && String(value) === String(number);
+  return !Number.isNaN(number) && String(value) === String(number);
 }
 
 function formatTimeItem(value?: string | number): string {
@@ -68,7 +73,7 @@ interface Props {
   value?: string;
   onChange?: onChangeType;
   showSeconds?: boolean;
-  input: ReactElement<any> | null;
+  input: ReactElement<InputHTMLAttributes<HTMLInputElement>> | null;
   inputRef?: React.Ref<HTMLInputElement>;
   colon?: string;
   style?: CSSProperties;
@@ -231,10 +236,8 @@ export class TimeField extends React.Component<Props, State> {
     const { onChange, style, showSeconds, input, inputRef, colon, ...props } =
       this.props;
     const onChangeHandler = (event: ChangeEvent<HTMLInputElement>) =>
-      this.onInputChange(
-        event,
-        (e: ChangeEvent<HTMLInputElement>, v: string) =>
-          onChange && onChange(e, v)
+      this.onInputChange(event, (e: ChangeEvent<HTMLInputElement>, v: string) =>
+        onChange?.(e, v)
       );
 
     if (input) {

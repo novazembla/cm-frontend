@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { MenuButtonContext } from "./MenuButtonContext";
 
 // context provider
@@ -18,7 +19,7 @@ export const MenuButtonContextProvider = ({
           if (!isMenuOpen) {
             if (typeof document !== "undefined") {
               setTimeout(() => {
-                (document.querySelector("#menu") as any)?.focus();
+                document.querySelector<HTMLElement>("#menu")?.focus();
               }, 200);
             }
           }

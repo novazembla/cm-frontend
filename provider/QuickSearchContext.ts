@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { QuickSearchResult } from "~/types";
 
 export type QuickSearchContextValue = {
-  quickSearchResult: any;
+  quickSearchResult: Record<string, QuickSearchResult> | null;
   isQuickSearchOpen: boolean;
   setQuickSearchResult: (results: Record<string, QuickSearchResult>) => void;
   onQuickSearchToggle: () => void;

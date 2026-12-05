@@ -6,6 +6,11 @@ import {
   htmlToTrimmedString,
 } from "~/utils/htmlHelpers";
 
+// The function is typed for strings; the cases here give it what an untyped source could, so the call goes around the
+// parameter type.
+const trimmedOf = (value: unknown): unknown =>
+  Reflect.apply(htmlToTrimmedString, undefined, [value, 10]);
+
 // The helper behind every page's meta description: HTML in, plain text with line breaks out.
 
 describe("htmlToText", () => {
@@ -57,9 +62,9 @@ describe("htmlToString, browser branch", () => {
 
 describe("htmlToTrimmedString, browser branch", () => {
   it("returns a value that is not a string as it is", () => {
-    expect(htmlToTrimmedString(null, 10)).toBeNull();
-    expect(htmlToTrimmedString(undefined, 10)).toBeUndefined();
-    expect(htmlToTrimmedString(42, 10)).toBe(42);
+    expect(trimmedOf(null)).toBeNull();
+    expect(trimmedOf(undefined)).toBeUndefined();
+    expect(trimmedOf(42)).toBe(42);
   });
 
   it("leaves a text within the limit unchanged", () => {

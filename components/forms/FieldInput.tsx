@@ -1,8 +1,7 @@
 import {
-  ChangeEventHandler,
-  ChangeEvent,
-  MouseEventHandler,
-  MouseEvent,
+  type ChangeEventHandler,
+  type ChangeEvent,
+  type MouseEventHandler,
   useRef,
   useEffect,
   useState,
@@ -29,7 +28,7 @@ export interface FieldInputSettings {
   type?: string;
   className?: string;
   placeholder?: string;
-  defaultValue?: any;
+  defaultValue?: string;
   valid?: boolean;
   hideLabel?: boolean;
   autoResize?: {
@@ -87,26 +86,23 @@ export const FieldInput = ({
   const onChangeHandler: ChangeEventHandler = (
     event: ChangeEvent<HTMLInputElement>
   ) => {
-    settings?.onChange && settings?.onChange.call(null, event);
+    settings?.onChange?.call(null, event);
 
     if (settings?.autoResize) {
       (event.target as HTMLInputElement).style.height = "";
-      (event.target as HTMLInputElement).style.height =
-        Math.max(
-          settings?.autoResize ? settings?.autoResize.min : 0,
-          Math.min(
-            settings?.autoResize ? settings?.autoResize.min : 1000,
-            (event.target as HTMLInputElement).scrollHeight
-          )
-        ) + "px";
+      (event.target as HTMLInputElement).style.height = `${Math.max(
+        settings?.autoResize ? settings?.autoResize.min : 0,
+        Math.min(
+          settings?.autoResize ? settings?.autoResize.min : 1000,
+          (event.target as HTMLInputElement).scrollHeight
+        )
+      )}px`;
     }
   };
 
   fieldProps.type = revealFlag ? "text" : fieldProps.type;
 
-  const visibilityClickEvent: MouseEventHandler<HTMLButtonElement> = (
-    event: MouseEvent
-  ) => {
+  const visibilityClickEvent: MouseEventHandler<HTMLButtonElement> = () => {
     setRevealFlag((flag) => !flag);
     fieldRef?.current?.focus();
   };
@@ -117,11 +113,11 @@ export const FieldInput = ({
     <Input
       name={name}
       onBlur={(event) => {
-        onBlur(event);
+        void onBlur(event);
         onChangeHandler(event);
       }}
       onChange={(event) => {
-        onChange(event);
+        void onChange(event);
         onChangeHandler(event);
       }}
       {...fieldProps}
@@ -142,7 +138,7 @@ export const FieldInput = ({
   useEffect(() => {
     let counter = 0;
     const interval = setInterval(() => {
-      if (fieldRef.current && fieldRef.current.value) {
+      if (fieldRef.current?.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
       }

@@ -1,3 +1,5 @@
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -25,31 +27,33 @@ vi.mock("~/services/CultureMap", () => ({
 // and the English twin. The answers are the recorded look-ahead pages of the world (the answer to the unfiltered
 // list; which events the API picks for a filter is not under test here, the request variables are, in events-filter).
 
-const Events = (props: any) => <EventsFilterPage {...props} />;
-const Veranstaltungen = (props: any) => (
-  <VeranstaltungenFilterPage {...props} />
+const Events = (props: ComponentProps<typeof EventsFilterPage>) => (
+  <EventsFilterPage {...props} />
 );
+const Veranstaltungen = (
+  props: ComponentProps<typeof VeranstaltungenFilterPage>
+) => <VeranstaltungenFilterPage {...props} />;
 
 const LOOK_AHEAD = {
   dates: { some: { date: { lt: "2030-07-05T22:00:00.000Z" } } },
 };
 const recordedPage = (locale: "de" | "en", pageIndex: number) =>
-  (
-    world.answer("events", {
-      where: LOOK_AHEAD,
-      orderBy: [
-        { firstEventDate: "asc" },
-        { [`title_${locale}`]: "asc" },
-        { id: "asc" },
-      ],
-      pageSize: 50,
-      pageIndex,
-    }) as any
-  ).data;
+  world.data("events", {
+    where: LOOK_AHEAD,
+    orderBy: [
+      { firstEventDate: "asc" },
+      { [`title_${locale}`]: "asc" },
+      { id: "asc" },
+    ],
+    pageSize: 50,
+    pageIndex,
+  });
 
 let calls: GqlCall[];
 const stubRecorded = (locale: "de" | "en") => {
-  calls = stubGraphql({ events: (v) => recordedPage(locale, v.pageIndex) });
+  calls = stubGraphql({
+    events: (v: GqlVariables) => recordedPage(locale, must(v.pageIndex)),
+  });
 };
 const lastEvents = () => must(callsOf(calls, "events").at(-1)).variables;
 const settled = () =>
@@ -75,7 +79,7 @@ describe("event list: German", () => {
   it("shows the heading, the count of the answer and the first 50 cards, with 'load more' below", async () => {
     stubRecorded("de");
     await render("de");
-    const total = recordedPage("de", 0).events.totalCount;
+    const total = must(recordedPage("de", 0).events).totalCount;
     expect(total).toBeGreaterThan(50);
     await waitFor(() =>
       expect(screen.getAllByRole("article")).toHaveLength(50)
@@ -212,7 +216,7 @@ describe("event list: English twin", () => {
   it("lists the same events with English texts, English dates and English addresses", async () => {
     stubRecorded("en");
     await render("en");
-    const total = recordedPage("en", 0).events.totalCount;
+    const total = must(recordedPage("en", 0).events).totalCount;
     await waitFor(() =>
       expect(screen.getAllByRole("article")).toHaveLength(50)
     );

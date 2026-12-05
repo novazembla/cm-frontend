@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import type { ListQueryVars, LocationsSearchQueryData } from "~/types/api";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { Box, Flex, Textarea, Grid } from "@chakra-ui/react";
@@ -17,10 +18,16 @@ import {
 import { getMetaDescriptionContent, getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useForm, FormProvider } from "react-hook-form";
-import { FieldAutocomplete } from "~/components/forms/FieldAutocomplete";
+import {
+  FieldAutocomplete,
+  type FieldAutocompleteItem,
+} from "~/components/forms/FieldAutocomplete";
 import { SVG } from "~/components/ui/SVG";
 
-export const locationsSearchGQL = gql`
+export const locationsSearchGQL: TypedDocumentNode<
+  LocationsSearchQueryData,
+  ListQueryVars
+> = gql`
   query locations($where: JSON) {
     locations(
       where: $where
@@ -37,21 +44,19 @@ export const locationsSearchGQL = gql`
   }
 `;
 
-export const ModuleComponentLocationEmbedCode = ({
-  ...props
-}: {
-  props?: any;
-}) => {
+export const ModuleComponentLocationEmbedCode = () => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const router = useRouter();
   const settings = useSettingsContext();
   const cultureMap = useMapContext();
   const config = useConfigContext();
-  const [locations, setLocations] = useState({});
+  const [locations, setLocations] = useState<
+    Record<string, FieldAutocompleteItem>
+  >({});
 
   const locationLength = Object.keys(locations).length;
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<{ s: string }>({
     mode: "onTouched",
     defaultValues: {
       s: "",
@@ -173,7 +178,7 @@ export const ModuleComponentLocationEmbedCode = ({
             >
               {locationLength > 0 && (
                 <Box borderBottom="1px solid" borderColor="cm.accentDark">
-                  {Object.keys(locations).map((key: any) => (
+                  {Object.keys(locations).map((key) => (
                     <Flex
                       w="100%"
                       justifyContent="space-between"
@@ -183,7 +188,7 @@ export const ModuleComponentLocationEmbedCode = ({
                       borderColor="cm.accentDark"
                       key={`loc_${key}`}
                     >
-                      <Box>{(locations as any)[key]?.label}</Box>
+                      <Box>{locations[key]?.label}</Box>
                       <Box display="block">
                         <IconButton
                           aria-label={t(
@@ -212,9 +217,14 @@ export const ModuleComponentLocationEmbedCode = ({
                           transform="translateY(-3px)"
                           overflow="hidden"
                           onClick={() => {
-                            const locs: any = { ...locations };
-                            delete locs[(locations as any)[key]?.id];
-                            setLocations(locs);
+                            const removedId = String(locations[key]?.id);
+                            setLocations(
+                              Object.fromEntries(
+                                Object.entries(locations).filter(
+                                  ([id]) => id !== removedId
+                                )
+                              )
+                            );
                           }}
                           transition="all 0.3s"
                           _hover={{
@@ -262,6 +272,10 @@ export const ModuleComponentLocationEmbedCode = ({
                 () => (
                   <iframe
                     src={src}
+                    title={t(
+                      "locations.embed.previewTitle",
+                      "Preview of the embedded map"
+                    )}
                     width="100%"
                     height="300px"
                     style={{
@@ -269,7 +283,7 @@ export const ModuleComponentLocationEmbedCode = ({
                     }}
                   />
                 ),
-                [src]
+                [src, t]
               )}
             </Box>
           </Box>

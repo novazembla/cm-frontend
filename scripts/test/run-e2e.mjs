@@ -85,7 +85,10 @@ if (!existsSync(configFile))
 const portBusy = (port) =>
   new Promise((done) => {
     const socket = net.connect({ host: "127.0.0.1", port });
-    socket.once("connect", () => (socket.destroy(), done(true)));
+    socket.once("connect", () => {
+      socket.destroy();
+      done(true);
+    });
     socket.once("error", () => done(false));
   });
 
@@ -221,19 +224,20 @@ const child = spawn(
   }
 );
 let signalsSeen = 0;
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
-  process.on(signal, () => {
-    if (child.exitCode !== null || child.signalCode !== null) return;
-    signalsSeen += 1;
+const onSignal = (signal) => {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  signalsSeen += 1;
+  console.error(
+    `run-e2e: ${signal} received; stopping Playwright and the servers it started ...`
+  );
+  if (signalsSeen > 1)
     console.error(
-      `run-e2e: ${signal} received; stopping Playwright and the servers it started ...`
+      `run-e2e: the servers may be left running; check ports ${NEXT_PORT} and ${SOURCE_API_PORT} (lsof -iTCP:<port> -sTCP:LISTEN) and \`docker ps\` for the database container.`
     );
-    if (signalsSeen > 1)
-      console.error(
-        `run-e2e: the servers may be left running; check ports ${NEXT_PORT} and ${SOURCE_API_PORT} (lsof -iTCP:<port> -sTCP:LISTEN) and \`docker ps\` for the database container.`
-      );
-    child.kill(signalsSeen === 1 ? "SIGINT" : "SIGTERM");
-  });
+  child.kill(signalsSeen === 1 ? "SIGINT" : "SIGTERM");
+};
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
+  process.on(signal, () => onSignal(signal));
 }
 const r = await new Promise((done) => {
   child.once("error", (error) => {

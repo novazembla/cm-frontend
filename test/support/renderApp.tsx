@@ -4,6 +4,7 @@ import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtim
 import { render } from "@testing-library/react";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import MyApp from "~/pages/_app";
+import type { AppPageProps } from "~/types/props";
 import nextI18nextConfig from "../../next-i18next.config.js";
 import { frontendSettings } from "../fixtures/frontendSettings";
 
@@ -52,15 +53,15 @@ export function createTestRouter(
  * unless pageProps override it. The page's own getLayout is used unless the
  * caller passes a Component without one.
  */
-export async function renderApp({
+export async function renderApp<P extends object>({
   Component,
   locale = "de",
   pageProps = {},
   router,
 }: {
-  Component: ComponentType<any>;
+  Component: ComponentType<P>;
   locale?: Locale;
-  pageProps?: Record<string, unknown>;
+  pageProps?: Partial<P> & AppPageProps;
   router?: NextRouter;
 }) {
   // jsdom has a `window`, so next-i18next would start i18next asynchronously (a timer); tests that fake timers
@@ -70,7 +71,12 @@ export async function renderApp({
     initAsync: false,
   });
   const testRouter = router ?? createTestRouter(locale);
-  const App = MyApp as unknown as ComponentType<any>;
+  // appWithTranslation's type wants Next's Router, the test passes a NextRouter stand-in
+  const App = MyApp as unknown as ComponentType<{
+    Component: ComponentType<P>;
+    pageProps: Record<string, unknown>;
+    router: NextRouter;
+  }>;
 
   return render(
     <RouterContext.Provider value={testRouter}>

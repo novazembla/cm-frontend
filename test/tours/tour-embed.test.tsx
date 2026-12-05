@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import PageRoute from "~/pages/embed/tour/[slug]";
@@ -9,12 +11,14 @@ vi.mock(
   async () => (await import("../pages/mapRecorder")).cultureMapModule
 );
 
-const complete = (
-  world.answer("frontendSettings+tour", { slug: "tour-complete-de" }) as any
-).data.tour;
+const complete = must(
+  world.data("frontendSettings+tour", { slug: "tour-complete-de" }).tour
+);
 
 // The embedded tour without its map layout.
-const Embed = (props: any) => <PageRoute {...props} />;
+const Embed = (props: ComponentProps<typeof PageRoute>) => (
+  <PageRoute {...props} />
+);
 
 beforeEach(() => {
   mapCalls.length = 0;

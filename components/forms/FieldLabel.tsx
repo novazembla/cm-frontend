@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Field } from "@chakra-ui/react";
 
 // The label of a form field. A required field shows its star after the text (Chakra UI 2 drew it inside its label;

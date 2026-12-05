@@ -2,16 +2,21 @@ import { Box, chakra } from "@chakra-ui/react";
 
 import { QuickSearchItem } from "~/components/ui/QuickSearchItem";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import type { QuickSearchModule } from "~/types/api";
 
-export const QuickSearchResult = ({ result }: { result: any }) => {
+export const QuickSearchResult = ({
+  result,
+}: {
+  result: QuickSearchModule[] | null | undefined;
+}) => {
   const { t } = useAppTranslations();
 
   return (
     <Box w="100%">
       <Box mt="1em" p="0">
-        {result?.length > 0 &&
-          result.map((module: any) => {
-            let title;
+        {(result?.length ?? 0) > 0 &&
+          result?.map((module) => {
+            let title: string | undefined;
 
             switch (module?.module) {
               case "location":
@@ -62,10 +67,10 @@ export const QuickSearchResult = ({ result }: { result: any }) => {
                     {title}
                   </chakra.span>
                 </chakra.h2>
-                {module?.items.map((item: any, i: any) => (
+                {module?.items.map((item) => (
                   <QuickSearchItem
                     module={module?.module}
-                    key={`${module?.module}-${i}`}
+                    key={`${module?.module}-${item.id}`}
                     item={item}
                   />
                 ))}

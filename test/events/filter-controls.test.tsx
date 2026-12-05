@@ -1,3 +1,5 @@
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -32,8 +34,12 @@ const render = async (filter: string, locale: "de" | "en" = "de") => {
   await renderApp({
     Component:
       locale === "de"
-        ? (props: any) => <VeranstaltungenFilterPage {...props} />
-        : (props: any) => <EventsFilterPage {...props} />,
+        ? (props: ComponentProps<typeof VeranstaltungenFilterPage>) => (
+            <VeranstaltungenFilterPage {...props} />
+          )
+        : (props: ComponentProps<typeof EventsFilterPage>) => (
+            <EventsFilterPage {...props} />
+          ),
     locale,
     pageProps: { filter, frontendSettings: settingsWithTaxonomies },
   });
@@ -53,11 +59,11 @@ beforeEach(async () => {
   vi.spyOn(window.history, "replaceState");
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2030, 2, 28, 10, 37) });
   calls = stubGraphql({
-    events: (v) => ({
+    events: (v: GqlVariables) => ({
       events: {
         __typename: "EventList",
         totalCount: 3,
-        events: [eventRow(v.pageIndex * 50 + 1)],
+        events: [eventRow(Number(v.pageIndex) * 50 + 1)],
       },
     }),
   });

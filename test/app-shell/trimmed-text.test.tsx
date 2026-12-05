@@ -98,7 +98,9 @@ describe("TrimmedTextWithBottomEdge", () => {
       const [text, setText] = useState(long);
       return (
         <>
-          <button onClick={() => setText(other)}>swap</button>
+          <button type="button" onClick={() => setText(other)}>
+            swap
+          </button>
           <TrimmedTextWithBottomEdge text={text} numLines={3} />
         </>
       );

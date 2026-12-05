@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
@@ -109,7 +110,7 @@ describe("the result count of the lists", () => {
       });
       const Page = locationPage(locale);
       await renderApp({
-        Component: (props: any) => <Page {...props} />,
+        Component: (props: ComponentProps<typeof Page>) => <Page {...props} />,
         locale,
         pageProps: { filter: "", frontendSettings: settingsWithTaxonomies },
       });
@@ -148,7 +149,9 @@ describe("the result count of the lists", () => {
         });
         const Page = locationPage(locale);
         await renderApp({
-          Component: (props: any) => <Page {...props} />,
+          Component: (props: ComponentProps<typeof Page>) => (
+            <Page {...props} />
+          ),
           locale,
           pageProps: { filter: "", frontendSettings: settingsWithTaxonomies },
         });
@@ -180,7 +183,9 @@ describe("the result count of the lists", () => {
         });
         const Page = eventPage(locale);
         await renderApp({
-          Component: (props: any) => <Page {...props} />,
+          Component: (props: ComponentProps<typeof Page>) => (
+            <Page {...props} />
+          ),
           locale,
           pageProps: { filter: "", frontendSettings: world.settings },
         });

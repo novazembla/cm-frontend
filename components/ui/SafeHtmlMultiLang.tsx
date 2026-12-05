@@ -1,3 +1,4 @@
+import type { TextValue } from "~/types/api";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { isEmptyHtml } from "~/utils/htmlHelpers";
 import { escapeHtml } from "~/utils/sanitizeHtml";
@@ -13,7 +14,7 @@ export const SafeHtmlMultiLang = ({
   addMissingTranslationInfo,
   replace,
 }: {
-  json?: Record<string, string> | string;
+  json?: TextValue;
   addMissingTranslationInfo?: boolean;
   replace?: { key: string; value: string }[];
 }) => {

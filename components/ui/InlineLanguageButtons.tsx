@@ -59,41 +59,32 @@ export const InlineLanguageButtons = () => {
 
   return (
     <HStack gap="2">
-      {config.activeLanguages &&
-        config.activeLanguages
-          .reduce((acc: any, lang: any) => {
-            if (lang === i18n.language) return acc;
-
-            acc.push(
-              <Link
-                textStyle="navigation"
-                key={lang}
-                asChild
-                textTransform="uppercase"
-                color="cm.accentLight"
-                textDecoration="none !important"
-                _hover={{ color: "cm.accentDark" }}
-                title={
-                  i18n.language === "de"
-                    ? t("language.changeToEnglish", "Change to English version")
-                    : t(
-                        "language.changeToGerman",
-                        "Zur deutschen Version wechseln"
-                      )
-                }
-              >
-                <NextLink
-                  href={hrefFor(lang)}
-                  locale={lang}
-                  onClick={() => storeLanguageChoice(lang)}
-                >
-                  {lang}
-                </NextLink>
-              </Link>
-            );
-            return acc;
-          }, [] as any)
-          .map((e: any) => e)}
+      {config.activeLanguages
+        ?.filter((lang) => lang !== i18n.language)
+        .map((lang) => (
+          <Link
+            textStyle="navigation"
+            key={lang}
+            asChild
+            textTransform="uppercase"
+            color="cm.accentLight"
+            textDecoration="none !important"
+            _hover={{ color: "cm.accentDark" }}
+            title={
+              i18n.language === "de"
+                ? t("language.changeToEnglish", "Change to English version")
+                : t("language.changeToGerman", "Zur deutschen Version wechseln")
+            }
+          >
+            <NextLink
+              href={hrefFor(lang)}
+              locale={lang}
+              onClick={() => storeLanguageChoice(lang)}
+            >
+              {lang}
+            </NextLink>
+          </Link>
+        ))}
     </HStack>
   );
 };

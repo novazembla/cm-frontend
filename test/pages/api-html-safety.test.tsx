@@ -1,8 +1,12 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import SeiteRoute from "~/pages/seite/[slug]";
+import type { FrontendSettings, Term } from "~/types/api";
 import { world } from "../fixtures/world";
+import { must } from "../support/must";
+import { taxMappingOf } from "../support/taxMapping";
 import { mapCalls } from "./mapRecorder";
 import { unsafeFindings } from "../app-shell/html-safety-helpers";
 
@@ -17,32 +21,39 @@ vi.mock("next-head-seo", async () => (await import("./seoRecorder")).seoModule);
 // settings' terms (each term's colour and name), so it is API data drawn as HTML as well.
 
 const pageOf = (slug: string) =>
-  (world.answer("frontendSettings+page", { slug }) as any).data.page;
+  must(world.data("frontendSettings+page", { slug }).page);
 
 /** The settings with the terms of the institution-type taxonomy replaced. */
-const settingsWithTerms = (terms: any[]) => {
-  const settings: any = structuredClone(world.settings);
-  const id = parseInt(settings.taxMapping.typeOfInstitution);
-  settings.taxonomies = settings.taxonomies.map((tax: any) =>
-    parseInt(tax.id) === id ? { ...tax, terms } : tax
+const settingsWithTerms = (terms: Term[]): FrontendSettings => {
+  const settings = structuredClone(world.settings);
+  const id = parseInt(String(taxMappingOf(settings).typeOfInstitution), 10);
+  settings.taxonomies = settings.taxonomies.map((tax) =>
+    parseInt(String(tax.id), 10) === id ? { ...tax, terms } : tax
   );
   return settings;
 };
 
-const term = (id: number, name: string, color: string) => ({
+const term = (id: number, name: string, color: string): Term => ({
   id,
+  hasReducedVisibility: false,
+  iconKey: null,
   name: { de: name, en: name },
   color,
   slug: { de: `t-${id}`, en: `t-${id}` },
+  taxonomyId: 0,
+  colorDark: null,
+  _count: { locations: 0, events: 0 },
 });
 
-const showListPage = async (terms: any[]) => {
+const showListPage = async (terms: Term[]) => {
   const page = {
     ...structuredClone(pageOf("impressum")),
     content: { de: "<p>Einrichtungen:</p>[list-type-of-institutions]", en: "" },
   };
   await renderApp({
-    Component: (props: any) => <SeiteRoute {...props} />,
+    Component: (props: ComponentProps<typeof SeiteRoute>) => (
+      <SeiteRoute {...props} />
+    ),
     locale: "de",
     pageProps: { frontendSettings: settingsWithTerms(terms), page },
     router: createTestRouter("de", { asPath: "/seite/impressum" }),

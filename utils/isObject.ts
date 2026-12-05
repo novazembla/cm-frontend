@@ -1,5 +1,7 @@
-export const isObject = (objValue: any) => {
+export const isObject = (objValue: unknown): objValue is object => {
   return (
-    objValue && typeof objValue === "object" && objValue.constructor === Object
+    !!objValue &&
+    typeof objValue === "object" &&
+    objValue.constructor === Object
   );
 };

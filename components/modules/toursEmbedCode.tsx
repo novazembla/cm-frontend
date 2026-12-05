@@ -12,22 +12,18 @@ import { useConfigContext, useMapContext } from "~/provider";
 import { getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
+import type { ToursPageProps } from "~/types/props";
 
 export const ModuleComponentToursEmbedCode = ({
   tours,
   totalCount,
-  ...props
-}: {
-  tours: any;
-  totalCount: number;
-  props: any;
-}) => {
+}: ToursPageProps) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const router = useRouter();
   const cultureMap = useMapContext();
   const config = useConfigContext();
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<{ tour: string }>({
     mode: "onTouched",
     defaultValues: {
       tour: tours?.length > 0 ? getMultilangValue(tours[0].slug) : "",
@@ -113,7 +109,7 @@ export const ModuleComponentToursEmbedCode = ({
                     defaultValue={
                       tours?.length > 0 ? getMultilangValue(tours[0].slug) : ""
                     }
-                    options={tours.map((tour: any) => ({
+                    options={tours.map((tour) => ({
                       label: getMultilangValue(tour.title),
                       id: getMultilangValue(tour.slug),
                     }))}
@@ -140,6 +136,10 @@ export const ModuleComponentToursEmbedCode = ({
                 () => (
                   <iframe
                     src={src}
+                    title={t(
+                      "tours.embed.previewTitle",
+                      "Preview of the embedded tour map"
+                    )}
                     width="100%"
                     height="300px"
                     style={{
@@ -147,7 +147,7 @@ export const ModuleComponentToursEmbedCode = ({
                     }}
                   />
                 ),
-                [src]
+                [src, t]
               )}
             </Box>
           </Box>

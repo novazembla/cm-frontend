@@ -231,7 +231,7 @@ describe("a load by itself that failed", () => {
     // the answer is drawn (100 items) before the promise of the request settles; the observer made for it ...
     rerender(list("a", onLoadMore, 100));
     // ... reports the marker near right after the promise has settled, before the list renders again
-    pending.then(() => callbacks.at(-1)?.([{ isIntersecting: true }]));
+    void pending.then(() => callbacks.at(-1)?.([{ isIntersecting: true }]));
     await act(async () => settle());
     expect(onLoadMore).toHaveBeenCalledTimes(2);
   });

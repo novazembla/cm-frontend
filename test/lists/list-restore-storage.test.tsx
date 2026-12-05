@@ -331,10 +331,10 @@ describe("what is saved when the visitor leaves", () => {
         <button type="button" onClick={() => restore.load(STATE)}>
           load
         </button>
-        {Array.from({ length: options.count }, (_, i) => (
-          <article key={i} data-id={String(i + 1)}>
-            <a href={`/e/${i + 1}`} onClick={(e) => e.preventDefault()}>
-              card {i + 1}
+        {Array.from({ length: options.count }, (_, n) => n + 1).map((i) => (
+          <article key={i} data-id={String(i)}>
+            <a href={`/e/${i}`} onClick={(e) => e.preventDefault()}>
+              card {i}
             </a>
           </article>
         ))}

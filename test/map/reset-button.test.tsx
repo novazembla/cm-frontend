@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
+import { must } from "../support/must";
 import {
   callsOf,
   locationRow,
@@ -27,7 +29,9 @@ vi.mock("~/services/CultureMap", () => {
   };
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
 
 let calls: GqlCall[];
 
@@ -45,7 +49,7 @@ describe("location filter: reset button", () => {
           __typename: "LocationList",
           totalCount: 3,
           locations: Array.from({ length: 3 }, (_, i) =>
-            locationRow(v.pageIndex * 20 + i + 1)
+            locationRow(must(v.pageIndex) * 20 + i + 1)
           ),
         },
       }),

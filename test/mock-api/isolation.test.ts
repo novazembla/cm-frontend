@@ -10,6 +10,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // What the mock keeps per test when page tests run in parallel: the browser of a test sends its id in a header,
 // requests of the Next.js server send none. Started as the page tests start it, on a free loopback port.
+/** What the mock answers: a GraphQL envelope. The tests read a field only where the mock gives it. */
+type Body<D = unknown> = {
+  data: D;
+  errors: { message: string; extensions: { code: string } }[];
+};
+
+type Row = { key: string; testId: string | null };
+type Scenario = { mapStyle: string };
+type Overridden = Body<{ overridden?: boolean }>;
 const server = resolve(__dirname, "server.mjs");
 const ID = "x-cm-test-id";
 const SETTINGS_QUERY = "query { frontendSettings { taxMapping } }";
@@ -31,8 +40,13 @@ const freePort = () =>
     });
   });
 
-const call = (method: string, path: string, body?: unknown, testId?: string) =>
-  new Promise<{ status: number; json: any }>((resolveCall, reject) => {
+const call = <T = Body>(
+  method: string,
+  path: string,
+  body?: unknown,
+  testId?: string
+) =>
+  new Promise<{ status: number; json: T | null }>((resolveCall, reject) => {
     const headers: Record<string, string> = {
       "content-type": "application/json",
     };
@@ -43,7 +57,7 @@ const call = (method: string, path: string, body?: unknown, testId?: string) =>
         const chunks: Uint8Array[] = [];
         res.on("data", (c) => chunks.push(c));
         res.on("end", () => {
-          let json: any = null;
+          let json: T | null = null;
           try {
             json = JSON.parse(Buffer.concat(chunks).toString("utf8"));
           } catch {
@@ -57,12 +71,20 @@ const call = (method: string, path: string, body?: unknown, testId?: string) =>
     req.end(body === undefined ? undefined : JSON.stringify(body));
   });
 
-const gql = (query: string, variables: unknown, testId?: string) =>
-  call("POST", "/graphql", { query, variables }, testId);
+const gql = <T = Body>(query: string, variables: unknown, testId?: string) =>
+  call<T>("POST", "/graphql", { query, variables }, testId);
 const unknownOperation = (testId?: string) =>
   gql("query noSuchThing { noSuchThing { id } }", {}, testId);
 const status = async (id: number, testId?: string) =>
-  (await gql(IMAGE_STATUS, { id }, testId)).json.data.imageStatus.status;
+  must(
+    (
+      await gql<Body<{ imageStatus: { status: number } }>>(
+        IMAGE_STATUS,
+        { id },
+        testId
+      )
+    ).json
+  ).data.imageStatus.status;
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), "cm-isolation-test-"));
@@ -120,16 +142,23 @@ describe("state the mock keeps per test", () => {
     await unknownOperation("b");
     await unknownOperation(); // the Next.js server: no id
 
-    const own = (await call("GET", "/__requests?unmatched=1&testId=a")).json;
-    expect(own.map((r: any) => r.testId)).toEqual(["a"]);
+    const own = must(
+      (await call<Row[]>("GET", "/__requests?unmatched=1&testId=a")).json
+    );
+    expect(own.map((r) => r.testId)).toEqual(["a"]);
 
-    const withServer = (
-      await call("GET", "/__requests?unmatched=1&testId=a&withServer=1")
-    ).json;
-    expect(withServer.map((r: any) => r.testId)).toEqual(["a", null]);
+    const withServer = must(
+      (
+        await call<Row[]>(
+          "GET",
+          "/__requests?unmatched=1&testId=a&withServer=1"
+        )
+      ).json
+    );
+    expect(withServer.map((r) => r.testId)).toEqual(["a", null]);
 
-    const runLevel = (await call("GET", "/__run-unmatched")).json;
-    expect(runLevel.map((r: any) => [r.key, r.testId])).toEqual([
+    const runLevel = must((await call<Row[]>("GET", "/__run-unmatched")).json);
+    expect(runLevel.map((r) => [r.key, r.testId])).toEqual([
       ["noSuchThing", null],
     ]);
   });
@@ -152,16 +181,16 @@ describe("state the mock keeps per test", () => {
       (await call("POST", "/__scenario", { mapStyle: "real" })).status
     ).toBe(400);
     await call("POST", "/__scenario", { mapStyle: "real", testId: "a" });
-    expect((await call("GET", "/__scenario?testId=a")).json.mapStyle).toBe(
-      "real"
-    );
-    expect((await call("GET", "/__scenario?testId=b")).json.mapStyle).toBe(
-      "flat"
-    );
+    expect(
+      must((await call<Scenario>("GET", "/__scenario?testId=a")).json).mapStyle
+    ).toBe("real");
+    expect(
+      must((await call<Scenario>("GET", "/__scenario?testId=b")).json).mapStyle
+    ).toBe("flat");
     await call("POST", "/__end", { testId: "a" });
-    expect((await call("GET", "/__scenario?testId=a")).json.mapStyle).toBe(
-      "flat"
-    );
+    expect(
+      must((await call<Scenario>("GET", "/__scenario?testId=a")).json).mapStyle
+    ).toBe("flat");
   });
 
   it("gives every test its own counters of the image status polls", async () => {
@@ -178,17 +207,20 @@ describe("state the mock keeps per test", () => {
       data: { overridden: true },
     });
     expect(
-      (await gql(SETTINGS_QUERY, {}, "b")).json.data.overridden
+      must((await gql<Overridden>(SETTINGS_QUERY, {}, "b")).json).data
+        .overridden
     ).toBeUndefined();
     expect(
-      (await gql(SETTINGS_QUERY, {})).json.data.overridden
+      must((await gql<Overridden>(SETTINGS_QUERY, {})).json).data.overridden
     ).toBeUndefined(); // the server
-    expect((await gql(SETTINGS_QUERY, {}, "a")).json.data.overridden).toBe(
-      true
-    );
+    expect(
+      must((await gql<Overridden>(SETTINGS_QUERY, {}, "a")).json).data
+        .overridden
+    ).toBe(true);
     await call("POST", "/__end", { testId: "a" });
     expect(
-      (await gql(SETTINGS_QUERY, {}, "a")).json.data.overridden
+      must((await gql<Overridden>(SETTINGS_QUERY, {}, "a")).json).data
+        .overridden
     ).toBeUndefined();
 
     await call("POST", "/__override", {
@@ -197,7 +229,9 @@ describe("state the mock keeps per test", () => {
       global: true,
       data: { overridden: true },
     });
-    expect((await gql(SETTINGS_QUERY, {})).json.data.overridden).toBe(true);
+    expect(
+      must((await gql<Overridden>(SETTINGS_QUERY, {})).json).data.overridden
+    ).toBe(true);
   });
 
   it("builds nothing for a request that arrives after its test ended, and lists it at run level when unmatched", async () => {
@@ -207,8 +241,8 @@ describe("state the mock keeps per test", () => {
     expect(await status(5, "fresh")).toBe(0); // a running test still starts from the beginning
     await unknownOperation("late");
     expect((await call("GET", "/__requests?testId=late")).json).toEqual([]);
-    const runLevel = (await call("GET", "/__run-unmatched")).json;
-    expect(runLevel.map((r: any) => [r.key, r.testId])).toEqual([
+    const runLevel = must((await call<Row[]>("GET", "/__run-unmatched")).json);
+    expect(runLevel.map((r) => [r.key, r.testId])).toEqual([
       ["noSuchThing", "late"],
     ]);
   });

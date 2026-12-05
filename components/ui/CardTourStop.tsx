@@ -17,21 +17,18 @@ import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useSettingsContext } from "~/provider";
 import NextLink from "next/link";
+import type { CardTourStopProps } from "~/types/props";
 
 export const CardTourStop = ({
   tour,
   tourStop,
   fillContainer = true,
-}: {
-  tour: any;
-  tourStop: any;
-  fillContainer?: boolean;
-}) => {
+}: CardTourStopProps) => {
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
 
-  let meta: any;
+  let meta: string;
 
   const { color } = getLocationColors(tourStop?.location, settings);
 
@@ -48,12 +45,11 @@ export const CardTourStop = ({
     200
   );
 
-  const image =
-    tourStop?.heroImage && tourStop?.heroImage.id
-      ? tourStop?.heroImage
-      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
-        ? tourStop?.location?.heroImage
-        : null;
+  const image = tourStop?.heroImage?.id
+    ? tourStop?.heroImage
+    : tourStop?.location?.heroImage?.id
+      ? tourStop?.location?.heroImage
+      : null;
 
   return (
     <LinkBox

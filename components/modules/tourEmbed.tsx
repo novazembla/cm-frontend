@@ -4,8 +4,9 @@ import { useMapContext, useSettingsContext } from "~/provider";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { createTourStops } from "./tourShared";
+import type { TourPageProps } from "~/types/props";
 
-export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
+export const ModuleComponentTourEmbed = ({ tour }: TourPageProps) => {
   const cultureMap = useMapContext();
   const settings = useSettingsContext();
   const { getMultilangValue } = useAppTranslations();
@@ -13,7 +14,7 @@ export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (tour?.tourStops?.length > 0 && settings && cultureMap) {
+    if ((tour?.tourStops?.length ?? 0) > 0 && settings && cultureMap) {
       if (tour?.path) {
         const stops = createTourStops(
           tour?.tourStops,
@@ -26,7 +27,7 @@ export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
         // As on the site's tour pages: without it a map that was ready first keeps the layer of all places under the stops.
         cultureMap.hideCurrentView();
         cultureMap.setTourPath(tour?.path);
-        cultureMap.setTourStops(stops);
+        if (stops) cultureMap.setTourStops(stops);
         cultureMap.fitToCurrentTourBounds();
       }
     }
@@ -42,5 +43,5 @@ export const ModuleComponentTourEmbed = ({ tour }: { tour: any }) => {
     tour?.slug,
   ]);
 
-  return <></>;
+  return null;
 };

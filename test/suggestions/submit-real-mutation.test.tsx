@@ -27,7 +27,7 @@ const SLOW = 20_000;
 
 type Sent = {
   operationName: string;
-  variables: any;
+  variables: Record<string, unknown>;
   headers: Record<string, string>;
 };
 let sent: Sent[];
@@ -52,7 +52,11 @@ function stubApi(
         init: { body: string; headers: Record<string, string> }
       ) => {
         lastFetchAt = performance.now();
-        const body = JSON.parse(init.body);
+        // the app's own request
+        const body: {
+          operationName: string;
+          variables: Record<string, unknown>;
+        } = JSON.parse(init.body);
         sent.push({
           operationName: body.operationName,
           variables: body.variables,
@@ -147,7 +151,7 @@ const L = {
   },
 } as const;
 
-const bare = (Page: ComponentType<any>) => () => <Page />;
+const bare = (Page: ComponentType) => () => <Page />;
 const titleInput = () =>
   document.querySelector('input[name="title"]') as HTMLElement;
 

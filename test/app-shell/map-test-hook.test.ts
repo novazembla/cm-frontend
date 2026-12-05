@@ -148,7 +148,6 @@ describe("map test hook", () => {
       ["Polygon", undefined],
     ]);
     expect(() => {
-      "use strict";
       probe.idle = false;
     }).toThrow();
   });

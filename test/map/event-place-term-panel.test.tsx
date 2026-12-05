@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
@@ -35,14 +36,16 @@ vi.mock("~/services/CultureMap", () => {
   };
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
 
 const settingsWith = (eventPlaceTermId: number | null) => ({
   ...settingsWithTaxonomies,
   eventPlaceTermId,
-  taxonomies: settingsWithTaxonomies.taxonomies.map((tax: any) => ({
+  taxonomies: settingsWithTaxonomies.taxonomies.map((tax) => ({
     ...tax,
-    terms: tax.terms.map((t: any) =>
+    terms: tax.terms.map((t) =>
       t.id === 11 || t.id === 12
         ? { ...t, _count: { locations: 0, events: 0 } }
         : t

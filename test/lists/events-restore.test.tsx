@@ -1,3 +1,6 @@
+import { must } from "../support/must";
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -26,9 +29,9 @@ vi.mock("~/services/CultureMap", () => ({
   },
 }));
 
-const Veranstaltungen = (props: any) => (
-  <VeranstaltungenFilterPage {...props} />
-);
+const Veranstaltungen = (
+  props: ComponentProps<typeof VeranstaltungenFilterPage>
+) => <VeranstaltungenFilterPage {...props} />;
 
 const ORDER_DE = [
   { firstEventDate: "asc" },
@@ -59,7 +62,7 @@ const LOOK_AHEAD = {
 };
 const QUERY_KEY = listQueryKey({ where: LOOK_AHEAD, orderBy: ORDER_DE });
 
-const answer = (total: number) => (v: any) => ({
+const answer = (total: number) => (v: GqlVariables) => ({
   events: {
     __typename: "EventList",
     totalCount: total,
@@ -67,17 +70,20 @@ const answer = (total: number) => (v: any) => ({
       {
         length: Math.max(
           0,
-          Math.min(v.pageSize, total - v.pageIndex * v.pageSize)
+          Math.min(
+            Number(v.pageSize),
+            total - Number(v.pageIndex) * Number(v.pageSize)
+          )
         ),
       },
-      (_, i) => eventRow(v.pageIndex * v.pageSize + i + 1)
+      (_, i) => eventRow(Number(v.pageIndex) * Number(v.pageSize) + i + 1)
     ),
   },
 });
 
 // the requests for the list's own query: the first one, for the initial variables, has no AND
 const listCalls = (calls: ReturnType<typeof holdGraphql>["calls"]) =>
-  callsOf(calls, "events").filter((c) => c.variables.where.AND);
+  callsOf(calls, "events").filter((c) => must(c.variables.where).AND);
 const sizes = (calls: ReturnType<typeof holdGraphql>["calls"]) =>
   listCalls(calls).map((c) => [c.variables.pageIndex, c.variables.pageSize]);
 
@@ -109,7 +115,7 @@ describe("going back to the event list", () => {
   it("loads 1000 events again in requests of at most 300, draws none until the last has answered, then draws all in order and places the clicked card", async () => {
     const { calls, held } = holdGraphql(
       { events: answer(1000) },
-      (c) => !!c.variables.where.AND && c.variables.pageSize > 50
+      (c) => !!must(c.variables.where).AND && Number(c.variables.pageSize) > 50
     );
     seedEntry("k1", {
       list: "events",
@@ -174,8 +180,8 @@ describe("going back to the event list", () => {
     const { calls, held } = holdGraphql(
       { events: answer(400) },
       (c) =>
-        !!c.variables.where.AND &&
-        (c.variables.pageSize > 50 || c.variables.pageIndex === 6)
+        !!must(c.variables.where).AND &&
+        (Number(c.variables.pageSize) > 50 || c.variables.pageIndex === 6)
     );
     seedEntry("k1", {
       list: "events",
@@ -198,7 +204,7 @@ describe("going back to the event list", () => {
   it("keeps the entry while the batches load, so going back again during the restore comes to the same entry; the list standing again uses it up", async () => {
     const { held } = holdGraphql(
       { events: answer(1000) },
-      (c) => !!c.variables.where.AND && c.variables.pageSize > 50
+      (c) => !!must(c.variables.where).AND && Number(c.variables.pageSize) > 50
     );
     seedEntry("k1", { list: "events", queryKey: QUERY_KEY, count: 1000 });
     const seeded = storedEntry("k1");
@@ -224,7 +230,7 @@ describe("going back to the event list", () => {
   it("a list that is gone while the batches load sends no further batch and keeps the entry", async () => {
     const { calls, held } = holdGraphql(
       { events: answer(1000) },
-      (c) => !!c.variables.where.AND && c.variables.pageSize > 50
+      (c) => !!must(c.variables.where).AND && Number(c.variables.pageSize) > 50
     );
     seedEntry("k1", { list: "events", queryKey: QUERY_KEY, count: 1000 });
     const seeded = storedEntry("k1");
@@ -236,14 +242,16 @@ describe("going back to the event list", () => {
     await act(async () => held[0].release());
     await act(async () => undefined);
     expect(held).toHaveLength(1);
-    expect(sizes(calls).filter(([, size]) => size > 50)).toEqual([[0, 300]]);
+    expect(sizes(calls).filter(([, size]) => Number(size) > 50)).toEqual([
+      [0, 300],
+    ]);
     expect(storedEntry("k1")).toEqual(seeded);
   });
 
   it("a filter change while it loads sends no further request of the restore and shows the first page of the new filter", async () => {
     const { calls, held } = holdGraphql(
       { events: answer(1000) },
-      (c) => !!c.variables.where.AND && c.variables.pageSize > 50
+      (c) => !!must(c.variables.where).AND && Number(c.variables.pageSize) > 50
     );
     seedEntry("k1", { list: "events", queryKey: QUERY_KEY, count: 1000 });
     popTo("k1");
@@ -264,7 +272,7 @@ describe("going back to the event list", () => {
     await act(async () => held[0].release());
     await waitFor(() => expect(ids()).toHaveLength(50));
     expect(
-      listCalls(calls).filter((c) => c.variables.pageSize > 50)
+      listCalls(calls).filter((c) => Number(c.variables.pageSize) > 50)
     ).toHaveLength(1);
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
@@ -281,9 +289,9 @@ describe("the window after the list is placed", () => {
       configurable: true,
       get: () => y,
     });
-    window.scrollTo = vi.fn((options: any) => {
-      y = options.top;
-    }) as any;
+    window.scrollTo = vi.fn((options: ScrollToOptions) => {
+      y = options.top ?? 0;
+    }) as unknown as typeof window.scrollTo;
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -317,7 +325,7 @@ describe("the window after the list is placed", () => {
     placeCard("100", 700);
     await render();
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalled());
-    const calls = () => (window.scrollTo as any).mock.calls.length;
+    const calls = () => vi.mocked(window.scrollTo).mock.calls.length;
     const before = calls();
     return { calls, before };
   };

@@ -1,4 +1,4 @@
-import { useState, useEffect, ChangeEvent, useRef, useMemo } from "react";
+import { useState, useEffect, type ChangeEvent, useRef, useMemo } from "react";
 
 import {
   Flex,
@@ -19,6 +19,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { gql, type TypedDocumentNode } from "@apollo/client";
 import { useLazyQuery } from "@apollo/client/react";
+import type { QuickSearchQueryData, QuickSearchQueryVars } from "~/types/api";
 import { ignoreAbort } from "~/services/ignoreAbort";
 import { useForm, Controller } from "react-hook-form";
 
@@ -39,7 +40,10 @@ import { useRouter } from "next/router";
 
 const SEARCH_DELAY_MS = 500;
 
-const searchQuery: TypedDocumentNode<any, any> = gql`
+const searchQuery: TypedDocumentNode<
+  QuickSearchQueryData,
+  QuickSearchQueryVars
+> = gql`
   query quickSearch($search: String!, $lang: String!, $modules: [String]!) {
     quickSearch(search: $search, lang: $lang, modules: $modules) {
       module
@@ -303,7 +307,7 @@ export const QuickSearchForm = () => {
               )}
               {!loading && searchTerm.length > 2 && isActiveSearch && (
                 <Box>
-                  {data?.quickSearch?.length > 0 && (
+                  {(data?.quickSearch?.length ?? 0) > 0 && (
                     <>
                       <Box
                         textStyle="categoriesHighlight"
@@ -322,11 +326,11 @@ export const QuickSearchForm = () => {
                         <Button
                           onClick={() => {
                             if (i18n.language === "de") {
-                              router.push(
+                              void router.push(
                                 `/karte/s=${keywordForAddress(searchTerm)}`
                               );
                             } else {
-                              router.push(
+                              void router.push(
                                 `/en/map/s=${keywordForAddress(searchTerm)}`
                               );
                             }
@@ -344,11 +348,11 @@ export const QuickSearchForm = () => {
                           <Button
                             onClick={() => {
                               if (i18n.language === "de") {
-                                router.push(
+                                void router.push(
                                   `/veranstaltungen/s=${keywordForAddress(searchTerm)}`
                                 );
                               } else {
-                                router.push(
+                                void router.push(
                                   `/en/events/s=${keywordForAddress(searchTerm)}`
                                 );
                               }
@@ -365,10 +369,8 @@ export const QuickSearchForm = () => {
                       </VStack>
                     </>
                   )}
-                  {data?.quickSearch?.length > 0 && (
-                    <>
-                      <QuickSearchResult result={data?.quickSearch} />
-                    </>
+                  {(data?.quickSearch?.length ?? 0) > 0 && (
+                    <QuickSearchResult result={data?.quickSearch} />
                   )}
                 </Box>
               )}

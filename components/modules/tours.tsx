@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 import { CardTour } from "~/components/ui/CardTour";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { queryForBuild } from "~/services";
 import { Box, Grid } from "@chakra-ui/react";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
+import type { ListQueryVars, ToursQueryData } from "~/types/api";
+import type { StaticPageProps, ToursPageProps } from "~/types/props";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { PageTitle } from "~/components/ui/PageTitle";
@@ -19,7 +21,7 @@ import { getMetaDescriptionContent, getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { settingsQueryPartial } from "~/graphql";
 
-const toursQuery = gql`
+const toursQuery: TypedDocumentNode<ToursQueryData, ListQueryVars> = gql`
   query tours($where: JSON, $orderBy: JSON, $pageIndex: Int, $pageSize: Int) {
     ${settingsQueryPartial}
     tours(
@@ -66,15 +68,7 @@ const initialQueryState = {
   pageIndex: 0,
 };
 
-export const ModuleComponentTours = ({
-  tours,
-  totalCount,
-  ...props
-}: {
-  tours: any;
-  totalCount: number;
-  props: any;
-}) => {
+export const ModuleComponentTours = ({ tours, totalCount }: ToursPageProps) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
   const settings = useSettingsContext();
   const router = useRouter();
@@ -117,7 +111,7 @@ export const ModuleComponentTours = ({
 
           <Box>
             {totalCount > 0 &&
-              tours.map((tour: any) => (
+              tours.map((tour) => (
                 <Box key={`tour-${tour.id}`} pb="20px">
                   <CardTour tour={tour} />
                 </Box>
@@ -130,7 +124,9 @@ export const ModuleComponentTours = ({
   );
 };
 
-export const ModuleToursGetStaticProps: GetStaticProps = async (context) => {
+export const ModuleToursGetStaticProps: GetStaticProps<
+  StaticPageProps<ToursPageProps>
+> = async () => {
   const data = await queryForBuild({
     query: toursQuery,
     variables: initialQueryState,

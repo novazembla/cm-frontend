@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import {
   Box,
   Flex,
@@ -24,7 +24,6 @@ export const FieldRadioGroup = ({
   options,
   defaultValue,
   isRequired,
-  isDisabled,
 }: {
   id: string;
   isRequired?: boolean;
@@ -39,7 +38,7 @@ export const FieldRadioGroup = ({
     control,
   } = useFormContext();
 
-  if (!options || options.length === 0) return <></>;
+  if (!options || options.length === 0) return null;
 
   const flattenedErrors = flattenErrors(errors);
 

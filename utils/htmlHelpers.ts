@@ -107,12 +107,13 @@ export const convertToHtml = (str: string) => {
   let out = str.replace(/\r\n/g, "\n");
   out = out.replace(/\r/g, "\n");
 
-  return (
-    "<p>" + out.replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>") + "</p>"
-  );
+  return `<p>${out.replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>")}</p>`;
 };
 
-export const isEmptyHtml = (html: string, fast?: boolean) => {
+export const isEmptyHtml = (
+  html: string | null | undefined,
+  fast?: boolean
+) => {
   if (!html) return true;
 
   if (typeof html !== "string") return true;
@@ -139,7 +140,7 @@ const cutAtWord = (str: string, length: number) => {
   return end === -1 ? str : str.slice(0, length + end);
 };
 
-export const htmlToTrimmedString = (val: any, length: number) => {
+export const htmlToTrimmedString = (val: string, length: number) => {
   if (typeof val !== "string") return val;
 
   return cutAtWord(htmlToString(val) ?? "", length);
@@ -156,7 +157,7 @@ const trimMetaText = (text: string) => {
 };
 
 export const getMetaDescriptionContent = (desc: string, fallback?: string) => {
-  if (desc && desc.trim()) {
+  if (desc?.trim()) {
     const parsedDesc = htmlToText(desc);
     if (parsedDesc?.length > 300) {
       const out = trimMetaText(parsedDesc).split(" ");
@@ -171,7 +172,7 @@ export const getMetaDescriptionContent = (desc: string, fallback?: string) => {
     return parsedDesc;
   }
 
-  if (fallback && fallback.trim()) {
+  if (fallback?.trim()) {
     const out = trimMetaText(htmlToText(fallback)).split(" ");
 
     if (out?.length > 1) {

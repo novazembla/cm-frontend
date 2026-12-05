@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "highlights";
+export const CURRENT_ROUND = "biome-recommended";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -275,6 +275,7 @@ export const SCOPES = {
   "highlights-wp2": { ranges: block(88) },
   "highlights-wp3": { ranges: block(89) },
   "highlights-wp4": { ranges: block(90) },
+  "biome-recommended-wp1": { ranges: block(91) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */

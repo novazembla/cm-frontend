@@ -42,7 +42,9 @@ afterEach(() => {
   Cookies.remove(KEY);
   appConfig.umamiId = original.umamiId;
   appConfig.umamiUrl = original.umamiUrl;
-  scripts().forEach((s) => s.remove());
+  scripts().forEach((s) => {
+    s.remove();
+  });
   delete (window as { umami?: unknown }).umami;
   vi.useRealTimers();
 });
@@ -189,7 +191,9 @@ describe("UserTracking banner", () => {
     const removed = remove.mock.calls
       .filter(([type]) => type === "keyup")
       .map(([, fn]) => fn);
-    added.forEach((fn) => expect(removed).toContain(fn));
+    added.forEach((fn) => {
+      expect(removed).toContain(fn);
+    });
   });
 
   it("removes its route-change listener when it unmounts", async () => {

@@ -8,6 +8,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { ComponentProps } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import { QuickSearchContextProvider } from "~/provider";
@@ -105,10 +106,10 @@ function stubApi(failing: Record<string, Failure>) {
 }
 
 // A lazy query that fails over HTTP rejects the promise of its trigger, and the page does not catch it. The runner would report that as an error of the run, so this file takes over the handler for its run.
-const savedHandlers: Array<(...args: any[]) => void> = [];
+const savedHandlers: NodeJS.UnhandledRejectionListener[] = [];
 const seenRejections: unknown[] = [];
 beforeAll(() => {
-  savedHandlers.push(...(process.listeners("unhandledRejection") as any));
+  savedHandlers.push(...process.listeners("unhandledRejection"));
   process.removeAllListeners("unhandledRejection");
   process.on(
     "unhandledRejection",
@@ -136,11 +137,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
-const Map = (props: any) => <MapFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
+const MapRoute = (props: ComponentProps<typeof MapFilterPage>) => (
+  <MapFilterPage {...props} />
+);
 const renderList = (locale: "de" | "en", filter = "") =>
   renderApp({
-    Component: locale === "de" ? Karte : Map,
+    Component: locale === "de" ? Karte : MapRoute,
     locale,
     pageProps: { filter, frontendSettings: settingsWithTaxonomies },
   });
@@ -186,7 +191,7 @@ describe("event list: a failing list request shows the error message (a GraphQL 
     "%s: %s shows the message and no result line",
     async (locale, _what, failure) => {
       stubApi({ events: failure });
-      const Events = (props: any) =>
+      const Events = (props: ComponentProps<typeof EventsFilterPage>) =>
         locale === "de" ? (
           <VeranstaltungenFilterPage {...props} />
         ) : (

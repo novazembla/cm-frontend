@@ -1,12 +1,18 @@
-import { LngLatBounds } from "maplibre-gl";
+import {
+  type GeoJSONSource,
+  LngLatBounds,
+  type MapLayerMouseEvent,
+} from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
+import { MapEventRegistry } from "./mapEvents";
 import { pinDateText, pinKind, pinPath } from "./mapPins";
+import type { FeedCollection } from "./mapTypes";
 
 export class MapViewUnclustered {
   cultureMap: CultureMap;
   bounds: LngLatBounds;
-  events: Record<string, any> = {};
+  events = new MapEventRegistry();
   isVisible = false;
   isDataSet = false;
   // whether the data holds a place to fit to
@@ -22,7 +28,7 @@ export class MapViewUnclustered {
     );
   }
 
-  setData(data?: any) {
+  setData(data?: FeedCollection) {
     if (this.cultureMap?.map) {
       if (!this.cultureMap?.map) return;
 
@@ -30,49 +36,46 @@ export class MapViewUnclustered {
 
       if (!this.cultureMap?.map) return;
 
+      const nextData: FeedCollection = data ??
+        this.cultureMap.geoJsonAllData ?? {
+          type: "FeatureCollection",
+          features: [],
+        };
+
       if (!this.cultureMap.map.getSource("unclustered-locations")) {
         this.cultureMap.map.addSource("unclustered-locations", {
           type: "geojson",
-          data: data ?? this.cultureMap.geoJsonAllData ?? {},
+          data: nextData,
         });
       } else {
-        (
-          this.cultureMap?.map?.getSource("unclustered-locations") as any
-        )?.setData(data ?? this.cultureMap.geoJsonAllData ?? {});
+        void this.cultureMap.map
+          .getSource<GeoJSONSource>("unclustered-locations")
+          ?.setData(nextData);
       }
 
       let bounds: LngLatBounds | undefined;
 
-      if ((data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length) {
-        for (
-          let i = 0;
-          i < (data ?? this.cultureMap.geoJsonAllData ?? {})?.features?.length;
-          i++
-        ) {
-          const coordinates = (data ?? this.cultureMap.geoJsonAllData ?? {})
-            ?.features[i]?.geometry?.coordinates ?? [
-            this.cultureMap.config.lng,
-            this.cultureMap.config.lat,
-          ];
+      for (const feature of nextData?.features ?? []) {
+        const [lng, lat] = feature?.geometry?.coordinates ?? [
+          this.cultureMap.config.lng,
+          this.cultureMap.config.lat,
+        ];
 
-          if (this.cultureMap.inBounds(coordinates)) {
-            if (!bounds) {
-              bounds = new LngLatBounds(coordinates, coordinates);
-            } else {
-              bounds.extend(coordinates);
-            }
+        if (this.cultureMap.inBounds([lng, lat])) {
+          if (!bounds) {
+            bounds = new LngLatBounds([lng, lat], [lng, lat]);
           } else {
-            const feature = (data ?? this.cultureMap.geoJsonAllData ?? {})
-              ?.features[i];
-            console.warn(
-              `Skipped location as it is out of bounds: ID(${feature.properties.id.replace(
-                "loc-",
-                ""
-              )}) - ${this.cultureMap.tHelper.getMultilangValue(
-                feature?.properties?.title
-              )}`
-            );
+            bounds.extend([lng, lat]);
           }
+        } else {
+          console.warn(
+            `Skipped location as it is out of bounds: ID(${feature.properties.id.replace(
+              "loc-",
+              ""
+            )}) - ${this.cultureMap.tHelper.getMultilangValue(
+              feature?.properties?.title
+            )}`
+          );
         }
       }
 
@@ -91,11 +94,7 @@ export class MapViewUnclustered {
 
   render() {
     if (this.cultureMap?.map) {
-      if (
-        !this.cultureMap?.map ||
-        !this.cultureMap.map.getSource("unclustered-locations")
-      )
-        return;
+      if (!this.cultureMap?.map?.getSource("unclustered-locations")) return;
 
       this.clear();
 
@@ -112,10 +111,14 @@ export class MapViewUnclustered {
         },
       });
 
-      const showMapPop = (e: any) => {
+      const showMapPop = (e: MapLayerMouseEvent) => {
         const feature = e?.features?.[0];
         if (!feature) return;
-        const coordinates = feature.geometry.coordinates.slice();
+        if (feature.geometry.type !== "Point") return;
+        const coordinates = feature.geometry.coordinates.slice() as [
+          number,
+          number,
+        ];
         // Ensure that if the map is zoomed out such that multiple
         // copies of the feature are visible, the popup appears
         // over the copy being pointed to.
@@ -141,7 +144,8 @@ export class MapViewUnclustered {
         }
       };
 
-      this.events["zoom"] = () => {
+      const map = this.cultureMap.map;
+      this.events.on(map, "zoom", () => {
         if (this.cultureMap.isAnimating) return;
 
         if (
@@ -156,11 +160,10 @@ export class MapViewUnclustered {
           this.cultureMap.overlayZoomLevel = 0;
           this.cultureMap.popup.hide();
         }
-      };
-      this.cultureMap.map.on("zoom", this.events["zoom"]);
+      });
 
       if (primaryInput !== "touch") {
-        this.events["mouseenter-unclustered-locations"] = (e: any) => {
+        const pointAt = (e: MapLayerMouseEvent) => {
           if (this.cultureMap.isAnimating) return;
           if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
@@ -168,42 +171,23 @@ export class MapViewUnclustered {
             if (e?.features?.[0]) showMapPop(e);
           }
         };
-
-        this.cultureMap.map.on(
+        this.events.onLayer(
+          map,
           "mouseenter",
           "unclustered-locations",
-          this.events["mouseenter-unclustered-locations"]
+          pointAt
         );
+        this.events.onLayer(map, "mousemove", "unclustered-locations", pointAt);
 
-        this.events["mousemove-unclustered-locations"] = (e: any) => {
-          if (this.cultureMap.isAnimating) return;
-          if (this.cultureMap.map) {
-            // Change the cursor style as a UI indicator.
-            this.cultureMap.map.getCanvas().style.cursor = "pointer";
-            if (e?.features?.[0]) showMapPop(e);
-          }
-        };
-        this.cultureMap.map.on(
-          "mousemove",
-          "unclustered-locations",
-          this.events["mousemove-unclustered-locations"]
-        );
-
-        this.events["mouseleave-unclustered-locations"] = () => {
+        this.events.onLayer(map, "mouseleave", "unclustered-locations", () => {
           if (this.cultureMap.map) {
             this.cultureMap.map.getCanvas().style.cursor = "";
             this.cultureMap.popup.hide();
           }
-        };
-
-        this.cultureMap.map.on(
-          "mouseleave",
-          "unclustered-locations",
-          this.events["mouseleave-unclustered-locations"]
-        );
+        });
       }
 
-      this.events["click-unclustered-locations"] = (e: any) => {
+      this.events.onLayer(map, "click", "unclustered-locations", (e) => {
         if (primaryInput !== "touch") {
           this.cultureMap.clusterDetail.hideAll();
           const feature = e?.features?.[0];
@@ -212,8 +196,9 @@ export class MapViewUnclustered {
             try {
               this.cultureMap.onMapPointNavigate(
                 path,
-                pinKind(feature.properties) === "event"
-                  ? feature.geometry.coordinates.slice()
+                pinKind(feature?.properties) === "event" &&
+                  feature?.geometry.type === "Point"
+                  ? (feature?.geometry.coordinates.slice() as [number, number])
                   : undefined
               );
             } catch (err) {
@@ -223,13 +208,7 @@ export class MapViewUnclustered {
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
-      };
-
-      this.cultureMap.map.on(
-        "click",
-        "unclustered-locations",
-        this.events["click-unclustered-locations"]
-      );
+      });
 
       this.show();
     }
@@ -267,24 +246,7 @@ export class MapViewUnclustered {
 
       this.cultureMap.removeLayers(this.layers);
 
-      if (Object.keys(this.events).length) {
-        Object.keys(this.events).forEach((key) => {
-          if (this.cultureMap?.map) {
-            // The key is "<type>-<layer id>"; layer ids contain dashes too.
-            const dash = key.indexOf("-");
-            if (dash > 0) {
-              this.cultureMap.map.off(
-                key.slice(0, dash) as any,
-                key.slice(dash + 1),
-                this.events[key]
-              );
-            } else {
-              this.cultureMap.map.off(key as any, this.events[key]);
-            }
-          }
-        });
-        this.events = {};
-      }
+      this.events.clear(this.cultureMap.map);
     }
   }
 }

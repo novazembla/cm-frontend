@@ -1,6 +1,7 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
+import type { LocationPageProps, StaticPageProps } from "~/types/props";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleLocationGetStaticProps,
   ModuleLocationGetStaticPaths,
@@ -8,7 +9,10 @@ import {
 } from "~/components/modules/location";
 import LayoutFull from "~/components/app/LayoutFull";
 
-const Location = ({ location, ...props }: { location: any; props: any }) => {
+const Location = ({
+  location,
+  ...props
+}: StaticPageProps<LocationPageProps>) => {
   return <ModuleComponentLocation location={location} {...props} />;
 };
 
@@ -22,13 +26,13 @@ export const getStaticProps: GetStaticProps = async (context) => {
     locale,
   } = context;
 
-  const out: any = await ModuleLocationGetStaticProps(context);
+  const out = await ModuleLocationGetStaticProps(context);
 
   return {
     ...out,
     props: {
       ...(await serverSideTranslations(locale ?? "en")),
-      ...out?.props,
+      ...("props" in out ? out.props : {}),
     },
   };
 };

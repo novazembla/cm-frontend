@@ -1,12 +1,22 @@
 import { expect } from "@playwright/test";
+import type { ListQueryVars, ListWhere } from "../../../types/api";
 import { MOCK_ORIGIN } from "./ports";
+
+/** A clause of the list filter; the events list adds a date window under `dates`. */
+export type Clause = ListWhere & {
+  dates?: { some?: { AND?: unknown; date?: { lt?: unknown } } };
+};
 
 export type MockRow = {
   seq: number;
   method: string;
   path: string;
   key: string;
-  variables: Record<string, any> | null;
+  variables:
+    | (Omit<ListQueryVars, "where"> & {
+        where?: Clause;
+      } & Record<string, unknown>)
+    | null;
   side: "browser" | "server";
   origin: string | null;
   /** The id of the test whose browser sent it; null for the Next.js server. */

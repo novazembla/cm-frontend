@@ -1,21 +1,18 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
+import type { ToursPageProps, StaticPageProps } from "~/types/props";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import {
   ModuleComponentTours,
   ModuleToursGetStaticProps,
 } from "~/components/modules/tours";
 import LayoutFull from "~/components/app/LayoutFull";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
 
 const Tours = ({
   tours,
   totalCount,
   ...props
-}: {
-  tours: any;
-  totalCount: number;
-  props: any;
-}) => {
+}: StaticPageProps<ToursPageProps>) => {
   return (
     <ModuleComponentTours tours={tours} totalCount={totalCount} {...props} />
   );
@@ -27,13 +24,13 @@ export const getStaticProps: GetStaticProps = async (context) => {
     locale,
   } = context;
 
-  const out: any = await ModuleToursGetStaticProps(context);
+  const out = await ModuleToursGetStaticProps(context);
 
   return {
     ...out,
     props: {
       ...(await serverSideTranslations(locale ?? "en")),
-      ...out?.props,
+      ...("props" in out ? out.props : {}),
     },
   };
 };

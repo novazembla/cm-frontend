@@ -49,11 +49,11 @@ if (typeof window !== "undefined") {
     typeof (globalThis as { CSS?: { escape?: unknown } }).CSS?.escape !==
     "function"
   ) {
-    const escape = (value: unknown) =>
+    const escapeSelector = (value: unknown) =>
       String(value).replace(/[^\w-]/g, (char) => `\\${char}`);
     const css = (globalThis as { CSS?: object }).CSS ?? {};
     Object.defineProperty(css, "escape", {
-      value: escape,
+      value: escapeSelector,
       writable: true,
       configurable: true,
     });

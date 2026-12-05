@@ -1,24 +1,25 @@
-import React from "react";
+import type React from "react";
 import { Field } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { isRecord } from "~/utils/apiJson";
 
 type TypeErrorMessage = {
   key: string;
-  values: object;
+  values: unknown;
 };
 
 export const FieldErrorMessage = ({
   error,
 }: {
-  error: TypeErrorMessage | string;
+  error?: TypeErrorMessage | string;
 }): React.JSX.Element | null => {
   const { t } = useAppTranslations();
 
-  let message;
+  let message: string | undefined;
 
   if (typeof error === "string") {
     message = t(error);
-  } else if (typeof error === "object" && error.key && error.values) {
+  } else if (typeof error === "object" && error.key && isRecord(error.values)) {
     message = t(error.key, error.values);
   }
 

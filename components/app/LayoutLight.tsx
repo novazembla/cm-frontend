@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import Head from "next/head";
 import { Box } from "@chakra-ui/react";
-import { Map } from "./Map";
+import { Map as MapControl } from "./Map";
 import { Logo } from "./Logo";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { AppProps } from "~/types";
+import type { AppProps } from "~/types";
 import { LoadingBarLight } from "./LoadingBarLight";
 import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
@@ -24,7 +24,7 @@ const LayoutLight = ({ children }: AppProps) => {
       debounce(() => {
         document.documentElement.style.setProperty(
           "--vh",
-          (window.innerHeight * 0.01).toFixed(5) + "px"
+          `${(window.innerHeight * 0.01).toFixed(5)}px`
         );
       }, 350),
     []
@@ -71,9 +71,9 @@ const LayoutLight = ({ children }: AppProps) => {
     };
   }, [onResize]);
 
-  let mapJsonBaseUrl;
+  let mapJsonBaseUrl: string | undefined;
 
-  if (config.mapStyleJsonUrl && config.mapStyleJsonUrl.trim()) {
+  if (config.mapStyleJsonUrl?.trim()) {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
@@ -121,7 +121,7 @@ const LayoutLight = ({ children }: AppProps) => {
         }}
       />
       <LoadingBarLight color="cm.accentLight" />
-      <Map layout="light" />
+      <MapControl layout="light" />
       <Box position="fixed" top="10px" left="10px" zIndex="20">
         {fontsLoaded && <Logo layout="light" />}
       </Box>

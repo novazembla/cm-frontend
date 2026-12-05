@@ -236,7 +236,7 @@ test.describe("embed code in another page", { tag: ["@desktop"] }, () => {
       frame,
       at,
       `${NEXT_ORIGIN}/ort/${pin.slug.de}`,
-      new RegExp(escape(pin.title.de))
+      new RegExp(escapeText(pin.title.de))
     );
     expect(seen.errors).toEqual([]);
     expect(seen.failed).toEqual([]);
@@ -275,7 +275,7 @@ test.describe("embed code in another page", { tag: ["@desktop"] }, () => {
       frame,
       at,
       `${NEXT_ORIGIN}/ort/${pin.slug.de}`,
-      new RegExp(escape(pin.title.de))
+      new RegExp(escapeText(pin.title.de))
     );
     expect(seen.errors).toEqual([]);
     expect(seen.failed).toEqual([]);
@@ -436,6 +436,6 @@ test.describe("embed code in another page: the whole choice is in the frame", {
 });
 
 /** The text as a pattern that matches only itself. */
-function escape(text: string) {
+function escapeText(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

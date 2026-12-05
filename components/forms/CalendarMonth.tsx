@@ -59,8 +59,8 @@ export const CalendarMonth = () => {
             <Picker.Table>
               <Picker.TableHead aria-hidden={false}>
                 <Picker.TableRow>
-                  {api.weekDays.map((weekDay, index) => (
-                    <Picker.TableHeader key={index}>
+                  {api.weekDays.map((weekDay) => (
+                    <Picker.TableHeader key={weekDay.value.toString()}>
                       <chakra.span textStyle="calendar" fontWeight="bold">
                         {toLocalMidnight(weekDay.value).toLocaleDateString(
                           language,
@@ -72,10 +72,10 @@ export const CalendarMonth = () => {
                 </Picker.TableRow>
               </Picker.TableHead>
               <Picker.TableBody>
-                {api.weeks.map((week, weekIndex) => (
-                  <Picker.TableRow key={weekIndex}>
-                    {week.map((day, index) => (
-                      <Picker.TableCell key={index} value={day}>
+                {api.weeks.map((week) => (
+                  <Picker.TableRow key={week[0].toString()}>
+                    {week.map((day) => (
+                      <Picker.TableCell key={day.toString()} value={day}>
                         <Picker.TableCellTrigger className="tabbedFocus">
                           {day.day}
                         </Picker.TableCellTrigger>

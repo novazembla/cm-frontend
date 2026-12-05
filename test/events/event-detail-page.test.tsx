@@ -1,10 +1,15 @@
+import type { ComponentProps, ComponentType } from "react";
+import type { NextRouter } from "next/router";
+import type { TermRef } from "~/types/api";
+import { readSocialMedia } from "~/utils/apiJson";
+import { taxMappingOf } from "../support/taxMapping";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import * as eventPage from "~/pages/event/[slug]";
 import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { world } from "../fixtures/world";
-import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { callsTo, mapCalls, typedCallsTo } from "../pages/mapRecorder";
 import { tr } from "../pages/locale";
 import { must } from "../support/must";
 import { render as renderUi } from "@testing-library/react";
@@ -23,11 +28,11 @@ vi.mock(
 );
 
 const eventOf = (slug: string) =>
-  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+  must(world.data("frontendSettings+event", { slug }).event);
 
 const render = (slug: string, locale: "de" | "en" = "de") => {
   const event = eventOf(slug);
-  const Page = (props: any) =>
+  const Page = (props: ComponentProps<typeof veranstaltungPage.default>) =>
     locale === "de" ? (
       <veranstaltungPage.default {...props} />
     ) : (
@@ -45,7 +50,7 @@ const render = (slug: string, locale: "de" | "en" = "de") => {
 };
 
 /** The value box that follows a label (the labels are plain boxes, not headings). */
-const valueOf = (label: string) =>
+const valueBoxOf = (label: string) =>
   screen.getByText(label, { exact: true }).nextElementSibling as HTMLElement;
 // no word boundary in front: the first date follows the label without a gap
 const DATE_DE = /\d{1,2}\.\d{1,2}\.\d{4}/g;
@@ -65,7 +70,7 @@ describe("event page: dates and ticket line", () => {
     ).toBeTruthy();
     // 4 April 2030, shown as a German date, with the begin and the end of the one date
     expect(screen.getByText(/4\.4\.2030.*\d{2}:\d{2}/)).toBeTruthy();
-    expect(valueOf("Tickets").textContent).toBe("keine Angabe");
+    expect(valueBoxOf("Tickets").textContent).toBe("keine Angabe");
     expect(screen.queryByText("Weitere Termine")).toBeNull();
     expect(
       screen.getByRole("heading", {
@@ -85,7 +90,7 @@ describe("event page: dates and ticket line", () => {
     ["event-1-date-de", "keine Angabe"],
   ])("the ticket line of %s reads %j", async (slug, expected) => {
     await render(slug);
-    expect(valueOf("Tickets").textContent).toBe(expected);
+    expect(valueBoxOf("Tickets").textContent).toBe(expected);
   });
 
   it("twelve upcoming dates: all are in the list, and 'Alle anzeigen' and 'Weniger anzeigen' switch", async () => {
@@ -125,17 +130,19 @@ describe("event page: places", () => {
       .getAllByRole("heading", { level: 2 })
       .map((h) => h.textContent);
     expect(
-      titles.filter((t) => event.locations.some((l: any) => l.title.de === t))
-    ).toEqual(event.locations.map((l: any) => l.title.de));
+      titles.filter((t) => event.locations.some((l) => l.title.de === t))
+    ).toEqual(event.locations.map((l) => l.title.de));
     for (const l of event.locations) {
       const link = screen.getByRole("link", { name: l.title.de });
       expect(link.getAttribute("href")).toMatch(
         new RegExp(`^/ort/${l.slug.de}/?$`)
       );
     }
-    const highlights = callsTo("setHighlights").map(([list]: any) => list);
+    const highlights = typedCallsTo<[{ [field: string]: unknown }[]]>(
+      "setHighlights"
+    ).map(([list]) => list);
     expect(highlights.at(-1)).toHaveLength(1);
-    expect(highlights.at(-1)[0]).toMatchObject({
+    expect(must(highlights.at(-1))[0]).toMatchObject({
       id: event.locations[0].id,
       lat: event.locations[0].lat,
       lng: event.locations[0].lng,
@@ -144,7 +151,7 @@ describe("event page: places", () => {
 
   it("an event with an address and no place shows the address, no place card and no highlight", async () => {
     await render("event-no-location-address-only-de");
-    expect(valueOf("Veranstaltungsort").textContent).toContain("Treffpunkt");
+    expect(valueBoxOf("Veranstaltungsort").textContent).toContain("Treffpunkt");
     expect(screen.queryByText("Ort", { exact: true })).toBeNull();
     expect(callsTo("setHighlights")).toHaveLength(0);
   });
@@ -157,10 +164,11 @@ describe("event page: English twin", () => {
       screen.getByRole("heading", { level: 1, name: event.title.en })
     ).toBeTruthy();
 
-    const site = screen.getByRole("link", { name: event.socialMedia.website });
-    expect(site.getAttribute("href")).toBe(event.socialMedia.website);
+    const website = readSocialMedia(event.socialMedia).website;
+    const site = screen.getByRole("link", { name: website });
+    expect(site.getAttribute("href")).toBe(website);
     expect(site.getAttribute("target")).toBe("_blank");
-    expect(valueOf("Addmission Fee").textContent).toBe(event.ticketFee);
+    expect(valueBoxOf("Addmission Fee").textContent).toBe(event.ticketFee);
     expect(screen.getByText("Event Organiser", { exact: true })).toBeTruthy();
     expect(screen.getByText("Category", { exact: true })).toBeTruthy();
 
@@ -188,10 +196,15 @@ describe("event page: plain-text values", () => {
     const event = structuredClone(eventOf("event-complete-en"));
     event.ticketFee = '<b id="injected-bold">5 EUR</b>';
     event.isFree = false;
-    event.socialMedia.website =
-      'https://x.example/"><i id="injected-italic">x</i>';
+    event.socialMedia = {
+      ...readSocialMedia(event.socialMedia),
+      website: 'https://x.example/"><i id="injected-italic">x</i>',
+    };
+    const website = readSocialMedia(event.socialMedia).website;
     await renderApp({
-      Component: (props: any) => <eventPage.default {...props} />,
+      Component: (props: ComponentProps<typeof eventPage.default>) => (
+        <eventPage.default {...props} />
+      ),
       locale: "en",
       pageProps: { frontendSettings: world.settings, event },
       router: createTestRouter("en", {
@@ -201,12 +214,10 @@ describe("event page: plain-text values", () => {
     });
     expect(document.getElementById("injected-bold")).toBeNull();
     expect(document.getElementById("injected-italic")).toBeNull();
-    expect(valueOf("Addmission Fee").textContent).toBe(event.ticketFee);
+    expect(valueBoxOf("Addmission Fee").textContent).toBe(event.ticketFee);
     expect(
-      screen
-        .getByRole("link", { name: event.socialMedia.website })
-        .getAttribute("href")
-    ).toBe(event.socialMedia.website);
+      screen.getByRole("link", { name: website }).getAttribute("href")
+    ).toBe(website);
   });
 });
 
@@ -253,15 +264,13 @@ describe("event page: the accessibility section", () => {
 
   it("shows the icons of the terms of the accessibility taxonomy that have an icon", async () => {
     const event = await render("event-complete-de");
-    const keys = event.terms
-      .filter((t: any) => t.iconKey)
-      .map((t: any) => t.iconKey);
+    const keys = event.terms.flatMap((t) => (t.iconKey ? [t.iconKey] : []));
     expect(keys.length).toBeGreaterThan(0);
     expect(
       screen.getByText(tr("de", "location.title.accessibilityInformation"))
     ).toBeTruthy();
     expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(
-      keys.map((k: string) => `/accessibility/${k}`)
+      keys.map((k) => `/accessibility/${k}`)
     );
   });
 
@@ -282,7 +291,7 @@ describe("event page: the accessibility section", () => {
   });
   describe("an event without terms of its own takes the accessibility terms of its venue", () => {
     const accessibilityId = () =>
-      Number(world.settings.taxMapping.accessibility);
+      Number(taxMappingOf(world.settings).accessibility);
     const venueTerm = (
       id: number,
       iconKey: string | null,
@@ -297,15 +306,15 @@ describe("event page: the accessibility section", () => {
 
     // the recorded venue may not carry terms with an icon yet: the test brings its own, in the shape the query asks for
     const renderWith = async (
-      venueTerms: any[],
+      venueTerms: TermRef[],
       locale: "de" | "en" = "de"
     ) => {
       const event = structuredClone(eventOf(`event-1-date-${locale}`));
       event.terms = event.terms.filter(
-        (t: any) => t.taxonomyId !== accessibilityId()
+        (t) => t.taxonomyId !== accessibilityId()
       );
       event.locations[0].terms = venueTerms;
-      const Page = (props: any) =>
+      const Page = (props: ComponentProps<typeof veranstaltungPage.default>) =>
         locale === "de" ? (
           <veranstaltungPage.default {...props} />
         ) : (
@@ -359,11 +368,11 @@ describe("event page: the accessibility section", () => {
     it("an event with accessibility terms of its own keeps them and shows none of the venue's", async () => {
       const event = structuredClone(eventOf("event-complete-de"));
       event.locations[0].terms = [venueTerm(9001, "from-venue.png")];
-      const keys = event.terms
-        .filter((t: any) => t.iconKey)
-        .map((t: any) => t.iconKey);
+      const keys = event.terms.flatMap((t) => (t.iconKey ? [t.iconKey] : []));
       await renderApp({
-        Component: (props: any) => <veranstaltungPage.default {...props} />,
+        Component: (
+          props: ComponentProps<typeof veranstaltungPage.default>
+        ) => <veranstaltungPage.default {...props} />,
         locale: "de",
         pageProps: { frontendSettings: world.settings, event },
         router: createTestRouter("de", {
@@ -372,7 +381,7 @@ describe("event page: the accessibility section", () => {
         }),
       });
       expect(accessibilityIcons().map((i) => i.getAttribute("src"))).toEqual(
-        keys.map((k: string) => `/accessibility/${k}`)
+        keys.map((k) => `/accessibility/${k}`)
       );
     });
   });
@@ -399,8 +408,17 @@ describe("event page: the highlight on the map after a change of the address onl
       ...nextI18nextConfig,
       initAsync: false,
     });
-    const App = MyApp as unknown as React.ComponentType<any>;
-    const Page = (props: any) => <veranstaltungPage.default {...props} />;
+    // appWithTranslation's type wants Next's Router; the test passes a NextRouter stand-in (as renderApp does)
+    const App = MyApp as unknown as ComponentType<{
+      Component: ComponentType<
+        ComponentProps<typeof veranstaltungPage.default>
+      >;
+      pageProps: Record<string, unknown>;
+      router: NextRouter;
+    }>;
+    const Page = (props: ComponentProps<typeof veranstaltungPage.default>) => (
+      <veranstaltungPage.default {...props} />
+    );
     const ui = (asPath: string) => {
       const router = createTestRouter("de", {
         query: { slug: event.slug.de },

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { NextRouter } from "next/router";
 import { useConfigContext } from "./ConfigContext";
 import { useSettingsContext } from "./SettingsContext";

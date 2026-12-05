@@ -6,7 +6,7 @@ const useIsomorphicLayoutEffect =
 export const useSSRSaveMediaQuery = (query: string) => {
   const [targetReached, setTargetReached] = React.useState(false);
 
-  const updateTarget = React.useCallback((e) => {
+  const updateTarget = React.useCallback((e: MediaQueryListEvent) => {
     if (e.matches) {
       setTargetReached(true);
     } else {

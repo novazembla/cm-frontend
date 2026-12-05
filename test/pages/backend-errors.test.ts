@@ -34,6 +34,8 @@ import { getApolloClient, queryForBuild } from "~/services";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { stubFailingClient, type BackendFailure } from "./failingApollo";
 import { stubWorldClient } from "./worldApollo";
+import { staticAnswer } from "../support/staticAnswer";
+import { isRecord } from "~/utils/apiJson";
 
 // While a page renders on the server, the API may answer HTTP 500, answer with GraphQL errors, or not be reachable.
 // Next.js answers 500 (and shows pages/500.tsx) when getStaticProps throws; it answers 404 when it returns
@@ -131,9 +133,9 @@ async function notRejecting(routes: Route[], failure: BackendFailure) {
   for (const r of routes) {
     stubFailingClient(failure);
     try {
-      const result: any = await r.get(r.ctx as never);
+      const result = await r.get(r.ctx as never);
       offenders.push(
-        `${r.name}: ${result?.notFound ? "notFound (404)" : "props without the API's data"}`
+        `${r.name}: ${isRecord(result) && result.notFound ? "notFound (404)" : "props without the API's data"}`
       );
     } catch {
       // rejects: Next.js answers 500
@@ -159,7 +161,9 @@ describe("the real Apollo client under API failures (what getStaticProps sees)",
     );
     const result = await getApolloClient().query({ query: settingsQuery });
     expect(result.data).toBeFalsy();
-    expect((result.error as any)?.errors?.[0].message).toBe("boom");
+    expect(CombinedGraphQLErrors.is(result.error)).toBe(true);
+    if (!CombinedGraphQLErrors.is(result.error)) return;
+    expect(result.error.errors[0].message).toBe("boom");
     await expect(queryForBuild({ query: settingsQuery })).rejects.toThrow(
       "boom"
     );
@@ -180,9 +184,13 @@ describe("the real Apollo client under API failures (what getStaticProps sees)",
       (e) => e
     );
     await vi.advanceTimersByTimeAsync(120_000);
-    const outcome: any = await settled;
+    const outcome: unknown = await settled;
     expect(outcome).not.toBe("resolved");
-    expect(outcome.networkError?.statusCode ?? outcome.statusCode).toBe(500);
+    expect(
+      (isRecord(outcome) && isRecord(outcome.networkError)
+        ? outcome.networkError.statusCode
+        : undefined) ?? (isRecord(outcome) ? outcome.statusCode : undefined)
+    ).toBe(500);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -274,7 +282,7 @@ describe("a NOT_FOUND answer is a 404, any other GraphQL error is a 500", () => 
     "the recorded answer for an unknown %s is notFound, looked at again after 240 seconds",
     async (_name, r) => {
       stubWorldClient();
-      const result: any = await r.get(r.ctx as never);
+      const result = staticAnswer(await r.get(r.ctx as never));
       expect(result.notFound).toBe(true);
       expect(result.revalidate).toBe(240);
     }

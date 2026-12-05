@@ -6,6 +6,8 @@ import * as tours from "~/pages/tours";
 import * as embedTour from "~/pages/embed/tour/[slug]";
 import * as embedCreateTour from "~/pages/embed/create/tour";
 import { world } from "../fixtures/world";
+import { must } from "../support/must";
+import { staticAnswer } from "../support/staticAnswer";
 import { stubWorldClient } from "../pages/worldApollo";
 import { itSendsPreviewHeaderOnlyOnPreviewReads } from "../pages/previewMatrix";
 
@@ -23,8 +25,8 @@ describe.each([
 ] as const)("tour route %s", (_name, page, revalidate) => {
   it("hands the tour and the settings to the page", async () => {
     const calls = stubWorldClient();
-    const result: any = await page.getStaticProps(
-      ctx("de", { slug: "tour-complete-de" })
+    const result = staticAnswer(
+      await page.getStaticProps(ctx("de", { slug: "tour-complete-de" }))
     );
     expect(calls.map((c) => c.variables)).toEqual([
       { slug: "tour-complete-de" },
@@ -37,7 +39,9 @@ describe.each([
   it("an unknown or unpublished tour is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
     for (const slug of ["does-not-exist", "tour-draft-de"]) {
-      const result: any = await page.getStaticProps(ctx("de", { slug }));
+      const result = staticAnswer(
+        await page.getStaticProps(ctx("de", { slug }))
+      );
       expect(result.notFound).toBe(true);
       expect(result.revalidate).toBe(240);
     }
@@ -60,10 +64,12 @@ describe.each([
 });
 
 describe("tour stop route: the stop number", () => {
-  const get = (slug: string, stop: unknown, locale = "de") =>
-    tourStop.getStaticProps(
-      ctx(locale, stop === undefined ? { slug } : { slug, stop })
-    ) as Promise<any>;
+  const get = async (slug: string, stop: unknown, locale = "de") =>
+    staticAnswer(
+      await tourStop.getStaticProps(
+        ctx(locale, stop === undefined ? { slug } : { slug, stop })
+      )
+    );
 
   it("stop 0 is the introduction: the tour without a stop", async () => {
     stubWorldClient();
@@ -77,15 +83,17 @@ describe("tour stop route: the stop number", () => {
   it("stop 1 is the first stop of the list", async () => {
     stubWorldClient();
     const result = await get("tour-complete-de", "1");
-    expect(result.props.tourStop.number).toBe(1);
-    expect(result.props.tourStop.id).toBe(result.props.tour.tourStops[0].id);
+    expect(must(result.props.tourStop).number).toBe(1);
+    expect(must(result.props.tourStop).id).toBe(
+      result.props.tour.tourStops[0].id
+    );
   });
 
   it("the last stop is found by its number", async () => {
     stubWorldClient();
     const result = await get("tour-complete-de", "4");
     expect(result.props.tour.tourStops).toHaveLength(4);
-    expect(result.props.tourStop.number).toBe(4);
+    expect(must(result.props.tourStop).number).toBe(4);
   });
 
   it("a stop number past the last stop is not found", async () => {
@@ -108,7 +116,7 @@ describe("tour stop route: the stop number", () => {
   it("a stop given as a list takes its first entry", async () => {
     stubWorldClient();
     const result = await get("tour-complete-de", ["2", "3"]);
-    expect(result.props.tourStop.number).toBe(2);
+    expect(must(result.props.tourStop).number).toBe(2);
   });
 
   it("a tour without stops has an introduction but no stop 1", async () => {
@@ -149,8 +157,8 @@ describe.each([
   ["tours", tours],
   ["embed/create/tour", embedCreateTour],
 ] as const)("tour list route %s", (_name, page) => {
-  const get = () =>
-    page.getStaticProps({ locale: "de" } as never) as Promise<any>;
+  const get = async () =>
+    staticAnswer(await page.getStaticProps({ locale: "de" } as never));
 
   it("hands the tours, their count and the settings to the page", async () => {
     const calls = stubWorldClient();

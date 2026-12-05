@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createInstance } from "i18next";
+import type { Feature } from "geojson";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import de from "../../public/locales/de/common.json";
 import { MapPopup } from "~/services/MapPopup";
 import { MapUserLocation } from "~/services/MapUserLocation";
 import { MapClusterDetail } from "~/services/MapClusterDetail";
 import { MapViewClustered } from "~/services/MapViewClustered";
+import type { Translated } from "~/types/api";
+import { fakeCultureMap } from "../support/fakeCultureMap";
+import { must } from "../support/must";
 
 // The services around the map object, with the map as a recorder (the real map is covered by the page tests).
 
@@ -12,7 +17,10 @@ const rec = vi.hoisted(() => ({
   input: "mouse" as "mouse" | "touch",
   popups: [] as { content: HTMLElement | null }[],
   liveMarkers: 0,
-  spiderOptions: null as any,
+  spiderOptions: null as null | {
+    initializeLeg: (leg: unknown) => void;
+    onClick: (e: unknown, leg: unknown) => void;
+  },
 }));
 
 vi.mock("detect-it", () => ({
@@ -73,7 +81,7 @@ vi.mock("maplibre-gl", () => {
 
 vi.mock("~/services/MapSpiderfier", () => ({
   MapSpiderfier: class {
-    constructor(_map: unknown, options: unknown) {
+    constructor(_map: unknown, options: typeof rec.spiderOptions) {
       rec.spiderOptions = options;
     }
     spiderfy() {
@@ -102,51 +110,58 @@ async function helperFor(lng: "de") {
   return {
     t: i18n.t.bind(i18n),
     i18n,
-    getMultilangValue: (v: any) => v?.[lng] ?? "",
+    getMultilangValue: (v: Translated | null | undefined) => v?.[lng] ?? "",
   };
 }
 
+// A pin of a group as the map source hands it out.
+const leaf = (id: string): Feature => ({
+  type: "Feature",
+  geometry: { type: "Point", coordinates: [13.5, 52.5] },
+  properties: { id },
+});
+
 describe("map popup texts", () => {
   it("the popup's link and close link are German on the German page", async () => {
-    const cultureMap: any = {
-      map: {},
+    const cultureMap = fakeCultureMap({
+      map: { getZoom: () => 10 },
       tHelper: await helperFor("de"),
       POPUP_OFFSET_MOUSE: [0, 0],
       POPUP_OFFSET_TOUCH: [0, 0],
-    };
-    cultureMap.map.getZoom = () => 10;
+    });
     rec.input = "touch";
     new MapPopup(cultureMap).show([13.5, 52.5], "Titel", "#000", "/ort/x");
-    const content = rec.popups[0].content as any;
-    expect(content.querySelector("a.arrow").innerText).not.toBe(
+    const content = must(rec.popups[0].content);
+    expect(must(content.querySelector("a.arrow")).textContent).not.toBe(
       "View location"
     );
-    expect(content.querySelector("a.close").innerText).not.toBe("Close popup");
+    expect(must(content.querySelector("a.close")).textContent).not.toBe(
+      "Close popup"
+    );
   });
 });
 
 describe("map popup position", () => {
   it("the popup shows the pin that is tapped last, also when two pins have the same position", async () => {
-    const cultureMap: any = {
-      map: {},
+    const cultureMap = fakeCultureMap({
+      map: { getZoom: () => 10 },
       tHelper: await helperFor("de"),
       POPUP_OFFSET_MOUSE: [0, 0],
       POPUP_OFFSET_TOUCH: [0, 0],
-    };
-    cultureMap.map.getZoom = () => 10;
+    });
     rec.input = "touch";
     const popup = new MapPopup(cultureMap);
     // the legs of a spiderfied cluster all carry the position of the cluster
     popup.show([13.5, 52.5], "Leg A", "#000", "/ort/a");
     popup.show([13.5, 52.5], "Leg B", "#000", "/ort/b");
-    const shown = rec.popups[0].content as any;
-    expect(shown.querySelector(".title").innerText).toBe("Leg B");
+    const shown = must(rec.popups[0].content);
+    expect(must(shown.querySelector(".title")).textContent).toBe("Leg B");
   });
 });
 
 describe("user location dot", () => {
   it("switching the location off and on again at the same position draws the dot again", () => {
-    const location = new MapUserLocation({ map: {} } as any);
+    const location = new MapUserLocation(fakeCultureMap({ map: {} }));
     location.setData(13.4979, 52.5117);
     location.render();
     expect(rec.liveMarkers).toBe(1);
@@ -160,12 +175,12 @@ describe("user location dot", () => {
 describe("cluster detail legs", () => {
   it("the popup of a spiderfied leg links to the full location path, as every other pin does", () => {
     const show = vi.fn();
-    const cultureMap: any = {
+    const cultureMap = fakeCultureMap({
       map: { getZoom: () => 15 },
       config: { colorDark: "#000", maxZoom: 18 },
       tHelper: {
         i18n: { language: "de" },
-        getMultilangValue: (v: any) => v?.de,
+        getMultilangValue: (v: Translated | undefined) => v?.de,
       },
       popup: { show },
       isAnimating: false,
@@ -173,16 +188,16 @@ describe("cluster detail legs", () => {
       overlayZoomLevel: 0,
       POPUP_OFFSET_MOUSE: [0, 0],
       POPUP_OFFSET_TOUCH: [0, 0],
-    };
+    });
     // each group has its own spiderfier, made when the group opens
     new MapClusterDetail(cultureMap).show(
       7,
       [13.5, 52.5],
-      [{ properties: { id: "loc-1" } }],
+      [leaf("loc-1")],
       "click"
     );
     const pin = document.createElement("div");
-    rec.spiderOptions.initializeLeg({
+    must(rec.spiderOptions).initializeLeg({
       elements: { pin },
       popupOffset: { bottom: [0, 0] },
       latLng: [13.5, 52.5],
@@ -201,12 +216,12 @@ describe("cluster detail legs", () => {
 describe("cluster detail: opening and closing", () => {
   function setup(zoom: { now: number }) {
     const onMapPointNavigate = vi.fn();
-    const cultureMap: any = {
+    const cultureMap = fakeCultureMap({
       map: { getZoom: () => zoom.now },
       config: { colorDark: "#000", maxZoom: 18 },
       tHelper: {
         i18n: { language: "de" },
-        getMultilangValue: (v: any) => v?.de,
+        getMultilangValue: (v: Translated | undefined) => v?.de,
       },
       popup: { show: () => undefined, hide: () => undefined },
       isAtMaxZoom: (z: number) => z >= 18 - 1e-6,
@@ -216,15 +231,15 @@ describe("cluster detail: opening and closing", () => {
       overlayZoomLevel: 0,
       POPUP_OFFSET_MOUSE: [0, 0],
       POPUP_OFFSET_TOUCH: [0, 0],
-    };
+    });
     return { detail: new MapClusterDetail(cultureMap), onMapPointNavigate };
   }
-  const leaves = [{ properties: { id: "loc-1" } }];
+  const leaves = [leaf("loc-1")];
 
   it("a click on a leg passes no point to move to: the page's highlight moves the map", () => {
     const { detail, onMapPointNavigate } = setup({ now: 18 });
     detail.show(7, [13.5, 52.5], leaves, "auto");
-    rec.spiderOptions.onClick(
+    must(rec.spiderOptions).onClick(
       {},
       { feature: { id: "loc-1", slug: { de: "ort-a-de" } } }
     );
@@ -297,16 +312,18 @@ describe("cluster detail: opening and closing", () => {
 describe("clustered view", () => {
   it("drawing the clustered view again leaves one click listener per pin layer, not two", () => {
     const live: { type: string; layer: string; fn: unknown }[] = [];
-    const map: any = {
+    const map = {
       getSource: () => ({}),
       getLayer: () => undefined,
       addLayer: () => undefined,
       queryRenderedFeatures: () => [],
-      on(type: string, a: any, b?: any) {
-        live.push(b ? { type, layer: a, fn: b } : { type, layer: "", fn: a });
+      on(type: string, a: unknown, b?: unknown) {
+        live.push(
+          b ? { type, layer: String(a), fn: b } : { type, layer: "", fn: a }
+        );
       },
-      off(type: string, a: any, b?: any) {
-        const layer = b ? a : "";
+      off(type: string, a: unknown, b?: unknown) {
+        const layer = b ? String(a) : "";
         const fn = b ?? a;
         const i = live.findIndex(
           (l) => l.type === type && l.layer === layer && l.fn === fn
@@ -314,7 +331,7 @@ describe("clustered view", () => {
         if (i >= 0) live.splice(i, 1);
       },
     };
-    const cultureMap: any = {
+    const cultureMap = fakeCultureMap({
       map,
       config: { lng: 13.5, lat: 52.5 },
       removeLayers: () => undefined,
@@ -326,7 +343,7 @@ describe("clustered view", () => {
         hideClickOpened: () => undefined,
       },
       popup: { hide: () => undefined, show: () => undefined },
-    };
+    });
     const view = new MapViewClustered(cultureMap);
     view.render();
     view.render();
@@ -339,14 +356,15 @@ describe("clustered view", () => {
   // maplibre warns when a source's maxzoom is not above its clusterMaxZoom. Pins stay clustered up to the map's
   // largest zoom (18), so only the source's maxzoom moves up.
   it("clusters pins up to the map's largest zoom on a source whose maxzoom lies above it", () => {
-    const sources: Record<string, any> = {};
-    const map: any = {
+    type SourceOptions = { clusterMaxZoom: number; maxzoom: number };
+    const sources: Record<string, SourceOptions> = {};
+    const map = {
       getSource: (id: string) => sources[id],
-      addSource: (id: string, options: any) => {
+      addSource: (id: string, options: SourceOptions) => {
         sources[id] = options;
       },
     };
-    const cultureMap: any = {
+    const cultureMap = fakeCultureMap({
       map,
       config: { lng: 13.5, lat: 52.5, maxZoom: 18, clusterRadius: 50 },
       geoJsonAllDataWithoutReducedVisibility: {
@@ -355,9 +373,9 @@ describe("clustered view", () => {
       },
       clusterDetail: { reset: () => undefined },
       toggleLayersVisibility: () => undefined,
-    };
+    });
     new MapViewClustered(cultureMap).setData();
-    const options = sources["clustered-locations"];
+    const options = must(sources["clustered-locations"]);
     expect(options.clusterMaxZoom).toBe(18);
     expect(options.maxzoom).toBeGreaterThan(options.clusterMaxZoom);
   });
@@ -366,21 +384,22 @@ describe("clustered view", () => {
 describe("cluster detail: legs wait for the camera to settle", () => {
   // A map that only keeps its listeners and fires events by hand.
   function fakeMap() {
-    const listeners: Record<string, Set<(e?: any) => void>> = {};
+    type Listener = (e?: unknown) => void;
+    const listeners: Record<string, Set<Listener>> = {};
     // like the real map, `off` finds a one-time listener by the function that was given to `once`
-    const originals = new Map<(e?: any) => void, (e?: any) => void>();
+    const originals = new Map<Listener, Listener>();
     const map = {
       loadedNow: true,
-      on(type: string, fn: (e?: any) => void) {
+      on(type: string, fn: Listener) {
         const set = listeners[type] ?? new Set();
         listeners[type] = set;
         set.add(fn);
       },
-      off(type: string, fn: (e?: any) => void) {
+      off(type: string, fn: Listener) {
         listeners[type]?.delete(originals.get(fn) ?? fn);
       },
-      once(type: string, fn: (e?: any) => void) {
-        const wrapper = (e?: any) => {
+      once(type: string, fn: Listener) {
+        const wrapper: Listener = (e) => {
           listeners[type]?.delete(wrapper);
           fn(e);
         };
@@ -390,7 +409,7 @@ describe("cluster detail: legs wait for the camera to settle", () => {
       loaded() {
         return map.loadedNow;
       },
-      fire(type: string, e?: any) {
+      fire(type: string, e?: unknown) {
         for (const fn of [...(listeners[type] ?? [])]) fn(e);
       },
       count() {
@@ -399,13 +418,16 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     };
     return map;
   }
-  const detail = () => new MapClusterDetail({} as any);
+  const detail = () => new MapClusterDetail(fakeCultureMap());
+  // The recorder keeps listeners and nothing else: it stands in for the map in the two calls the settle wait makes on it.
+  const asMap = (fake: ReturnType<typeof fakeMap>) =>
+    fake as unknown as MapLibreMap;
 
   it("opens once, on the moveend that carries its token, not on one that ends another move", () => {
     const map = fakeMap();
     const d = detail();
     const settled = vi.fn();
-    const token = d.waitForSettle(map as any, settled);
+    const token = d.waitForSettle(asMap(map), settled);
     // the move that was running when the new one started ends first, and a move of another click
     map.fire("moveend", { cmAnimation: true });
     map.fire("moveend", { cmAnimation: true, cmSettle: token + 1 });
@@ -422,7 +444,7 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     map.loadedNow = false;
     const d = detail();
     const settled = vi.fn();
-    const token = d.waitForSettle(map as any, settled);
+    const token = d.waitForSettle(asMap(map), settled);
     map.fire("moveend", { cmSettle: token });
     expect(settled).not.toHaveBeenCalled();
     map.fire("idle");
@@ -438,7 +460,7 @@ describe("cluster detail: legs wait for the camera to settle", () => {
         map.loadedNow = phase === "moveend";
         const d = detail();
         const settled = vi.fn();
-        const token = d.waitForSettle(map as any, settled);
+        const token = d.waitForSettle(asMap(map), settled);
         if (phase === "idle") map.fire("moveend", { cmSettle: token });
         d[how]();
         expect(map.count(), `no listener is left (${phase})`).toBe(0);
@@ -455,8 +477,8 @@ describe("cluster detail: legs wait for the camera to settle", () => {
     const d = detail();
     const first = vi.fn();
     const second = vi.fn();
-    const t1 = d.waitForSettle(map as any, first);
-    const t2 = d.waitForSettle(map as any, second);
+    const t1 = d.waitForSettle(asMap(map), first);
+    const t2 = d.waitForSettle(asMap(map), second);
     expect(t2).not.toBe(t1);
     map.fire("moveend", { cmSettle: t1 });
     map.fire("moveend", { cmSettle: t2 });

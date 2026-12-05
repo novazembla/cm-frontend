@@ -66,7 +66,7 @@ const testLine = (file) => {
 };
 
 const finish = (name, testReport) => {
-  const summary = dirOf(`coverage-${name}`) + "/coverage-summary.json";
+  const summary = `${dirOf(`coverage-${name}`)}/coverage-summary.json`;
   if (testReport) console.log(`\n${name} tests: ${testLine(testReport)}`);
   if (!existsSync(summary))
     fail(`no report was written (${summary} is missing)`);
@@ -111,7 +111,7 @@ if (layer === "e2e") {
 const without = opt("--without");
 const parts = ["browser", "e2e"].filter((p) => p !== without);
 const missing = parts
-  .map((p) => dirOf(`coverage-${p}`) + "/raw")
+  .map((p) => `${dirOf(`coverage-${p}`)}/raw`)
   .filter((d) => !existsSync(d));
 if (missing.length)
   fail(
@@ -133,7 +133,7 @@ const jsdom = run(
 console.log(
   `\njsdom tests: exit ${jsdom.status} ([BUG] tests fail on purpose)`
 );
-const jsdomRaw = dirOf("coverage-jsdom-raw") + "/raw";
+const jsdomRaw = `${dirOf("coverage-jsdom-raw")}/raw`;
 if (!existsSync(jsdomRaw))
   fail(`the jsdom run wrote no raw coverage data (${jsdomRaw})`);
 
@@ -141,7 +141,7 @@ process.env.CM_COVERAGE_LAYER = "total";
 process.env.CM_COVERAGE_DIR = dirOf("coverage-total");
 process.env.CM_COVERAGE_INPUT = [
   jsdomRaw,
-  ...parts.map((p) => dirOf(`coverage-${p}`) + "/raw"),
+  ...parts.map((p) => `${dirOf(`coverage-${p}`)}/raw`),
 ].join(delimiter);
 const { CoverageReport } = await import("monocart-coverage-reports");
 const { mcrOptions } = await import("../../test/support/coverage-mcr.mjs");
@@ -152,7 +152,7 @@ if (!results) fail("the merge produced no report");
 // The total joins the source maps of different builds: where two builds map one function to different places it counts it twice.
 // Lines are the figure to read. A file with more lines in the total than in its largest layer is a sign of that; warn only.
 const readSummary = (name) => {
-  const file = dirOf(name) + "/coverage-summary.json";
+  const file = `${dirOf(name)}/coverage-summary.json`;
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 };
 const layerSummaries = [

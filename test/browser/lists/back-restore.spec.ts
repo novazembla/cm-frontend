@@ -112,8 +112,8 @@ function backTests(list: ListCase, what: string) {
       asked.some(
         ([index, size]) =>
           index === 0 &&
-          size % list.pageSize === 0 &&
-          size >= opened.keys.length
+          Number(size) % list.pageSize === 0 &&
+          Number(size) >= opened.keys.length
       )
     ).toBe(true);
     expect(asked).not.toContainEqual([0, list.pageSize]);

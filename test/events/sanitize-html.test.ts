@@ -415,20 +415,20 @@ describe("sanitizeHtml: hostile sizes and characters", () => {
 
   it("many embeds or frames without a closing tag take linear time and are removed alone", () => {
     for (const name of ["embed", "frame"]) {
-      const { out, ms } = timed(`<${name}>`.repeat(40000) + "text");
+      const { out, ms } = timed(`${`<${name}>`.repeat(40000)}text`);
       expect(ms).toBeLessThan(200);
       expect(out).toBe("text");
     }
   });
 
   it("many tags that all end at one far > take linear time", () => {
-    const { ms } = timed("<a x='".repeat(10000) + ">");
+    const { ms } = timed(`${"<a x='".repeat(10000)}>`);
     expect(ms).toBeLessThan(200);
   });
 
   it("a depth beyond the cap keeps the output balanced and the text", () => {
-    const out = sanitizeHtml("<i>".repeat(40) + "Text" + "</i>".repeat(40));
-    expect(out).toBe("<i>".repeat(32) + "Text" + "</i>".repeat(32));
+    const out = sanitizeHtml(`${"<i>".repeat(40)}Text${"</i>".repeat(40)}`);
+    expect(out).toBe(`${"<i>".repeat(32)}Text${"</i>".repeat(32)}`);
   });
 
   it("a tag longer than the bound is text", () => {

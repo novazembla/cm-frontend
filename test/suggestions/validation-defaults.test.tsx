@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { string, ValidationError } from "yup";
+import { string, type ValidationError } from "yup";
 import { renderApp, type Locale } from "../support/renderApp";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { SuggestionSchema } from "~/components/modules/suggest-location.schema";

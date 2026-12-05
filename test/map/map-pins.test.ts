@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { AppTranslationHelper } from "~/hooks/useAppTranslations";
+import type { TextValue } from "~/types/api";
 import { detailPath } from "~/utils/detailPath";
 import {
   eventPinIdsOf,
@@ -8,21 +10,22 @@ import {
   pinPath,
 } from "~/services/mapPins";
 
+// A stand-in with the two members the pin helpers read; the real helper needs a running i18n instance.
 const helper = (language: string) =>
   ({
     i18n: { language },
-    getMultilangValue: (value: any) =>
+    getMultilangValue: (value: TextValue) =>
       typeof value === "string"
         ? value
         : (value?.[language] ?? value?.de ?? ""),
-  }) as any;
+  }) as unknown as AppTranslationHelper;
 
 const feature = (id: string, primaryTermId: number | null = null) => ({
   type: "Feature",
   geometry: { type: "Point", coordinates: [13.4, 52.5] },
   properties: { id, primaryTermId },
 });
-const answer = (...features: any[]) => ({
+const answer = (...features: ReturnType<typeof feature>[]) => ({
   type: "FeatureCollection",
   features,
 });
@@ -60,7 +63,10 @@ describe("pinPath", () => {
   });
 
   it("an event opens the event page in the page language", () => {
-    const props = { type: "event", slug: { de: "fest", en: "feast" } };
+    const props = {
+      type: "event" as const,
+      slug: { de: "fest", en: "feast" },
+    };
     expect(pinPath(props, helper("de"))).toBe("/veranstaltung/fest");
     expect(pinPath(props, helper("en"))).toBe("/event/feast");
   });
@@ -173,7 +179,7 @@ describe("eventPinIdsOf", () => {
 
 describe("pinDateText", () => {
   const event = (first: string | null, last: string | null) => ({
-    type: "event",
+    type: "event" as const,
     firstEventDate: first,
     lastEventDate: last,
   });

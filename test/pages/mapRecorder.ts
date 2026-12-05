@@ -6,6 +6,13 @@ export const mapCalls: [string, unknown[]][] = [];
 export const callsTo = (name: string) =>
   mapCalls.filter(([n]) => n === name).map(([, a]) => a);
 
+/**
+ * The calls to a method, with the arguments typed as the test expects the page to have handed them over. The recorder
+ * keeps what it was given without a type; the test then compares the values.
+ */
+export const typedCallsTo = <Args extends unknown[]>(name: string) =>
+  callsTo(name) as Args[];
+
 class Recorder {
   constructor() {
     return new Proxy(this, {

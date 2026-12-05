@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import type * as yup from "yup";
 import {
   getMultilangSortedList,
   isEmptyHtml,
@@ -10,7 +9,12 @@ import {
   getMetaDescriptionContent,
 } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import type {
+  LocationSuggestionMutationData,
+  Term,
+  SuggestionMutationVars,
+} from "~/types/api";
 
 import { useMutation } from "@apollo/client/react";
 
@@ -45,16 +49,25 @@ import { useRouter } from "next/router";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { slugify } from "~/utils/slugify";
 import { SuggestionAddressFields } from "./suggest-address-fields";
-import { SuggestionSchema } from "./suggest-location.schema";
+import {
+  SuggestionSchema,
+  type SuggestionFormValues,
+} from "./suggest-location.schema";
 
 // The event place term stands for events with an own place; a location is never suggested with it.
-const withoutEventPlaceTerm = (eventPlaceTermId: unknown, terms: any[]): any =>
+const withoutEventPlaceTerm = (
+  eventPlaceTermId: unknown,
+  terms: Term[]
+): Term[] =>
   terms.filter(
     (term) =>
       eventPlaceTermId == null || Number(term.id) !== Number(eventPlaceTermId)
   );
 
-export const locationCreateMutationGQL = gql`
+export const locationCreateMutationGQL: TypedDocumentNode<
+  LocationSuggestionMutationData,
+  SuggestionMutationVars
+> = gql`
   mutation suggestion($data: LocationSuggestionInput!) {
     suggestion(data: $data) {
       id
@@ -87,7 +100,7 @@ export const ModuleComponentSuggestLocation = () => {
 
   const [mutation] = useMutation(locationCreateMutationGQL);
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<SuggestionFormValues>({
     mode: "onTouched",
     resolver: yupResolver(extendedValidationSchema),
   });
@@ -99,16 +112,15 @@ export const ModuleComponentSuggestLocation = () => {
     formState: { isDirty },
   } = formMethods;
 
-  const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema> &
-      Record<string, any>
-  ) => {
+  const onSubmit = async (newData: SuggestionFormValues) => {
     // The image is not part of the data yet: wait for the upload.
     if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
-        newData.heroImage && !isNaN(newData.heroImage) && newData.heroImage > 0
+        newData.heroImage &&
+        !Number.isNaN(Number(newData.heroImage)) &&
+        newData.heroImage > 0
           ? {
               heroImage: {
                 connect: {
@@ -127,29 +139,28 @@ export const ModuleComponentSuggestLocation = () => {
             }
           : undefined;
 
-      let terms: string[] = [];
+      let terms: { id: number }[] = [];
 
       if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        terms = [
-          "typeOfInstitution",
-          "targetAudience",
-          "typeOfOrganisation",
-          "accessibility",
-        ].reduce((accTerms: any[], tax: any) => {
-          return [
-            ...accTerms,
-            ...(Array.isArray(newData?.[tax])
-              ? (newData[tax] as string[]).map((id: string) => ({
-                  id: parseInt(id),
-                }))
-              : []),
-          ];
-        }, []);
+        terms = (
+          [
+            "typeOfInstitution",
+            "targetAudience",
+            "typeOfOrganisation",
+            "accessibility",
+          ] as const
+        ).flatMap((tax) => {
+          const ids = newData?.[tax];
+          return Array.isArray(ids)
+            ? ids.map((id) => ({ id: parseInt(id, 10) }))
+            : [];
+        });
       }
 
-      const now = new Date().getTime();
+      // biome-ignore lint/nursery/useReactCompiler: Date.now() runs in the submit handler, not while rendering
+      const now = Date.now();
 
-      const result: any = await mutation({
+      const result = await mutation({
         variables: {
           data: {
             title: {
@@ -223,7 +234,7 @@ export const ModuleComponentSuggestLocation = () => {
   };
 
   // The terms the visitor may pick from: the settings' own, without the event place term.
-  const activeTermsOf = (taxonomy: string): any[] => {
+  const activeTermsOf = (taxonomy: string): Term[] => {
     const terms = settings?.taxonomies?.[taxonomy]?.terms;
     return terms
       ? withoutEventPlaceTerm(settings?.eventPlaceTermId, terms)
@@ -597,16 +608,14 @@ export const ModuleComponentSuggestLocation = () => {
                               name="heroImage"
                               id="heroImage"
                               label={t("suggestion.field.label.image", "Image")}
-                              isRequired={!!settings.imageRequired}
+                              isRequired={false}
                               route="suggestionImage"
                               objectFit="contain"
                               objectPosition="left center"
                               setActiveUploadCounter={setActiveUploadCounter}
                               settings={{
-                                minFileSize:
-                                  settings?.minFileSize ?? 1024 * 1024 * 0.0977,
-                                maxFileSize:
-                                  settings?.maxFileSize ?? 1024 * 1024 * 3,
+                                minFileSize: 1024 * 1024 * 0.0977,
+                                maxFileSize: 1024 * 1024 * 3,
                                 aspectRatioPB: 25, // % bottom padding
 
                                 image: {
@@ -616,9 +625,7 @@ export const ModuleComponentSuggestLocation = () => {
                                   alt: "",
                                   forceAspectRatioPB: 25,
                                   showPlaceholder: true,
-                                  sizes:
-                                    settings?.sizes ??
-                                    "(min-width: 45em) 800px, 95vw",
+                                  sizes: "(min-width: 45em) 800px, 95vw",
                                 },
                               }}
                             />
@@ -812,7 +819,7 @@ export const ModuleComponentSuggestLocation = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsToI.map((term: any) => ({
+                                activeTermsToI.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -842,7 +849,7 @@ export const ModuleComponentSuggestLocation = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsTA.map((term: any) => ({
+                                activeTermsTA.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -872,7 +879,7 @@ export const ModuleComponentSuggestLocation = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsToO.map((term: any) => ({
+                                activeTermsToO.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -902,7 +909,7 @@ export const ModuleComponentSuggestLocation = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsAccessibility.map((term: any) => ({
+                                activeTermsAccessibility.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),

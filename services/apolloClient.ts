@@ -33,18 +33,20 @@ declare module "@apollo/client" {
   }
 }
 
+type PagingArgs = { pageIndex?: number; pageSize?: number };
+
 let client: ApolloClient | null = null;
 
 const errorLink = new ErrorLink(({ error }) => {
-  if (CombinedGraphQLErrors.is(error))
+  if (CombinedGraphQLErrors.is(error)) {
     // TODO: remove?
-    error.errors.forEach((err) =>
+    for (const err of error.errors) {
       console.log(
         err,
         `[GQLError error]: ${err.message} ${err?.extensions?.code ?? ""}`
-      )
-    );
-  else if (error) console.log(`[Network error]: ${error}`);
+      );
+    }
+  } else if (error) console.log(`[Network error]: ${error}`);
 });
 
 // Errors of the transport carry the HTTP status: 400, 403 and 404 will not
@@ -94,11 +96,9 @@ const createApolloClient = (config: AppConfig): ApolloClient => {
           fields: {
             events: {
               keyArgs: ["where", "orderBy"],
-              merge(
-                existing,
-                incoming,
-                { args: { pageIndex = 0, pageSize = 50 } }: { args: any }
-              ) {
+              merge(existing, incoming, { args }) {
+                // the variables of our own list queries; both have a default
+                const { pageIndex = 0, pageSize = 50 } = args as PagingArgs;
                 const offset = pageIndex * pageSize;
 
                 if (!incoming)
@@ -123,11 +123,9 @@ const createApolloClient = (config: AppConfig): ApolloClient => {
             },
             locations: {
               keyArgs: ["where", "orderBy"],
-              merge(
-                existing,
-                incoming,
-                { args: { pageIndex = 0, pageSize = 50 } }: { args: any }
-              ) {
+              merge(existing, incoming, { args }) {
+                // the variables of our own list queries; both have a default
+                const { pageIndex = 0, pageSize = 50 } = args as PagingArgs;
                 const offset = pageIndex * pageSize;
 
                 if (!incoming)

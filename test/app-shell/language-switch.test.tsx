@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps, type ComponentType } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -15,6 +15,7 @@ import { mapCalls } from "../pages/mapRecorder";
 import { seoProps } from "../pages/seoRecorder";
 import { Header } from "~/components/app/Header";
 import { setViewport } from "../support/viewport";
+import { must } from "../support/must";
 import { ShellProviders } from "./helpers";
 import { detailPath, slugForLanguage, splitAsPath } from "~/utils/detailPath";
 
@@ -27,8 +28,16 @@ vi.mock(
   async () => (await import("../pages/seoRecorder")).seoModule
 );
 
-const answer = (kind: string, slug: string) =>
-  (world.answer(`frontendSettings+${kind}`, { slug }) as any).data[kind];
+const answer = {
+  location: (slug: string) =>
+    must(world.data("frontendSettings+location", { slug }).location),
+  event: (slug: string) =>
+    must(world.data("frontendSettings+event", { slug }).event),
+  page: (slug: string) =>
+    must(world.data("frontendSettings+page", { slug }).page),
+  tour: (slug: string) =>
+    must(world.data("frontendSettings+tour", { slug }).tour),
+};
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
@@ -41,15 +50,15 @@ type Locale = "de" | "en";
 
 // The header's switch next to a detail route, in the desktop band where it is inline. `asPath` has no "/en" prefix:
 // the router leaves the locale out of it.
-const renderSwitch = (
-  Route: (props: any) => React.ReactNode,
+const renderSwitch = <P extends object>(
+  Route: ComponentType<P>,
   locale: Locale,
-  pageProps: Record<string, unknown>,
+  pageProps: Partial<P>,
   query: Record<string, string>,
   asPath: string
 ) =>
-  renderApp({
-    Component: (props: any) => (
+  renderApp<P>({
+    Component: (props: P) => (
       <ShellProviders>
         <Header />
         <Route {...props} />
@@ -65,21 +74,35 @@ const switchHref = (to: Locale) =>
     .getByRole("link", { name: new RegExp(`^${to}$`, "i") })
     .getAttribute("href");
 
-const Ort = (props: any) => <OrtRoute {...props} />;
-const Location = (props: any) => <LocationRoute {...props} />;
-const Veranstaltung = (props: any) => <VeranstaltungRoute {...props} />;
-const Event = (props: any) => <EventRoute {...props} />;
-const Seite = (props: any) => <SeiteRoute {...props} />;
-const Page = (props: any) => <PageRoute {...props} />;
-const Tour = (props: any) => <TourRoute {...props} />;
-const Stop = (props: any) => <StopRoute {...props} />;
+const Ort = (props: ComponentProps<typeof OrtRoute>) => <OrtRoute {...props} />;
+const Location = (props: ComponentProps<typeof LocationRoute>) => (
+  <LocationRoute {...props} />
+);
+const Veranstaltung = (props: ComponentProps<typeof VeranstaltungRoute>) => (
+  <VeranstaltungRoute {...props} />
+);
+const Event = (props: ComponentProps<typeof EventRoute>) => (
+  <EventRoute {...props} />
+);
+const Seite = (props: ComponentProps<typeof SeiteRoute>) => (
+  <SeiteRoute {...props} />
+);
+const Page = (props: ComponentProps<typeof PageRoute>) => (
+  <PageRoute {...props} />
+);
+const Tour = (props: ComponentProps<typeof TourRoute>) => (
+  <TourRoute {...props} />
+);
+const Stop = (props: ComponentProps<typeof StopRoute>) => (
+  <StopRoute {...props} />
+);
 
 describe("language switch on a location page", () => {
   it("de to en: the English link has the English slug", async () => {
     await renderSwitch(
       Ort,
       "de",
-      { location: answer("location", "location-complete-de") },
+      { location: answer.location("location-complete-de") },
       { slug: "location-complete-de" },
       "/ort/location-complete-de"
     );
@@ -90,7 +113,7 @@ describe("language switch on a location page", () => {
     await renderSwitch(
       Location,
       "en",
-      { location: answer("location", "location-complete-en") },
+      { location: answer.location("location-complete-en") },
       { slug: "location-complete-en" },
       "/location/location-complete-en"
     );
@@ -101,7 +124,7 @@ describe("language switch on a location page", () => {
     await renderSwitch(
       Ort,
       "de",
-      { location: answer("location", "location-de-only-de") },
+      { location: answer.location("location-de-only-de") },
       { slug: "location-de-only-de" },
       "/ort/location-de-only-de"
     );
@@ -112,7 +135,7 @@ describe("language switch on a location page", () => {
     await renderSwitch(
       Location,
       "en",
-      { location: answer("location", "location-en-only-en") },
+      { location: answer.location("location-en-only-en") },
       { slug: "location-en-only-en" },
       "/location/location-en-only-en"
     );
@@ -123,7 +146,7 @@ describe("language switch on a location page", () => {
     await renderSwitch(
       Ort,
       "de",
-      { location: answer("location", "location-complete-de") },
+      { location: answer.location("location-complete-de") },
       { slug: "location-complete-de" },
       "/ort/location-complete-de?x=1#a"
     );
@@ -133,8 +156,8 @@ describe("language switch on a location page", () => {
   });
 
   it("after the page unmounts the switch swaps the route name again", async () => {
-    const location = answer("location", "location-complete-de");
-    const Toggle = (props: any) => {
+    const location = answer.location("location-complete-de");
+    const Toggle = (props: ComponentProps<typeof OrtRoute>) => {
       const [shown, setShown] = useState(true);
       return (
         <ShellProviders>
@@ -166,7 +189,7 @@ describe("language switch on an event page", () => {
     await renderSwitch(
       Veranstaltung,
       "de",
-      { event: answer("event", "event-complete-de") },
+      { event: answer.event("event-complete-de") },
       { slug: "event-complete-de" },
       "/veranstaltung/event-complete-de"
     );
@@ -177,7 +200,7 @@ describe("language switch on an event page", () => {
     await renderSwitch(
       Event,
       "en",
-      { event: answer("event", "event-complete-en") },
+      { event: answer.event("event-complete-en") },
       { slug: "event-complete-en" },
       "/event/event-complete-en"
     );
@@ -190,7 +213,7 @@ describe("language switch on a content page", () => {
     await renderSwitch(
       Seite,
       "de",
-      { page: answer("page", "impressum") },
+      { page: answer.page("impressum") },
       { slug: "impressum" },
       "/seite/impressum"
     );
@@ -201,7 +224,7 @@ describe("language switch on a content page", () => {
     await renderSwitch(
       Page,
       "en",
-      { page: answer("page", "imprint") },
+      { page: answer.page("imprint") },
       { slug: "imprint" },
       "/page/imprint"
     );
@@ -214,7 +237,7 @@ describe("language switch on a tour page", () => {
     await renderSwitch(
       Tour,
       "de",
-      { tour: answer("tour", "tour-complete-de") },
+      { tour: answer.tour("tour-complete-de") },
       { slug: "tour-complete-de" },
       "/tour/tour-complete-de"
     );
@@ -225,7 +248,7 @@ describe("language switch on a tour page", () => {
     await renderSwitch(
       Tour,
       "en",
-      { tour: answer("tour", "tour-complete-en") },
+      { tour: answer.tour("tour-complete-en") },
       { slug: "tour-complete-en" },
       "/tour/tour-complete-en"
     );
@@ -235,7 +258,7 @@ describe("language switch on a tour page", () => {
 
 describe("language switch on a tour stop", () => {
   const stopProps = (slug: string, stop: number) => {
-    const tour = answer("tour", slug);
+    const tour = answer.tour(slug);
     return { tour, tourStop: tour.tourStops[stop - 1] };
   };
 
@@ -275,7 +298,7 @@ describe("language switch on a tour stop", () => {
 
 describe("language switch on a tour introduction", () => {
   const introProps = (slug: string) => ({
-    tour: answer("tour", slug),
+    tour: answer.tour(slug),
     tourStop: null,
   });
 

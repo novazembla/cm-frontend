@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
@@ -10,6 +11,8 @@ import {
   stubGraphql,
   type GqlCall,
 } from "./graphqlStub";
+import type { ListOrderBy } from "~/types/api";
+import { must } from "../support/must";
 import KarteFilterPage from "~/pages/karte/[filter]";
 import EventsFilterPage from "~/pages/events/[filter]";
 
@@ -29,12 +32,22 @@ vi.mock("~/services/CultureMap", () => {
   };
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
-const Events = (props: any) => <EventsFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
+const Events = (props: ComponentProps<typeof EventsFilterPage>) => (
+  <EventsFilterPage {...props} />
+);
 
 /** The sort keys of an `orderBy` the app sent, in order. */
-const sortKeys = (orderBy: Array<Record<string, string>>) =>
-  orderBy.flatMap((o) => Object.keys(o));
+const sortKeys = (
+  orderBy: ListOrderBy | Record<string, string> | undefined
+) => {
+  const sorted = must(orderBy);
+  return Array.isArray(sorted)
+    ? sorted.flatMap((o) => Object.keys(o))
+    : Object.keys(sorted);
+};
 
 let calls: GqlCall[];
 
@@ -51,7 +64,9 @@ describe("list requests order by a unique tie-breaker", () => {
         locations: {
           __typename: "LocationList",
           totalCount: 2,
-          locations: [locationRow(1), locationRow(2)].slice(v.pageIndex * 20),
+          locations: [locationRow(1), locationRow(2)].slice(
+            must(v.pageIndex) * 20
+          ),
         },
       }),
       locationsIds: () => ({

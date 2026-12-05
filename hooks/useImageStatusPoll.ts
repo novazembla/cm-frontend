@@ -5,10 +5,14 @@ import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 import { gql, type TypedDocumentNode } from "@apollo/client";
 
 import { useLazyQuery } from "@apollo/client/react";
+import type { ImageStatusQueryData, ImageStatusQueryVars } from "~/types/api";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import { ignoreAbort } from "~/services/ignoreAbort";
 
-export const imageStatusGQL: TypedDocumentNode<any, any> = gql`
+export const imageStatusGQL: TypedDocumentNode<
+  ImageStatusQueryData,
+  ImageStatusQueryVars
+> = gql`
   query imageStatus($id: Int!) {
     imageStatus(id: $id) {
       id
@@ -67,7 +71,7 @@ export const useImageStatusPoll = (
       if (pollData?.status !== statusInformation.status) {
         setStatusInformation({
           status: pollData?.status,
-          meta: pollData?.meta,
+          meta: pollData?.meta ?? undefined,
         });
       }
 
@@ -83,7 +87,7 @@ export const useImageStatusPoll = (
   useEffect(() => {
     let intervalTimeout: ReturnType<typeof setInterval>;
 
-    if (runPoll)
+    if (runPoll && id)
       intervalTimeout = setInterval(() => {
         ignoreAbort(triggerPoll({ variables: { id } }));
       }, pollingIntervalMs);

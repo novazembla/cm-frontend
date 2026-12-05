@@ -106,10 +106,10 @@ export const MobileNav = () => {
                         title={t("menu.title", "Menu")}
                       />
                     )}
-                    {config.nav.main.map((link: any, index: number) => {
+                    {config.nav.main.map((link) => {
                       if (link.path[i18n?.language]) {
                         return (
-                          <chakra.span key={`nav-link-${index}`}>
+                          <chakra.span key={link.path.de}>
                             <ActiveLink href={getMultilangValue(link.path)}>
                               <MultiLangValue json={link.title} />
                             </ActiveLink>
@@ -385,9 +385,9 @@ export const MobileNav = () => {
               border="none"
               onClick={() => {
                 if (i18n.language === "de") {
-                  router.push(`/ort-vorschlagen`);
+                  void router.push(`/ort-vorschlagen`);
                 } else {
-                  router.push(`/suggest-a-location`);
+                  void router.push(`/suggest-a-location`);
                 }
               }}
               pointerEvents={isMenuOpen ? "none" : undefined}

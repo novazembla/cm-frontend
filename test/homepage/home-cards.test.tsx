@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -6,6 +7,7 @@ import HomeRoute from "~/pages/index";
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { must } from "../support/must";
+import { highlightsOf, type Highlight } from "../support/homeHighlight";
 import { callsTo, mapCalls } from "../pages/mapRecorder";
 
 vi.mock(
@@ -21,9 +23,11 @@ vi.mock(
 // to when a card becomes the current one. Layout, scrolling for real and the map itself are page tests
 // (test/browser/content/home.spec.ts).
 
-const homepage = (world.answer("homepage+frontendSettings", {}) as any).data
-  .homepage;
-const Home = (props: any) => <HomeRoute {...props} />;
+const homepage = must(world.data("homepage+frontendSettings", {}).homepage);
+const highlights = highlightsOf(homepage);
+const Home = (props: ComponentProps<typeof HomeRoute>) => (
+  <HomeRoute {...props} />
+);
 const NOW = new Date("2030-03-28T10:37:00+01:00");
 
 const render = (locale: "de" | "en" = "de") =>
@@ -38,7 +42,7 @@ const render = (locale: "de" | "en" = "de") =>
 // event with its own place, the tour, and the location the cards end with
 const byId = (id: number) =>
   must(
-    homepage.highlights.find((h: any) => h.id === id),
+    highlights.find((h) => h.id === id),
     `the highlight ${id}`
   );
 const location81 = byId(81);
@@ -46,15 +50,13 @@ const location111 = byId(111);
 const event93 = byId(93);
 const event97 = byId(97);
 const tour1 = must(
-  homepage.highlights.find((h: any) => h.type === "tour"),
+  highlights.find((h) => h.type === "tour"),
   "the tour highlight"
 );
 const location59 = byId(59);
 const event98 = byId(98);
-const cardIndex = (highlight: any) => {
-  const index = homepage.highlights
-    .filter((h: any) => h !== event98)
-    .indexOf(highlight);
+const cardIndex = (highlight: Highlight) => {
+  const index = highlights.filter((h) => h !== event98).indexOf(highlight);
   if (index < 0) throw new Error(`no card for the highlight ${highlight?.id}`);
   return index;
 };
@@ -98,7 +100,9 @@ describe.each(["de", "en"] as const)(
 
     it("shows the mission statement and the heading of the highlights", async () => {
       await render(locale);
-      expect(screen.getByText(homepage.missionStatement[locale])).toBeTruthy();
+      expect(
+        screen.getByText(must(homepage.missionStatement)[locale])
+      ).toBeTruthy();
       expect(
         screen.getByRole("heading", {
           level: 1,

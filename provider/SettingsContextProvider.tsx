@@ -1,58 +1,56 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { isObject } from "~/utils";
-import { SettingsContext } from "./SettingsContext";
+import type { FrontendSettings } from "~/types/api";
+import { readGeoPoint, readTaxMapping } from "~/utils/apiJson";
+import { SettingsContext, type ParsedSettings } from "./SettingsContext";
 
-const parseSettings = (settings: any) => {
-  if (settings && isObject(settings)) {
-    const result = {
-      ...settings,
-      taxonomies:
-        settings?.taxonomies?.length > 0 && settings?.taxMapping
-          ? Object.keys(settings?.taxMapping).reduce((acc, key) => {
-              const taxonomy = settings?.taxonomies.find(
-                (t: any) =>
-                  parseInt(t.id) === parseInt(settings?.taxMapping[key])
+const parseSettings = (input: unknown): ParsedSettings | null => {
+  if (!input || !isObject(input)) return null;
+  // what the page's getStaticProps returned for frontendSettings; isObject is the guard
+  const settings = input as FrontendSettings;
+  const taxMapping = readTaxMapping(settings.taxMapping);
+  const result = {
+    ...settings,
+    taxMapping,
+    centerOfGravity: readGeoPoint(settings.centerOfGravity),
+    taxonomies:
+      (settings.taxonomies?.length ?? 0) > 0 && taxMapping
+        ? Object.keys(taxMapping).reduce<ParsedSettings["taxonomies"]>(
+            (acc, key) => {
+              const taxonomy = settings.taxonomies.find(
+                (t) =>
+                  parseInt(String(t.id), 10) ===
+                  parseInt(String(taxMapping[key]), 10)
               );
-              if (taxonomy) {
-                return {
-                  ...acc,
-                  [key]: taxonomy,
-                };
-              }
+              if (taxonomy) acc[key] = taxonomy;
               return acc;
-            }, {})
-          : {},
-      terms:
-        settings?.taxonomies?.length > 0
-          ? settings?.taxonomies.reduce((acc: any, tax: any) => {
-              if (tax?.terms?.length > 0) {
-                return tax?.terms?.reduce((accTerm: any, term: any) => {
-                  return {
-                    ...accTerm,
-                    [term.id]: term,
-                  };
-                }, acc);
-              }
-
-              return acc;
-            }, {})
-          : {},
-    };
-
-    return {
-      ...result,
-      reducedVisibilityTermIds:
-        result?.taxonomies?.["typeOfInstitution"]?.terms?.reduce(
-          (acc: number[], term: any) => {
-            if (term?.hasReducedVisibility) acc.push(term?.id);
+            },
+            {}
+          )
+        : {},
+    terms:
+      (settings.taxonomies?.length ?? 0) > 0
+        ? settings.taxonomies.reduce<ParsedSettings["terms"]>((acc, tax) => {
+            if ((tax?.terms?.length ?? 0) > 0) {
+              for (const term of tax.terms) acc[term.id] = term;
+            }
             return acc;
-          },
-          []
-        ) ?? [],
-    };
-  }
+          }, {})
+        : {},
+  };
 
-  return null;
+  return {
+    ...result,
+    reducedVisibilityTermIds:
+      result.taxonomies.typeOfInstitution?.terms?.reduce<number[]>(
+        (acc, term) => {
+          if (term?.hasReducedVisibility) acc.push(term.id);
+          return acc;
+        },
+        []
+      ) ?? [],
+  };
 };
 
 // context provider
@@ -60,7 +58,8 @@ export const SettingsContextProvider = ({
   frontendSettings,
   children,
 }: {
-  frontendSettings: any;
+  /** What the page's props hold; parsed to null when it is not an object. */
+  frontendSettings: unknown;
   children: React.ReactNode;
 }) => {
   const [settings] = useState(parseSettings(frontendSettings));

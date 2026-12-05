@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -22,7 +23,7 @@ vi.mock("~/services/CultureMap", async () => {
   return {
     CultureMap: class {
       constructor() {
-        const recorder: any = new Recorder();
+        const recorder = new Recorder();
         return new Proxy(recorder, {
           get: (target, prop) =>
             prop === "loadEventPinIds"
@@ -30,7 +31,7 @@ vi.mock("~/services/CultureMap", async () => {
                   recorded.push(["loadEventPinIds", args]);
                   return Promise.resolve(feed.ids);
                 }
-              : target[prop],
+              : Reflect.get(target, prop),
         });
       }
     },
@@ -38,8 +39,13 @@ vi.mock("~/services/CultureMap", async () => {
 });
 
 // The embedded map without its layout: what its filter segment asks the API for, and what it tells the map.
-const Filter = (props: any) => <SearchFilter {...props} />;
-const Index = (props: any) => <SearchIndex {...props} />;
+const Filter = (props: ComponentProps<typeof SearchFilter>) => (
+  <SearchFilter {...props} />
+);
+// the route takes no props; the test still hands it the filter segment the router would give
+const Index = (_props: Partial<ComponentProps<typeof SearchFilter>>) => (
+  <SearchIndex />
+);
 
 let calls: GqlCall[];
 

@@ -25,5 +25,5 @@ export function stubFailingClient(kind: BackendFailure) {
               errors: [{ message: "forced GraphQL error" }],
             });
     return { data: undefined, error };
-  }) as any);
+  }) as never); // `query` is generic and overloaded; the stub answers any document
 }

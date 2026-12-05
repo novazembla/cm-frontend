@@ -1,21 +1,25 @@
-export const getSeoAppTitle = (t: (...args: any[]) => any) => {
+import type { AppT } from "~/hooks/useAppTranslations";
+import type { ApiImageData } from "~/types/api";
+
+export const getSeoAppTitle = (t: AppT) => {
   return `${t("logo.culturemap1", "CULTURE MAP")} ${t(
     "logo.culturemap2",
     "Lichtenberg"
   )}`;
 };
 
-export const getSeoImage = (image: any) => {
-  if (!image || !image?.id || !image?.meta?.availableSizes) return undefined;
+export const getSeoImage = (image: ApiImageData | null | undefined) => {
+  const availableSizes = image?.meta?.availableSizes;
+  if (!image?.id || !availableSizes) return undefined;
 
-  const originalUrl = image?.meta?.availableSizes.original?.url ?? "";
+  const originalUrl = availableSizes.original?.url ?? "";
 
   if (originalUrl) {
-    const largestJPG = Object.keys(image?.meta?.availableSizes).reduce(
-      (acc: any, key: any) => {
+    const largestJPG = Object.keys(availableSizes).reduce(
+      (acc: { width: number; url: string | undefined }, key) => {
         if (key === "original") return acc;
 
-        const size = image?.meta?.availableSizes[key];
+        const size = availableSizes[key];
         if (!size.isJpg) return acc;
 
         return {

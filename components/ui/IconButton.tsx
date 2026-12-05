@@ -1,4 +1,5 @@
-import React, { cloneElement, isValidElement } from "react";
+import type React from "react";
+import { cloneElement, isValidElement } from "react";
 import type { ButtonProps } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 
@@ -20,10 +21,16 @@ export function IconButton({
   return (
     <Button px="0" py="0" ref={ref} aria-label={ariaLabel} {...rest}>
       {isValidElement(icon)
-        ? cloneElement(icon as React.ReactElement<any>, {
-            "aria-hidden": true,
-            focusable: false,
-          })
+        ? cloneElement(
+            icon as React.ReactElement<{
+              "aria-hidden"?: boolean;
+              focusable?: boolean;
+            }>,
+            {
+              "aria-hidden": true,
+              focusable: false,
+            }
+          )
         : null}
     </Button>
   );

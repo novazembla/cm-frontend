@@ -33,6 +33,8 @@ async function show(title: string, url: string, locale: Locale = "en") {
 }
 
 const links = () => screen.getAllByRole("link");
+// the copy control is a button: it copies and goes nowhere
+const copyButton = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("ShareIcons", () => {
   it("with a mouse: Facebook, Bluesky and copy only", async () => {
@@ -40,8 +42,10 @@ describe("ShareIcons", () => {
     expect(links().map((a) => a.getAttribute("title"))).toEqual([
       "Share on Facebook",
       "Share on Bluesky",
-      "Copy url to clipboard",
     ]);
+    expect(copyButton(/Copy url to clipboard/).getAttribute("title")).toBe(
+      "Copy url to clipboard"
+    );
   });
 
   it("with touch as the primary input: Whatsapp and Messenger as well", async () => {
@@ -52,8 +56,10 @@ describe("ShareIcons", () => {
       "Share on Bluesky",
       "Share with Whatsapp",
       "Share with facebook messenger",
-      "Copy url to clipboard",
     ]);
+    expect(copyButton(/Copy url to clipboard/).getAttribute("title")).toBe(
+      "Copy url to clipboard"
+    );
     expect(screen.getByTitle("Share with Whatsapp").getAttribute("href")).toBe(
       "whatsapp://send?text=https%3A%2F%2Fculturemap.test%2Fort%2Fmuseum"
     );
@@ -75,8 +81,10 @@ describe("ShareIcons", () => {
     expect(links().map((a) => a.getAttribute("title"))).toEqual([
       "Auf Facebook teilen",
       "Auf Bluesky teilen",
-      "In die Zwischenablage kopieren",
     ]);
+    expect(
+      copyButton(/In die Zwischenablage kopieren/).getAttribute("title")
+    ).toBe("In die Zwischenablage kopieren");
   });
 
   it("encodes the url and decodes HTML entities of the title for Facebook", async () => {
@@ -116,10 +124,11 @@ describe("ShareIcons", () => {
 
   it("the copy link copies and does not navigate", async () => {
     await show("Museum", "https://culturemap.test/x");
-    const notPrevented = fireEvent.click(
-      screen.getByTitle("Copy url to clipboard")
-    );
-    expect(notPrevented).toBe(false);
+    // a button of type "button" has no address to go to
+    const copy = copyButton(/Copy url to clipboard/);
+    expect(copy.tagName).toBe("BUTTON");
+    expect(copy.getAttribute("type")).toBe("button");
+    fireEvent.click(copy);
     expect(execCommand).toHaveBeenCalledWith("copy");
   });
 

@@ -1,3 +1,6 @@
+import { must } from "../support/must";
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listQueryKey } from "~/hooks/useListRestore";
@@ -20,10 +23,12 @@ vi.mock("~/services/CultureMap", () => ({
   },
 }));
 
-const Veranstaltungen = (props: any) => (
-  <VeranstaltungenFilterPage {...props} />
+const Veranstaltungen = (
+  props: ComponentProps<typeof VeranstaltungenFilterPage>
+) => <VeranstaltungenFilterPage {...props} />;
+const Events = (props: ComponentProps<typeof EventsFilterPage>) => (
+  <EventsFilterPage {...props} />
 );
-const Events = (props: any) => <EventsFilterPage {...props} />;
 
 // An observer the test fires: the last one that is still watching with the list's margin is the list's (the links of
 // Next.js make their own).
@@ -94,7 +99,7 @@ const QUERY_KEY = listQueryKey({
   orderBy: ORDER_DE,
 });
 
-const answer = (total: number) => (v: any) => ({
+const answer = (total: number) => (v: GqlVariables) => ({
   events: {
     __typename: "EventList",
     totalCount: total,
@@ -102,16 +107,19 @@ const answer = (total: number) => (v: any) => ({
       {
         length: Math.max(
           0,
-          Math.min(v.pageSize, total - v.pageIndex * v.pageSize)
+          Math.min(
+            Number(v.pageSize),
+            total - Number(v.pageIndex) * Number(v.pageSize)
+          )
         ),
       },
-      (_, i) => eventRow(v.pageIndex * v.pageSize + i + 1)
+      (_, i) => eventRow(Number(v.pageIndex) * Number(v.pageSize) + i + 1)
     ),
   },
 });
 const listCalls = (calls: ReturnType<typeof holdGraphql>["calls"]) =>
   callsOf(calls, "events")
-    .filter((c) => c.variables.where.AND)
+    .filter((c) => must(c.variables.where).AND)
     .map((c) => [c.variables.pageIndex, c.variables.pageSize]);
 const count = () => screen.queryAllByRole("article").length;
 const render = (locale: "de" | "en" = "de") =>
@@ -150,7 +158,7 @@ describe("the list loads its next page by itself", () => {
   it("one request per intersection, with an explicit page size, and none while one is running", async () => {
     const { calls, held } = serve(
       { events: answer(120) },
-      (c) => c.variables.pageIndex > 0
+      (c) => Number(c.variables.pageIndex) > 0
     );
     await render();
     await waitFor(() => expect(count()).toBe(50));
@@ -235,7 +243,7 @@ describe("a load by itself that brings nothing", () => {
   it("a request that fails is not repeated at once; the button shows and loads on demand", async () => {
     const { calls, held } = serve(
       { events: answer(120) },
-      (c) => c.variables.pageIndex > 0
+      (c) => Number(c.variables.pageIndex) > 0
     );
     await render();
     await waitFor(() => expect(FakeObserver.current).toBeDefined());
@@ -270,7 +278,7 @@ describe("a load by itself that brings nothing", () => {
   it("a request that fails is tried again when the marker leaves the zone and comes back", async () => {
     const { held } = serve(
       { events: answer(120) },
-      (c) => c.variables.pageIndex > 0
+      (c) => Number(c.variables.pageIndex) > 0
     );
     await render();
     await waitFor(() => expect(FakeObserver.current).toBeDefined());
@@ -292,8 +300,8 @@ describe("a load by itself that brings nothing", () => {
 
   it("a page that adds no items is not asked for again at once", async () => {
     const { calls } = serve({
-      events: (v: any) =>
-        v.pageIndex > 0
+      events: (v: GqlVariables) =>
+        Number(v.pageIndex) > 0
           ? {
               events: {
                 __typename: "EventList",

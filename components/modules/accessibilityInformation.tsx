@@ -1,5 +1,6 @@
 import { Box } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import type { TermRef, TextValue } from "~/types/api";
 import { isEmptyHtml } from "~/utils";
 import { SafeHtmlMultiLang } from "../ui/SafeHtmlMultiLang";
 
@@ -7,14 +8,14 @@ export const AccessibilityInformation = ({
   terms,
   accessibilityInformation,
 }: {
-  terms: any;
-  accessibilityInformation?: string;
+  terms: TermRef[];
+  accessibilityInformation?: TextValue;
 }) => {
   const { t, getMultilangValue, getMultilangHtml } = useAppTranslations();
 
-  const filteredList = terms?.filter((term: any) => !!term?.iconKey);
+  const filteredList = terms?.filter((term) => !!term?.iconKey);
 
-  if (!filteredList?.length) return <></>;
+  if (!filteredList?.length) return null;
 
   return (
     <Box className="item">
@@ -36,7 +37,7 @@ export const AccessibilityInformation = ({
           </Box>
         )}
         <Box flexWrap="wrap" display="flex" gap="2">
-          {filteredList.map((term: any) => (
+          {filteredList.map((term) => (
             // biome-ignore lint/performance/noImgElement: kept from the ESLint rule
             <img
               key={`accessibility-${getMultilangValue(term?.name)}`}

@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -20,10 +22,16 @@ vi.mock(
 vi.mock("~/components/forms/FieldAutocomplete", () => ({
   FieldAutocomplete: ({ onSelect }: { onSelect: (item: unknown) => void }) => (
     <div>
-      <button onClick={() => onSelect({ id: 7, label: "Museum Sieben" })}>
+      <button
+        type="button"
+        onClick={() => onSelect({ id: 7, label: "Museum Sieben" })}
+      >
         pick 7
       </button>
-      <button onClick={() => onSelect({ id: 12, label: "Galerie Zwölf" })}>
+      <button
+        type="button"
+        onClick={() => onSelect({ id: 12, label: "Galerie Zwölf" })}
+      >
         pick 12
       </button>
     </div>
@@ -37,17 +45,19 @@ const embedCodeText = () =>
 const previewSrc = () => document.querySelector("iframe")?.getAttribute("src");
 
 // Both embed creators without their layout.
-const Tour = (props: any) => <CreateTour {...props} />;
-const Select = (props: any) => <CreateSelect {...props} />;
+const Tour = (props: ComponentProps<typeof CreateTour>) => (
+  <CreateTour {...props} />
+);
+const Select = () => <CreateSelect />;
 
-const tours = (
-  world.answer("tours", {
+const tours = must(
+  world.data("tours", {
     where: {},
     orderBy: [{ orderNumber: "asc" }],
     pageSize: 100,
     pageIndex: 0,
-  }) as any
-).data.tours;
+  }).tours
+);
 
 beforeEach(() => {
   mapCalls.length = 0;

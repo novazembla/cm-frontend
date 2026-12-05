@@ -372,17 +372,17 @@ describe("calendar file: identity", () => {
 });
 
 describe("calendar file: location and description", () => {
-  const complete = (
-    world.answer("frontendSettings+event", { slug: "event-complete-de" }) as any
-  ).data.event;
+  const complete = must(
+    world.data("frontendSettings+event", { slug: "event-complete-de" }).event
+  );
   const recorded = (language: "de" | "en"): IcsEvent => ({
     id: complete.id,
     title: complete.title[language],
     slug: complete.slug[language],
-    address: complete.address,
-    metaDesc: complete.metaDesc[language],
-    description: complete.description[language],
-    venues: complete.locations.map((l: any) => ({
+    address: must(complete.address),
+    metaDesc: must(complete.metaDesc)[language],
+    description: must(complete.description)[language],
+    venues: complete.locations.map((l) => ({
       title: l.title[language],
       slug: l.slug[language],
     })),
@@ -708,7 +708,7 @@ describe("calendar file: HTML to text", () => {
         '<p>sichtbar</p><script>window.__ran = true</script><style>p{color:red}</style><img src="x" onerror="window.__ran = true">'
       )
     ).toEqual(["sichtbar"]);
-    expect((window as any).__ran).toBeUndefined();
+    expect(Reflect.get(window, "__ran")).toBeUndefined();
   });
 
   it("two paragraphs without a meta text give a description without markers", () => {

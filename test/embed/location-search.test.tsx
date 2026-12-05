@@ -23,7 +23,7 @@ vi.mock(
 );
 
 // The location search of the select creator, with its real search box (the code strings are pinned in embed-code.test.tsx).
-const Select = (props: any) => <CreateSelect {...props} />;
+const Select = () => <CreateSelect />;
 
 let calls: GqlCall[];
 
@@ -76,7 +76,7 @@ describe("embed creator: select, the location search", () => {
     });
     expect(
       callsOf(calls, "locations").map(
-        (c) => c.variables.where.fullText.contains
+        (c) => must(must(c.variables.where).fullText).contains
       )
     ).toEqual(["Ort"]);
   });

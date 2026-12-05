@@ -1,13 +1,13 @@
 import { i18n } from "next-i18next/pages";
 
-export const isValidDate = (d: any) => {
+export const isValidDate = (d: unknown): d is Date => {
   if (Object.prototype.toString.call(d) === "[object Date]") {
-    return !isNaN(d.getTime());
+    return !Number.isNaN((d as Date).getTime());
   }
   return false;
 };
 
-export const parseDateToTime = (t: any, fallback: string) => {
+export const parseDateToTime = (t: unknown, fallback: string) => {
   try {
     return isValidDate(t)
       ? t.toLocaleTimeString(i18n?.language ?? "de", {

@@ -6,8 +6,8 @@ import type { DetailKind } from "~/utils/detailPath";
 export class MapPopup {
   locationHash = "";
 
-  closeTimeout1: any = null;
-  closeTimeout2: any = null;
+  closeTimeout1: ReturnType<typeof setTimeout> | undefined = undefined;
+  closeTimeout2: ReturnType<typeof setTimeout> | undefined = undefined;
 
   popup = new Popup({
     closeButton: false,
@@ -22,11 +22,11 @@ export class MapPopup {
   }
 
   show(
-    coordinates: any,
-    title: any,
+    coordinates: [number, number],
+    title: string,
     color: string,
     path: string,
-    offset?: any,
+    offset?: [number, number],
     kind: DetailKind = "location",
     dateText?: string | null,
     leg?: { clusterId: number; placeId: string }
@@ -62,13 +62,13 @@ export class MapPopup {
           : this.cultureMap.POPUP_OFFSET_TOUCH;
       this.popup.setOffset(popupOffset);
 
-      const containerElem: any = document.createElement("div");
-      const titleElem: any = document.createElement("div");
+      const containerElem = document.createElement("div");
+      const titleElem = document.createElement("div");
       // a date line takes the room of the third title line, so the popup keeps its size
       titleElem.className = dateText
         ? "title hasDate clampTwoLines"
         : "title clampThreeLines";
-      titleElem.innerText = title;
+      titleElem.textContent = title;
 
       // a popup of a spider leg tells which group the leg belongs to
       const navigate = () =>
@@ -76,14 +76,14 @@ export class MapPopup {
           ? this.cultureMap.onMapPointNavigate(path, flyTo, leg)
           : this.cultureMap.onMapPointNavigate(path, flyTo);
 
-      const arrowElem: any = document.createElement("a");
+      const arrowElem = document.createElement("a");
       arrowElem.className = "arrow";
       arrowElem.setAttribute("href", "#");
-      arrowElem.innerText =
+      arrowElem.textContent =
         kind === "event"
           ? this.cultureMap.tHelper.t("map.popupviewEvent", "View event")
           : this.cultureMap.tHelper.t("map.popupviewLocation", "View location");
-      arrowElem.addEventListener("click", (e: any) => {
+      arrowElem.addEventListener("click", (e: Event) => {
         if (!this.cultureMap?.map) return;
         e.preventDefault();
         // the box around the link opens the page on a click as well: the click ends here
@@ -94,13 +94,13 @@ export class MapPopup {
       containerElem.className = "popup";
       containerElem.style.borderColor = color;
 
-      const flexElem: any = document.createElement("div");
+      const flexElem = document.createElement("div");
 
       containerElem.appendChild(titleElem);
       if (dateText) {
-        const dateElem: any = document.createElement("div");
+        const dateElem = document.createElement("div");
         dateElem.className = "date";
-        dateElem.innerText = dateText;
+        dateElem.textContent = dateText;
         containerElem.appendChild(dateElem);
       }
       containerElem.appendChild(flexElem);
@@ -124,14 +124,14 @@ export class MapPopup {
       } else {
         containerElem.className = "popup touch";
         flexElem.className = "row-space-between";
-        const closeElem: any = document.createElement("a");
+        const closeElem = document.createElement("a");
         closeElem.className = "close";
         closeElem.setAttribute("href", "#");
-        closeElem.innerText = this.cultureMap.tHelper.t(
+        closeElem.textContent = this.cultureMap.tHelper.t(
           "map.popupclose",
           "Close popup"
         );
-        closeElem.addEventListener("click", (e: any) => {
+        closeElem.addEventListener("click", (e: Event) => {
           e.preventDefault();
           this.hide();
         });

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import type { ApolloClient } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
 import { getApolloClient } from "~/services";

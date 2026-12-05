@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import type { ListQueryVars, ListWhere, Term } from "~/types/api";
 import { NetworkStatus } from "@apollo/client";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import { ignoreAbort } from "~/services/ignoreAbort";
@@ -55,13 +56,23 @@ const LocationEmbedCodeSearch = dynamic(() =>
 
 const LocationsFilterSchema = object().shape({});
 
+type LocationsFilterValues = {
+  s?: string;
+  cluster?: boolean | string;
+  and?: boolean | string;
+  targetAudience?: string[];
+  typeOfInstitution?: string[];
+  typeOfOrganisation?: string[];
+  accessibility?: string[];
+};
+
 // A term is offered in the filter when a location carries it. The event place term is the exception: no location
 // carries it, it stands for the events with an own place, so it is a candidate; it is shown only while the map has
 // such an event (see `shownTerms`).
-const isEventPlaceTerm = (term: any, eventPlaceTermId: unknown) =>
+const isEventPlaceTerm = (term: Term, eventPlaceTermId: unknown) =>
   eventPlaceTermId != null && Number(term.id) === Number(eventPlaceTermId);
 
-const isListedTerm = (term: any, eventPlaceTermId: unknown) =>
+const isListedTerm = (term: Term, eventPlaceTermId: unknown) =>
   term._count?.locations > 0 || isEventPlaceTerm(term, eventPlaceTermId);
 
 export const ModuleComponentLocations = ({
@@ -119,7 +130,7 @@ export const ModuleComponentLocations = ({
   const [iframeQuery, setIframeQuery] = useState("");
 
   // The query the list shows now; the filter effect compares against it to see whether a fetch is due.
-  const currentQueryStateRef = useRef<any>({
+  const currentQueryStateRef = useRef<ListQueryVars>({
     where: locationsInitialQueryState.where,
     orderBy: locationsOrderBy(i18n.language),
   });
@@ -147,7 +158,7 @@ export const ModuleComponentLocations = ({
   }, [cultureMap]);
 
   // The terms the panel shows. The form is not reset when the feed answers, so a term chosen by the URL stays chosen.
-  const shownTerms = (terms: any[]) =>
+  const shownTerms = (terms: Term[]) =>
     terms.filter(
       (term) =>
         mapHasEventPins || !isEventPlaceTerm(term, settings?.eventPlaceTermId)
@@ -179,7 +190,7 @@ export const ModuleComponentLocations = ({
   const [layzLocationIdsQuery, layzLocationIdsQueryResult] =
     useLazyQuery(locationsIdsQuery);
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<LocationsFilterValues>({
     mode: "onTouched",
     resolver: yupResolver(extendedValidationSchema),
     defaultValues: {
@@ -206,8 +217,8 @@ export const ModuleComponentLocations = ({
     activeTermsTA,
     activeTermsAccessibility,
   } = useMemo(() => {
-    const listedTermsOf = (taxonomy: string): any[] =>
-      settings?.taxonomies?.[taxonomy]?.terms?.filter((t: any) =>
+    const listedTermsOf = (taxonomy: string): Term[] =>
+      settings?.taxonomies?.[taxonomy]?.terms?.filter((t) =>
         isListedTerm(t, settings?.eventPlaceTermId)
       ) ?? [];
     return {
@@ -307,7 +318,7 @@ export const ModuleComponentLocations = ({
       const ids = layzLocationIdsQueryResult.data?.locationIds?.ids;
       if (!cultureMap || !ids || eventPins?.key !== eventFilterKey)
         return false;
-      const shown = [...ids.map((id: any) => `loc-${id}`), ...eventPins.ids];
+      const shown = [...ids.map((id) => `loc-${id}`), ...eventPins.ids];
       shownIdsRef.current = shown;
       cultureMap.setFilteredViewData(shown);
       return true;
@@ -340,19 +351,19 @@ export const ModuleComponentLocations = ({
   useEffect(() => {
     const allVars = getValues();
 
-    const where: any = [];
-    let termsWhere: any = [];
-    let allTerms: any[] = [];
+    const where: ListWhere[] = [];
+    let termsWhere: ListWhere[] = [];
+    let allTerms: number[] = [];
 
     const termsToI = allVars?.typeOfInstitution?.map((id: string) =>
-      parseInt(id)
+      parseInt(id, 10)
     );
-    if (termsToI?.length > 0) {
+    if (termsToI && termsToI.length > 0) {
       allTerms = [...termsToI];
       if (allVars?.and === "1" || allVars?.and === true) {
         termsWhere = [
           ...termsWhere,
-          ...termsToI.map((t: number) => ({
+          ...termsToI.map((t) => ({
             terms: {
               some: {
                 id: {
@@ -366,14 +377,14 @@ export const ModuleComponentLocations = ({
     }
 
     const termsToO = allVars?.typeOfOrganisation?.map((id: string) =>
-      parseInt(id)
+      parseInt(id, 10)
     );
     if (termsToO?.length) {
       allTerms = [...allTerms, ...termsToO];
       if (allVars?.and === "1" || allVars?.and === true) {
         termsWhere = [
           ...termsWhere,
-          ...termsToO.map((t: number) => ({
+          ...termsToO.map((t) => ({
             terms: {
               some: {
                 id: {
@@ -386,13 +397,15 @@ export const ModuleComponentLocations = ({
       }
     }
 
-    const termsTA = allVars?.targetAudience?.map((id: string) => parseInt(id));
+    const termsTA = allVars?.targetAudience?.map((id: string) =>
+      parseInt(id, 10)
+    );
     if (termsTA?.length) {
       allTerms = [...allTerms, ...termsTA];
       if (allVars?.and === "1" || allVars?.and === true) {
         termsWhere = [
           ...termsWhere,
-          ...termsTA.map((t: number) => ({
+          ...termsTA.map((t) => ({
             terms: {
               some: {
                 id: {
@@ -405,13 +418,15 @@ export const ModuleComponentLocations = ({
       }
     }
 
-    const termsAcc = allVars?.accessibility?.map((id: string) => parseInt(id));
+    const termsAcc = allVars?.accessibility?.map((id: string) =>
+      parseInt(id, 10)
+    );
     if (termsAcc?.length) {
       allTerms = [...allTerms, ...termsAcc];
       if (allVars?.and === "1" || allVars?.and === true) {
         termsWhere = [
           ...termsWhere,
-          ...termsAcc.map((t: number) => ({
+          ...termsAcc.map((t) => ({
             terms: {
               some: {
                 id: {
@@ -445,7 +460,7 @@ export const ModuleComponentLocations = ({
       });
     }
 
-    let newQueryState = {
+    let newQueryState: ListQueryVars = {
       ...currentQueryStateRef.current,
     };
 
@@ -465,17 +480,19 @@ export const ModuleComponentLocations = ({
     // if no particulair Type Of Institution has been selected all
     // reduced visiblity terms should be hidden.
     if (!termsToI?.length) {
-      where.push({
+      // The API takes a single condition as well as a list under AND, which the shared where type does not show.
+      const hideReducedVisibility: Record<string, unknown> = {
         AND: {
           primaryTerms: {
             none: {
               id: {
-                in: settings.reducedVisibilityTermIds,
+                in: settings?.reducedVisibilityTermIds ?? [],
               },
             },
           },
         },
-      });
+      };
+      where.push(hideReducedVisibility);
     }
 
     if (where?.length) {
@@ -501,7 +518,7 @@ export const ModuleComponentLocations = ({
       JSON.stringify(currentQueryStateRef.current) !==
       JSON.stringify(newQueryState)
     ) {
-      restore.load(newQueryState).then((kind) => {
+      void restore.load(newQueryState).then((kind) => {
         // a restored list stands where the visitor left it
         if (kind === "fresh" && !isInitialLoad) {
           resultRef?.current?.scrollIntoView({
@@ -513,7 +530,7 @@ export const ModuleComponentLocations = ({
       });
 
       setMapFollowsIds(where.length > 0);
-      fitsFilterRef.current = where.length > 1 || termsToI?.length > 0;
+      fitsFilterRef.current = where.length > 1 || (termsToI?.length ?? 0) > 0;
       if (where.length > 0) {
         if (type === "listing") {
           const key = eventFilterKeyRef.current + 1;
@@ -527,7 +544,7 @@ export const ModuleComponentLocations = ({
             and: allVars?.and === "1" || allVars?.and === true,
             hideReducedVisibility: !termsToI?.length,
           };
-          Promise.resolve(cultureMap?.loadEventPinIds(eventFilter) ?? [])
+          void Promise.resolve(cultureMap?.loadEventPinIds(eventFilter) ?? [])
             .catch(() => [] as string[])
             .then((ids) => {
               if (eventFilterKeyRef.current === key) setEventPins({ key, ids });
@@ -549,7 +566,7 @@ export const ModuleComponentLocations = ({
       // does not count as a filter.
       setIsFiltered(
         where.length > 1 ||
-          termsToI?.length > 0 ||
+          (termsToI?.length ?? 0) > 0 ||
           allVars?.and === "1" ||
           allVars?.and === true ||
           !allVars?.cluster
@@ -566,7 +583,7 @@ export const ModuleComponentLocations = ({
       cultureMap?.showCurrentView();
     }
 
-    const query: any = {
+    const query: Record<string, string | boolean | string[]> = {
       s: allVars?.s?.trim() ?? "",
       and: allVars?.and === "1" || allVars?.and === true,
       cluster: allVars?.cluster === "1" || allVars?.cluster === true,
@@ -577,32 +594,54 @@ export const ModuleComponentLocations = ({
     };
 
     const queryString = Object.keys(query)
-      .reduce((acc: any, key: string) => {
-        if (key === "s" && query[key]?.length)
-          return [...acc, `s=${keywordForAddress(query[key])}`];
+      .reduce<string[]>((acc, key) => {
+        const value = query[key];
+        if (key === "s" && typeof value === "string" && value.length) {
+          acc.push(`s=${keywordForAddress(value)}`);
+          return acc;
+        }
 
-        if (key === "and" && query[key]) return [...acc, `and=1`];
+        if (key === "and" && value) {
+          acc.push(`and=1`);
+          return acc;
+        }
 
-        if (key === "cluster" && !query[key]) return [...acc, `cluster=0`];
+        if (key === "cluster" && !value) {
+          acc.push(`cluster=0`);
+          return acc;
+        }
 
-        if (Array.isArray(query[key]) && query[key]?.length)
-          return [...acc, `${key}=${query[key].join(",")}`];
+        if (Array.isArray(value) && value.length) {
+          acc.push(`${key}=${value.join(",")}`);
+          return acc;
+        }
 
         return acc;
       }, [])
       .join("&");
 
     const queryStringEncoded = Object.keys(query)
-      .reduce((acc: any, key: string) => {
-        if (key === "s" && query[key]?.length)
-          return [...acc, `s=${keywordForAddress(query[key])}`];
+      .reduce<string[]>((acc, key) => {
+        const value = query[key];
+        if (key === "s" && typeof value === "string" && value.length) {
+          acc.push(`s=${keywordForAddress(value)}`);
+          return acc;
+        }
 
-        if (key === "and" && query[key]) return [...acc, `and=1`];
+        if (key === "and" && value) {
+          acc.push(`and=1`);
+          return acc;
+        }
 
-        if (key === "cluster" && !query[key]) return [...acc, `cluster=0`];
+        if (key === "cluster" && !value) {
+          acc.push(`cluster=0`);
+          return acc;
+        }
 
-        if (Array.isArray(query[key]) && query[key]?.length)
-          return [...acc, `${key}=${encodeURIComponent(query[key].join(","))}`];
+        if (Array.isArray(value) && value.length) {
+          acc.push(`${key}=${encodeURIComponent(value.join(","))}`);
+          return acc;
+        }
 
         return acc;
       }, [])
@@ -640,7 +679,7 @@ export const ModuleComponentLocations = ({
     cultureMap,
     getValues,
     refetch,
-    settings.reducedVisibilityTermIds,
+    settings?.reducedVisibilityTermIds,
     layzLocationIdsQuery,
     i18n?.language,
     filter,
@@ -797,7 +836,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                shownTerms(activeTermsToI).map((term: any) => ({
+                                shownTerms(activeTermsToI).map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -848,7 +887,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                shownTerms(activeTermsTA).map((term: any) => ({
+                                shownTerms(activeTermsTA).map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -899,7 +938,7 @@ export const ModuleComponentLocations = ({
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                shownTerms(activeTermsToO).map((term: any) => ({
+                                shownTerms(activeTermsToO).map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -952,7 +991,7 @@ export const ModuleComponentLocations = ({
                               type="checkbox"
                               options={getMultilangSortedList(
                                 shownTerms(activeTermsAccessibility).map(
-                                  (term: any) => ({
+                                  (term) => ({
                                     label: term.name,
                                     id: term.id,
                                   })
@@ -1087,15 +1126,16 @@ export const ModuleComponentLocations = ({
 
           {type === "listing" && (
             <Box>
-              {data?.locations?.locations?.length > 0 && !restore.holding && (
-                <Box mt="20px" {...restore.listProps}>
-                  {data?.locations?.locations.map((location: any) => (
-                    <Box key={`location-${location.id}`} pb="20px">
-                      <CardLocation location={location} />
-                    </Box>
-                  ))}
-                </Box>
-              )}
+              {(data?.locations?.locations?.length ?? 0) > 0 &&
+                !restore.holding && (
+                  <Box mt="20px" {...restore.listProps}>
+                    {data?.locations?.locations.map((location) => (
+                      <Box key={`location-${location.id}`} pb="20px">
+                        <CardLocation location={location} />
+                      </Box>
+                    ))}
+                  </Box>
+                )}
 
               <ListMore
                 count={data?.locations?.locations?.length ?? 0}
@@ -1113,7 +1153,7 @@ export const ModuleComponentLocations = ({
                   fetchMore({
                     variables: {
                       pageIndex: Math.floor(
-                        data?.locations?.locations?.length /
+                        Number(data?.locations?.locations?.length) /
                           locationsInitialQueryState.pageSize
                       ),
                       pageSize: locationsInitialQueryState.pageSize,

@@ -1,11 +1,14 @@
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import OrtRoute from "~/pages/ort/[slug]";
 import LocationRoute from "~/pages/location/[slug]";
 import { world } from "../fixtures/world";
+import { socialLinks } from "../support/socialLinks";
 import { tr } from "../pages/locale";
-import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { callsTo, mapCalls, typedCallsTo } from "../pages/mapRecorder";
+import type { LocationDetail, LocationEventItem } from "~/types/api";
 import { lastSeo, seoProps } from "../pages/seoRecorder";
 import { Header } from "~/components/app/Header";
 import { setViewport } from "../support/viewport";
@@ -22,15 +25,17 @@ vi.mock(
 );
 
 const locationOf = (slug: string) =>
-  (world.answer("frontendSettings+location", { slug }) as any).data.location;
+  must(world.data("frontendSettings+location", { slug }).location);
 const complete = locationOf("location-complete-de");
-const clone = (value: any) => structuredClone(value);
+const clone = <T,>(value: T): T => structuredClone(value);
 
 // Both routes without their map layout.
-const Ort = (props: any) => <OrtRoute {...props} />;
-const Location = (props: any) => <LocationRoute {...props} />;
+const Ort = (props: ComponentProps<typeof OrtRoute>) => <OrtRoute {...props} />;
+const Location = (props: ComponentProps<typeof LocationRoute>) => (
+  <LocationRoute {...props} />
+);
 
-const render = (location: any, locale: "de" | "en" = "de") =>
+const render = (location: LocationDetail, locale: "de" | "en" = "de") =>
   renderApp({
     Component: locale === "de" ? Ort : Location,
     locale,
@@ -77,8 +82,8 @@ describe.each([
     await render(locationOf(`location-complete-${locale}`), locale);
     const names = (ids: number[]) =>
       complete.terms
-        .filter((t: any) => ids.includes(t.id))
-        .map((t: any) => t.name[locale])
+        .filter((t) => ids.includes(t.id))
+        .map((t) => t.name[locale])
         .join(", ");
     for (const [label, ids] of [
       [
@@ -144,7 +149,9 @@ describe("location detail: the map", () => {
   it("shows the map's current view and highlights the location, panning to it", async () => {
     await render(complete);
     expect(callsTo("showCurrentView").length).toBeGreaterThan(0);
-    const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
+    const [highlights] = must(
+      typedCallsTo<[{ [field: string]: unknown }[]]>("setHighlights").at(-1)
+    );
     expect(highlights).toHaveLength(1);
     expect(highlights[0]).toMatchObject({
       id: complete.id,
@@ -173,7 +180,9 @@ describe("location detail: the map", () => {
         asPath: `/ort/${complete.slug.de}`,
       }),
     });
-    const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
+    const [highlights] = must(
+      typedCallsTo<[{ [field: string]: unknown }[]]>("setHighlights").at(-1)
+    );
     expect(highlights[0].color).toBe("#123456");
   });
 
@@ -199,11 +208,15 @@ describe("location detail: events held at the location", () => {
     title: { de: title, en: title },
     description: null,
     heroImage: null,
+    hasOwnPlace: false,
     firstEventDate: new Date(begin).toISOString(),
     lastEventDate: new Date(end).toISOString(),
     dates: [],
   });
-  const withEvents = (events: any[]) => ({ ...clone(complete), events });
+  const withEvents = (events: LocationEventItem[]) => ({
+    ...clone(complete),
+    events,
+  });
   const shown = () =>
     screen.queryAllByText(/^Event \d+$/).map((e) => e.textContent);
 
@@ -331,9 +344,15 @@ describe("location detail: terms of the location and the settings", () => {
 describe("location detail: HTML built from the address, contact and links", () => {
   it("markup in the address is shown as text and never becomes an element", async () => {
     const location = clone(complete);
-    location.address.street1 =
-      '<img src="x" alt="injected-image" onerror="window.__pwned = 1">';
-    location.contactInfo.phone1 = '<b id="injected-bold">0800</b>';
+    location.address = {
+      ...must(location.address),
+      street1:
+        '<img src="x" alt="injected-image" onerror="window.__pwned = 1">',
+    };
+    location.contactInfo = {
+      ...must(location.contactInfo),
+      phone1: '<b id="injected-bold">0800</b>',
+    };
     await render(location);
     expect(document.querySelector('img[alt="injected-image"]')).toBeNull();
     expect(document.getElementById("injected-bold")).toBeNull();
@@ -354,7 +373,10 @@ describe("location detail: link schemes", () => {
     "a website value of %j is shown as text, not as a link",
     async (value) => {
       const location = clone(complete);
-      location.socialMedia.website = value;
+      location.socialMedia = {
+        ...socialLinks(location.socialMedia),
+        website: value,
+      };
       await render(location);
       expect(screen.queryByRole("link", { name: value })).toBeNull();
       expect(
@@ -366,16 +388,21 @@ describe("location detail: link schemes", () => {
 
   it("a quote in a link value cannot break out of the attribute", async () => {
     const location = clone(complete);
-    location.socialMedia.website =
-      'https://x.example/"onmouseover="window.__pwned=1';
+    location.socialMedia = {
+      ...socialLinks(location.socialMedia),
+      website: 'https://x.example/"onmouseover="window.__pwned=1',
+    };
     await render(location);
     expect(document.querySelector("[onmouseover]")).toBeNull();
   });
 
   it("mailto and tel values are links", async () => {
     const location = clone(complete);
-    location.socialMedia.website = "mailto:info@complete.example.org";
-    location.socialMedia.facebook = "tel:+4930123456";
+    location.socialMedia = {
+      ...socialLinks(location.socialMedia),
+      website: "mailto:info@complete.example.org",
+      facebook: "tel:+4930123456",
+    };
     await render(location);
     expect(
       screen
@@ -396,7 +423,7 @@ describe("location detail: the photo credit", () => {
 
   it("a hero image without credits shows no credit line", async () => {
     const location = { ...clone(complete), images: [] };
-    location.heroImage.credits = null;
+    must(location.heroImage).credits = null;
     await render(location);
     expect(
       screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))
@@ -406,9 +433,9 @@ describe("location detail: the photo credit", () => {
   // docs/rules/site.md: the credit is the sign and the name, no colon
   it("a gallery image's credit is the credit sign and the name, without a colon", async () => {
     const location = clone(complete);
-    location.heroImage.credits = null;
+    must(location.heroImage).credits = null;
     location.images = [
-      { ...location.images[0], credits: { de: "Galerie-Autorin" } },
+      { ...must(location.images[0]), credits: { de: "Galerie-Autorin" } },
     ];
     await render(location);
     const line = must(screen.getByText(/Galerie-Autorin/).closest("p"));
@@ -423,7 +450,7 @@ describe("location detail: the social media links", () => {
   const withBluesky = () => {
     const location = clone(complete);
     location.socialMedia = {
-      ...location.socialMedia,
+      ...socialLinks(location.socialMedia),
       bluesky: "https://bsky.app/profile/complete.example.org",
     };
     return location;
@@ -435,10 +462,10 @@ describe("location detail: the social media links", () => {
       const location = withBluesky();
       const locale = route === "ort" ? "de" : "en";
       await render(location, locale);
-      const { twitter, ...shown } = location.socialMedia as Record<
-        string,
-        string
-      >;
+      const { twitter: storedTwitter, ...shown } = socialLinks(
+        location.socialMedia
+      );
+      const twitter = must(storedTwitter);
       expect(twitter).toBeTruthy();
       const entries = Object.entries(shown).filter(([, value]) => !!value);
       expect(entries.map(([key]) => key)).toContain("bluesky");
@@ -458,7 +485,8 @@ describe("location detail: the social media links", () => {
     const hrefs = screen
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));
-    const at = (key: string) => hrefs.indexOf(location.socialMedia[key]);
+    const links = socialLinks(location.socialMedia);
+    const at = (key: string) => hrefs.indexOf(must(links[key]));
     expect(at("instagram")).toBeGreaterThan(-1);
     expect(at("bluesky")).toBe(at("instagram") + 1);
     expect(at("youtube")).toBe(at("bluesky") + 1);
@@ -466,7 +494,10 @@ describe("location detail: the social media links", () => {
 
   it("a venue without a bluesky value shows no bluesky link", async () => {
     const location = clone(complete);
-    delete location.socialMedia.bluesky;
+    const { bluesky: _removed, ...withoutBluesky } = socialLinks(
+      location.socialMedia
+    );
+    location.socialMedia = withoutBluesky;
     await render(location);
     // the share buttons link to bsky.app too, to its compose page, never to a profile
     expect(
@@ -486,7 +517,7 @@ describe("language switch on the location detail page", () => {
     const location = clone(complete);
     location.slug = { de: "x-de", en: "x-en" };
     await renderApp({
-      Component: (props: any) => (
+      Component: (props: ComponentProps<typeof OrtRoute>) => (
         <ShellProviders>
           <Header />
           <OrtRoute {...props} />

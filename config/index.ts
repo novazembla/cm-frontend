@@ -1,12 +1,12 @@
 import { setLocale } from "yup";
 
-import type { AppConfig } from "~/types";
+import type { AppConfig, NavLink } from "~/types";
 import translations from "./translations";
 
 setLocale(translations);
 
 // Please not you can leave values empty to hide a link for a certain language
-export const appConfigMainNav = [
+export const appConfigMainNav: NavLink[] = [
   {
     path: {
       de: "/karte",
@@ -57,7 +57,7 @@ export const appConfigMainNav = [
   },
 ];
 
-export const appConfigFooterNav = [
+export const appConfigFooterNav: NavLink[] = [
   {
     path: {
       de: "/seite/nutzungshinweise",

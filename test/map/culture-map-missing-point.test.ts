@@ -26,10 +26,11 @@ const highlightsSource = { setData: vi.fn(), render: vi.fn() };
 async function makeMap(): Promise<CultureMap> {
   const { CultureMap } = await import("~/services/CultureMap");
   const map = new CultureMap({} as never, {} as never, {} as never, []);
-  const loose = map as any;
-  loose.map = mapSpy;
-  loose.ready = true;
-  loose.highlights = highlightsSource;
+  Object.assign(map, {
+    map: mapSpy,
+    ready: true,
+    highlights: highlightsSource,
+  });
   return map;
 }
 
@@ -69,7 +70,7 @@ describe("CultureMap: a missing point never moves the map", () => {
 
   it("setHighlights draws only the entries with a point", async () => {
     const map = await makeMap();
-    const entry = (id: number, lng: any, lat: any) =>
+    const entry = (id: number, lng: number | null, lat: number | null) =>
       ({ id, lng, lat, title: "t", slug: { de: "t" }, color: "#f00" }) as never;
     map.setHighlights([entry(1, 13.5, 52.5), entry(2, null, null)]);
     await Promise.resolve();

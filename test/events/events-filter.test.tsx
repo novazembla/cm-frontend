@@ -1,3 +1,7 @@
+import { eventClauses } from "../support/eventClauses";
+import type { ListWhere } from "~/types/api";
+import type { GqlVariables } from "../map/graphqlStub";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -22,10 +26,12 @@ vi.mock("~/services/CultureMap", () => ({
 }));
 
 // The route pages without their map layout.
-const Events = (props: any) => <EventsFilterPage {...props} />;
-const Veranstaltungen = (props: any) => (
-  <VeranstaltungenFilterPage {...props} />
+const Events = (props: ComponentProps<typeof EventsFilterPage>) => (
+  <EventsFilterPage {...props} />
 );
+const Veranstaltungen = (
+  props: ComponentProps<typeof VeranstaltungenFilterPage>
+) => <VeranstaltungenFilterPage {...props} />;
 
 const ORDER_DE = [
   { firstEventDate: "asc" },
@@ -40,13 +46,13 @@ const fullText = (s: string) => ({
 let calls: GqlCall[];
 const stub = (total = 3) => {
   calls = stubGraphql({
-    events: (v) => ({
+    events: (v: GqlVariables) => ({
       events: {
         __typename: "EventList",
         totalCount: total,
         events: Array.from(
-          { length: Math.min(50, total - v.pageIndex * 50) },
-          (_, i) => eventRow(v.pageIndex * 50 + i + 1)
+          { length: Math.min(50, total - Number(v.pageIndex) * 50) },
+          (_, i) => eventRow(Number(v.pageIndex) * 50 + i + 1)
         ),
       },
     }),
@@ -82,8 +88,8 @@ const PIN = new Date(2030, 2, 28, 10, 37);
 const pin = (at: Date = PIN) => vi.useFakeTimers({ toFake: ["Date"], now: at });
 
 // the clause that restricts the dates, the last one is the look-ahead window
-const clauses = (where: any) => where.AND as any[];
-const lookAhead = (where: any) => clauses(where).at(-1);
+const clauses = eventClauses;
+const lookAhead = (where: ListWhere | undefined) => must(clauses(where).at(-1));
 
 describe("event filter: where sent to the API", () => {
   it("first request: the next 100 days, ordered by first date and German title", async () => {

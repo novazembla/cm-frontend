@@ -149,6 +149,12 @@ Every control shows the site's focus ring when it has the keyboard focus: the ha
 **The calendar follows the ARIA grid pattern**
 The calendar of the date filter and the one of the suggestion form are a grid of days: one stop in the Tab order, the arrow keys, Home, End, Page Up and Page Down move between days, and the days before today are marked as disabled.
 
+**Controls that do not navigate are buttons**
+"Copy link" in the share icons copies the page address and goes nowhere, so it is a button, not a link; it looks like the share links next to it.
+
+**Embedded frames have a name**
+The preview of an embed creator is a frame with a title: "Vorschau der eingebetteten Karte" / "Preview of the embedded map" for the map embeds, "Vorschau der eingebetteten Tourenkarte" / "Preview of the embedded tour map" for the tour embed.
+
 **"Load more" stays for keyboards and screen readers**
 While a list loads by itself on scrolling, its "load more" button is hidden on screen but stays in the accessibility tree and in the Tab order; it shows when it has the keyboard focus, and it stays in place while its page loads. Without scroll detection in the browser, and once the list holds 500 items, the button is shown. After every page added, a status message reads "<n> von <total> angezeigt" / "<n> of <total> shown".
 

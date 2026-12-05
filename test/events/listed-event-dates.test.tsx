@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import { resetViewport, setViewport } from "../support/viewport";
+import type { EventListItem } from "~/types/api";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 
 // The date label of a card in the event list, German: an event that has not begun, one that is running, one on a
@@ -13,6 +14,7 @@ const base = {
   title: { de: "Termin", en: "Date" },
   slug: { de: "termin", en: "date" },
   address: null,
+  fullAddress: null,
   terms: [],
 };
 const range = {
@@ -20,8 +22,16 @@ const range = {
   firstEventDate: "2030-04-02T10:00:00.000Z",
   lastEventDate: "2030-04-11T10:00:00.000Z",
   dates: [
-    { begin: "2030-04-02T10:00:00.000Z", end: "2030-04-02T12:00:00.000Z" },
-    { begin: "2030-04-11T10:00:00.000Z", end: "2030-04-11T12:00:00.000Z" },
+    {
+      begin: "2030-04-02T10:00:00.000Z",
+      end: "2030-04-02T12:00:00.000Z",
+      date: "2030-04-02T10:00:00.000Z",
+    },
+    {
+      begin: "2030-04-11T10:00:00.000Z",
+      end: "2030-04-11T12:00:00.000Z",
+      date: "2030-04-11T10:00:00.000Z",
+    },
   ],
 };
 const single = {
@@ -29,11 +39,15 @@ const single = {
   firstEventDate: "2030-04-02T08:30:00.000Z",
   lastEventDate: "2030-04-02T08:30:00.000Z",
   dates: [
-    { begin: "2030-04-02T08:30:00.000Z", end: "2030-04-02T12:00:00.000Z" },
+    {
+      begin: "2030-04-02T08:30:00.000Z",
+      end: "2030-04-02T12:00:00.000Z",
+      date: "2030-04-02T08:30:00.000Z",
+    },
   ],
 };
 
-const show = (event: unknown) =>
+const show = (event: EventListItem) =>
   renderApp({ Component: () => <ListedEvent event={event} />, locale: "de" });
 const card = () => screen.getByRole("article");
 
@@ -90,7 +104,7 @@ describe("event list card: date label (de)", () => {
     await show({
       ...single,
       firstEventDate: "not a date",
-      dates: [{ begin: "nope", end: "nope" }],
+      dates: [{ begin: "nope", end: "nope", date: "nope" }],
     });
     expect(card().textContent).not.toContain("Invalid Date");
     expect(card().textContent).toContain(

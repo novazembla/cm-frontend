@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -22,8 +23,10 @@ vi.mock(
 // whichever way it is written: today through a selection and `execCommand("copy")`, later perhaps `navigator.clipboard`.
 // The button's own text does not change after a copy today, so that is not pinned.
 
-const Tour = (props: any) => <CreateTour {...props} />;
-const Select = (props: any) => <CreateSelect {...props} />;
+const Tour = (props: ComponentProps<typeof CreateTour>) => (
+  <CreateTour {...props} />
+);
+const Select = () => <CreateSelect />;
 
 let copied: string[];
 const code = () =>

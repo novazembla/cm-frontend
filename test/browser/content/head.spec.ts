@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { NEXT_ORIGIN } from "../fixtures/ports";
 import { declineTracking } from "../shell/helpers";
+import { must } from "../../support/must";
 import {
   recordedLocation,
   recordedTour,
@@ -53,8 +54,9 @@ test.describe("head: home page", { tag: ["@desktop"] }, () => {
     test(`${PREFIX[lang] || "/"} has the site's title, description and og tags`, async ({
       page,
     }) => {
-      const description = recordedData("homepage+frontendSettings", () => true)
-        .homepage.metaDesc[lang];
+      const description = must(
+        recordedData("homepage+frontendSettings", () => true).homepage.metaDesc
+      )[lang];
       await page.goto(PREFIX[lang] || "/");
       await expect(page).toHaveTitle(SITE[lang]);
       const head = await readHead(page);
@@ -91,11 +93,11 @@ test.describe("head: a place", { tag: ["@desktop"] }, () => {
       await page.goto(path);
       await expect(page).toHaveTitle(title);
       const head = await readHead(page);
-      expect(head.description).toBe(location.metaDesc[lang]);
+      expect(head.description).toBe(must(location.metaDesc)[lang]);
       expect(head.canonical).toHaveLength(1);
       expect(head.og).toMatchObject({
         "og:title": title,
-        "og:description": location.metaDesc[lang],
+        "og:description": must(location.metaDesc)[lang],
         "og:type": "article",
         "og:site_name": SITE[lang],
       });
@@ -118,11 +120,11 @@ test.describe("head: a tour", { tag: ["@desktop"] }, () => {
       await page.goto(`${PREFIX[lang]}/tour/tour-complete-${lang}`);
       await expect(page).toHaveTitle(title);
       const head = await readHead(page);
-      expect(head.description).toBe(tour.metaDesc[lang]);
+      expect(head.description).toBe(must(tour.metaDesc)[lang]);
       expect(head.canonical).toEqual([address]);
       expect(head.og).toMatchObject({
         "og:title": title,
-        "og:description": tour.metaDesc[lang],
+        "og:description": must(tour.metaDesc)[lang],
         "og:url": address,
         "og:type": "article",
         "og:site_name": SITE[lang],

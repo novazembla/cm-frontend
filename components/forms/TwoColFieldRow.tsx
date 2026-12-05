@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { SimpleGrid, useBreakpointValue } from "@chakra-ui/react";
 
 export const TwoColFieldRow = ({

@@ -1,4 +1,4 @@
-import type { ApolloClient } from "@apollo/client";
+import type { ApolloClient, OperationVariables } from "@apollo/client";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
 
 import { getApolloClient } from "./apolloClient";
@@ -13,9 +13,17 @@ import { getApolloClient } from "./apolloClient";
  * (empty) data returns and the detail pages answer 404. Any other error, alone
  * or next to a NOT_FOUND one, still throws.
  */
+export async function queryForBuild<
+  TData,
+  TVariables extends OperationVariables = OperationVariables,
+>(
+  options: ApolloClient.QueryOptions<TData, TVariables>
+): Promise<TData | undefined>;
+// The implementation is not generic: the client's `query` types its result from the document, which a
+// generic wrapper cannot pass on. The overload above is what callers see.
 export async function queryForBuild(
-  options: ApolloClient.QueryOptions<any, any>
-): Promise<any> {
+  options: ApolloClient.QueryOptions
+): Promise<unknown> {
   const result = await getApolloClient().query(options);
   if (result.error && !isOnlyNotFound(result.error)) throw result.error;
   return result.data;

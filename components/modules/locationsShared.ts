@@ -1,4 +1,9 @@
 import { gql, type TypedDocumentNode } from "@apollo/client";
+import type {
+  ListQueryVars,
+  LocationIdsQueryData,
+  LocationsQueryData,
+} from "~/types/api";
 
 // The keyword as it goes into the path segment of a filter address (`s=<keyword>`).
 // Next.js decodes the segment once and the page reads it as a query string, so the
@@ -14,7 +19,10 @@ export const keywordForAddress = (keyword: string) =>
     )
     .replace(/%/g, "%25");
 
-export const locationsIdsQuery: TypedDocumentNode<any, any> = gql`
+export const locationsIdsQuery: TypedDocumentNode<
+  LocationIdsQueryData,
+  ListQueryVars
+> = gql`
   query locationsIds($where: JSON) {
     locationIds(where: $where) {
       ids
@@ -40,7 +48,10 @@ export const locationsInitialQueryState = {
   pageIndex: 0,
 };
 
-export const locationsQuery: TypedDocumentNode<any, any> = gql`
+export const locationsQuery: TypedDocumentNode<
+  LocationsQueryData,
+  ListQueryVars
+> = gql`
   query locations(
     $where: JSON
     $orderBy: JSON

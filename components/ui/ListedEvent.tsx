@@ -1,4 +1,5 @@
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
+import type { ReactNode } from "react";
 import NextLink from "next/link";
 import { Box, chakra, LinkBox, LinkOverlay, Flex } from "@chakra-ui/react";
 
@@ -8,18 +9,28 @@ import { SafeHtml } from "~/components/ui/SafeHtml";
 import { SVG } from "~/components/ui/SVG";
 import { useSettingsContext } from "~/provider";
 import { formatAddress } from "~/utils/formatAddress";
+import { withUniqueKeys } from "~/utils/listKeys";
 import { formatBerlinDay, formatBerlinTime } from "~/utils/berlinDate";
+import type { EventListItem, TermRef } from "~/types/api";
+import type { ListedEventProps } from "~/types/props";
+
+type CardContentProps = {
+  dateInfo: ReactNode;
+  timeInfo: ReactNode;
+  event: EventListItem;
+  terms: TermRef[] | undefined;
+};
 
 // The place of an event in a list: the full address when it has a part, else the free text, else the fallback.
-const EventPlace = ({ event }: { event: any }) => {
+const EventPlace = ({ event }: ListedEventProps) => {
   const { t } = useAppTranslations();
   const lines = formatAddress(event?.fullAddress);
 
   if (lines.length > 0) {
     return (
       <>
-        {lines.map((line, i) => (
-          <Box key={`address-${i}`}>{line}</Box>
+        {withUniqueKeys(lines).map(({ key, value: line }) => (
+          <Box key={key}>{line}</Box>
         ))}
       </>
     );
@@ -31,19 +42,19 @@ const EventPlace = ({ event }: { event: any }) => {
 };
 
 // An unreadable date gives an invalid Date, not an error; it throws here so the card falls back to its "to be determined" text.
-const readDate = (value: string | number | Date): Date => {
-  const date = new Date(value);
+const readDate = (value: string | number | Date | null): Date => {
+  const date = new Date(value ?? 0);
   if (Number.isNaN(date.getTime())) throw new RangeError("unreadable date");
   return date;
 };
 
-export const ListedEvent = ({ event }: { event: any }) => {
+export const ListedEvent = ({ event }: ListedEventProps) => {
   const { t, i18n } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
 
-  let dateInfo: any = t("event.missingData.eventDate", "TBD");
-  let timeInfo: any = "";
+  let dateInfo: ReactNode = t("event.missingData.eventDate", "TBD");
+  let timeInfo: ReactNode = "";
 
   const locale = i18n.language === "de" ? "de-DE" : "en-GB";
 
@@ -72,12 +83,10 @@ export const ListedEvent = ({ event }: { event: any }) => {
           <>
             {t("event.label.dateFromVon", "From")} {beginText}
             {isMobile ? (
-              <>
-                <chakra.span textTransform="lowercase">
-                  {" "}
-                  {t("event.label.dateUntil", "Until")}{" "}
-                </chakra.span>
-              </>
+              <chakra.span textTransform="lowercase">
+                {" "}
+                {t("event.label.dateUntil", "Until")}{" "}
+              </chakra.span>
             ) : (
               <>
                 <br />
@@ -101,11 +110,9 @@ export const ListedEvent = ({ event }: { event: any }) => {
   }
 
   const eventTermIds =
-    settings?.taxonomies?.eventType?.terms?.map((term: any) => term.id) ?? [];
+    settings?.taxonomies?.eventType?.terms?.map((term) => term.id) ?? [];
 
-  const terms = event?.terms?.filter((term: any) =>
-    eventTermIds.includes(term.id)
-  );
+  const terms = event?.terms?.filter((term) => eventTermIds.includes(term.id));
 
   return isMobile ? (
     <ContentMobile
@@ -124,7 +131,7 @@ export const ListedEvent = ({ event }: { event: any }) => {
   );
 };
 
-function ContentTablet({ dateInfo, timeInfo, event, terms }) {
+function ContentTablet({ dateInfo, timeInfo, event, terms }: CardContentProps) {
   const { t, i18n, getMultilangValue } = useAppTranslations();
 
   return (
@@ -175,17 +182,15 @@ function ContentTablet({ dateInfo, timeInfo, event, terms }) {
       </Flex>
       <Flex textStyle="card">
         <Box w="33.33%" pr="3">
-          {terms?.length > 0 ? (
-            terms
-              .map((t: any) => {
-                if (!t) return "";
+          {terms && terms.length > 0
+            ? terms
+                .map((t) => {
+                  if (!t) return "";
 
-                return getMultilangValue(t?.name);
-              })
-              .join(", ")
-          ) : (
-            <></>
-          )}
+                  return getMultilangValue(t?.name);
+                })
+                .join(", ")
+            : null}
         </Box>
         <Flex w="66.66%">
           <Box w="calc(100% - 30px)">
@@ -200,7 +205,7 @@ function ContentTablet({ dateInfo, timeInfo, event, terms }) {
   );
 }
 
-function ContentMobile({ dateInfo, timeInfo, event, terms }) {
+function ContentMobile({ dateInfo, timeInfo, event, terms }: CardContentProps) {
   const { t, i18n, getMultilangValue } = useAppTranslations();
 
   return (
@@ -245,17 +250,15 @@ function ContentMobile({ dateInfo, timeInfo, event, terms }) {
         {t("event.label.category", "Category")}
       </Box>
       <Box mb="1em">
-        {terms?.length > 0 ? (
-          terms
-            .map((t: any) => {
-              if (!t) return "";
+        {terms && terms.length > 0
+          ? terms
+              .map((t) => {
+                if (!t) return "";
 
-              return getMultilangValue(t?.name);
-            })
-            .join(", ")
-        ) : (
-          <></>
-        )}
+                return getMultilangValue(t?.name);
+              })
+              .join(", ")
+          : null}
       </Box>
       <Flex
         textStyle="categories"

@@ -25,6 +25,8 @@ export const FormNavigationBlock = ({
       if (!shouldBlock) return;
       if (window.confirm(message)) return;
       router.events.emit("routeChangeError");
+      // Next.js cancels a route change by a throw; the value is only a label.
+      // biome-ignore lint/style/useThrowOnlyError: a thrown string is what stops the router, and the form tests expect it
       throw "routeChange aborted.";
     };
     window.addEventListener("beforeunload", handleWindowClose);
@@ -35,5 +37,5 @@ export const FormNavigationBlock = ({
     };
   }, [shouldBlock, router.events, message]);
 
-  return <></>;
+  return null;
 };

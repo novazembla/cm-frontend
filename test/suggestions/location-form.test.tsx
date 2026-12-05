@@ -1,3 +1,4 @@
+import { taxonomy } from "../support/taxonomyFixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
@@ -119,30 +120,18 @@ const taxonomySettings = {
     accessibility: 4,
   },
   taxonomies: [
-    {
-      id: 1,
-      name: { de: "Art", en: "Kind" },
-      slug: "k",
-      terms: [{ id: 11, name: { de: "Museum", en: "Museum" } }],
-    },
-    {
-      id: 2,
-      name: { de: "Z", en: "Audience" },
-      slug: "a",
-      terms: [{ id: 21, name: { de: "Kinder", en: "Kids" } }],
-    },
-    {
-      id: 3,
-      name: { de: "O", en: "Org" },
-      slug: "o",
-      terms: [{ id: 31, name: { de: "Verein", en: "Club" } }],
-    },
-    {
-      id: 4,
-      name: { de: "B", en: "Access" },
-      slug: "b",
-      terms: [{ id: 41, name: { de: "Rampe", en: "Ramp" } }],
-    },
+    taxonomy(1, { de: "Art", en: "Kind" }, "k", [
+      { id: 11, name: { de: "Museum", en: "Museum" } },
+    ]),
+    taxonomy(2, { de: "Z", en: "Audience" }, "a", [
+      { id: 21, name: { de: "Kinder", en: "Kids" } },
+    ]),
+    taxonomy(3, { de: "O", en: "Org" }, "o", [
+      { id: 31, name: { de: "Verein", en: "Club" } },
+    ]),
+    taxonomy(4, { de: "B", en: "Access" }, "b", [
+      { id: 41, name: { de: "Rampe", en: "Ramp" } },
+    ]),
   ],
 };
 

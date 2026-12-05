@@ -1,11 +1,11 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
 import { ModuleComponentLocationEmbedCode } from "~/components/modules/locationEmbedCodeSelect";
 
-const Locations = ({ ...props }) => {
-  return <ModuleComponentLocationEmbedCode {...props} />;
+const Locations = () => {
+  return <ModuleComponentLocationEmbedCode />;
 };
 
 export const getStaticProps: GetStaticProps = async (context) =>

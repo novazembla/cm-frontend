@@ -3,6 +3,7 @@ import { gql } from "@apollo/client";
 import { CombinedGraphQLErrors, ServerError } from "@apollo/client/errors";
 import { getApolloClient } from "~/services";
 import { settingsQueryPartial } from "~/graphql";
+import { isRecord } from "~/utils/apiJson";
 import { stubWorldFetch } from "./worldFetch";
 
 // The read of a location detail, as the location module sends it (same root fields, so the same key).
@@ -29,7 +30,11 @@ describe("worldFetch: the real client against the recorded world", () => {
     await ready;
     const result = await read("location-complete-de");
     expect(result.error).toBeUndefined();
-    expect((result.data as any).location.slug).toBeTruthy();
+    expect(
+      isRecord(result.data) &&
+        isRecord(result.data.location) &&
+        result.data.location.slug
+    ).toBeTruthy();
     expect(calls).toHaveLength(1);
     expect(calls[0].key).toBe("frontendSettings+location");
     expect(calls[0].variables).toEqual({ slug: "location-complete-de" });

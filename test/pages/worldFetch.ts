@@ -37,18 +37,25 @@ import { keyOf } from "./worldApollo";
  */
 
 export type FetchOverride = {
-  data?: any;
-  errors?: any[];
+  data?: unknown;
+  errors?: unknown[];
   status?: number;
-  body?: any;
+  body?: unknown;
   headers?: Record<string, string>;
 };
 
 export type FetchCall = {
   key: string;
-  variables: any;
+  variables: Record<string, unknown>;
   operationName: string | undefined;
   headers: Record<string, string>;
+};
+
+/** The request the app's own client sends. */
+type SentRequest = {
+  query: string;
+  variables?: Record<string, unknown>;
+  operationName?: string;
 };
 
 const JSON_TYPE = "application/json; charset=utf-8";
@@ -88,14 +95,17 @@ export async function resetWorldClientCache() {
 }
 
 export function stubWorldFetch(
-  overrides: Record<string, (variables: any) => FetchOverride> = {}
+  overrides: Record<
+    string,
+    (variables: Record<string, unknown>) => FetchOverride
+  > = {}
 ) {
   const calls: FetchCall[] = [];
   const unmatched: string[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_input: unknown, init?: RequestInit) => {
-      const body = JSON.parse(String(init?.body ?? "{}"));
+      const body: SentRequest = JSON.parse(String(init?.body ?? "{}"));
       const key = keyOf(parse(body.query));
       const variables = body.variables ?? {};
       calls.push({
@@ -105,7 +115,7 @@ export function stubWorldFetch(
         headers: headersOfInit(init),
       });
       if (overrides[key]) return respond(overrides[key](variables));
-      const answer: any = world.answer(key, variables);
+      const answer = world.answer(key, variables);
       if ("unmatched" in answer) {
         unmatched.push(answer.unmatched);
         throw new Error(`world: ${answer.unmatched}`);

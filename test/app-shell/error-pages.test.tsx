@@ -6,6 +6,7 @@ import Page404 from "~/pages/404";
 import Page500 from "~/pages/500";
 import * as Page500Module from "~/pages/500";
 import type { ComponentType } from "react";
+import type { NextRouter } from "next/router";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import MyApp from "~/pages/_app";
@@ -116,19 +117,24 @@ describe.each(PAGES)("error page $name", ({ Page, key }) => {
 });
 
 /** Renders the same app again with another component and the given props, as the router does on a route change. */
-async function rerenderApp(
+async function rerenderApp<P extends object>(
   rerender: (ui: ReactElement) => void,
   {
     Component,
     pageProps,
-  }: { Component: ComponentType<any>; pageProps: Record<string, unknown> }
+  }: { Component: ComponentType<P>; pageProps: Record<string, unknown> }
 ) {
   const translations = await serverSideTranslations("de", undefined, {
     ...nextI18nextConfig,
     initAsync: false,
   });
   const router = createTestRouter("de");
-  const App = MyApp as unknown as ComponentType<any>;
+  // appWithTranslation's type wants Next's Router; the test passes a NextRouter stand-in (as renderApp does)
+  const App = MyApp as unknown as ComponentType<{
+    Component: ComponentType<P>;
+    pageProps: Record<string, unknown>;
+    router: NextRouter;
+  }>;
   rerender(
     <RouterContext.Provider value={router}>
       <App

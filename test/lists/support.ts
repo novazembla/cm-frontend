@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { GqlCall } from "../map/graphqlStub";
+import type { GqlCall, GqlHandler, GqlVariables } from "../map/graphqlStub";
 
 /** The visitor comes back to the history entry with this key by the back or forward button. */
 export function popTo(key: string, path = "/") {
@@ -7,17 +7,16 @@ export function popTo(key: string, path = "/") {
   window.dispatchEvent(new PopStateEvent("popstate", { state: { key } }));
 }
 
+type SeedEntry = {
+  list: "events" | "locations";
+  queryKey: string;
+  count: number;
+  anchor?: { id: string; top: number } | null;
+  scrollY?: number;
+};
+
 /** What a list saved when the visitor left it. */
-export function seedEntry(
-  key: string,
-  entry: {
-    list: "events" | "locations";
-    queryKey: string;
-    count: number;
-    anchor?: { id: string; top: number } | null;
-    scrollY?: number;
-  }
-) {
+export function seedEntry(key: string, entry: SeedEntry) {
   window.sessionStorage.setItem(
     `cm-list:${key}`,
     JSON.stringify({
@@ -30,7 +29,14 @@ export function seedEntry(
   );
 }
 
-export const storedEntry = (key: string) => {
+type StoredEntry = SeedEntry & {
+  v: number;
+  savedAt: number;
+  anchor: { id: string; top: number } | null;
+  scrollY: number;
+};
+
+export const storedEntry = (key: string): StoredEntry | null => {
   const raw = window.sessionStorage.getItem(`cm-list:${key}`);
   return raw ? JSON.parse(raw) : null;
 };
@@ -46,7 +52,7 @@ export type Held = {
  * them, so that the order of the answers is the test's.
  */
 export function holdGraphql(
-  handlers: Record<string, (variables: any) => any>,
+  handlers: Record<string, GqlHandler>,
   hold: (call: GqlCall) => boolean = () => false
 ) {
   const calls: GqlCall[] = [];
@@ -56,8 +62,9 @@ export function holdGraphql(
     vi.fn(
       (_url: unknown, init: { body: string }) =>
         new Promise<Response>((resolve) => {
-          const body = JSON.parse(init.body);
-          const call = {
+          const body: { operationName?: string; variables: GqlVariables } =
+            JSON.parse(init.body);
+          const call: GqlCall = {
             operationName: body.operationName ?? "anonymous",
             variables: body.variables,
           };

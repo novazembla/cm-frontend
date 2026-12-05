@@ -72,14 +72,13 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
           </>
         )}
 
-        <chakra.a
+        <chakra.button
+          type="button"
           className={`svgHoverRI tabbedFocus${copied ? " active" : ""}`}
-          href="#"
           title={t("share.copyUrl", "Copy url to clipboard")}
           py="2px"
           pl="4px"
-          onClick={(e) => {
-            e.preventDefault();
+          onClick={() => {
             onCopy();
             setIsCopied(true);
             setTimeout(() => {
@@ -88,7 +87,7 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
           }}
         >
           <SVGShareIcons type="copy" width="26px" height="26px" />
-        </chakra.a>
+        </chakra.button>
       </HStack>
     </Flex>
   );

@@ -16,14 +16,13 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
 import { formatBerlinDay } from "~/utils/berlinDate";
 import NextLink from "next/link";
+import type { CardEventProps } from "~/types/props";
 
-export const CardEvent = ({
-  event,
-  fillContainer = true,
-}: {
-  event: any;
-  fillContainer?: boolean;
-}) => {
+// A value the API left out is an invalid date and so is not shown; an empty one is the start of the epoch.
+const dateOf = (value: string | null | undefined): Date =>
+  value === undefined ? new Date(Number.NaN) : new Date(value ?? 0);
+
+export const CardEvent = ({ event, fillContainer = true }: CardEventProps) => {
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const { isMobile } = useIsBreakPoint();
 
@@ -31,14 +30,14 @@ export const CardEvent = ({
 
   const locale = i18n.language === "de" ? "de-DE" : "en-GB";
 
-  let meta: any;
+  let meta: string | undefined;
   const color = config.colorDark;
 
   if (event?.dates?.length) {
     if (event?.dates?.length > 1) {
       try {
-        const begin = new Date(event.firstEventDate);
-        const end = new Date(event.lastEventDate);
+        const begin = dateOf(event.firstEventDate);
+        const end = dateOf(event.lastEventDate);
 
         if (new Date() < begin) {
           meta = `${t(
@@ -56,7 +55,7 @@ export const CardEvent = ({
       }
     } else {
       try {
-        meta = formatBerlinDay(event.firstEventDate, locale);
+        meta = formatBerlinDay(dateOf(event.firstEventDate), locale);
       } catch (err) {
         // An unreadable date leaves the label out.
       }
@@ -91,7 +90,7 @@ export const CardEvent = ({
           <Box position="relative">
             <AspectRatio w="100%" ratio={3 / 2}>
               <Box bg={color}>
-                {event?.heroImage && event?.heroImage.id && (
+                {event?.heroImage?.id && (
                   <Box
                     w="100%"
                     h="100%"

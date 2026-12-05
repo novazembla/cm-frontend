@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 import { Fragment, useEffect, useMemo } from "react";
 
 import { ApiImage } from "~/components/ui/ApiImage";
@@ -39,15 +39,20 @@ import {
   isEmptyHtml,
 } from "~/utils";
 import { hasCredit } from "~/utils/hasCredit";
+import { withUniqueKeys } from "~/utils/listKeys";
 
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
+import { previewAccessToken } from "~/utils/previewRead";
+import type { LocationQueryData, SlugQueryVars, TermRef } from "~/types/api";
+import { readSocialMedia } from "~/utils/apiJson";
+import type { LocationPageProps, StaticPageProps } from "~/types/props";
 import { useRouter } from "next/router";
 import { MainContent } from "~/components/app/MainContent";
 import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 
-const locationQuery = gql`
+const locationQuery: TypedDocumentNode<LocationQueryData, SlugQueryVars> = gql`
   query ($slug: String!) {
     ${settingsQueryPartial}
     location(slug: $slug) {
@@ -117,13 +122,7 @@ const locationQuery = gql`
   }
 `;
 
-export const ModuleComponentLocation = ({
-  location,
-  ...props
-}: {
-  location: any;
-  props: any;
-}) => {
+export const ModuleComponentLocation = ({ location }: LocationPageProps) => {
   const router = useRouter();
   const cultureMap = useMapContext();
   const { isMobile, isTablet, isTabletWide, isDesktopAndUp } =
@@ -140,9 +139,9 @@ export const ModuleComponentLocation = ({
 
   let meta = "";
   if (location && settings) {
-    if (location?.primaryTerms?.length > 0) {
+    if ((location?.primaryTerms?.length ?? 0) > 0) {
       meta = getMultilangValue(location?.primaryTerms[0]?.name);
-    } else if (location?.terms?.length > 0) {
+    } else if ((location?.terms?.length ?? 0) > 0) {
       meta = getMultilangValue(location?.terms[0]?.name);
     } else {
       meta = t("card.meta.location", "Location");
@@ -186,20 +185,21 @@ export const ModuleComponentLocation = ({
     };
   }, [highlight, cultureMap, router.asPath]);
 
+  const taxMapping = settings?.taxMapping ?? {};
   const taxonomies =
-    location?.terms?.reduce((acc: any, term: any) => {
+    location?.terms?.reduce<Record<string, TermRef[]>>((acc, term) => {
       // The event place term belongs to events, not to a location's own terms.
       if (
         settings?.terms?.[term.id]?.taxonomyId &&
         Number(term.id) !== Number(settings?.eventPlaceTermId)
       ) {
-        const tax = Object.keys(settings?.taxMapping).find(
-          (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
+        const tax = Object.keys(taxMapping).find(
+          (key) => parseInt(String(taxMapping[key]), 10) === term.taxonomyId
         );
 
         if (!tax) return acc;
 
-        if (!(tax in acc)) acc = { ...acc, [tax]: [] };
+        if (!(tax in acc)) acc[tax] = [];
 
         acc[tax].push(term);
       }
@@ -214,27 +214,28 @@ export const ModuleComponentLocation = ({
       : "",
     addressData?.street2,
     `${addressData?.postCode ?? ""} ${addressData?.city ?? ""}`,
-  ].filter((line) => !!line);
+  ].filter((line): line is string => !!line);
   const hasAddress = addressLines.some((line) => line.trim().length > 0);
 
   const contactData = location?.contactInfo;
   const contactTexts: string[] = [
     contactData?.phone1,
     contactData?.phone2,
-  ].filter((value) => !!value);
+  ].filter((value): value is string => !!value);
   const contactMails: string[] = [
     contactData?.email1,
     contactData?.email2,
-  ].filter((value) => !!value);
+  ].filter((value): value is string => !!value);
   const hasContact = contactTexts.length > 0 || contactMails.length > 0;
 
+  const socialMedia = readSocialMedia(location?.socialMedia);
   const linkValues: string[] = [
-    location?.socialMedia?.website,
-    location?.socialMedia?.facebook,
-    location?.socialMedia?.instagram,
-    location?.socialMedia?.bluesky,
-    location?.socialMedia?.youtube,
-  ].filter((value) => !!value);
+    socialMedia.website,
+    socialMedia.facebook,
+    socialMedia.instagram,
+    socialMedia.bluesky,
+    socialMedia.youtube,
+  ].filter((value): value is string => !!value);
   const hasLinks = linkValues.some(
     (value) => typeof value === "string" && value.trim().length > 0
   );
@@ -284,11 +285,11 @@ export const ModuleComponentLocation = ({
               <Box>
                 <AspectRatio w="100%" ratio={16 / 9}>
                   <Box bg={color}>
-                    {location?.heroImage && location?.heroImage.id && (
+                    {location?.heroImage?.id && (
                       <Box w="100%" h="100%">
                         <ApiImage
                           id={location?.heroImage.id}
-                          alt={location?.heroImage.alt}
+                          alt={getMultilangValue(location?.heroImage.alt)}
                           meta={location?.heroImage.meta}
                           forceAspectRatioPB={56.25}
                           status={location?.heroImage.status}
@@ -376,24 +377,26 @@ export const ModuleComponentLocation = ({
               >
                 {hasAddress && (
                   <Box pb="1em">
-                    {addressLines.map((line, i) => (
-                      <Fragment key={`address-${i}`}>
-                        {line}
-                        <br />
-                      </Fragment>
-                    ))}
+                    {withUniqueKeys(addressLines).map(
+                      ({ key, value: line }) => (
+                        <Fragment key={key}>
+                          {line}
+                          <br />
+                        </Fragment>
+                      )
+                    )}
                   </Box>
                 )}
                 {hasContact && (
                   <Box pb="1em">
-                    {contactTexts.map((value, i) => (
-                      <Fragment key={`phone-${i}`}>
+                    {withUniqueKeys(contactTexts).map(({ key, value }) => (
+                      <Fragment key={`phone-${key}`}>
                         {value}
                         <br />
                       </Fragment>
                     ))}
-                    {contactMails.map((value, i) => (
-                      <Fragment key={`mail-${i}`}>
+                    {withUniqueKeys(contactMails).map(({ key, value }) => (
+                      <Fragment key={`mail-${key}`}>
                         <a href={`mailto:${value}`}>{value}</a>
                         <br />
                       </Fragment>
@@ -402,11 +405,11 @@ export const ModuleComponentLocation = ({
                 )}
                 {hasLinks && (
                   <Box pb="1em">
-                    {linkValues.map((value, i) => {
+                    {withUniqueKeys(linkValues).map(({ key, value }) => {
                       const href = getSafeHref(value);
 
                       return (
-                        <Fragment key={`link-${i}`}>
+                        <Fragment key={key}>
                           {href ? (
                             <a
                               href={href}
@@ -486,7 +489,7 @@ export const ModuleComponentLocation = ({
                 "2xl": "35px",
               }}
             >
-              {taxonomies?.["typeOfInstitution"]?.length > 0 && (
+              {(taxonomies.typeOfInstitution?.length ?? 0) > 0 && (
                 <Box className="item">
                   <Box
                     textStyle="categories"
@@ -500,17 +503,17 @@ export const ModuleComponentLocation = ({
                     )}
                   </Box>
                   <Box textStyle="card">
-                    {taxonomies["typeOfInstitution"]
-                      .map((t: any) => {
-                        if (!t) return "";
+                    {taxonomies.typeOfInstitution
+                      .map((term) => {
+                        if (!term) return "";
 
-                        return getMultilangValue(t?.name);
+                        return getMultilangValue(term?.name);
                       })
                       .join(", ")}
                   </Box>
                 </Box>
               )}
-              {taxonomies?.["targetAudience"]?.length > 0 && (
+              {(taxonomies.targetAudience?.length ?? 0) > 0 && (
                 <Box className="item">
                   <Box
                     textStyle="categories"
@@ -521,17 +524,17 @@ export const ModuleComponentLocation = ({
                     {t("taxonomy.label.targetAudience", "Target Audience")}
                   </Box>
                   <Box textStyle="card">
-                    {taxonomies["targetAudience"]
-                      .map((t: any) => {
-                        if (!t) return "";
+                    {taxonomies.targetAudience
+                      .map((term) => {
+                        if (!term) return "";
 
-                        return getMultilangValue(t?.name);
+                        return getMultilangValue(term?.name);
                       })
                       .join(", ")}
                   </Box>
                 </Box>
               )}
-              {taxonomies?.["typeOfOrganisation"]?.length > 0 && (
+              {(taxonomies.typeOfOrganisation?.length ?? 0) > 0 && (
                 <Box className="item">
                   <Box
                     textStyle="categories"
@@ -545,11 +548,11 @@ export const ModuleComponentLocation = ({
                     )}
                   </Box>
                   <Box textStyle="card">
-                    {taxonomies["typeOfOrganisation"]
-                      .map((t: any) => {
-                        if (!t) return "";
+                    {taxonomies.typeOfOrganisation
+                      .map((term) => {
+                        if (!term) return "";
 
-                        return getMultilangValue(t?.name);
+                        return getMultilangValue(term?.name);
                       })
                       .join(", ")}
                   </Box>
@@ -570,15 +573,15 @@ export const ModuleComponentLocation = ({
                 </Box>
               )}
 
-              {taxonomies?.["accessibility"]?.length > 0 && (
+              {(taxonomies.accessibility?.length ?? 0) > 0 && (
                 <AccessibilityInformation
-                  terms={taxonomies?.["accessibility"]}
+                  terms={taxonomies.accessibility}
                   accessibilityInformation={location?.accessibilityInformation}
                 />
               )}
             </SimpleGrid>
 
-            {location?.images?.length > 0 && (
+            {(location?.images?.length ?? 0) > 0 && (
               <Box mt="0.5em">
                 <Images images={location?.images} />
               </Box>
@@ -609,23 +612,23 @@ export const ModuleComponentLocation = ({
                 type="short"
               />
               {location.events
-                .filter((e: any) => {
-                  const begin = new Date(e.firstEventDate);
-                  const end = new Date(e.lastEventDate);
+                .filter((e) => {
+                  const begin = new Date(e.firstEventDate ?? 0);
+                  const end = new Date(e.lastEventDate ?? 0);
 
                   return end >= new Date() && begin <= lookAheadLimit;
                 })
-                .sort((a: any, b: any) => {
-                  const aBegin = new Date(a.firstEventDate);
-                  const bBegin = new Date(b.firstEventDate);
+                .sort((a, b) => {
+                  const aBegin = new Date(a.firstEventDate ?? 0);
+                  const bBegin = new Date(b.firstEventDate ?? 0);
 
                   if (aBegin < bBegin) return -1;
                   if (aBegin > bBegin) return 1;
                   return 0;
                 })
-                .map((event: any, i: number) => (
+                .map((event) => (
                   <Box
-                    key={`evnt-${i}`}
+                    key={event.id}
                     mt="4"
                     _first={{
                       mt: 3,
@@ -648,8 +651,10 @@ export const ModuleLocationGetStaticPaths: GetStaticPaths = () => ({
   fallback: "blocking",
 });
 
-export const ModuleLocationGetStaticProps: GetStaticProps = async (context) => {
-  const accessToken = (context?.previewData as any)?.accessToken;
+export const ModuleLocationGetStaticProps: GetStaticProps<
+  StaticPageProps<LocationPageProps>
+> = async (context) => {
+  const accessToken = previewAccessToken(context?.previewData);
 
   const data = await queryForBuild({
     query: locationQuery,

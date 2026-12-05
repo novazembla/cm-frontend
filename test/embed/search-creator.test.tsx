@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
@@ -17,7 +18,9 @@ vi.mock(
 );
 
 // The search creator without its layout: what the filter does to the embed code and to the preview address.
-const Creator = (props: any) => <CreateSearch {...props} />;
+const Creator = (props: ComponentProps<typeof CreateSearch>) => (
+  <CreateSearch {...props} />
+);
 
 const IFRAME_TAIL =
   ' width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>';

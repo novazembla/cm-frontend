@@ -5,6 +5,11 @@ import { expect, PINNED_NOW } from "../fixtures";
 import type { MapHelper } from "../fixtures/map";
 import { bandOf } from "../fixtures/bands";
 import { shellReady } from "../shell/helpers";
+import type { EventHighlight } from "../../../types/api";
+import type { Translated } from "../../../types/api";
+import { readGeoPoint, readHighlights } from "../../../utils/apiJson";
+import { must } from "../../support/must";
+import type { WorldData, WorldKey } from "../../fixtures/world/types";
 
 export { declineTracking } from "../shell/helpers";
 export { bandOf, isTouch, areFree, type Pt } from "../fixtures/bands";
@@ -25,18 +30,24 @@ export const below720 = (info: TestInfo) => bandOf(info).width < 720;
 const RECORDED = join(__dirname, "../../fixtures/world/recorded");
 
 type Variables = Record<string, unknown>;
+/** The data of a recorded answer with its fields present: a recorded answer holds what it was recorded for. */
+type Recorded<K extends WorldKey> = {
+  [P in keyof WorldData[K]]-?: NonNullable<WorldData[K][P]>;
+};
+type RecordedFile = { entries: { variables: Variables; data?: unknown }[] };
 /** The `data` of the recorded answer of an operation file for the variables the predicate accepts (a copy). */
-export function recordedData(
-  file: string,
+export function recordedData<K extends WorldKey>(
+  file: K,
   accept: (v: Variables) => boolean
-): any {
-  const json = JSON.parse(readFileSync(join(RECORDED, `${file}.json`), "utf8"));
-  const entry = json.entries.find((e: { variables: Variables }) =>
-    accept(e.variables)
+): Recorded<K> {
+  const json: RecordedFile = JSON.parse(
+    readFileSync(join(RECORDED, `${file}.json`), "utf8")
   );
+  const entry = json.entries.find((e) => accept(e.variables));
   if (!entry?.data)
     throw new Error(`${file}: no recorded answer for the requested variables`);
-  return entry.data;
+  // the file is the API's recorded answer to the document of this key (record-set checks the document hash)
+  return entry.data as Recorded<K>;
 }
 const bySlug = (slug: string) => (v: Variables) => v.slug === slug;
 
@@ -49,20 +60,29 @@ export const recordedTour = (slug: string) =>
   recordedData("frontendSettings+tour", bySlug(slug)).tour;
 
 /** Where the map is centred on the home page: `centerOfGravity` of the recorded settings. */
-export const centerOfGravity = (): { lng: number; lat: number } =>
-  recordedData("frontendSettings", () => true).frontendSettings.centerOfGravity;
+export const centerOfGravity = (): { lng: number; lat: number } => {
+  const point = readGeoPoint(
+    recordedData("frontendSettings", () => true).frontendSettings
+      .centerOfGravity
+  );
+  return { lng: must(point?.lng), lat: must(point?.lat) };
+};
 
 /** `own` marks the own place of an event: the map draws it as an event feature (`evt-<id>`), not as a location. */
 export type Spot = { id: number; lng: number; lat: number; own?: boolean };
-export type Stop = { number: number; title: Record<Lang, string>; spot: Spot };
+export type Stop = { number: number; title: Translated; spot: Spot };
 
 export function tourStops(slug: string): Stop[] {
   const tour = recordedTour(slug);
   return tour.tourStops
-    .map((s: any) => ({
+    .map((s) => ({
       number: s.number,
       title: s.title,
-      spot: { id: s.location.id, lng: s.location.lng, lat: s.location.lat },
+      spot: {
+        id: s.location.id,
+        lng: must(s.location.lng),
+        lat: must(s.location.lat),
+      },
     }))
     .sort((a: Stop, b: Stop) => a.number - b.number);
 }
@@ -73,8 +93,8 @@ export const featureId = (spot: Spot) =>
 
 export type HomeCard = {
   kind: "location" | "event" | "tour";
-  title: Record<Lang, string>;
-  slug: Record<Lang, string>;
+  title: Translated;
+  slug: Translated;
   spot: Spot | null;
   /** The place of the event's venue, when the card is an event that has one (its own place, if any, is `spot`). */
   venue: Spot | null;
@@ -87,22 +107,27 @@ export type HomeCard = {
  * else at its venue, else nowhere.
  */
 export function homeCards(): {
-  missionStatement: Record<Lang, string>;
-  missionPage: { title: Record<Lang, string>; slug: Record<Lang, string> };
+  missionStatement: Translated;
+  missionPage: { title: Translated; slug: Translated };
   cards: HomeCard[];
   /** Highlights the page leaves out (an event that is over). */
-  expired: Record<Lang, string>[];
+  expired: Translated[];
 } {
   const homepage = recordedData(
     "homepage+frontendSettings",
     () => true
   ).homepage;
   const now = new Date(PINNED_NOW);
-  const spotOf = (l: any): Spot | null =>
+  const spotOf = (
+    l:
+      | { id: number; lat?: number | null; lng?: number | null }
+      | null
+      | undefined
+  ): Spot | null =>
     l && l.lat != null && l.lng != null
       ? { id: l.id, lng: l.lng, lat: l.lat }
       : null;
-  const ownPlaceOf = (e: any): Spot | null =>
+  const ownPlaceOf = (e: EventHighlight): Spot | null =>
     e.hasOwnPlace === true &&
     typeof e.lat === "number" &&
     typeof e.lng === "number" &&
@@ -110,8 +135,8 @@ export function homeCards(): {
       ? { id: e.id, lng: e.lng, lat: e.lat, own: true }
       : null;
   const cards: HomeCard[] = [];
-  const expired: Record<Lang, string>[] = [];
-  for (const h of homepage.highlights) {
+  const expired: Translated[] = [];
+  for (const h of readHighlights(homepage.highlights)) {
     if (h.type === "event" && now > new Date(h.lastEventDate ?? now)) {
       expired.push(h.title);
       continue;
@@ -126,8 +151,8 @@ export function homeCards(): {
     cards.push({ kind: h.type, title: h.title, slug: h.slug, spot, venue });
   }
   return {
-    missionStatement: homepage.missionStatement,
-    missionPage: homepage.missionStatementPage,
+    missionStatement: must(homepage.missionStatement),
+    missionPage: must(homepage.missionStatementPage),
     cards,
     expired,
   };

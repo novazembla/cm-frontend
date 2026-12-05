@@ -10,6 +10,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 // The mock API is started as the page tests start it (a child process), on a free loopback port of its own,
 // with a tiny recorded directory in place of the real recording.
+/** What the mock answers: a GraphQL envelope. The tests read a field only where the mock gives it. */
+type Body<D = unknown> = {
+  data: D;
+  errors: { message: string; extensions: { code: string } }[];
+};
+
+type Row = Record<string, unknown>;
 const server = resolve(__dirname, "server.mjs");
 const PIN = "2030-03-28T10:37:00+01:00";
 const SETTINGS = {
@@ -35,8 +42,8 @@ const freePort = () =>
     });
   });
 
-const call = (method: string, path: string, body?: unknown) =>
-  new Promise<{ status: number; json: any; text: string }>(
+const call = <T = Body>(method: string, path: string, body?: unknown) =>
+  new Promise<{ status: number; json: T | null; text: string }>(
     (resolveCall, reject) => {
       const req = http.request(
         {
@@ -51,7 +58,7 @@ const call = (method: string, path: string, body?: unknown) =>
           res.on("data", (c) => chunks.push(c));
           res.on("end", () => {
             const text = Buffer.concat(chunks).toString("utf8");
-            let json: any = null;
+            let json: T | null = null;
             try {
               json = JSON.parse(text);
             } catch {
@@ -66,8 +73,8 @@ const call = (method: string, path: string, body?: unknown) =>
     }
   );
 
-const gql = (query: string, variables: unknown) =>
-  call("POST", "/graphql", { query, variables });
+const gql = <T = Body>(query: string, variables: unknown) =>
+  call<T>("POST", "/graphql", { query, variables });
 const SETTINGS_QUERY = "query { frontendSettings { taxMapping } }";
 const LOCATION_QUERY =
   "query ($slug: String!) { frontendSettings { taxMapping } location(slug: $slug) { id } }";
@@ -136,36 +143,42 @@ afterAll(async () => {
 });
 
 const unmatchedRows = async () =>
-  (await call("GET", "/__requests?unmatched=1")).json as any[];
+  must((await call<Row[]>("GET", "/__requests?unmatched=1")).json);
 
 describe("world scenario and the { unmatched } hook of the mock", () => {
   it("answers a recorded query for its variables", async () => {
     const res = await gql(SETTINGS_QUERY, {});
-    expect(res.json.data).toEqual(SETTINGS);
+    expect(must(res.json).data).toEqual(SETTINGS);
     expect(await unmatchedRows()).toEqual([]);
   });
 
   it("answers by deep equality: the order of keys does not matter, undefined is dropped", async () => {
-    const res = await call("POST", "/graphql", {
-      query: LOCATION_QUERY,
-      variables: { slug: "location-complete-de", extra: undefined },
-    });
-    expect(res.json.data.location.id).toBe(7);
+    const res = await call<Body<{ location: { id: number } }>>(
+      "POST",
+      "/graphql",
+      {
+        query: LOCATION_QUERY,
+        variables: { slug: "location-complete-de", extra: undefined },
+      }
+    );
+    expect(must(res.json).data.location.id).toBe(7);
   });
 
   it("replays a recorded GraphQL error answer as recorded, and does not count it as unmatched", async () => {
     const res = await gql(LOCATION_QUERY, { slug: "does-not-exist" });
     expect(res.status).toBe(200);
-    expect(res.json.errors[0].message).toBe("Not found");
+    expect(must(res.json).errors[0].message).toBe("Not found");
     expect(await unmatchedRows()).toEqual([]);
   });
 
   it("flags a known operation with unrecorded variables as unmatched, naming the canonical variables", async () => {
     const res = await gql(LOCATION_QUERY, { slug: "other" });
     expect(res.status).toBe(200);
-    expect(res.json.data).toBeNull();
-    expect(res.json.errors[0].extensions.code).toBe("MOCK_UNKNOWN_VARIABLES");
-    expect(res.json.errors[0].message).toContain(
+    expect(must(res.json).data).toBeNull();
+    expect(must(res.json).errors[0].extensions.code).toBe(
+      "MOCK_UNKNOWN_VARIABLES"
+    );
+    expect(must(res.json).errors[0].message).toContain(
       'frontendSettings+location: no recorded answer for variables {"slug":"other"}'
     );
     const rows = await unmatchedRows();
@@ -180,12 +193,14 @@ describe("world scenario and the { unmatched } hook of the mock", () => {
 
   it("still reports an operation without any fixture as MOCK_UNKNOWN_OPERATION", async () => {
     const res = await gql("query tours { tours { totalCount } }", {});
-    expect(res.json.errors[0].extensions.code).toBe("MOCK_UNKNOWN_OPERATION");
+    expect(must(res.json).errors[0].extensions.code).toBe(
+      "MOCK_UNKNOWN_OPERATION"
+    );
   });
 
   it("answers the mutations by hand", async () => {
     const res = await gql(SUGGESTION, { data: { title: "x" } });
-    expect(res.json.data).toEqual({
+    expect(must(res.json).data).toEqual({
       suggestion: { __typename: "Location", id: 9001 },
     });
   });
@@ -195,7 +210,14 @@ describe("world scenario and the { unmatched } hook of the mock", () => {
       const seen: number[] = [];
       for (let i = 0; i < 4; i++)
         seen.push(
-          (await gql(IMAGE_STATUS, { id: 5 })).json.data.imageStatus.status
+          must(
+            (
+              await gql<Body<{ imageStatus: { status: number } }>>(
+                IMAGE_STATUS,
+                { id: 5 }
+              )
+            ).json
+          ).data.imageStatus.status
         );
       return seen;
     };

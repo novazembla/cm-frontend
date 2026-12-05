@@ -1,3 +1,8 @@
+import { must } from "../support/must";
+import { parsedSettings } from "../support/parsedSettings";
+import { highlightsOf } from "../support/homeHighlight";
+import type { Homepage } from "~/types/api";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -11,13 +16,16 @@ import { appConfig } from "~/config";
 import { getLocationColors } from "~/utils";
 
 // The map stand-in is the recorder with a base data the test can set.
-const baseData: { current: any; promise: any } = vi.hoisted(() => ({
+const baseData: {
+  current: unknown;
+  promise: Promise<void> | undefined;
+} = vi.hoisted(() => ({
   current: null,
   promise: undefined,
 }));
 vi.mock("~/services/CultureMap", async () => {
   const { cultureMapModule } = await import("../pages/mapRecorder");
-  const Recorder = cultureMapModule.CultureMap as any;
+  const Recorder = cultureMapModule.CultureMap;
   class WithData extends Recorder {
     constructor() {
       super();
@@ -38,13 +46,26 @@ vi.mock(
   async () => (await import("../pages/seoRecorder")).seoModule
 );
 
-const homepage = (world.answer("homepage+frontendSettings", {}) as any).data
-  .homepage;
-const Home = (props: any) => <HomeRoute {...props} />;
+const homepage = must(world.data("homepage+frontendSettings", {}).homepage);
+const highlights = highlightsOf(homepage);
+
+// what the recorder keeps of the highlights the page hands to the map
+type MapHighlight = {
+  id: number;
+  type?: string;
+  lat?: number | null;
+  color?: string;
+  slug?: unknown;
+};
+const highlightsOnMap = () =>
+  callsTo("setHighlights").at(-1)?.[0] as MapHighlight[] | undefined;
+const Home = (props: ComponentProps<typeof HomeRoute>) => (
+  <HomeRoute {...props} />
+);
 
 const NOW = new Date("2030-03-28T10:37:00+01:00");
 
-const render = (locale: "de" | "en" = "de", page: any = homepage) =>
+const render = (locale: "de" | "en" = "de", page: Homepage | null = homepage) =>
   renderApp({
     Component: Home,
     locale,
@@ -67,7 +88,7 @@ describe("home page: highlights", () => {
   it("lists the locations, the events still to come and the tours as cards", async () => {
     await render();
     for (const title of [
-      homepage.highlights[0].title.de,
+      must(highlights[0]).title.de,
       "Event: homepage highlight (DE)",
       "Tour: complete (DE)",
       "Schloss Friedrichsfelde",
@@ -85,18 +106,18 @@ describe("home page: highlights", () => {
 
   it("shows the highlights on the map: a location by its place, a tour by its first stop, an event by its own place or its venue", async () => {
     await render();
-    const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
+    const shown = must(highlightsOnMap());
     // location 81, location 111, event 93 (no own place and no venue: left out), event 97 (own place), tour 1 (first stop's location), location 59, event 98 (over: left out)
-    const tour = homepage.highlights.find((h: any) => h.tourStops);
-    const firstStop = tour.tourStops.find((s: any) => s.number === 1);
-    expect(highlights.map((h) => h.id)).toEqual([
+    const tour = must(highlights.find((h) => h.tourStops));
+    const firstStop = must(tour.tourStops?.find((s) => s.number === 1));
+    expect(shown.map((h) => h.id)).toEqual([
       81,
       111,
       97,
-      firstStop.location.id,
+      must(firstStop.location).id,
       59,
     ]);
-    expect(highlights[4]).toMatchObject({
+    expect(shown[4]).toMatchObject({
       lat: 52.502674,
       slug: { de: "schloss-friedrichsfelde" },
     });
@@ -106,12 +127,11 @@ describe("home page: highlights", () => {
   it("a homepage without highlights highlights nothing on the map", async () => {
     await render("de", { ...homepage, highlights: [] });
     expect(callsTo("setHighlights")).toEqual([]);
-    expect(screen.queryByText(homepage.highlights[0].title.de)).toBeNull();
+    expect(screen.queryByText(must(highlights[0]).title.de)).toBeNull();
   });
 
   it("an event whose venue is set is highlighted at the venue until it is over", async () => {
-    const byId = (id: number) =>
-      homepage.highlights.find((h: any) => h.id === id);
+    const byId = (id: number) => must(highlights.find((h) => h.id === id));
     const venue = byId(59);
     const withVenue = {
       ...homepage,
@@ -121,13 +141,12 @@ describe("home page: highlights", () => {
       ],
     };
     await render("de", withVenue);
-    const [highlights] = callsTo("setHighlights").at(-1) as [any[]];
-    expect(highlights.map((h) => h.id)).toEqual([venue.id]);
+    const shown = must(highlightsOnMap());
+    expect(shown.map((h) => h.id)).toEqual([venue.id]);
   });
 
   it("an event whose venue has no coordinates is left out of the map", async () => {
-    const byId = (id: number) =>
-      homepage.highlights.find((h: any) => h.id === id);
+    const byId = (id: number) => must(highlights.find((h) => h.id === id));
     const venue = byId(59);
     await render("de", {
       ...homepage,
@@ -139,15 +158,18 @@ describe("home page: highlights", () => {
   });
 
   it("a tour whose first stop has no coordinates is left out of the map", async () => {
-    const tour = homepage.highlights.find((h: any) => h.type === "tour");
-    const [first, ...rest] = tour.tourStops;
+    const tour = must(highlights.find((h) => h.type === "tour"));
+    const [first, ...rest] = must(tour.tourStops);
     await render("de", {
       ...homepage,
       highlights: [
         {
           ...tour,
           tourStops: [
-            { ...first, location: { ...first.location, lat: null, lng: null } },
+            {
+              ...first,
+              location: { ...first?.location, lat: null, lng: null },
+            },
             ...rest,
           ],
         },
@@ -158,16 +180,17 @@ describe("home page: highlights", () => {
 });
 
 describe("home page: an event highlight at its own place", () => {
-  const byId = (id: number) =>
-    homepage.highlights.find((h: any) => h.id === id);
+  const byId = (id: number) => must(highlights.find((h) => h.id === id));
   const venue = () => byId(59);
-  const pageSettings = () => ({
-    terms: Object.fromEntries(
-      world.settings.taxonomies.flatMap((tax: any) =>
-        tax.terms.map((term: any) => [term.id, term])
+  const pageSettings = () =>
+    parsedSettings(
+      world.settings,
+      Object.fromEntries(
+        world.settings.taxonomies.flatMap((tax) =>
+          tax.terms.map((term) => [term.id, term])
+        )
       )
-    ),
-  });
+    );
   const venueColor = () => getLocationColors(venue(), pageSettings()).color;
   const eventWith = (over: Record<string, unknown> = {}) => ({
     ...byId(97),
@@ -177,9 +200,11 @@ describe("home page: an event highlight at its own place", () => {
     lng: 13.4,
     ...over,
   });
-  const pageOf = (event: any) => ({ ...homepage, highlights: [event] });
-  const lastHighlights = () =>
-    (callsTo("setHighlights").at(-1) as [any[]] | undefined)?.[0];
+  const pageOf = (event: Record<string, unknown>) => ({
+    ...homepage,
+    highlights: [event],
+  });
+  const lastHighlights = () => highlightsOnMap();
   const pinOf = (id: number, color: string) => ({
     features: [{ properties: { id: `evt-${id}`, color } }],
   });
@@ -200,7 +225,7 @@ describe("home page: an event highlight at its own place", () => {
 
   it("with the flag off the venue is used, whatever lat and lng are stored", async () => {
     await render("de", pageOf(eventWith({ hasOwnPlace: false })));
-    const [highlight] = lastHighlights() as any[];
+    const [highlight] = must(lastHighlights());
     expect(highlight.id).toBe(venue().id);
     expect(highlight.type).toBeUndefined();
     expect(highlight.lat).toBe(venue().lat);
@@ -208,7 +233,7 @@ describe("home page: an event highlight at its own place", () => {
 
   it("an own place at 0 and 0 is not a point: the venue is used", async () => {
     await render("de", pageOf(eventWith({ lat: 0, lng: 0 })));
-    expect((lastHighlights() as any[])[0].id).toBe(venue().id);
+    expect(must(lastHighlights())[0].id).toBe(venue().id);
   });
 
   it("an own place at 0 and 0 without a venue is left out", async () => {
@@ -234,13 +259,13 @@ describe("home page: an event highlight at its own place", () => {
   it("takes the colour of the event's own pin when the map has it", async () => {
     baseData.current = pinOf(97, "#123456");
     await render("de", pageOf(eventWith()));
-    expect((lastHighlights() as any[])[0].color).toBe("#123456");
+    expect(must(lastHighlights())[0].color).toBe("#123456");
   });
 
   it("without that pin it takes the venue's colour", async () => {
     baseData.current = pinOf(999999, "#123456");
     await render("de", pageOf(eventWith()));
-    expect((lastHighlights() as any[])[0].color).toBe(venueColor());
+    expect(must(lastHighlights())[0].color).toBe(venueColor());
   });
 
   it("scrolling to its card moves the map to the own point", async () => {
@@ -284,14 +309,14 @@ describe("home page: an event highlight at its own place", () => {
     let arrive!: () => void;
     baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
     await render("de", pageOf(eventWith()));
-    expect((lastHighlights() as any[])[0].color).toBe(venueColor());
+    expect(must(lastHighlights())[0].color).toBe(venueColor());
     const panned = callsTo("panTo").length;
     const moved = callsTo("panOrMoveTo").length;
 
     baseData.current = pinOf(97, "#123456");
     await act(async () => arrive());
-    expect((lastHighlights() as any[])[0].color).toBe("#123456");
-    expect((lastHighlights() as any[])[0].id).toBe(97);
+    expect(must(lastHighlights())[0].color).toBe("#123456");
+    expect(must(lastHighlights())[0].id).toBe(97);
     expect(callsTo("panTo")).toHaveLength(panned);
     expect(callsTo("panOrMoveTo")).toHaveLength(moved);
   });
@@ -330,7 +355,7 @@ describe("home page: an event highlight at its own place", () => {
 describe("home page: the mission statement", () => {
   it("shows the statement and a link to its page", async () => {
     await render();
-    expect(screen.getByText(homepage.missionStatement.de)).toBeTruthy();
+    expect(screen.getByText(must(homepage.missionStatement).de)).toBeTruthy();
     expect(screen.getByTitle(tr("de", "mission.statement.read"))).toBeTruthy();
   });
 
@@ -351,7 +376,7 @@ describe("home page: the mission statement", () => {
 
   it("without a homepage the page is empty", async () => {
     const { container } = await render("de", null);
-    expect(screen.queryByText(homepage.missionStatement.de)).toBeNull();
+    expect(screen.queryByText(must(homepage.missionStatement).de)).toBeNull();
     expect(container).toBeTruthy();
   });
 });
@@ -359,7 +384,7 @@ describe("home page: the mission statement", () => {
 describe("home page: the head", () => {
   it("describes the site with the homepage's description", async () => {
     await render();
-    expect(lastSeo().description).toContain(homepage.metaDesc.de);
+    expect(lastSeo().description).toContain(must(homepage.metaDesc).de);
   });
 
   it("names the site's root as the canonical address in German", async () => {

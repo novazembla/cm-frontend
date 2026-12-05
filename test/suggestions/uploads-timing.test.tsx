@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen } from "@testing-library/react";
-import axios from "axios";
+import axios, { type AxiosRequestConfig } from "axios";
 import { renderApp } from "../support/renderApp";
 import {
   callsOf,
@@ -24,7 +24,8 @@ vi.mock("@apollo/client/react", async (orig) => ({
 
 vi.mock("axios", () => {
   const request = vi.fn();
-  const isCancel = (e: any) => e?.isCancelError === true;
+  const isCancel = (e: { isCancelError?: boolean } | null | undefined) =>
+    e?.isCancelError === true;
   const CancelToken = {
     source: () => {
       const cancel = vi.fn();
@@ -48,7 +49,7 @@ const request = vi.mocked(axios.request);
 const pending: {
   resolve: (v: unknown) => void;
   reject: (e: unknown) => void;
-  config: any;
+  config: AxiosRequestConfig;
 }[] = [];
 
 const T = {
@@ -86,7 +87,7 @@ beforeEach(async () => {
   pending.length = 0;
   request.mockReset();
   request.mockImplementation(
-    (config: any) =>
+    (config) =>
       new Promise((resolve, reject) =>
         pending.push({ resolve, reject, config })
       ) as never

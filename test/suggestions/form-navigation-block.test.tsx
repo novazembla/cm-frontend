@@ -17,7 +17,9 @@ import { must } from "../support/must";
 const routerWithEvents = (locale: Locale) => {
   const handlers = new Map<string, Set<(...a: unknown[]) => void>>();
   const emit = vi.fn((name: string, ...args: unknown[]) => {
-    handlers.get(name)?.forEach((h) => h(...args));
+    handlers.get(name)?.forEach((h) => {
+      h(...args);
+    });
   });
   const router = createTestRouter(locale, {
     events: {
@@ -68,7 +70,9 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
 
     expect(closeTab().defaultPrevented).toBe(false);
     expect(() =>
-      must(handlers.get("routeChangeStart")).forEach((h) => h())
+      must(handlers.get("routeChangeStart")).forEach((h) => {
+        h();
+      })
     ).not.toThrow();
     expect(confirm).not.toHaveBeenCalled();
   });
@@ -94,7 +98,9 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
     });
 
     expect(() =>
-      must(handlers.get("routeChangeStart")).forEach((h) => h())
+      must(handlers.get("routeChangeStart")).forEach((h) => {
+        h();
+      })
     ).not.toThrow();
     expect(confirm).toHaveBeenCalledWith(MESSAGE[locale]);
     expect(emit).not.toHaveBeenCalled();
@@ -111,7 +117,9 @@ describe.each(["de", "en"] as const)("FormNavigationBlock (%s)", (locale) => {
 
     let thrown: unknown;
     try {
-      must(handlers.get("routeChangeStart")).forEach((h) => h());
+      must(handlers.get("routeChangeStart")).forEach((h) => {
+        h();
+      });
     } catch (e) {
       thrown = e;
     }

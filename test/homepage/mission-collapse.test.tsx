@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fireEvent,
@@ -23,9 +25,10 @@ vi.mock(
 // The mission statement is a collapsible panel below 720 px: open it is read by everybody, once closed it is out of the
 // accessibility tree. The panel animates shut, so the test waits for the end of the animation.
 
-const homepage = (world.answer("homepage+frontendSettings", {}) as any).data
-  .homepage;
-const Home = (props: any) => <HomeRoute {...props} />;
+const homepage = must(world.data("homepage+frontendSettings", {}).homepage);
+const Home = (props: ComponentProps<typeof HomeRoute>) => (
+  <HomeRoute {...props} />
+);
 
 const render = (locale: "de" | "en") =>
   renderApp({
@@ -45,7 +48,8 @@ describe.each(["de", "en"] as const)(
   (locale) => {
     it("is reachable while open and out of the accessibility tree once the close button has shut it", async () => {
       await render(locale);
-      const text = () => screen.getByText(homepage.missionStatement[locale]);
+      const text = () =>
+        screen.getByText(must(homepage.missionStatement)[locale]);
       expect(isInaccessible(text())).toBe(false);
       fireEvent.click(
         screen.getByRole("button", {

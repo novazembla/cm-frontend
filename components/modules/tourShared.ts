@@ -1,8 +1,11 @@
 import { getLocationColors } from "~/utils";
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 import { settingsQueryPartial } from "~/graphql";
+import type { MapTourType } from "~/services/mapTypes";
+import type { ParsedSettings } from "~/provider/SettingsContext";
+import type { SlugQueryVars, TourQueryData, TourStopDetail } from "~/types/api";
 
-export const tourQuery = gql`
+export const tourQuery: TypedDocumentNode<TourQueryData, SlugQueryVars> = gql`
   query ($slug: String!) {
     ${settingsQueryPartial}
     tour(slug: $slug) {
@@ -79,13 +82,13 @@ export const tourQuery = gql`
 `;
 
 export const createTourStops = (
-  stops: any,
+  stops: TourStopDetail[] | null | undefined,
   tourSlug: string,
   newIndex: number,
-  settings: any
-) => {
+  settings: ParsedSettings | null
+): MapTourType[] | undefined => {
   return stops
-    ?.map((ts: any) => ({
+    ?.map((ts) => ({
       number: ts?.number,
       id: ts?.location.id,
       lng: ts?.location?.lng,
@@ -95,7 +98,7 @@ export const createTourStops = (
       color: getLocationColors(ts?.location, settings).color,
       highlight: ts?.number === newIndex + 1,
     }))
-    .sort((a: any, b: any) => {
+    .sort((a, b) => {
       if (a?.number < b?.number) return -1;
       if (a?.number > b?.number) return 1;
       return 0;

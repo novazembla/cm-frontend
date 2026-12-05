@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { withUniqueKeys } from "~/utils/listKeys";
 import {
   Box,
   Checkbox,
@@ -20,6 +21,7 @@ import { IconButton } from "~/components/ui/IconButton";
 import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { useConfigContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import type { EventDetail } from "~/types/api";
 import {
   buildIcs,
   downloadIcs,
@@ -59,7 +61,7 @@ export const EventIcsExport = ({
   event,
   dates,
 }: {
-  event: any;
+  event: EventDetail;
   dates: UpcomingDate[];
 }) => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
@@ -83,7 +85,7 @@ export const EventIcsExport = ({
       fullAddress: event?.fullAddress ?? null,
       metaDesc: getMultilangValue(event?.metaDesc),
       description: getMultilangValue(event?.description),
-      venues: (event?.locations ?? []).map((location: any) => ({
+      venues: (event?.locations ?? []).map((location) => ({
         title: getMultilangValue(location?.title),
         slug: getMultilangValue(location?.slug),
         address: location?.address ?? null,
@@ -227,60 +229,62 @@ export const EventIcsExport = ({
                     </Table.Row>
                   </Table.Header>
                   <Table.Body>
-                    {dates.map((d, i) => (
-                      <Table.Row key={`${d.begin}-${i}`}>
-                        <Table.Cell {...bodyCell}>
-                          <Checkbox.Root
-                            checked={!!ticked[i]}
-                            onCheckedChange={(e) =>
-                              toggle(i, e.checked === true)
-                            }
-                          >
-                            <Checkbox.HiddenInput />
-                            <Checkbox.Control asChild>
-                              <chakra.span />
-                            </Checkbox.Control>
-                            <Checkbox.Label srOnly>
-                              {t("event.ics.selectDate", {
+                    {withUniqueKeys(dates, (d) => `${d.begin}`).map(
+                      ({ key, value: d }, i) => (
+                        <Table.Row key={key}>
+                          <Table.Cell {...bodyCell}>
+                            <Checkbox.Root
+                              checked={!!ticked[i]}
+                              onCheckedChange={(e) =>
+                                toggle(i, e.checked === true)
+                              }
+                            >
+                              <Checkbox.HiddenInput />
+                              <Checkbox.Control asChild>
+                                <chakra.span />
+                              </Checkbox.Control>
+                              <Checkbox.Label srOnly>
+                                {t("event.ics.selectDate", {
+                                  date: labelOf(d),
+                                  defaultValue: "Select {{date}}",
+                                })}
+                              </Checkbox.Label>
+                            </Checkbox.Root>
+                          </Table.Cell>
+                          <Table.Cell {...bodyCell}>{d.dateText}</Table.Cell>
+                          <Table.Cell {...bodyCell} whiteSpace="nowrap">
+                            {d.timeText}
+                          </Table.Cell>
+                          <Table.Cell {...bodyCell} textAlign="center">
+                            <chakra.button
+                              type="button"
+                              {...unstyledButtonProps}
+                              _hover={{ bg: "none", color: "inherit" }}
+                              display="inline-flex"
+                              alignItems="center"
+                              textDecoration="none"
+                              whiteSpace="nowrap"
+                              cursor="pointer"
+                              // the keyboard focus looks like that of the other controls
+                              _focusVisible={{
+                                boxShadow: "outline",
+                                outline: "none",
+                              }}
+                              aria-label={t("event.ics.downloadOne", {
                                 date: labelOf(d),
-                                defaultValue: "Select {{date}}",
+                                defaultValue: "Download {{date}} as .ics",
                               })}
-                            </Checkbox.Label>
-                          </Checkbox.Root>
-                        </Table.Cell>
-                        <Table.Cell {...bodyCell}>{d.dateText}</Table.Cell>
-                        <Table.Cell {...bodyCell} whiteSpace="nowrap">
-                          {d.timeText}
-                        </Table.Cell>
-                        <Table.Cell {...bodyCell} textAlign="center">
-                          <chakra.button
-                            type="button"
-                            {...unstyledButtonProps}
-                            _hover={{ bg: "none", color: "inherit" }}
-                            display="inline-flex"
-                            alignItems="center"
-                            textDecoration="none"
-                            whiteSpace="nowrap"
-                            cursor="pointer"
-                            // the keyboard focus looks like that of the other controls
-                            _focusVisible={{
-                              boxShadow: "outline",
-                              outline: "none",
-                            }}
-                            aria-label={t("event.ics.downloadOne", {
-                              date: labelOf(d),
-                              defaultValue: "Download {{date}} as .ics",
-                            })}
-                            onClick={() => exportDates([d])}
-                          >
-                            <HiOutlineDownload
-                              aria-hidden="true"
-                              size="1.25em"
-                            />
-                          </chakra.button>
-                        </Table.Cell>
-                      </Table.Row>
-                    ))}
+                              onClick={() => exportDates([d])}
+                            >
+                              <HiOutlineDownload
+                                aria-hidden="true"
+                                size="1.25em"
+                              />
+                            </chakra.button>
+                          </Table.Cell>
+                        </Table.Row>
+                      )
+                    )}
                   </Table.Body>
                 </Table.Root>
               </Box>

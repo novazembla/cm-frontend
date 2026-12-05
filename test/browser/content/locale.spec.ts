@@ -19,7 +19,7 @@ test.describe("locale: the answer of /", { tag: ["@desktop"] }, () => {
       headers: { "Accept-Language": "en" },
     });
     expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe("/en");
+    expect(res.headers().location).toBe("/en");
   });
 
   test("the NEXT_LOCALE=en cookie redirects / to /en", async ({ request }) => {
@@ -28,7 +28,7 @@ test.describe("locale: the answer of /", { tag: ["@desktop"] }, () => {
       headers: { Cookie: "NEXT_LOCALE=en" },
     });
     expect(res.status()).toBe(307);
-    expect(res.headers()["location"]).toBe("/en");
+    expect(res.headers().location).toBe("/en");
   });
 
   test("the NEXT_LOCALE=de cookie wins over Accept-Language: en", async ({

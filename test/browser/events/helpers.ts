@@ -3,7 +3,8 @@ import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "../fixtures";
 import type { MockApi } from "../fixtures/mock-api";
-import type { MockRow } from "../fixtures";
+import type { Clause, MockRow } from "../fixtures/mock-api";
+import type { EventDetail } from "../../../types/api";
 
 export { declineTracking } from "../shell/helpers";
 
@@ -67,7 +68,6 @@ export function recordedEvents(variables: unknown): {
 
 // ---- what the page sends ---------------------------------------------------------------------------------------
 
-type Clause = Record<string, any>;
 const clauses = (row: MockRow): Clause[] => row.variables?.where?.AND ?? [];
 
 /** The refetch the page sends on load: the look-ahead window alone, first page. */
@@ -152,14 +152,19 @@ export const dayButton = (page: Page, day: number): Locator =>
     .filter({ hasText: new RegExp(`^${day}$`) });
 
 /** The recorded detail answer of an event slug (`event-1-date-de`), so a case reads its titles from the world. */
-export function recordedEvent(slug: string): any {
-  const file = JSON.parse(
+export function recordedEvent(slug: string): EventDetail {
+  const file: {
+    entries: {
+      variables: { slug?: string };
+      data?: { event?: EventDetail | null };
+    }[];
+  } = JSON.parse(
     readFileSync(join(RECORDED, "frontendSettings+event.json"), "utf8")
   );
-  const entry = file.entries.find(
-    (e: { variables: { slug?: string } }) => e.variables.slug === slug
-  );
-  if (!entry?.data?.event)
+  const entry = file.entries.find((e) => e.variables.slug === slug);
+  const event = entry?.data?.event;
+  if (!event)
     throw new Error(`frontendSettings+event is not recorded for "${slug}"`);
-  return entry.data.event;
+  // the file is the API's recorded answer to the event document (record-set checks the document hash)
+  return event;
 }

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as seite from "~/pages/seite/[slug]";
 import * as page from "~/pages/page/[slug]";
 import { world } from "../fixtures/world";
+import { staticAnswer } from "../support/staticAnswer";
 import { stubWorldClient } from "./worldApollo";
 import { itSendsPreviewHeaderOnlyOnPreviewReads } from "./previewMatrix";
 
@@ -19,7 +20,7 @@ describe.each([
 ] as const)("content page route %s", (_name, route, locale, slug) => {
   it("hands the page and the settings to the route", async () => {
     const calls = stubWorldClient();
-    const result: any = await route.getStaticProps(ctx(locale, slug));
+    const result = staticAnswer(await route.getStaticProps(ctx(locale, slug)));
     expect(calls.map((c) => c.variables)).toEqual([{ slug }]);
     expect(result.props.page.slug[locale]).toBe(slug);
     expect(result.props.frontendSettings).toEqual(world.settings);
@@ -28,8 +29,8 @@ describe.each([
 
   it("an unknown slug is not found, and is looked at again after 240 seconds", async () => {
     stubWorldClient();
-    const result: any = await route.getStaticProps(
-      ctx(locale, "does-not-exist")
+    const result = staticAnswer(
+      await route.getStaticProps(ctx(locale, "does-not-exist"))
     );
     expect(result.notFound).toBe(true);
     expect(result.revalidate).toBe(240);

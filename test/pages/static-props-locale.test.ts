@@ -11,13 +11,14 @@ import * as embedSearch from "~/pages/embed/search/index";
 import * as page500 from "~/pages/500";
 import * as page404 from "~/pages/404";
 import { stubWorldClient } from "./worldApollo";
+import { staticAnswer } from "../support/staticAnswer";
 
 // Every page type hands the translations of the page's language to the app: `_nextI18Next.initialLocale` is the locale
 // of the request, and the store carries the texts of that language. A request without a locale gets English. One route
 // per page type here; the twins hand over the same way (location, tour and the homepage have their own files).
 afterEach(() => vi.restoreAllMocks());
 
-type Gsp = (context: never) => Promise<any>;
+type Gsp = (context: never) => Promise<unknown>;
 const ROUTES: [string, Gsp, Record<string, unknown>][] = [
   [
     "location page (ort)",
@@ -57,7 +58,7 @@ describe.each(ROUTES)("getStaticProps of the %s", (_name, get, params) => {
     "for the locale %s it hands over the texts of %s",
     async (locale, expected) => {
       stubWorldClient();
-      const result = await get({ locale, params } as never);
+      const result = staticAnswer(await get({ locale, params } as never));
 
       const i18n = result.props._nextI18Next;
       expect(i18n.initialLocale).toBe(expected);

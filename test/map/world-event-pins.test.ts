@@ -1,17 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { isFeedCollection } from "~/services/mapTypes";
+import { must } from "../support/must";
 
 // The recorded `/geojson`: the API's map data carries each event with an own place as an event feature, next to the
 // locations. The titles are the seed's own-place events; the pins are drawn by the real map (page tests).
 
-const recorded = JSON.parse(
+const recorded: unknown = JSON.parse(
   readFileSync(
     join(__dirname, "../fixtures/world/recorded/geojson.json"),
     "utf8"
   )
 );
-const features: any[] = recorded.features;
+if (!isFeedCollection(recorded)) throw new Error("geojson.json is no feed");
+const features = recorded.features;
 const events = features.filter((f) => f.properties.type === "event");
 
 describe("the recorded map data: events with an own place", () => {
@@ -39,8 +42,8 @@ describe("the recorded map data: events with an own place", () => {
       expect(f.properties.slug.en).toMatch(
         /^event-(own-place|homepage-highlight)-/
       );
-      expect(Date.parse(f.properties.firstEventDate)).toBeLessThanOrEqual(
-        Date.parse(f.properties.lastEventDate)
+      expect(Date.parse(must(f.properties.firstEventDate))).toBeLessThanOrEqual(
+        Date.parse(must(f.properties.lastEventDate))
       );
     }
   });

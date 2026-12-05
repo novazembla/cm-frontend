@@ -1,4 +1,5 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import type { NoVars, SettingsQueryData } from "~/types/api";
 
 export const settingsQueryPartial = `
   frontendSettings {
@@ -31,7 +32,7 @@ export const settingsQueryPartial = `
   }
 `;
 
-export const settingsQuery = gql`
+export const settingsQuery: TypedDocumentNode<SettingsQueryData, NoVars> = gql`
   query {
     ${settingsQueryPartial}
   }

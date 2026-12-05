@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
@@ -30,7 +31,9 @@ vi.mock("~/services/CultureMap", () => {
   };
 });
 
-const Karte = (props: any) => <KarteFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
 
 beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();

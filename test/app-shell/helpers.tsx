@@ -30,7 +30,9 @@ export function createEventRouter(
   });
   const emit = (name: string, ...args: unknown[]) =>
     act(() => {
-      handlers.get(name)?.forEach((fn) => fn(...args));
+      handlers.get(name)?.forEach((fn) => {
+        fn(...args);
+      });
     });
   const push = vi.fn(async () => true);
   const back = vi.fn();

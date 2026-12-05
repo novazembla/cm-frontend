@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -18,9 +20,13 @@ vi.mock(
 );
 
 // Embeds are German only by design: an embed made on an English creator page points at the German embed page, without /en.
-const Search = (props: any) => <CreateSearch {...props} />;
-const Select = (props: any) => <CreateSelect {...props} />;
-const Tour = (props: any) => <CreateTour {...props} />;
+const Search = (props: ComponentProps<typeof CreateSearch>) => (
+  <CreateSearch {...props} />
+);
+const Select = () => <CreateSelect />;
+const Tour = (props: ComponentProps<typeof CreateTour>) => (
+  <CreateTour {...props} />
+);
 
 const embedSrc = () => {
   const code =
@@ -29,14 +35,14 @@ const embedSrc = () => {
   return /<iframe src="([^"]*)"/.exec(code)?.[1];
 };
 
-const tours = (
-  world.answer("tours", {
+const tours = must(
+  world.data("tours", {
     where: {},
     orderBy: [{ orderNumber: "asc" }],
     pageSize: 100,
     pageIndex: 0,
-  }) as any
-).data.tours;
+  }).tours
+);
 
 beforeEach(async () => {
   mapCalls.length = 0;

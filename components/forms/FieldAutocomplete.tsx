@@ -19,6 +19,7 @@ import {
 import { FieldLabel } from "~/components/forms/FieldLabel";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import type { ListQueryVars, Translated } from "~/types/api";
 
 export interface FieldAutocompleteItem {
   label: string;
@@ -34,8 +35,12 @@ export interface FieldAutocompleteSettings {
 const LIST_GAP = 8;
 
 // One function for all renders: a new one each time would make the collection new each time.
-const defaultResultItemToString = (item: any) =>
-  item?.label ?? item?.title ?? item?.name ?? item?.id;
+const defaultResultItemToString = (item: FieldAutocompleteItem) =>
+  item?.label ?? String(item?.id);
+
+type SearchHit = { id: number; title: Translated };
+/** What a search document answers: per key a total and the list of hits under the same key. */
+type SearchAnswer = Record<string, Record<string, number | SearchHit[]> | null>;
 
 // The "searching" row looks like the "nothing found" row.
 const LoadingRow = ({ children }: { children: React.ReactNode }) => {
@@ -49,7 +54,6 @@ const LoadingRow = ({ children }: { children: React.ReactNode }) => {
 
 export const FieldAutocomplete = ({
   settings,
-  item,
   id,
   label,
   name,
@@ -67,9 +71,9 @@ export const FieldAutocomplete = ({
   isDisabled?: boolean;
   label: string;
   name: string;
-  onSelect: (item: any) => void;
-  resultItemToString?: (item: any) => string;
-  searchQueryGQL: TypedDocumentNode<any, any>;
+  onSelect: (item: FieldAutocompleteItem) => void;
+  resultItemToString?: (item: FieldAutocompleteItem) => string;
+  searchQueryGQL: TypedDocumentNode<SearchAnswer, ListQueryVars>;
   searchQueryDataKey: string;
 }) => {
   const { t, getMultilangValue } = useAppTranslations();
@@ -118,18 +122,13 @@ export const FieldAutocomplete = ({
 
   const items = useMemo(() => {
     let searchResult: FieldAutocompleteItem[] = [];
-    if (
-      data &&
-      searchQueryDataKey in data &&
-      searchQueryDataKey in data[searchQueryDataKey] &&
-      data[searchQueryDataKey]?.totalCount > 0
-    ) {
-      searchResult = data[searchQueryDataKey][searchQueryDataKey].map(
-        (item: any) => ({
-          id: item.id,
-          label: getMultilangValue(item.title),
-        })
-      );
+    const group = data?.[searchQueryDataKey];
+    const hits = group?.[searchQueryDataKey];
+    if (group && Array.isArray(hits) && Number(group.totalCount) > 0) {
+      searchResult = hits.map((item) => ({
+        id: item.id,
+        label: getMultilangValue(item.title),
+      }));
 
       searchResult.sort(
         (item: FieldAutocompleteItem, item2: FieldAutocompleteItem) => {

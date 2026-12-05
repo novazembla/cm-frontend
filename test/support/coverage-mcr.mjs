@@ -45,7 +45,7 @@ export const normalizeSourcePath = (p) =>
     .replace(/^\.\//, "")
     // the dev server's maps name a source `File.tsx?1a2b`; Monocart turns the query into `-1a2b`
     .replace(/(\.[a-z]+)-[0-9a-f]{4}$/, "$1")
-    .replace(REPO_ROOT.split("\\").join("/") + "/", "");
+    .replace(`${REPO_ROOT.split("\\").join("/")}/`, "");
 
 /** The sourcemap of a built file is read from the build folder: no server runs when the report is made. */
 const mapResolver = (distDir) => async (url, defaultResolver) => {

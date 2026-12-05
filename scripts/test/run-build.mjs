@@ -127,15 +127,16 @@ async function finish(ok, reason) {
   process.exit(ok ? 0 : 1);
 }
 
+const onSignal = (name) => {
+  if (build && build.exitCode === null) build.kill("SIGTERM");
+  void finish(false, name);
+};
 for (const [signal, name] of [
   ["SIGINT", "interrupted"],
   ["SIGTERM", "terminated"],
   ["SIGHUP", "hangup"],
 ]) {
-  process.once(signal, () => {
-    if (build && build.exitCode === null) build.kill("SIGTERM");
-    void finish(false, name);
-  });
+  process.once(signal, () => onSignal(name));
 }
 
 async function main() {

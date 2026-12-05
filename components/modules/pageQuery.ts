@@ -1,7 +1,8 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 import { settingsQueryPartial } from "~/graphql";
+import type { PageQueryData, SlugQueryVars } from "~/types/api";
 
-export const pageQuery = gql`
+export const pageQuery: TypedDocumentNode<PageQueryData, SlugQueryVars> = gql`
   query ($slug: String!) {
     ${settingsQueryPartial}
     page(slug: $slug) {

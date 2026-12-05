@@ -23,10 +23,10 @@ vi.mock(
 );
 
 // The keyboard and list behaviour of the place search on the select creator: what has to survive a rewrite of the search box.
-const Select = (props: any) => <CreateSelect {...props} />;
+const Select = () => <CreateSelect />;
 
 let calls: GqlCall[];
-let found: any[];
+let found: ReturnType<typeof locationRow>[];
 
 beforeEach(async () => {
   mapCalls.length = 0;

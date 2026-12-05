@@ -1,10 +1,14 @@
+import type { TextValue } from "~/types/api";
 import { isObject } from "./isObject";
 
-export const getMultilangSortedList = (
-  arr: any[],
-  accessor: string,
-  getMultilangValue: (...args: any[]) => any
-): any[] => {
+export const getMultilangSortedList = <
+  K extends string,
+  T extends Record<K, TextValue>,
+>(
+  arr: T[],
+  accessor: K,
+  getMultilangValue: (data: TextValue) => string
+): T[] => {
   if (!Array.isArray(arr) || arr.length === 0) return arr;
 
   if (!isObject(arr[0]) || !(accessor in arr[0])) {

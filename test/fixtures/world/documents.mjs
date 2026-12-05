@@ -246,7 +246,9 @@ export function validateAnswer(documentAst, data) {
   );
   const walk = (selectionSet, value, path) => {
     if (Array.isArray(value)) {
-      value.forEach((v, i) => walk(selectionSet, v, `${path}[${i}]`));
+      value.forEach((v, i) => {
+        walk(selectionSet, v, `${path}[${i}]`);
+      });
       return;
     }
     if (value === null || value === undefined) return;

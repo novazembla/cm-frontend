@@ -4,13 +4,14 @@ import { ignoreAbort } from "~/services/ignoreAbort";
 
 import { useMapContext } from "~/provider";
 
+import type { ListQueryVars, ListWhere } from "~/types/api";
 import { locationsIdsQuery } from "./locationsShared";
 
 // What the embed's filter string asks for: the conditions of the places query, the terms and the search text.
 const parseEmbedFilter = (filter: string) => {
-  const where: any = [];
-  let termsWhere: any = [];
-  let allTerms: any[] = [];
+  const where: ListWhere[] = [];
+  let termsWhere: ListWhere[] = [];
+  let allTerms: number[] = [];
 
   const urlParams = new URLSearchParams(filter);
 
@@ -31,7 +32,7 @@ const parseEmbedFilter = (filter: string) => {
     : [];
 
   if (termsToI?.length) {
-    allTerms = [...allTerms, ...termsToI.map((t: string) => parseInt(t))];
+    allTerms = [...allTerms, ...termsToI.map((t: string) => parseInt(t, 10))];
     if (urlParams.get("and") === "1") {
       termsWhere = [
         ...termsWhere,
@@ -39,7 +40,7 @@ const parseEmbedFilter = (filter: string) => {
           terms: {
             some: {
               id: {
-                in: [parseInt(t)],
+                in: [parseInt(t, 10)],
               },
             },
           },
@@ -49,7 +50,7 @@ const parseEmbedFilter = (filter: string) => {
   }
 
   if (termsToO?.length) {
-    allTerms = [...allTerms, ...termsToO.map((t: string) => parseInt(t))];
+    allTerms = [...allTerms, ...termsToO.map((t: string) => parseInt(t, 10))];
     if (urlParams.get("and") === "1") {
       termsWhere = [
         ...termsWhere,
@@ -57,7 +58,7 @@ const parseEmbedFilter = (filter: string) => {
           terms: {
             some: {
               id: {
-                in: [parseInt(t)],
+                in: [parseInt(t, 10)],
               },
             },
           },
@@ -67,7 +68,7 @@ const parseEmbedFilter = (filter: string) => {
   }
 
   if (termsTA?.length) {
-    allTerms = [...allTerms, ...termsTA.map((t: string) => parseInt(t))];
+    allTerms = [...allTerms, ...termsTA.map((t: string) => parseInt(t, 10))];
     if (urlParams.get("and") === "1") {
       termsWhere = [
         ...termsWhere,
@@ -75,7 +76,7 @@ const parseEmbedFilter = (filter: string) => {
           terms: {
             some: {
               id: {
-                in: [parseInt(t)],
+                in: [parseInt(t, 10)],
               },
             },
           },
@@ -85,7 +86,7 @@ const parseEmbedFilter = (filter: string) => {
   }
 
   if (termsAcc?.length) {
-    allTerms = [...allTerms, ...termsAcc.map((t: string) => parseInt(t))];
+    allTerms = [...allTerms, ...termsAcc.map((t: string) => parseInt(t, 10))];
     if (urlParams.get("and") === "1") {
       termsWhere = [
         ...termsWhere,
@@ -93,7 +94,7 @@ const parseEmbedFilter = (filter: string) => {
           terms: {
             some: {
               id: {
-                in: [parseInt(t)],
+                in: [parseInt(t, 10)],
               },
             },
           },
@@ -135,7 +136,7 @@ const parseEmbedFilter = (filter: string) => {
   if (ids?.length > 0) {
     where.push({
       id: {
-        in: ids.map((id: string) => parseInt(id)),
+        in: ids.map((id: string) => parseInt(id, 10)),
       },
     });
   }
@@ -192,7 +193,7 @@ export const ModuleComponentLocationsEmbed = ({
     ) {
       cultureMap?.setFilteredViewData([
         ...layzLocationIdsQueryResult.data.locationIds.ids.map(
-          (id: any) => `loc-${id}`
+          (id) => `loc-${id}`
         ),
         ...eventPinIds,
       ]);
@@ -214,21 +215,9 @@ export const ModuleComponentLocationsEmbed = ({
 
     const { urlParams, where, allTerms, s, ids, isEmptyIdList } = parsedFilter;
 
-    let newQueryState = {};
-
-    if (where?.length) {
-      newQueryState = {
-        ...newQueryState,
-        where: {
-          AND: where,
-        },
-      };
-    } else {
-      newQueryState = {
-        ...newQueryState,
-        where: {},
-      };
-    }
+    const newQueryState: ListQueryVars = where?.length
+      ? { where: { AND: where } }
+      : { where: {} };
 
     if (urlParams.get("cluster") === "0") {
       cultureMap?.setView("unclustered");
@@ -246,12 +235,12 @@ export const ModuleComponentLocationsEmbed = ({
       ignoreAbort(
         layzLocationIdsQuery({
           variables: {
-            where: (newQueryState as any).where,
+            where: newQueryState.where,
           },
         })
       );
       if (ids.length === 0) {
-        Promise.resolve(
+        void Promise.resolve(
           cultureMap?.loadEventPinIds({
             s: s.length > 2 ? s : "",
             terms: allTerms,
@@ -271,5 +260,5 @@ export const ModuleComponentLocationsEmbed = ({
     isInitRef.current = true;
   }, [cultureMap, layzLocationIdsQuery, parsedFilter]);
 
-  return <></>;
+  return null;
 };

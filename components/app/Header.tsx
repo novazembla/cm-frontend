@@ -32,12 +32,12 @@ export const Header = (/* props */) => {
   useEffect(() => {
     const onWheel = (e: MouseEvent) => e.preventDefault();
     const ref = headerRef.current;
-    if (typeof window !== undefined && ref) {
+    if (typeof window !== "undefined" && ref) {
       ref.addEventListener("wheel", onWheel, { passive: false });
     }
 
     return () => {
-      if (typeof window !== undefined && ref) {
+      if (typeof window !== "undefined" && ref) {
         ref.removeEventListener("wheel", onWheel);
       }
     };
@@ -130,11 +130,11 @@ export const Header = (/* props */) => {
               flexWrap="wrap"
             >
               {" "}
-              {config.nav.main.map((link: any, index: number) => {
+              {config.nav.main.map((link) => {
                 if (link.path[i18n?.language]) {
                   return (
                     <ActiveLink
-                      key={`nav-link-${index}`}
+                      key={link.path.de}
                       href={getMultilangValue(link.path)}
                     >
                       <MultiLangValue json={link.title} />

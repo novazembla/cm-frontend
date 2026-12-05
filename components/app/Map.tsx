@@ -27,7 +27,7 @@ const userGeoLocationOptions = {
   timeout: 27000,
 };
 
-export const Map = ({ layout }: { layout: string }) => {
+const MapControl = ({ layout }: { layout: string }) => {
   const { t } = useAppTranslations();
 
   const cultureMap = useMapContext();
@@ -82,12 +82,12 @@ export const Map = ({ layout }: { layout: string }) => {
   useEffect(() => {
     const onWheel = (e: MouseEvent) => e.preventDefault();
     const ref = buttonContainer.current;
-    if (typeof window !== undefined && ref) {
+    if (typeof window !== "undefined" && ref) {
       ref.addEventListener("wheel", onWheel, { passive: false });
     }
 
     return () => {
-      if (typeof window !== undefined && ref) {
+      if (typeof window !== "undefined" && ref) {
         ref.removeEventListener("wheel", onWheel);
       }
     };
@@ -453,3 +453,6 @@ export const Map = ({ layout }: { layout: string }) => {
     </>
   );
 };
+
+// The map control is used as `Map` by the layouts; the name stays, the binding does not shadow the global.
+export { MapControl as Map };

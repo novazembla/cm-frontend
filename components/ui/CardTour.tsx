@@ -17,20 +17,15 @@ import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
 import NextLink from "next/link";
+import type { CardTourProps } from "~/types/props";
 
-export const CardTour = ({
-  tour,
-  fillContainer = true,
-}: {
-  tour: any;
-  fillContainer?: boolean;
-}) => {
+export const CardTour = ({ tour, fillContainer = true }: CardTourProps) => {
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const { isMobile } = useIsBreakPoint();
 
   const config = useConfigContext();
 
-  let meta: any;
+  let meta: string | undefined;
   const color = config.colorDark;
 
   if (tour?.tourStops?.length) {
@@ -65,7 +60,7 @@ export const CardTour = ({
           <Box position="relative">
             <AspectRatio w="100%" ratio={3 / 2}>
               <Box bg={color}>
-                {tour?.heroImage && tour?.heroImage.id && (
+                {tour?.heroImage?.id && (
                   <Box
                     w="100%"
                     h="100%"

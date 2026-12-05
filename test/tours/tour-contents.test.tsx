@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -9,7 +11,10 @@ import ToursRoute from "~/pages/tours";
 import TourenRoute from "~/pages/touren";
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
-import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { callsTo, mapCalls, typedCallsTo } from "../pages/mapRecorder";
+import type { TourDetail } from "~/types/api";
+import type { MapTourType } from "~/services/mapTypes";
+import type { NextRouter } from "next/router";
 
 vi.mock(
   "~/services/CultureMap",
@@ -25,23 +30,31 @@ vi.mock(
 // (test/browser/content); the data functions are in static-props.test.ts.
 
 const tourOf = (slug: string) =>
-  (world.answer("frontendSettings+tour", { slug }) as any).data.tour;
+  must(world.data("frontendSettings+tour", { slug }).tour);
 const completeDe = tourOf("tour-complete-de");
 const completeEn = tourOf("tour-complete-en");
 const empty = tourOf("tour-no-stops-de");
-const listed: any[] = (
-  world.answer("tours", {
+const listed = must(
+  world.data("tours", {
     where: {},
     orderBy: [{ orderNumber: "asc" }],
     pageSize: 100,
     pageIndex: 0,
-  }) as any
-).data.tours.tours;
+  }).tours
+).tours;
 
-const Stop = (props: any) => <StopRoute {...props} />;
-const Tour = (props: any) => <TourRoute {...props} />;
-const Tours = (props: any) => <ToursRoute {...props} />;
-const Touren = (props: any) => <TourenRoute {...props} />;
+const Stop = (props: ComponentProps<typeof StopRoute>) => (
+  <StopRoute {...props} />
+);
+const Tour = (props: ComponentProps<typeof TourRoute>) => (
+  <TourRoute {...props} />
+);
+const Tours = (props: ComponentProps<typeof ToursRoute>) => (
+  <ToursRoute {...props} />
+);
+const Touren = (props: ComponentProps<typeof TourenRoute>) => (
+  <TourenRoute {...props} />
+);
 
 const PREFIX = { de: "", en: "/en" };
 const tourOn = (locale: "de" | "en") =>
@@ -49,7 +62,7 @@ const tourOn = (locale: "de" | "en") =>
 
 const renderTour = (
   locale: "de" | "en",
-  tour: any = tourOn(locale),
+  tour: TourDetail = tourOn(locale),
   router = createTestRouter(locale, {
     query: { slug: tour.slug[locale] },
     asPath: `${PREFIX[locale]}/tour/${tour.slug[locale]}`,
@@ -65,8 +78,8 @@ const renderTour = (
 const renderStop = (
   stop: string,
   locale: "de" | "en" = "de",
-  router?: any,
-  tour: any = tourOn(locale)
+  router?: NextRouter,
+  tour: TourDetail = tourOn(locale)
 ) =>
   renderApp({
     Component: Stop,
@@ -145,9 +158,7 @@ describe.each([
 describe.each(["de", "en"] as const)("tour page, language %s", (locale) => {
   const tour = tourOn(locale);
   const prefix = `${PREFIX[locale]}/tour/${tour.slug[locale]}`;
-  const stops = [...tour.tourStops].sort(
-    (a: any, b: any) => a.number - b.number
-  );
+  const stops = [...tour.tourStops].sort((a, b) => a.number - b.number);
 
   it("links to the introduction and to every stop by its number", async () => {
     await renderTour(locale);
@@ -160,8 +171,8 @@ describe.each(["de", "en"] as const)("tour page, language %s", (locale) => {
 
   it("the facts card gives the distance and the duration of the tour", async () => {
     await renderTour(locale);
-    expect(screen.getByText(tour.distance[locale])).toBeTruthy();
-    expect(screen.getByText(tour.duration[locale])).toBeTruthy();
+    expect(screen.getByText(must(tour.distance)[locale])).toBeTruthy();
+    expect(screen.getByText(must(tour.duration)[locale])).toBeTruthy();
   });
 });
 
@@ -219,7 +230,7 @@ describe("tour page: facts and heading", () => {
   it("hands the path and the stops of the tour to the map and highlights none", async () => {
     await renderTour("de");
     expect(callsTo("setTourPath")[0][0]).toEqual(completeDe.path);
-    const stops: any[] = callsTo("setTourStops")[0][0] as any[];
+    const [stops] = must(typedCallsTo<[MapTourType[]]>("setTourStops")[0]);
     expect(stops.map((s) => s.number)).toEqual([1, 2, 3, 4]);
     expect(stops.some((s) => s.highlight)).toBe(false);
   });
@@ -326,7 +337,9 @@ describe("tour introduction", () => {
     await renderStop("0", "de");
     expect(callsTo("setTourPath")[0][0]).toEqual(completeDe.path);
     expect(
-      (callsTo("setTourStops")[0][0] as any[]).map((s) => s.number)
+      must(typedCallsTo<[MapTourType[]]>("setTourStops")[0])[0].map(
+        (s) => s.number
+      )
     ).toEqual([1, 2, 3, 4]);
   });
 

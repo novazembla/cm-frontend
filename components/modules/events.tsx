@@ -1,5 +1,12 @@
 import { gql, NetworkStatus, type TypedDocumentNode } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
+import type {
+  EventsQueryData,
+  ListOrderBy,
+  ListQueryVars,
+  ListWhere,
+  Term,
+} from "~/types/api";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
@@ -67,7 +74,7 @@ const formatDate = (date: Date) => {
   ].join("-");
 };
 
-const eventsQuery: TypedDocumentNode<any, any> = gql`
+const eventsQuery: TypedDocumentNode<EventsQueryData, ListQueryVars> = gql`
   query events($where: JSON, $orderBy: JSON, $pageIndex: Int, $pageSize: Int) {
     events(
       where: $where
@@ -101,7 +108,7 @@ const eventsQuery: TypedDocumentNode<any, any> = gql`
 
 // The id comes last because it is unique: events of the same day with the same
 // title would otherwise come back in no defined order, and paging could skip or repeat one.
-const eventsOrderBy = (language: string) => [
+const eventsOrderBy = (language: string): ListOrderBy => [
   { firstEventDate: "asc" },
   { [`title_${language}`]: "asc" },
   { id: "asc" },
@@ -128,6 +135,14 @@ const getCustomDateOfFilter = (filter?: string): Date | null => {
 
 const EventsFilterSchema = object().shape({});
 
+type EventsFilterValues = {
+  s?: string;
+  customDate?: Date | null;
+  eventDateRange?: string;
+  eventType?: string[];
+  accessibility?: string[];
+};
+
 export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const cultureMap = useMapContext();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -137,7 +152,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
   // The query the list shows now; the filter effect compares against it to see whether a fetch is due.
-  const currentQueryStateRef = useRef<any>({
+  const currentQueryStateRef = useRef<ListQueryVars>({
     where: {
       ...initialQueryState.where,
       dates: {
@@ -200,7 +215,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     fetchMore,
   });
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<EventsFilterValues>({
     mode: "onTouched",
     resolver: yupResolver(extendedValidationSchema),
   });
@@ -212,17 +227,17 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   };
 
   // The terms that have events.
-  const activeTermsET: any[] = useMemo(
+  const activeTermsET: Term[] = useMemo(
     () =>
       settings?.taxonomies?.eventType?.terms?.filter(
-        (t: any) => t._count?.events > 0
+        (t) => t._count?.events > 0
       ) ?? [],
     [settings?.taxonomies?.eventType?.terms]
   );
-  const activeTermsAccessibility: any[] = useMemo(
+  const activeTermsAccessibility: Term[] = useMemo(
     () =>
       settings?.taxonomies?.accessibility?.terms?.filter(
-        (t: any) => t._count?.events > 0
+        (t) => t._count?.events > 0
       ) ?? [],
     [settings?.taxonomies?.accessibility?.terms]
   );
@@ -297,9 +312,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   useEffect(() => {
     const allVars = getValues();
 
-    const where: any = [];
+    const where: ListWhere[] = [];
     const termsEventType = allVars?.eventType?.map((id: string) =>
-      parseInt(id)
+      parseInt(id, 10)
     );
 
     if (termsEventType?.length) {
@@ -314,7 +329,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       });
     }
 
-    const termsAcc = allVars?.accessibility?.map((id: string) => parseInt(id));
+    const termsAcc = allVars?.accessibility?.map((id: string) =>
+      parseInt(id, 10)
+    );
     if (termsAcc?.length) {
       where.push({
         terms: {
@@ -409,7 +426,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       });
     }
 
-    let newQueryState = {
+    let newQueryState: ListQueryVars = {
       ...currentQueryStateRef.current,
     };
 
@@ -440,7 +457,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       JSON.stringify(currentQueryStateRef.current) !==
       JSON.stringify(newQueryState)
     ) {
-      restore.load(newQueryState).then((kind) => {
+      void restore.load(newQueryState).then((kind) => {
         // a restored list stands where the visitor left it
         if (kind === "fresh" && !isInitialLoad) {
           resultRef?.current?.scrollIntoView({
@@ -451,7 +468,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         if (kind !== "stale") setIsInitialLoad(false);
       });
 
-      const query: any = {
+      const query: Record<string, string | string[] | null> = {
         s: allVars?.s?.trim() ?? "",
         date: allVars?.eventDateRange ?? "all",
         customDate: allVars?.customDate
@@ -462,39 +479,54 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       };
 
       const queryString = Object.keys(query)
-        .reduce((acc: any, key: string) => {
-          if (key === "s" && query[key]?.length)
-            return [...acc, `s=${keywordForAddress(query[key])}`];
+        .reduce<string[]>((acc, key) => {
+          const value = query[key];
+          if (key === "s" && typeof value === "string" && value.length) {
+            acc.push(`s=${keywordForAddress(value)}`);
+            return acc;
+          }
 
-          if (key === "date" && query[key])
-            return [...acc, `date=${query[key]}`];
+          if (key === "date" && value) {
+            acc.push(`date=${value}`);
+            return acc;
+          }
 
-          if (query["date"] === "ownDate" && key === "customDate" && query[key])
-            return [...acc, `customDate=${query[key]}`];
+          if (query.date === "ownDate" && key === "customDate" && value) {
+            acc.push(`customDate=${value}`);
+            return acc;
+          }
 
-          if (Array.isArray(query[key]) && query[key]?.length)
-            return [...acc, `${key}=${query[key].join(",")}`];
+          if (Array.isArray(value) && value.length) {
+            acc.push(`${key}=${value.join(",")}`);
+            return acc;
+          }
 
           return acc;
         }, [])
         .join("&");
 
       const queryStringEncoded = Object.keys(query)
-        .reduce((acc: any, key: string) => {
-          if (key === "s" && query[key]?.length)
-            return [...acc, `s=${keywordForAddress(query[key])}`];
+        .reduce<string[]>((acc, key) => {
+          const value = query[key];
+          if (key === "s" && typeof value === "string" && value.length) {
+            acc.push(`s=${keywordForAddress(value)}`);
+            return acc;
+          }
 
-          if (key === "date" && query[key])
-            return [...acc, `date=${query[key]}`];
+          if (key === "date" && value) {
+            acc.push(`date=${value}`);
+            return acc;
+          }
 
-          if (query["date"] === "ownDate" && key === "customDate" && query[key])
-            return [...acc, `customDate=${query[key]}`];
+          if (query.date === "ownDate" && key === "customDate" && value) {
+            acc.push(`customDate=${value}`);
+            return acc;
+          }
 
-          if (Array.isArray(query[key]) && query[key]?.length)
-            return [
-              ...acc,
-              `${key}=${encodeURIComponent(query[key].join(","))}`,
-            ];
+          if (Array.isArray(value) && value.length) {
+            acc.push(`${key}=${encodeURIComponent(value.join(","))}`);
+            return acc;
+          }
 
           return acc;
         }, [])
@@ -731,7 +763,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                         </FilterAccordionBody>
                       </FilterAccordionContent>
                     </FilterAccordionItem>
-                    {activeTermsET?.length > 0 && (
+                    {activeTermsET.length > 0 && (
                       <FilterAccordionItem value="eventType">
                         <h2>
                           <FilterAccordionTrigger
@@ -770,7 +802,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsET.map((term: any) => ({
+                                activeTermsET.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -782,7 +814,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                         </FilterAccordionContent>
                       </FilterAccordionItem>
                     )}
-                    {activeTermsAccessibility?.length > 0 && (
+                    {activeTermsAccessibility.length > 0 && (
                       <FilterAccordionItem value="accessibility">
                         <h2>
                           <FilterAccordionTrigger
@@ -821,7 +853,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsAccessibility.map((term: any) => ({
+                                activeTermsAccessibility.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -878,9 +910,9 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
               </Flex>
             </Box>
             <Box w="100%">
-              {data?.events?.events?.length > 0 && !restore.holding && (
+              {(data?.events?.events?.length ?? 0) > 0 && !restore.holding && (
                 <Box mt="3" w="100%" {...restore.listProps}>
-                  {data?.events?.events.map((event: any) => (
+                  {data?.events?.events.map((event) => (
                     <ListedEvent key={`event-${event.id}`} event={event} />
                   ))}
                 </Box>
@@ -902,7 +934,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                   fetchMore({
                     variables: {
                       pageIndex: Math.floor(
-                        data?.events?.events?.length /
+                        Number(data?.events?.events?.length) /
                           initialQueryState.pageSize
                       ),
                       pageSize: initialQueryState.pageSize,

@@ -15,15 +15,16 @@ import {
 } from "~/provider";
 
 import { system } from "~/theme";
+import type { AppPageProps } from "~/types/props";
 // Installs the listener that tells a list the visitor came back with the back or forward button.
 import "~/hooks/useListRestore";
 import { useStoredLanguage } from "~/hooks/useStoredLanguage";
 
-type NextPageWithLayout = NextPage & {
+type NextPageWithLayout = NextPage<AppPageProps> & {
   getLayout?: (page: ReactElement) => ReactNode;
 };
 
-type AppPropsWithLayout = AppProps & {
+type AppPropsWithLayout = AppProps<AppPageProps> & {
   Component: NextPageWithLayout;
 };
 
@@ -33,8 +34,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   // router replaces it by the route of the address and hands the 500 page's props (marked with errorStatus) to that
   // route's component, which has no data and throws. So the component of the first render is kept for as long as the
   // props carry the mark.
-  const isErrorProps =
-    (pageProps as { errorStatus?: number } | undefined)?.errorStatus === 500;
+  const isErrorProps = pageProps?.errorStatus === 500;
   const [errorPage] = useState(() => (isErrorProps ? Component : null));
   const Page: NextPageWithLayout =
     errorPage && isErrorProps ? errorPage : Component;
@@ -79,7 +79,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
       <AppApolloProvider>
         <ChakraProvider value={system}>
           <SettingsContextProvider
-            frontendSettings={(pageProps as any).frontendSettings}
+            frontendSettings={pageProps.frontendSettings}
           >
             <MapContextProvider>
               <LanguageSwitchContextProvider>

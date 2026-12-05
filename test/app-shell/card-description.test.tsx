@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import { CardEvent } from "~/components/ui/CardEvent";
@@ -6,16 +7,17 @@ import { CardTour } from "~/components/ui/CardTour";
 import { CardTourStop } from "~/components/ui/CardTourStop";
 import { renderApp } from "../support/renderApp";
 import { world } from "../fixtures/world";
+import { must } from "../support/must";
 
 // The description line of a card is the description of the event or venue as plain text, cut after 200 characters.
 // The recorded HTML descriptions have headings, paragraphs, lists and line breaks.
 
 const eventOf = (slug: string) =>
-  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+  must(world.data("frontendSettings+event", { slug }).event);
 const locationOf = (slug: string) =>
-  (world.answer("frontendSettings+location", { slug }) as any).data.location;
+  must(world.data("frontendSettings+location", { slug }).location);
 
-const renderCard = (Card: any, props: Record<string, unknown>) =>
+const renderCard = <P extends object>(Card: ComponentType<P>, props: P) =>
   renderApp({
     Component: () => <Card {...props} />,
     locale: "de",
@@ -57,7 +59,7 @@ describe("card description of an HTML description", () => {
 // Every card joins the paragraphs of its description with one space, whatever the content type. The description
 // is read from the card's own description element, not from the text of the whole card.
 const tourOf = (slug: string) =>
-  (world.answer("frontendSettings+tour", { slug }) as any).data.tour;
+  must(world.data("frontendSettings+tour", { slug }).tour);
 
 const FIRST =
   "Seit vielen Jahren gehört Schloss Friedrichsfelde zu den festen Adressen der Lichtenberger Kulturlandschaft.";
@@ -88,7 +90,7 @@ describe("card description joins paragraphs with one space", () => {
             ...locationOf("location-html-description-de"),
             description: twoParagraphs,
           },
-        }) as any,
+        }),
     ],
     [
       "event",
@@ -98,14 +100,14 @@ describe("card description joins paragraphs with one space", () => {
             ...eventOf("event-html-description-de"),
             description: twoParagraphs,
           },
-        }) as any,
+        }),
     ],
     [
       "tour",
       () =>
         renderCard(CardTour, {
           tour: { ...tourOf("tour-complete-de"), teaser: twoParagraphs },
-        }) as any,
+        }),
     ],
     [
       "tour stop",
@@ -114,7 +116,7 @@ describe("card description joins paragraphs with one space", () => {
         return renderCard(CardTourStop, {
           tour,
           tourStop: { ...tour.tourStops[0], description: twoParagraphs },
-        }) as any;
+        });
       },
     ],
   ];
@@ -128,24 +130,24 @@ describe("card description joins paragraphs with one space", () => {
   });
 
   it("the venue card puts a space for a line break between two sentences", async () => {
-    const { container } = (await renderCard(CardLocation, {
+    const { container } = await renderCard(CardLocation, {
       location: {
         ...locationOf("location-html-description-de"),
         description: html("<p>Erster Satz.<br>Zweiter Satz.</p>"),
       },
-    })) as any;
+    });
     expect(descriptionOf(container)).toBe("Erster Satz. Zweiter Satz.");
   });
 
   it("the venue card puts a space between a paragraph and the first list item", async () => {
-    const { container } = (await renderCard(CardLocation, {
+    const { container } = await renderCard(CardLocation, {
       location: {
         ...locationOf("location-html-description-de"),
         description: html(
           "<p>Das Programm:</p><ul><li>Führung</li><li>Konzert</li></ul>"
         ),
       },
-    })) as any;
+    });
     const text = descriptionOf(container);
     expect(text).toContain("Das Programm: Führung");
     expect(text).not.toContain("Programm:Führung");

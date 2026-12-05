@@ -16,11 +16,12 @@ vi.mock("@apollo/client/react", async (orig) => ({
 
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { must } from "../support/must";
+import { taxMappingOf } from "../support/taxMapping";
 
 const Form = () => <ModuleComponentSuggestLocation />;
 
 // What the location form shows with the recorded settings, and what a second try does after a write error.
-const settings: any = world.settings;
+const settings = world.settings;
 const termsOf = (
   kind:
     | "typeOfInstitution"
@@ -28,12 +29,11 @@ const termsOf = (
     | "typeOfOrganisation"
     | "accessibility"
 ) =>
-  settings.taxonomies.find(
-    (t: { id: number }) => t.id === Number(settings.taxMapping[kind])
-  ).terms as {
-    id: number;
-    name: { de: string; en: string };
-  }[];
+  must(
+    settings.taxonomies.find(
+      (t) => t.id === Number(taxMappingOf(settings)[kind])
+    )
+  ).terms;
 
 beforeEach(() => {
   installBrowserStubs();

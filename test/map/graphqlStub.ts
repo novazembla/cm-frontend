@@ -1,21 +1,29 @@
 import { vi } from "vitest";
 import { getApolloClient } from "~/services";
+import type {
+  EventListItem,
+  FrontendSettings,
+  ListQueryVars,
+  LocationListItem,
+  Term,
+} from "~/types/api";
 
-export type GqlCall = { operationName: string; variables: any };
+export type GqlVariables = ListQueryVars & Record<string, unknown>;
+export type GqlCall = { operationName: string; variables: GqlVariables };
+export type GqlHandler = (variables: GqlVariables) => unknown;
 
 /**
  * Answers the app's GraphQL requests from inline handlers (by operation name)
  * and records what was sent. The real Apollo client (with its cache policies)
  * stays in use; only `fetch` is replaced.
  */
-export function stubGraphql(
-  handlers: Record<string, (variables: any) => any>
-): GqlCall[] {
+export function stubGraphql(handlers: Record<string, GqlHandler>): GqlCall[] {
   const calls: GqlCall[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (_url: unknown, init: { body: string }) => {
-      const body = JSON.parse(init.body);
+      const body: { operationName?: string; variables: GqlVariables } =
+        JSON.parse(init.body);
       calls.push({
         operationName: body.operationName ?? "anonymous",
         variables: body.variables,
@@ -40,12 +48,17 @@ export async function resetApolloCache() {
 export const callsOf = (calls: GqlCall[], name: string) =>
   calls.filter((c) => c.operationName === name);
 
-const term = (id: number, taxonomyId: number, name: string, extra = {}) => ({
+const term = (
+  id: number,
+  taxonomyId: number,
+  name: string,
+  extra: Partial<Term> = {}
+): Term => ({
   id,
   hasReducedVisibility: false,
   iconKey: null,
   name: { de: `${name} de`, en: `${name} en` },
-  slug: `t${id}`,
+  slug: { de: `t${id}`, en: `t${id}` },
   color: null,
   taxonomyId,
   colorDark: null,
@@ -54,7 +67,7 @@ const term = (id: number, taxonomyId: number, name: string, extra = {}) => ({
 });
 
 /** Taxonomy ids: 1 institution, 2 organisation, 3 audience, 4 accessibility, 5 event type. */
-export const settingsWithTaxonomies = {
+export const settingsWithTaxonomies: FrontendSettings = {
   centerOfGravity: null,
   mapJsonUrl: null,
   taxMapping: {
@@ -70,11 +83,12 @@ export const settingsWithTaxonomies = {
   suggestionsMetaDesc: null,
   suggestionsTandCInfo: null,
   defaultMetaDesc: null,
+  eventPlaceTermId: null,
   taxonomies: [
     {
       id: 1,
       name: { de: "Einrichtung", en: "Institution" },
-      slug: "toi",
+      slug: { de: "toi", en: "toi" },
       terms: [
         term(10, 1, "Museum", { hasReducedVisibility: false }),
         term(11, 1, "Galerie"),
@@ -84,31 +98,33 @@ export const settingsWithTaxonomies = {
     {
       id: 2,
       name: { de: "Organisation", en: "Organisation" },
-      slug: "too",
+      slug: { de: "too", en: "too" },
       terms: [term(20, 2, "Verein")],
     },
     {
       id: 3,
       name: { de: "Zielgruppe", en: "Audience" },
-      slug: "ta",
+      slug: { de: "ta", en: "ta" },
       terms: [term(30, 3, "Kinder")],
     },
     {
       id: 4,
       name: { de: "Barrierefreiheit", en: "Accessibility" },
-      slug: "tacc",
+      slug: { de: "tacc", en: "tacc" },
       terms: [term(40, 4, "Rollstuhl"), term(41, 4, "Induktion")],
     },
     {
       id: 5,
       name: { de: "Veranstaltungsart", en: "Event type" },
-      slug: "tet",
+      slug: { de: "tet", en: "tet" },
       terms: [term(50, 5, "Konzert"), term(51, 5, "Lesung")],
     },
   ],
 };
 
-export const locationRow = (id: number) => ({
+export const locationRow = (
+  id: number
+): LocationListItem & { __typename: "Location" } => ({
   __typename: "Location",
   id,
   title: { de: `Ort ${id}`, en: `Place ${id}` },
@@ -119,7 +135,9 @@ export const locationRow = (id: number) => ({
   heroImage: null,
 });
 
-export const eventRow = (id: number) => ({
+export const eventRow = (
+  id: number
+): EventListItem & { __typename: "Event" } => ({
   __typename: "Event",
   id,
   title: { de: `Veranstaltung ${id}`, en: `Event ${id}` },

@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -20,7 +22,7 @@ vi.mock(
 );
 
 const eventOf = (slug: string) =>
-  (world.answer("frontendSettings+event", { slug }) as any).data.event;
+  must(world.data("frontendSettings+event", { slug }).event);
 
 beforeEach(() => {
   mapCalls.length = 0;
@@ -29,7 +31,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 /** The value box that follows a label. */
-const valueOf = (label: string) =>
+const valueBoxOf = (label: string) =>
   screen.getByText(label, { exact: true }).nextElementSibling as HTMLElement;
 
 const showEvent = async (fields: { address: string; organiser: string }) => {
@@ -38,7 +40,9 @@ const showEvent = async (fields: { address: string; organiser: string }) => {
     ...fields,
   };
   await renderApp({
-    Component: (props: any) => <veranstaltungPage.default {...props} />,
+    Component: (props: ComponentProps<typeof veranstaltungPage.default>) => (
+      <veranstaltungPage.default {...props} />
+    ),
     locale: "de",
     pageProps: { frontendSettings: world.settings, event },
     router: createTestRouter("de", {
@@ -65,15 +69,15 @@ describe("event page: free-text address and organiser", () => {
   it("the address and the organiser are drawn without script, handlers, frames, objects and unsafe link addresses", async () => {
     await showEvent({ address: HOSTILE_HTML, organiser: HOSTILE_HTML });
     expect([
-      ...unsafeFindings(valueOf("Veranstaltungsort")),
-      ...unsafeFindings(valueOf("Veranstalter")),
+      ...unsafeFindings(valueBoxOf("Veranstaltungsort")),
+      ...unsafeFindings(valueBoxOf("Veranstalter")),
     ]).toEqual([]);
   });
 
   it("the address and the organiser keep the editors' formatting and a safe link", async () => {
     await showEvent({ address: FORMATTED_HTML, organiser: FORMATTED_HTML });
-    expect(missingFormatting(valueOf("Veranstaltungsort"))).toEqual([]);
-    expect(missingFormatting(valueOf("Veranstalter"))).toEqual([]);
+    expect(missingFormatting(valueBoxOf("Veranstaltungsort"))).toEqual([]);
+    expect(missingFormatting(valueBoxOf("Veranstalter"))).toEqual([]);
   });
 });
 

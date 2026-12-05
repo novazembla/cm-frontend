@@ -12,7 +12,11 @@ function Closer() {
   useEffect(() => {
     setIsMainContentActive(true);
   }, [setIsMainContentActive]);
-  return <button onClick={() => mainContentClose()}>close drawer</button>;
+  return (
+    <button type="button" onClick={() => mainContentClose()}>
+      close drawer
+    </button>
+  );
 }
 
 const Page = () => (

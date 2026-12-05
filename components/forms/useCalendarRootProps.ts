@@ -1,4 +1,4 @@
-import { type DatePickerRootProps } from "@chakra-ui/react";
+import type { DatePickerRootProps } from "@chakra-ui/react";
 import { useTranslation } from "next-i18next/pages";
 import { localTimeZone, toCalendarDay, toLocalMidnight } from "./calendarDay";
 

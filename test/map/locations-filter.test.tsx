@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ComponentProps } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp } from "../support/renderApp";
 import {
@@ -18,7 +19,7 @@ const mapCalls = vi.hoisted(() => ({
   list: [] as [string, unknown[]][],
   // what the fake feed answers with: the ids and, per call, when to answer
   eventIds: [] as string[],
-  holdEvents: null as null | ((filter: unknown) => Promise<string[]>),
+  holdEvents: null as null | ((filter: { s: string }) => Promise<string[]>),
 }));
 vi.mock("~/services/CultureMap", () => {
   const rec =
@@ -34,7 +35,7 @@ vi.mock("~/services/CultureMap", () => {
       setFilteredViewData = rec("setFilteredViewData");
       fitToCurrentViewBounds = rec("fitToCurrentViewBounds");
       hasEventPins = () => Promise.resolve(false);
-      loadEventPinIds = (filter: unknown) => {
+      loadEventPinIds = (filter: { s: string }) => {
         mapCalls.list.push(["loadEventPinIds", [filter]]);
         return mapCalls.holdEvents
           ? mapCalls.holdEvents(filter)
@@ -45,8 +46,12 @@ vi.mock("~/services/CultureMap", () => {
 });
 
 // The route pages without their map layout.
-const Karte = (props: any) => <KarteFilterPage {...props} />;
-const Map = (props: any) => <MapFilterPage {...props} />;
+const Karte = (props: ComponentProps<typeof KarteFilterPage>) => (
+  <KarteFilterPage {...props} />
+);
+const MapRoute = (props: ComponentProps<typeof MapFilterPage>) => (
+  <MapFilterPage {...props} />
+);
 
 const REDUCED = { AND: { primaryTerms: { none: { id: { in: [12] } } } } };
 const fullText = (s: string) => ({
@@ -62,8 +67,8 @@ const stub = (total = 3) => {
         __typename: "LocationList",
         totalCount: total,
         locations: Array.from(
-          { length: Math.min(20, total - v.pageIndex * 20) },
-          (_, i) => locationRow(v.pageIndex * 20 + i + 1)
+          { length: Math.min(20, total - must(v.pageIndex) * 20) },
+          (_, i) => locationRow(must(v.pageIndex) * 20 + i + 1)
         ),
       },
     }),
@@ -76,7 +81,7 @@ const lastLocations = () => must(callsOf(calls, "locations").at(-1)).variables;
 
 const render = (filter: string, locale: "de" | "en" = "de") =>
   renderApp({
-    Component: locale === "de" ? Karte : Map,
+    Component: locale === "de" ? Karte : MapRoute,
     locale,
     pageProps: { filter, frontendSettings: settingsWithTaxonomies },
   });
@@ -258,9 +263,11 @@ describe("location filter: keyword", () => {
       target: { value: " kunst " },
     });
     await waitFor(() =>
-      expect(lastLocations().where.AND[0]).toHaveProperty("fullText")
+      expect(must(must(lastLocations().where).AND)[0]).toHaveProperty(
+        "fullText"
+      )
     );
-    expect(lastLocations().where.AND[0]).toEqual(fullText("kunst"));
+    expect(must(must(lastLocations().where).AND)[0]).toEqual(fullText("kunst"));
   });
 });
 
@@ -330,7 +337,7 @@ describe("location filter: event pins", () => {
   it("an answer for an older filter is ignored", async () => {
     stub();
     const pending: Record<string, (ids: string[]) => void> = {};
-    mapCalls.holdEvents = (filter: any) =>
+    mapCalls.holdEvents = (filter) =>
       new Promise<string[]>((resolve) => (pending[filter.s] = resolve));
     await render("s=kunst");
     await waitFor(() => expect(pending.kunst).toBeTruthy());

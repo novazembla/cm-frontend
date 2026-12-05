@@ -1,22 +1,30 @@
+import { must } from "../support/must";
+import type { EventDetail } from "~/types/api";
+import { parsedSettings } from "../support/parsedSettings";
+import { taxMappingOf } from "../support/taxMapping";
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import * as eventPage from "~/pages/event/[slug]";
 import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { world } from "../fixtures/world";
-import { callsTo, mapCalls } from "../pages/mapRecorder";
+import { callsTo, mapCalls, typedCallsTo } from "../pages/mapRecorder";
 import { getLocationColors } from "~/utils";
 
 // The event page with an own place and a full address. The first tests set the fields on a clone of a recorded event
 // to try each case; the last two describes read the seed's own-place events and the accessibility event as recorded.
 // The map stand-in is the recorder with a base data the test can set.
-const baseData: { current: any; promise: any } = vi.hoisted(() => ({
+const baseData: {
+  current: unknown;
+  promise: Promise<void> | undefined;
+} = vi.hoisted(() => ({
   current: null,
   promise: undefined,
 }));
 vi.mock("~/services/CultureMap", async () => {
   const { cultureMapModule } = await import("../pages/mapRecorder");
-  const Recorder = cultureMapModule.CultureMap as any;
+  const Recorder = cultureMapModule.CultureMap;
   class WithData extends Recorder {
     constructor() {
       super();
@@ -34,18 +42,18 @@ vi.mock("~/services/CultureMap", async () => {
 });
 
 const eventOf = (slug: string) =>
-  structuredClone(
-    (world.answer("frontendSettings+event", { slug }) as any).data.event
-  );
+  structuredClone(must(world.data("frontendSettings+event", { slug }).event));
 // the terms by id, as the page's settings provider builds them
-const pageSettings = () => ({
-  terms: Object.fromEntries(
-    world.settings.taxonomies.flatMap((tax: any) =>
-      tax.terms.map((term: any) => [term.id, term])
+const pageSettings = () =>
+  parsedSettings(
+    world.settings,
+    Object.fromEntries(
+      world.settings.taxonomies.flatMap((tax) =>
+        tax.terms.map((term) => [term.id, term])
+      )
     )
-  ),
-});
-const venueColor = (event: any) =>
+  );
+const venueColor = (event: EventDetail) =>
   getLocationColors(event.locations[0], pageSettings()).color;
 const ADDRESS = {
   street1: "Karl-Marx-Allee",
@@ -54,9 +62,9 @@ const ADDRESS = {
   city: "Berlin",
 };
 
-const show = async (event: any, locale: "de" | "en" = "de") => {
+const show = async (event: EventDetail, locale: "de" | "en" = "de") => {
   await renderApp({
-    Component: (props: any) =>
+    Component: (props: ComponentProps<typeof veranstaltungPage.default>) =>
       locale === "de" ? (
         <veranstaltungPage.default {...props} />
       ) : (
@@ -79,7 +87,10 @@ const ownPlace = (over: Record<string, unknown> = {}) => ({
   directions: "Ab U-Bahnhof Schillingstraße\nzwei Minuten nach links",
   ...over,
 });
-const highlights = () => callsTo("setHighlights").map(([list]: any) => list);
+const highlights = () =>
+  typedCallsTo<[{ [field: string]: unknown }[]]>("setHighlights").map(
+    ([list]) => list
+  );
 
 beforeEach(() => {
   mapCalls.length = 0;
@@ -179,7 +190,7 @@ describe("event page: the place", () => {
       expect(box.querySelector("a")).toBeNull();
       expect(box.textContent).toContain("Hin");
       expect(box.textContent).toContain("Falsch 4");
-      expect((window as any).__pwned).toBeUndefined();
+      expect(Reflect.get(window, "__pwned")).toBeUndefined();
     });
 
     it("keeps the text of a tag it removes and writes a stray < as text", async () => {
@@ -264,7 +275,7 @@ describe("event page: the map", () => {
       features: [{ properties: { id: `evt-${event.id}`, color: "#123456" } }],
     };
     await show(event);
-    expect(highlights().at(-1)[0].color).toBe("#123456");
+    expect(must(must(highlights().at(-1))[0]).color).toBe("#123456");
   });
 
   it("without that pin it takes the venue's colour", async () => {
@@ -273,7 +284,7 @@ describe("event page: the map", () => {
     };
     const event = ownPlace();
     await show(event);
-    expect(highlights().at(-1)[0].color).toBe(venueColor(event));
+    expect(must(must(highlights().at(-1))[0]).color).toBe(venueColor(event));
   });
 
   it("a pin with an empty colour counts as no pin", async () => {
@@ -282,7 +293,7 @@ describe("event page: the map", () => {
       features: [{ properties: { id: `evt-${event.id}`, color: "" } }],
     };
     await show(event);
-    expect(highlights().at(-1)[0].color).toBe(venueColor(event));
+    expect(must(must(highlights().at(-1))[0]).color).toBe(venueColor(event));
   });
 
   it("an own place without a venue is highlighted in the default colour, and has no venue section", async () => {
@@ -305,14 +316,14 @@ describe("event page: the map", () => {
     let arrive!: () => void;
     baseData.promise = new Promise<void>((resolve) => (arrive = resolve));
     await show(event);
-    expect(highlights().at(-1)[0].color).toBe(venueColor(event));
+    expect(must(must(highlights().at(-1))[0]).color).toBe(venueColor(event));
     expect(callsTo("panTo")).toHaveLength(1);
 
     baseData.current = {
       features: [{ properties: { id: `evt-${event.id}`, color: "#123456" } }],
     };
     await act(async () => arrive());
-    expect(highlights().at(-1)[0].color).toBe("#123456");
+    expect(must(must(highlights().at(-1))[0]).color).toBe("#123456");
     expect(callsTo("panTo")).toHaveLength(1);
   });
 
@@ -337,7 +348,7 @@ describe("event page: the map", () => {
     };
     await act(async () => arrive());
     expect(highlights()).toHaveLength(before);
-    expect(highlights().at(-1)[0].id).toBe(event.locations[0].id);
+    expect(must(must(highlights().at(-1))[0]).id).toBe(event.locations[0].id);
   });
 
   it("an event with the flag off is shown at its venue, whatever lat and lng are stored", async () => {
@@ -349,13 +360,13 @@ describe("event page: the map", () => {
         lat: event.locations[0].lat,
       }),
     ]);
-    expect(highlights().at(-1)[0].type).toBeUndefined();
+    expect(must(must(highlights().at(-1))[0]).type).toBeUndefined();
   });
 
   it("0 and 0 is not a point: the venue is shown", async () => {
     const event = ownPlace({ lat: 0, lng: 0 });
     await show(event);
-    expect(highlights().at(-1)[0].id).toBe(event.locations[0].id);
+    expect(must(must(highlights().at(-1))[0]).id).toBe(event.locations[0].id);
   });
 });
 
@@ -376,7 +387,7 @@ describe("event page: the recorded own-place events", () => {
     async (locale, heading, directions, place) => {
       const event = recorded("host-1", locale);
       await show(event, locale);
-      const address = event.fullAddress;
+      const address = must(event.fullAddress);
       const block = screen.getByText(place, { exact: true })
         .nextElementSibling as HTMLElement;
       expect(block.textContent).toContain(
@@ -423,7 +434,9 @@ describe("event page: the recorded own-place events", () => {
       expect(screen.queryByText("Ort", { exact: true })).toBeNull();
       expect(screen.queryByText("Location", { exact: true })).toBeNull();
       expect(
-        screen.getByText(event.fullAddress.street1, { exact: false })
+        screen.getByText(must(must(event.fullAddress).street1), {
+          exact: false,
+        })
       ).toBeTruthy();
     }
   );
@@ -446,44 +459,45 @@ describe("event page: the accessibility terms of the venue, as recorded", () => 
     "an event without terms of its own shows the nine accessibility terms of its venue (%s)",
     async (locale) => {
       const event = eventOf(`event-accessibility-from-venue-${locale}`);
-      const accessibility = Number(world.settings.taxMapping.accessibility);
-      expect(
-        event.terms.filter((t: any) => t.taxonomyId === accessibility)
-      ).toEqual([]);
+      const accessibility = Number(taxMappingOf(world.settings).accessibility);
+      expect(event.terms.filter((t) => t.taxonomyId === accessibility)).toEqual(
+        []
+      );
       const keys = event.locations[0].terms
-        .filter((t: any) => t.taxonomyId === accessibility)
-        .map((t: any) => t.iconKey);
+        .filter((t) => t.taxonomyId === accessibility)
+        .map((t) => t.iconKey);
       expect(keys).toHaveLength(9);
       await show(event, locale);
       const sources = screen
         .queryAllByRole("img")
         .map((i) => i.getAttribute("src"))
         .filter((src) => src?.startsWith("/accessibility/"));
-      expect(sources).toEqual(keys.map((k: string) => `/accessibility/${k}`));
+      expect(sources).toEqual(keys.map((k) => `/accessibility/${k}`));
     }
   );
 });
 
 describe("event page: accessibility terms and the own place, as recorded", () => {
-  const accessibility = () => Number(world.settings.taxMapping.accessibility);
+  const accessibility = () =>
+    Number(taxMappingOf(world.settings).accessibility);
   const shownIcons = () =>
     screen
       .queryAllByRole("img")
       .map((i) => i.getAttribute("src"))
       .filter((src) => src?.startsWith("/accessibility/"));
-  const venueKeys = (event: any) =>
-    event.locations.flatMap((l: any) =>
+  const venueKeys = (event: EventDetail) =>
+    event.locations.flatMap((l) =>
       l.terms
-        .filter((t: any) => t.taxonomyId === accessibility())
-        .map((t: any) => t.iconKey)
+        .filter((t) => t.taxonomyId === accessibility())
+        .map((t) => t.iconKey)
     );
 
   it("an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
     const event = eventOf("event-own-place-and-venue-de");
     expect(event.hasOwnPlace).toBe(true);
-    expect(
-      event.terms.filter((t: any) => t.taxonomyId === accessibility())
-    ).toEqual([]);
+    expect(event.terms.filter((t) => t.taxonomyId === accessibility())).toEqual(
+      []
+    );
     expect(venueKeys(event).length).toBeGreaterThan(0);
     await show(event);
     expect(shownIcons()).toEqual([]);
@@ -493,9 +507,9 @@ describe("event page: accessibility terms and the own place, as recorded", () =>
   it("an event with its own place and a host shows none of the host's accessibility terms", async () => {
     const event = eventOf("event-own-place-host-2-de");
     expect(event.hasOwnPlace).toBe(true);
-    expect(
-      event.terms.filter((t: any) => t.taxonomyId === accessibility())
-    ).toEqual([]);
+    expect(event.terms.filter((t) => t.taxonomyId === accessibility())).toEqual(
+      []
+    );
     expect(venueKeys(event).length).toBeGreaterThan(0);
     await show(event);
     expect(shownIcons()).toEqual([]);
@@ -504,9 +518,9 @@ describe("event page: accessibility terms and the own place, as recorded", () =>
   it("English twin: an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
     const event = eventOf("event-own-place-and-venue-en");
     expect(event.hasOwnPlace).toBe(true);
-    expect(
-      event.terms.filter((t: any) => t.taxonomyId === accessibility())
-    ).toEqual([]);
+    expect(event.terms.filter((t) => t.taxonomyId === accessibility())).toEqual(
+      []
+    );
     expect(venueKeys(event).length).toBeGreaterThan(0);
     await show(event, "en");
     expect(shownIcons()).toEqual([]);
@@ -517,7 +531,7 @@ describe("event page: accessibility terms and the own place, as recorded", () =>
     expect(event.hasOwnPlace).toBeFalsy();
     await show(event);
     expect(shownIcons()).toEqual(
-      venueKeys(event).map((k: string) => `/accessibility/${k}`)
+      venueKeys(event).map((k) => `/accessibility/${k}`)
     );
   });
 });

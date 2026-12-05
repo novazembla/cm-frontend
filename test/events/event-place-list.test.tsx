@@ -1,3 +1,5 @@
+import { must } from "../support/must";
+import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -6,6 +8,7 @@ import LocationRoute from "~/pages/location/[slug]";
 import { resetViewport, setViewport } from "../support/viewport";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 import { CardEvent } from "~/components/ui/CardEvent";
+import type { EventListItem, LocationDetail } from "~/types/api";
 import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
 
@@ -13,7 +16,7 @@ import { mapCalls } from "../pages/mapRecorder";
 // venue's event card for an event at another place. The list entries are written by hand; the venue pages at the
 // end read the recorded seed (a host location and a regular venue with an own-place event).
 
-const listed = (over: Record<string, unknown>) => ({
+const listed = (over: Partial<EventListItem>) => ({
   __typename: "Event",
   id: 7,
   title: { de: "Ein Event", en: "An event" },
@@ -24,7 +27,11 @@ const listed = (over: Record<string, unknown>) => ({
   fullAddress: {},
   terms: [],
   dates: [
-    { begin: "2030-04-20T10:00:00.000Z", end: "2030-04-20T12:00:00.000Z" },
+    {
+      begin: "2030-04-20T10:00:00.000Z",
+      end: "2030-04-20T12:00:00.000Z",
+      date: "2030-04-20T10:00:00.000Z",
+    },
   ],
   ...over,
 });
@@ -42,10 +49,15 @@ vi.mock(
 describe.each(["mobile", "desktop"] as const)(
   "event list entry, %s layout",
   (band) => {
-    const show = async (event: any, locale: "de" | "en" = "de") => {
+    const show = async (
+      event: Omit<EventListItem, "fullAddress"> &
+        Partial<Pick<EventListItem, "fullAddress">>,
+      locale: "de" | "en" = "de"
+    ) => {
       setViewport(band);
       await renderApp({
-        Component: () => <ListedEvent event={event} />,
+        // an older answer may lack the field the type requires; the card must still show the free text
+        Component: () => <ListedEvent event={event as EventListItem} />,
         locale,
       });
       return screen.getByRole("article");
@@ -98,14 +110,18 @@ describe.each(["mobile", "desktop"] as const)(
 
 describe("venue page: the card of an event at another place", () => {
   const recorded = () =>
-    (
-      world.answer("frontendSettings+location", {
+    must(
+      world.data("frontendSettings+location", {
         slug: "location-complete-de",
-      }) as any
-    ).data.location.events[0];
-  const card = async (hasOwnPlace: unknown, locale: "de" | "en" = "de") => {
+      }).location
+    ).events[0];
+  const card = async (
+    hasOwnPlace: boolean | null | undefined,
+    locale: "de" | "en" = "de"
+  ) => {
     setViewport("desktop");
-    const event = { ...structuredClone(recorded()), hasOwnPlace };
+    // the flag may reach the card as null or missing; Object.assign takes the value without narrowing it
+    const event = Object.assign(structuredClone(recorded()), { hasOwnPlace });
     await renderApp({ Component: () => <CardEvent event={event} />, locale });
   };
 
@@ -131,11 +147,14 @@ describe("venue page: the card of an event at another place", () => {
 
 describe("venue pages of the recorded seed: the note on the cards", () => {
   const locationOf = (slug: string) =>
-    (world.answer("frontendSettings+location", { slug }) as any).data.location;
+    must(world.data("frontendSettings+location", { slug }).location);
   const NOTE = { de: "An einem anderen Ort", en: "At another place" };
-  const showLocation = async (location: any, locale: "de" | "en") => {
+  const showLocation = async (
+    location: LocationDetail,
+    locale: "de" | "en"
+  ) => {
     setViewport("desktop");
-    const Page = (props: any) =>
+    const Page = (props: ComponentProps<typeof OrtRoute>) =>
       locale === "de" ? <OrtRoute {...props} /> : <LocationRoute {...props} />;
     await renderApp({
       Component: Page,
@@ -160,7 +179,7 @@ describe("venue pages of the recorded seed: the note on the cards", () => {
     "the host location shows its three own-place events, each with the note (%s)",
     async (locale) => {
       const location = locationOf(`location-hosts-own-place-events-${locale}`);
-      expect(location.events.map((e: any) => e.hasOwnPlace)).toEqual([
+      expect(location.events.map((e) => e.hasOwnPlace)).toEqual([
         true,
         true,
         true,
@@ -179,8 +198,8 @@ describe("venue pages of the recorded seed: the note on the cards", () => {
     "the regular venue shows the note only on the own-place event (%s)",
     async (locale) => {
       const location = locationOf("kulturhaus-karlshorst");
-      const own = location.events.filter((e: any) => e.hasOwnPlace === true);
-      expect(own.map((e: any) => e.title.de)).toEqual([
+      const own = location.events.filter((e) => e.hasOwnPlace === true);
+      expect(own.map((e) => e.title.de)).toEqual([
         "Event: own place and venue (DE)",
       ]);
       await showLocation(location, locale);

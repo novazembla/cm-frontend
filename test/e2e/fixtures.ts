@@ -9,7 +9,7 @@ export { expect };
 
 type Fixtures = {
   /** Auto: the network guard (browser and server side) and the stored "no tracking" choice, before any page exists. */
-  harness: void;
+  harness: undefined;
   map: MapHelper;
 };
 
@@ -19,7 +19,7 @@ export const test = base.extend<Fixtures>({
       const server = serverGuardLog();
       const blocked = await installGuard(context);
       await declineTracking(context);
-      await use();
+      await use(undefined);
       // the pages go first (the guard stays installed on the context), so a late request cannot slip past
       await closePages(context);
       const refused = server.newLines();

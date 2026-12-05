@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { CultureMap } from "~/services/CultureMap";
 import { createTestRouter } from "../support/renderApp";
 
 // The map library is replaced: no WebGL in jsdom. Only `loadEventPinIds` is called, with `fetch` stubbed.
@@ -24,7 +25,7 @@ const feature = (id: string, primaryTermId: number | null = null) => ({
   geometry: { type: "Point", coordinates: [13.4, 52.5] },
   properties: { id, primaryTermId },
 });
-const collection = (...features: any[]) => ({
+const collection = (...features: unknown[]) => ({
   type: "FeatureCollection",
   features,
 });
@@ -56,9 +57,12 @@ async function makeMap() {
   );
   return map;
 }
-const baseIsThere = (map: any, data: unknown) => {
-  map.geoJsonAllData = data;
-  map.resolveBaseData();
+const baseIsThere = (map: CultureMap, data: unknown) => {
+  Object.assign(map, { geoJsonAllData: data });
+  // the resolver is private: the feed answer of `init` calls it
+  const resolve: unknown = Reflect.get(map, "resolveBaseData");
+  if (typeof resolve !== "function") throw new Error("no base data resolver");
+  resolve();
 };
 
 afterEach(() => {
@@ -213,7 +217,7 @@ describe("CultureMap.hasEventPins: the event place term is listed only while the
   });
 
   it("is true when the base data holds an event feature", async () => {
-    const map: any = await makeMap();
+    const map = await makeMap();
     baseIsThere(
       map,
       collection(typed("loc-1", "location"), typed("evt-1", "event"))
@@ -222,16 +226,16 @@ describe("CultureMap.hasEventPins: the event place term is listed only while the
   });
 
   it("is false for locations only, and for an empty or failed feed", async () => {
-    const map: any = await makeMap();
+    const map = await makeMap();
     baseIsThere(map, collection(typed("loc-1", "location"), feature("loc-2")));
     expect(await map.hasEventPins()).toBe(false);
-    const empty: any = await makeMap();
+    const empty = await makeMap();
     baseIsThere(empty, collection());
     expect(await empty.hasEventPins()).toBe(false);
   });
 
   it("does not answer before the feed has", async () => {
-    const map: any = await makeMap();
+    const map = await makeMap();
     const answer = vi.fn();
     map.hasEventPins().then(answer);
     await Promise.resolve();

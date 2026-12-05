@@ -9,12 +9,12 @@ type Term = {
   [key: string]: unknown;
 };
 
-export function eventAccessibilityTerms(
-  ownTerms: Term[] | null | undefined,
-  venues: { terms?: Term[] | null }[] | null | undefined,
+export function eventAccessibilityTerms<T extends Term>(
+  ownTerms: T[] | null | undefined,
+  venues: { terms?: T[] | null }[] | null | undefined,
   accessibilityTaxonomyId: number | string | null | undefined,
   hasOwnPlace = false
-): Term[] {
+): T[] {
   if (ownTerms && ownTerms.length > 0) return ownTerms;
   if (hasOwnPlace) return [];
   if (
@@ -25,7 +25,7 @@ export function eventAccessibilityTerms(
     return [];
 
   const seen = new Set<string>();
-  const inherited: Term[] = [];
+  const inherited: T[] = [];
   for (const venue of venues ?? []) {
     for (const term of venue?.terms ?? []) {
       if (String(term?.taxonomyId) !== String(accessibilityTaxonomyId))

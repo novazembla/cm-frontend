@@ -90,7 +90,9 @@ describe("LoadingBar while the page loads", () => {
       const [loading, setLoading] = useState(true);
       return (
         <>
-          <button onClick={() => setLoading((l) => !l)}>toggle</button>
+          <button type="button" onClick={() => setLoading((l) => !l)}>
+            toggle
+          </button>
           <Page loading={loading} />
         </>
       );

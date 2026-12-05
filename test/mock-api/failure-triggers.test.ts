@@ -9,6 +9,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { must } from "../support/must";
 import { FAILURE_SLUGS, failureKind } from "./failure-triggers.mjs";
 
+/** What the mock answers: a GraphQL envelope. The tests read a field only where the mock gives it. */
+type Body<D = unknown> = {
+  data: D;
+  errors: { message: string; extensions: { code: string } }[];
+};
+
 // The stateless failure triggers of the mock: a request whose variables carry a reserved slug always fails the same
 // way, for every test id and for the Next.js server (no id), and counts as answered, not as unmatched.
 const server = resolve(__dirname, "server.mjs");
@@ -58,13 +64,13 @@ describe("the mock answers", () => {
       });
     });
 
-  const call = (
+  const call = <T = Body>(
     method: string,
     path: string,
     body?: unknown,
     testId?: string
   ) =>
-    new Promise<{ status: number; json: any }>((ok, fail) => {
+    new Promise<{ status: number; json: T | null }>((ok, fail) => {
       const headers: Record<string, string> = {
         "content-type": "application/json",
       };
@@ -75,7 +81,7 @@ describe("the mock answers", () => {
           const chunks: Uint8Array[] = [];
           res.on("data", (c) => chunks.push(c));
           res.on("end", () => {
-            let json: any = null;
+            let json: T | null = null;
             try {
               json = JSON.parse(Buffer.concat(chunks).toString("utf8"));
             } catch {
@@ -89,8 +95,8 @@ describe("the mock answers", () => {
       req.on("error", fail);
       req.end(body === undefined ? undefined : JSON.stringify(body));
     });
-  const gql = (query: string, variables: unknown, testId?: string) =>
-    call("POST", "/graphql", { query, variables }, testId);
+  const gql = <T = Body>(query: string, variables: unknown, testId?: string) =>
+    call<T>("POST", "/graphql", { query, variables }, testId);
 
   beforeAll(async () => {
     dir = mkdtempSync(join(tmpdir(), "cm-failure-test-"));
@@ -146,7 +152,7 @@ describe("the mock answers", () => {
     for (const id of ["a", "b", undefined]) {
       const res = await gql(LOCATION, { slug: "__fail-500" }, id);
       expect(res.status).toBe(500);
-      expect(res.json.data).toBeUndefined();
+      expect(must(res.json).data).toBeUndefined();
     }
   });
 
@@ -154,9 +160,9 @@ describe("the mock answers", () => {
     for (const id of ["a", undefined]) {
       const res = await gql(LOCATION, { slug: "__fail-graphql" }, id);
       expect(res.status).toBe(200);
-      expect(res.json.data).toBeNull();
-      expect(res.json.errors).toHaveLength(1);
-      expect(res.json.errors[0].message).toMatch(/forced GraphQL error/);
+      expect(must(res.json).data).toBeNull();
+      expect(must(res.json).errors).toHaveLength(1);
+      expect(must(res.json).errors[0].message).toMatch(/forced GraphQL error/);
     }
   });
 
@@ -178,7 +184,14 @@ describe("the mock answers", () => {
   it("an ordinary request is not touched, and the triggers leave no unmatched row", async () => {
     await call("POST", "/__reset", { clearServerRows: true });
     expect(
-      (await gql(SETTINGS, {})).json.data.frontendSettings.taxMapping
+      must(
+        (
+          await gql<Body<{ frontendSettings: { taxMapping: unknown } }>>(
+            SETTINGS,
+            {}
+          )
+        ).json
+      ).data.frontendSettings.taxMapping
     ).toEqual({});
     for (const slug of Object.values(FAILURE_SLUGS))
       await gql(LOCATION, { slug }, "a").catch(() => undefined);
@@ -186,10 +199,18 @@ describe("the mock answers", () => {
       await gql(LOCATION, { slug }).catch(() => undefined);
 
     expect((await call("GET", "/__run-unmatched")).json).toEqual([]);
-    const rows = (await call("GET", "/__requests?testId=a")).json;
-    expect(
-      rows.map((r: any) => [r.variables.slug, r.status, r.unmatched])
-    ).toEqual([
+    const rows = must(
+      (
+        await call<
+          {
+            variables: { slug: string };
+            status: number;
+            unmatched: boolean;
+          }[]
+        >("GET", "/__requests?testId=a")
+      ).json
+    );
+    expect(rows.map((r) => [r.variables.slug, r.status, r.unmatched])).toEqual([
       ["__fail-500", 500, false],
       ["__fail-graphql", 200, false],
       ["__fail-drop", 0, false],

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
-import { Map } from "~/components/app/Map";
+import { Map as MapControl } from "~/components/app/Map";
 import { renderApp, type Locale } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { ShellProviders, StateProbe } from "./helpers";
@@ -17,7 +17,7 @@ vi.mock("~/provider/MapContext", () => ({
 const Page = () => (
   <ShellProviders>
     <StateProbe />
-    <Map layout="full" />
+    <MapControl layout="full" />
   </ShellProviders>
 );
 

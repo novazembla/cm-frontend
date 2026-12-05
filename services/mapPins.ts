@@ -1,17 +1,19 @@
 import type { AppTranslationHelper } from "~/hooks/useAppTranslations";
 import { type DetailKind, detailPath } from "~/utils/detailPath";
+import type { PinPropertiesLike } from "./mapTypes";
 
 const EVENT_ID_PREFIX = "evt-";
 const MIN_TEXT_LENGTH = 3;
 const DATE_TIME_ZONE = "Europe/Berlin";
 
 /** A feature without a type is a location: the feed only gained the type with the event pins. */
-export const pinKind = (properties: any): DetailKind =>
-  properties?.type === "event" ? "event" : "location";
+export const pinKind = (
+  properties: PinPropertiesLike | { type?: unknown }
+): DetailKind => (properties?.type === "event" ? "event" : "location");
 
 /** The page a pin opens, or null when the pin has no slug. */
 export const pinPath = (
-  properties: any,
+  properties: PinPropertiesLike,
   tHelper: AppTranslationHelper
 ): string | null => {
   if (!properties?.slug) return null;
@@ -49,26 +51,30 @@ export const eventPinRequests = (filter: EventPinFilter): string[] => {
   return [`?${sPart}`, `?${termsPart}`];
 };
 
+/** What the pin ids are read from: a feed answer, which may be missing or odd. */
+type FeedAnswer =
+  | { features?: { properties?: PinPropertiesLike }[] | null }
+  | null
+  | undefined;
+
 /** The ids of the event pins in every answer, in the order of the first one. */
 export const eventPinIdsOf = (
-  answers: any[],
+  answers: FeedAnswer[],
   reducedVisibilityTermIds: number[],
   hideReducedVisibility: boolean
 ): string[] => {
-  const idsOf = (answer: any): string[] =>
-    (answer?.features ?? [])
-      .filter(
-        (feature: any) =>
-          typeof feature?.properties?.id === "string" &&
-          feature.properties.id.startsWith(EVENT_ID_PREFIX) &&
-          !(
-            hideReducedVisibility &&
-            reducedVisibilityTermIds.includes(
-              feature?.properties?.primaryTermId ?? 0
-            )
-          )
-      )
-      .map((feature: any) => feature.properties.id as string);
+  const idsOf = (answer: FeedAnswer): string[] =>
+    (answer?.features ?? []).flatMap((feature) => {
+      const id = feature?.properties?.id;
+      const hidden =
+        hideReducedVisibility &&
+        reducedVisibilityTermIds.includes(
+          feature?.properties?.primaryTermId ?? 0
+        );
+      return typeof id === "string" && id.startsWith(EVENT_ID_PREFIX) && !hidden
+        ? [id]
+        : [];
+    });
 
   const [first, ...others] = answers.map(idsOf);
   if (!first) return [];
@@ -80,7 +86,7 @@ export const eventPinIdsOf = (
  * "<first> – <last>"; null for a location or an event without dates.
  */
 export const pinDateText = (
-  properties: any,
+  properties: PinPropertiesLike,
   language: string
 ): string | null => {
   if (pinKind(properties) !== "event") return null;

@@ -1,24 +1,24 @@
-export const getLocationColors = (location: any, settings: any) => {
-  let color, c, colorDark;
+import type { ParsedSettings } from "~/provider/SettingsContext";
+import type { TermRef } from "~/types/api";
 
-  color = colorDark = "#660D36";
+export const getLocationColors = (
+  location: { primaryTerms?: TermRef[]; terms?: TermRef[] } | null | undefined,
+  settings: ParsedSettings | null
+) => {
+  let color = "#660D36";
+  let colorDark = color;
 
-  if (location?.primaryTerms?.length > 0) {
-    if (settings?.terms && location?.primaryTerms[0].id in settings?.terms) {
-      c = settings?.terms[location?.primaryTerms[0].id].color;
-      color = c ? c : color;
+  const term =
+    (location?.primaryTerms?.length ?? 0) > 0
+      ? location?.primaryTerms?.[0]
+      : (location?.terms?.length ?? 0) > 0
+        ? location?.terms?.[0]
+        : undefined;
 
-      c = settings?.terms[location?.primaryTerms[0].id].colorDark;
-      colorDark = c ? c : colorDark;
-    }
-  } else if (location?.terms?.length > 0) {
-    if (settings?.terms && location?.terms[0].id in settings?.terms) {
-      c = settings?.terms[location?.terms[0].id].color;
-      color = c ? c : color;
-
-      c = settings?.terms[location?.terms[0].id].colorDark;
-      colorDark = c ? c : colorDark;
-    }
+  if (term && settings?.terms && String(term.id) in settings.terms) {
+    const settingsTerm = settings.terms[term.id];
+    color = settingsTerm?.color ? settingsTerm.color : color;
+    colorDark = settingsTerm?.colorDark ? settingsTerm.colorDark : colorDark;
   }
 
   return { color, colorDark };

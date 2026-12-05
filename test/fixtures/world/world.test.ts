@@ -254,14 +254,14 @@ describe("normalising a recording", () => {
         },
       },
     };
-    const fileOf = (m: any) =>
+    const fileOf = (m: unknown) =>
       originalUrlOf(m) === api ? "02-mural.jpg" : undefined;
     const out = rewriteImages({ images: [{ id: 1, meta }] }, { fileOf });
     expect(out.photos).toEqual(["02-mural.jpg"]);
     expect(
-      Object.values<any>(out.value.images[0].meta.availableSizes).map(
-        (s) => s.url
-      )
+      Object.values<{ url: string }>(
+        out.value.images[0].meta.availableSizes
+      ).map((s) => s.url)
     ).toEqual(Array(2).fill("http://127.0.0.1:4580/images/02-mural.jpg"));
     expect(rewriteImages({ meta }).problems).toHaveLength(1); // no way to name the photo: reported, not guessed
   });

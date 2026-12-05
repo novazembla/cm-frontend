@@ -1,15 +1,16 @@
 import { useRouter } from "next/router";
 import NextLink from "next/link";
-import React from "react";
+import type React from "react";
 
 type ActiveLinkProps = {
   children: React.ReactNode;
   activeClassName?: string;
   target?: string;
   href: string;
-  onClick?: (event: MouseEvent) => void;
-  props?: any;
-  style?: any;
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+  /** The path a dynamic route is shown under; the link is active there too. */
+  as?: string;
+  style?: React.CSSProperties;
   ref?: React.Ref<HTMLAnchorElement>;
 };
 
@@ -24,7 +25,8 @@ export function ActiveLink({
     textDecoration: "none",
   },
   ref,
-  ...props
+  as: asPathOfRoute,
+  onClick,
 }: ActiveLinkProps) {
   const { asPath } = useRouter();
 
@@ -33,7 +35,7 @@ export function ActiveLink({
   // pages/[slug].js will be matched via props.as
 
   const className =
-    asPath === href || asPath === (props as any).as
+    asPath === href || asPath === asPathOfRoute
       ? `${activeClassName}`.trim()
       : undefined;
 
@@ -42,7 +44,7 @@ export function ActiveLink({
       ref={ref}
       href={href}
       {...{ className, target }}
-      onClick={(props as any)?.onClick}
+      onClick={onClick}
       style={style}
     >
       {children}

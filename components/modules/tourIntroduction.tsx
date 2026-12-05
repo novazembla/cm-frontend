@@ -24,10 +24,11 @@ import {
 import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { createTourStops } from "./tourShared";
+import type { TourPageProps } from "~/types/props";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { ShareIcons } from "../ui/ShareIcons";
 
-export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
+export const ModuleComponentTourIntroduction = ({ tour }: TourPageProps) => {
   const cultureMap = useMapContext();
   const router = useRouter();
   const { isMobile } = useIsBreakPoint();
@@ -46,10 +47,10 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
       if (router.asPath.indexOf(scrollState.getPreviousPath()) > -1) {
         router.back();
       } else {
-        router.push(`/tour/${getMultilangValue(tour?.slug)}`);
+        void router.push(`/tour/${getMultilangValue(tour?.slug)}`);
       }
     } else {
-      router.push(`/tour/${getMultilangValue(tour?.slug)}`);
+      void router.push(`/tour/${getMultilangValue(tour?.slug)}`);
     }
   };
 
@@ -70,7 +71,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (tour?.tourStops?.length > 0 && settings && cultureMap) {
+    if ((tour?.tourStops?.length ?? 0) > 0 && settings && cultureMap) {
       if (tour?.path) {
         const stops = createTourStops(
           tour?.tourStops,
@@ -80,7 +81,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
         );
 
         cultureMap.setTourPath(tour?.path);
-        cultureMap.setTourStops(stops);
+        if (stops) cultureMap.setTourStops(stops);
       }
     }
 
@@ -96,7 +97,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
     tour?.slug,
   ]);
 
-  const meta: any = t("card.meta.tour", "Tour");
+  const meta = t("card.meta.tour", "Tour");
   return (
     <MainContent>
       <NextHeadSeo
@@ -140,7 +141,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
               <Box>
                 <AspectRatio w="100%" ratio={16 / 9}>
                   <Box bg={color}>
-                    {tour?.heroImage && tour?.heroImage?.id && (
+                    {tour?.heroImage?.id && (
                       <Box w="100%" h="100%">
                         <ApiImage
                           id={tour?.heroImage?.id}

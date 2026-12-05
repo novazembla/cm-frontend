@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
+import { must } from "../../support/must";
 import {
   areFree,
   below720,
@@ -54,7 +55,11 @@ test.describe("location page: the map", {
     map,
   }, info) => {
     await open(page, map, PATH);
-    const spot = { id: complete.id, lng: complete.lng, lat: complete.lat };
+    const spot = {
+      id: complete.id,
+      lng: must(complete.lng),
+      lat: must(complete.lat),
+    };
     await expect.poll(() => idsIn(map, HIGHLIGHTS)).toEqual([featureId(spot)]);
     const at = await screenOf(map, spot);
     const view = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));

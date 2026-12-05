@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
-import { Map } from "~/components/app/Map";
+import { Map as MapControl } from "~/components/app/Map";
 import { renderApp } from "../support/renderApp";
 import { setViewport } from "../support/viewport";
 import { ShellProviders } from "./helpers";
@@ -18,7 +18,7 @@ vi.mock("~/provider/MapContext", () => ({
 
 const Page = ({ layout = "full" }: { layout?: string }) => (
   <ShellProviders>
-    <Map layout={layout} />
+    <MapControl layout={layout} />
   </ShellProviders>
 );
 

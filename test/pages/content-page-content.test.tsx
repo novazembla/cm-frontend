@@ -1,9 +1,12 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import SeiteRoute from "~/pages/seite/[slug]";
 import PageRoute from "~/pages/page/[slug]";
+import type { PageDetail } from "~/types/api";
 import { world } from "../fixtures/world";
+import { must } from "../support/must";
 import { tr } from "./locale";
 import { mapCalls } from "./mapRecorder";
 
@@ -18,11 +21,15 @@ vi.mock("next-head-seo", async () => (await import("./seoRecorder")).seoModule);
 // click through the stack is a page test (test/browser/content/content-page.spec.ts).
 
 const pageOf = (slug: string) =>
-  (world.answer("frontendSettings+page", { slug }) as any).data.page;
-const Seite = (props: any) => <SeiteRoute {...props} />;
-const Page = (props: any) => <PageRoute {...props} />;
+  must(world.data("frontendSettings+page", { slug }).page);
+const Seite = (props: ComponentProps<typeof SeiteRoute>) => (
+  <SeiteRoute {...props} />
+);
+const Page = (props: ComponentProps<typeof PageRoute>) => (
+  <PageRoute {...props} />
+);
 
-const render = (page: any, locale: "de" | "en") =>
+const render = (page: PageDetail, locale: "de" | "en") =>
   renderApp({
     Component: locale === "de" ? Seite : Page,
     locale,
@@ -80,7 +87,7 @@ describe("content page: the hero image and the translation", () => {
     const page = pageOf("page-published-de");
     await render(page, "de");
     expect(
-      screen.getByText(new RegExp(page.heroImage.credits.de))
+      screen.getByText(new RegExp(must(must(page.heroImage).credits).de))
     ).toBeTruthy();
   });
 

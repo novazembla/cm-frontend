@@ -9,7 +9,7 @@ import { queryForBuild } from "~/services";
 import { hasCredit } from "~/utils/hasCredit";
 import { Box, Text, Grid, VStack } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
 import {
   useConfigContext,
   useMapContext,
@@ -26,8 +26,10 @@ import NextHeadSeo from "next-head-seo";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { pageQuery } from "./pageQuery";
+import { previewAccessToken } from "~/utils/previewRead";
+import type { ContentPageProps, StaticPageProps } from "~/types/props";
 
-export const ModuleComponentPage = ({ page }: { page: any }) => {
+export const ModuleComponentPage = ({ page }: ContentPageProps) => {
   const router = useRouter();
   const cultureMap = useMapContext();
   const config = useConfigContext();
@@ -45,17 +47,18 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
   const typesOfOrganisation: string[] = useMemo(
     () =>
       [...(settings?.taxonomies?.typeOfInstitution?.terms ?? [])]
-        .sort((t1: any, t2: any) => {
+        .sort((t1, t2) => {
           if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
             return -1;
           if (getMultilangValue(t1.name) > getMultilangValue(t2.name)) return 1;
           return 0;
         })
-        .map((type: any) => {
+        .map((type) => {
           // Name and colour come from the API but go into markup the site builds: the name is escaped, and a colour
           // with any character that is not part of a colour value is left out.
-          const color = /^[#\w(),.%\s-]+$/.test(`${type.color}`)
-            ? `background: ${escapeHtml(type.color)}; `
+          const typeColor = type.color ?? "";
+          const color = /^[#\w(),.%\s-]+$/.test(typeColor)
+            ? `background: ${escapeHtml(typeColor)}; `
             : "";
           return `
           <div style="display:flex;align-items:center;margin: 0.2em 0;">
@@ -99,7 +102,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
             <PageTitle h1 type="high" title={getMultilangValue(page.title)} />
 
             <Box color="cm.text" w="100%">
-              {page.heroImage && page.heroImage.id && (
+              {page.heroImage?.id && (
                 <Box w="100%" mt="1em" mb="3em" position="relative">
                   <Box bg="#333">
                     <ApiImage
@@ -143,7 +146,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                 <VStack marginTop="6" alignItems="flex-start" gap="2">
                   <Button
                     onClick={() => {
-                      router.push(
+                      void router.push(
                         i18n.language === "en"
                           ? `/suggest-a-location`
                           : `/ort-vorschlagen`
@@ -160,7 +163,7 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
 
                   <Button
                     onClick={() => {
-                      router.push(`/veranstaltung-vorschlagen`);
+                      void router.push(`/veranstaltung-vorschlagen`);
                     }}
                     variant="ghost"
                     minW="160px"
@@ -188,8 +191,10 @@ export const ModulePageGetStaticPaths: GetStaticPaths = () => ({
   fallback: "blocking",
 });
 
-export const ModulePageGetStaticProps: GetStaticProps = async (context) => {
-  const accessToken = (context?.previewData as any)?.accessToken;
+export const ModulePageGetStaticProps: GetStaticProps<
+  StaticPageProps<ContentPageProps>
+> = async (context) => {
+  const accessToken = previewAccessToken(context?.previewData);
 
   const data = await queryForBuild({
     query: pageQuery,

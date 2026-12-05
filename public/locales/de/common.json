@@ -240,6 +240,7 @@
         "copy": "HTML kopieren"
       },
       "noLocationSelected": "Bitte wählen Sie einen oder mehrere Orte mit der Hilfe des obrigen Formularfelds aus",
+      "previewTitle": "Vorschau der eingebetteten Karte",
       "select": {
         "button": {
           "removeLocation": "Ort von der Liste entfernen"
@@ -536,7 +537,8 @@
   },
   "tours": {
     "embed": {
-      "chooseTour": "Bitte wählen Sie eine Tour zum einbetten aus"
+      "chooseTour": "Bitte wählen Sie eine Tour zum einbetten aus",
+      "previewTitle": "Vorschau der eingebetteten Tourenkarte"
     }
   },
   "trackingPopup": {

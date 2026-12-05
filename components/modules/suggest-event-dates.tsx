@@ -19,6 +19,8 @@ import { nextCalendarDay, withDayOf } from "../forms/calendarDay";
 import { DatePicker } from "../forms/DatePicker";
 import { TimeField } from "../forms/TimeField";
 
+type DateRow = { date?: Date; begin?: Date; end?: Date };
+
 export const SuggestEventDates = () => {
   const { t } = useTranslation();
 
@@ -89,7 +91,8 @@ export const SuggestEventDates = () => {
         </Table.Header>
         <tbody>
           {fields.map((f, index) => {
-            const field = f as any;
+            // The rows were put in by the form's reset: a date with its begin and end.
+            const field = f as typeof f & DateRow;
             return (
               <chakra.tr
                 key={f.fieldId}
@@ -149,9 +152,7 @@ export const SuggestEventDates = () => {
                     control={control}
                     name={`dates[${index}].date`}
                     defaultValue={field.date}
-                    render={({
-                      field: { onChange, onBlur, value, name, ref },
-                    }) => {
+                    render={({ field: { onChange, value, name } }) => {
                       const date = isValidDate(value) ? value : field.date;
                       if (date instanceof Date) {
                         date.setHours(0, 0, 0, 0);
@@ -171,7 +172,7 @@ export const SuggestEventDates = () => {
                                 );
                             }
                           }}
-                          value={date}
+                          value={date ?? null}
                           name={name}
                         />
                       );
@@ -218,21 +219,19 @@ export const SuggestEventDates = () => {
                           ? field.begin
                           : new Date(new Date().setHours(10, 0, 0, 0))
                       }
-                      render={({
-                        field: { onChange, onBlur, value, name, ref },
-                      }) => {
+                      render={({ field: { onChange, value } }) => {
                         const time = parseDateToTime(value, "10:00");
                         return (
                           <TimeField
-                            onChange={(event, time) => {
+                            onChange={(_event, time) => {
                               const date = getValues(`dates[${index}].date`);
                               const hm = time.split(":");
                               if (isValidDate(date)) {
                                 onChange(
                                   new Date(
                                     date.setHours(
-                                      parseInt(hm[0]),
-                                      parseInt(hm[1]),
+                                      parseInt(hm[0], 10),
+                                      parseInt(hm[1], 10),
                                       0,
                                       0
                                     )
@@ -242,8 +241,8 @@ export const SuggestEventDates = () => {
                                 onChange(
                                   new Date(
                                     new Date().setHours(
-                                      parseInt(hm[0]),
-                                      parseInt(hm[1]),
+                                      parseInt(hm[0], 10),
+                                      parseInt(hm[1], 10),
                                       0,
                                       0
                                     )
@@ -293,21 +292,19 @@ export const SuggestEventDates = () => {
                           ? field.end
                           : new Date(new Date().setHours(18, 0, 0, 0))
                       }
-                      render={({
-                        field: { onChange, onBlur, value, name, ref },
-                      }) => {
+                      render={({ field: { onChange, value } }) => {
                         const time = parseDateToTime(value, "18:00");
                         return (
                           <TimeField
-                            onChange={(event, time) => {
+                            onChange={(_event, time) => {
                               const date = getValues(`dates[${index}].date`);
                               const hm = time.split(":");
                               if (isValidDate(date)) {
                                 onChange(
                                   new Date(
                                     date.setHours(
-                                      parseInt(hm[0]),
-                                      parseInt(hm[1]),
+                                      parseInt(hm[0], 10),
+                                      parseInt(hm[1], 10),
                                       0,
                                       0
                                     )
@@ -317,8 +314,8 @@ export const SuggestEventDates = () => {
                                 onChange(
                                   new Date(
                                     new Date().setHours(
-                                      parseInt(hm[0]),
-                                      parseInt(hm[1]),
+                                      parseInt(hm[0], 10),
+                                      parseInt(hm[1], 10),
                                       0,
                                       0
                                     )

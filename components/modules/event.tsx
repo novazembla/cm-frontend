@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useRef, Key } from "react";
-import { gql } from "@apollo/client";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
 import { SafeHtml } from "~/components/ui/SafeHtml";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
@@ -27,7 +27,16 @@ import {
   Link,
   Collapsible,
 } from "@chakra-ui/react";
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
+import { previewAccessToken } from "~/utils/previewRead";
+import type {
+  EventDate,
+  EventQueryData,
+  SlugQueryVars,
+  TermRef,
+} from "~/types/api";
+import { readSocialMedia } from "~/utils/apiJson";
+import type { EventPageProps, StaticPageProps } from "~/types/props";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useRouter } from "next/router";
@@ -49,6 +58,7 @@ import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
 import { getSafeHref } from "~/utils/safeHref";
 import { isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
 import { hasCredit } from "~/utils/hasCredit";
+import { withUniqueKeys } from "~/utils/listKeys";
 import { eventPageUrl } from "~/utils/ics";
 import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
 import { formatAddress } from "~/utils/formatAddress";
@@ -59,7 +69,7 @@ import {
   formatBerlinTime,
 } from "~/utils/berlinDate";
 
-const eventQuery = gql`
+const eventQuery: TypedDocumentNode<EventQueryData, SlugQueryVars> = gql`
   query ($slug: String!) {
     ${settingsQueryPartial}
     event(slug: $slug) {
@@ -133,10 +143,14 @@ const eventQuery = gql`
   }
 `;
 
-const getTime = (date: any, locale: string, includeEnd: boolean) => {
+const getTime = (
+  date: { begin: string; end: string | null },
+  locale: string,
+  includeEnd: boolean
+) => {
   try {
     const begin = new Date(date.begin);
-    const end = new Date(date.end);
+    const end = new Date(date.end ?? 0);
     const beginAt = berlinHourMinute(begin);
     // an end that cannot be read is no reason to hide the begin
     const endAt = Number.isNaN(end.getTime()) ? null : berlinHourMinute(end);
@@ -170,7 +184,7 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
 
 // The dates still to come, as the page shows them: the day, and the time of day.
 const getUpcomingDates = (
-  dates: any[] | null | undefined,
+  dates: EventDate[] | null | undefined,
   locale: "de-DE" | "en-GB",
   today: number
 ): UpcomingDate[] =>
@@ -202,8 +216,8 @@ const DateRows = ({ dates }: { dates: UpcomingDate[] }) => (
     justifyContent="start"
     alignItems="baseline"
   >
-    {dates.map((d, i) => (
-      <Box key={`${d.begin}-${i}`} display="contents">
+    {withUniqueKeys(dates, (d) => `${d.begin}`).map(({ key, value: d }) => (
+      <Box key={key} display="contents">
         <chakra.span>{d.dateText}</chakra.span>{" "}
         <chakra.span justifySelf="end" textAlign="end" whiteSpace="nowrap">
           {d.timeText}
@@ -213,13 +227,7 @@ const DateRows = ({ dates }: { dates: UpcomingDate[] }) => (
   </Box>
 );
 
-export const ModuleComponentEvent = ({
-  event,
-  ...props
-}: {
-  event: any;
-  props: any;
-}) => {
+export const ModuleComponentEvent = ({ event }: EventPageProps) => {
   const router = useRouter();
   const cultureMap = useMapContext();
   const settings = useSettingsContext();
@@ -231,8 +239,8 @@ export const ModuleComponentEvent = ({
 
   const [showDates, setShowDates] = useState(false);
 
-  let dateInfo: any = t("event.missingData.eventDate", "TBD");
-  let timeInfo: any = "";
+  let dateInfo: string = t("event.missingData.eventDate", "TBD");
+  let timeInfo = "";
 
   const today = berlinDayNumber(new Date());
 
@@ -240,20 +248,21 @@ export const ModuleComponentEvent = ({
   // On a direct load the map's data comes after the page: the pin's colour
   // found then.
   const [lateColor, setLateColor] = useState<{
-    id: string;
+    id: number;
     color: string;
   } | null>(null);
 
+  const taxMapping = settings?.taxMapping ?? {};
   const taxonomies =
-    event?.terms?.reduce((acc: any, term: any) => {
+    event?.terms?.reduce<Record<string, TermRef[]>>((acc, term) => {
       if (settings?.terms?.[term.id]?.taxonomyId) {
-        const tax = Object.keys(settings?.taxMapping).find(
-          (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
+        const tax = Object.keys(taxMapping).find(
+          (key) => parseInt(String(taxMapping[key]), 10) === term.taxonomyId
         );
 
         if (!tax) return acc;
 
-        if (!(tax in acc)) acc = { ...acc, [tax]: [] };
+        if (!(tax in acc)) acc[tax] = [];
 
         acc[tax].push(term);
       }
@@ -261,7 +270,7 @@ export const ModuleComponentEvent = ({
     }, {}) ?? {};
 
   const accessibilityTerms = eventAccessibilityTerms(
-    taxonomies?.["accessibility"],
+    taxonomies.accessibility,
     event?.locations,
     settings?.taxMapping?.accessibility,
     !!event?.hasOwnPlace
@@ -336,7 +345,7 @@ export const ModuleComponentEvent = ({
     let cancelled = false;
     const baseData = cultureMap?.baseData;
     if (typeof baseData?.then === "function") {
-      baseData.then(() => {
+      void baseData.then(() => {
         if (cancelled) return;
         const color = getOwnPinColor(
           cultureMap,
@@ -375,11 +384,11 @@ export const ModuleComponentEvent = ({
 
   const upcomingDates = getUpcomingDates(event?.dates, locale, today);
 
-  if (event?.dates?.length > 0) {
-    if (event?.dates?.length > 1) {
+  if ((event?.dates?.length ?? 0) > 0) {
+    if ((event?.dates?.length ?? 0) > 1) {
       try {
-        const begin = new Date(event.firstEventDate);
-        const end = new Date(event.lastEventDate);
+        const begin = new Date(event.firstEventDate ?? 0);
+        const end = new Date(event.lastEventDate ?? 0);
 
         if (new Date() < begin) {
           dateInfo = `${t(
@@ -410,17 +419,15 @@ export const ModuleComponentEvent = ({
   }
 
   const links: string[] = [];
-  if (
-    (event as any)?.socialMedia?.website &&
-    (event as any).socialMedia.website.trim()
-  ) {
-    links.push(event?.socialMedia?.website ?? "");
+  const socialMedia = readSocialMedia(event?.socialMedia);
+  if (socialMedia.website?.trim()) {
+    links.push(socialMedia.website);
   }
-  if (event?.socialMedia?.facebook && event.socialMedia.facebook.trim()) {
-    links.push(event?.socialMedia?.facebook ?? "");
+  if (socialMedia.facebook?.trim()) {
+    links.push(socialMedia.facebook);
   }
-  if (event?.socialMedia?.instagram && event.socialMedia.instagram.trim()) {
-    links.push(event?.socialMedia?.instagram ?? "");
+  if (socialMedia.instagram?.trim()) {
+    links.push(socialMedia.instagram);
   }
 
   let admissionFee = t("event.info.adminssionFee.unknown", "Not specified");
@@ -468,7 +475,7 @@ export const ModuleComponentEvent = ({
             />
 
             <Box color="cm.text">
-              {event?.heroImage && event?.heroImage.id && (
+              {event?.heroImage?.id && (
                 <Box w="100%" mb="3">
                   <Box bg="#333">
                     <ApiImage
@@ -536,7 +543,7 @@ export const ModuleComponentEvent = ({
                       const href = getSafeHref(link);
 
                       return (
-                        <Box key={link as Key}>
+                        <Box key={link}>
                           {href ? (
                             <Link
                               target="_blank"
@@ -588,9 +595,11 @@ export const ModuleComponentEvent = ({
                     </Box>
                     <Box textStyle="card">
                       {addressLines.length > 0
-                        ? addressLines.map((line, i) => (
-                            <Box key={`address-${i}`}>{line}</Box>
-                          ))
+                        ? withUniqueKeys(addressLines).map(
+                            ({ key, value: line }) => (
+                              <Box key={key}>{line}</Box>
+                            )
+                          )
                         : !isEmptyHtml(event?.address ?? "") && (
                             <SafeHtml html={event?.address} />
                           )}
@@ -632,7 +641,7 @@ export const ModuleComponentEvent = ({
                   </Box>
                 )}
 
-                {taxonomies?.["eventType"]?.length > 0 && (
+                {taxonomies.eventType?.length > 0 && (
                   <Box className="item">
                     <Box
                       textStyle="categories"
@@ -643,11 +652,11 @@ export const ModuleComponentEvent = ({
                       {t("event.label.category", "Category")}
                     </Box>
                     <Box textStyle="card">
-                      {taxonomies?.["eventType"]
-                        .map((t: any) => {
-                          if (!t) return "";
+                      {taxonomies.eventType
+                        .map((term) => {
+                          if (!term) return "";
 
-                          return getMultilangValue(t?.name);
+                          return getMultilangValue(term?.name);
                         })
                         .join(", ")}
                     </Box>
@@ -659,7 +668,7 @@ export const ModuleComponentEvent = ({
                 )}
               </SimpleGrid>
 
-              {event?.dates?.length > 1 && upcomingDates.length > 0 && (
+              {(event?.dates?.length ?? 0) > 1 && upcomingDates.length > 0 && (
                 <>
                   <Box className="item" mt="1em">
                     <Box
@@ -742,7 +751,7 @@ export const ModuleComponentEvent = ({
                 type="short"
               />
 
-              {event.locations.map((location: any, i: number) => (
+              {event.locations.map((location) => (
                 <CardLocation key={`loc-${location.id}`} location={location} />
               ))}
             </Box>
@@ -760,8 +769,10 @@ export const ModuleEventGetStaticPaths: GetStaticPaths = () => ({
   fallback: "blocking",
 });
 
-export const ModuleEventGetStaticProps: GetStaticProps = async (context) => {
-  const accessToken = (context?.previewData as any)?.accessToken;
+export const ModuleEventGetStaticProps: GetStaticProps<
+  StaticPageProps<EventPageProps>
+> = async (context) => {
+  const accessToken = previewAccessToken(context?.previewData);
 
   const data = await queryForBuild({
     query: eventQuery,

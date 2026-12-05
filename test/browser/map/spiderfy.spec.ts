@@ -161,12 +161,12 @@ test.describe("spiderfy geometry", { tag: ["@desktop"] }, () => {
     const centre = await openSpider(page, map, mock, 12);
     const at = await around(page, spiderIds(12), centre);
     const model = spiral(12);
-    at.forEach((p, i) =>
+    at.forEach((p, i) => {
       expect(
         gap(p, model[i]),
         `leg ${i + 1} off its place on the spiral`
-      ).toBeLessThanOrEqual(TOLERANCE)
-    );
+      ).toBeLessThanOrEqual(TOLERANCE);
+    });
     for (let i = 1; i < at.length; i++)
       expect(
         length(at[i]),

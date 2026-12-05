@@ -2,6 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { htmlToString, htmlToTrimmedString } from "~/utils/htmlHelpers";
 
+// The function is typed for strings; the cases here give it what an untyped source could, so the call goes around the
+// parameter type.
+const trimmedOf = (value: unknown): unknown =>
+  Reflect.apply(htmlToTrimmedString, undefined, [value, 10]);
+
 // The server branch of the helper (no window): cards are rendered on the server first and hydrated in the browser,
 // so both branches have to give the same text. The browser branch is in html-helpers.test.ts.
 
@@ -32,8 +37,8 @@ describe("htmlToString, server branch", () => {
 
 describe("htmlToTrimmedString, server branch", () => {
   it("returns a value that is not a string as it is", () => {
-    expect(htmlToTrimmedString(null, 10)).toBeNull();
-    expect(htmlToTrimmedString(42, 10)).toBe(42);
+    expect(trimmedOf(null)).toBeNull();
+    expect(trimmedOf(42)).toBe(42);
   });
 
   it("cuts a longer text at the limit and keeps the word it ends in", () => {

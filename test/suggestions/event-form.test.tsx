@@ -1,3 +1,4 @@
+import { taxonomy } from "../support/taxonomyFixture";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderApp, type Locale } from "../support/renderApp";
@@ -277,24 +278,15 @@ describe("event form submit payload", () => {
       ...frontendSettings,
       taxMapping: { typeOfInstitution: 1, eventType: 2, accessibility: 3 },
       taxonomies: [
-        {
-          id: 1,
-          name: { de: "A", en: "A" },
-          slug: "a",
-          terms: [{ id: 11, name: { de: "x", en: "x" } }],
-        },
-        {
-          id: 2,
-          name: { de: "T", en: "T" },
-          slug: "t",
-          terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }],
-        },
-        {
-          id: 3,
-          name: { de: "B", en: "B" },
-          slug: "b",
-          terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }],
-        },
+        taxonomy(1, { de: "A", en: "A" }, "a", [
+          { id: 11, name: { de: "x", en: "x" } },
+        ]),
+        taxonomy(2, { de: "T", en: "T" }, "t", [
+          { id: 21, name: { de: "Konzert", en: "Concert" } },
+        ]),
+        taxonomy(3, { de: "B", en: "B" }, "b", [
+          { id: 31, name: { de: "Rampe", en: "Ramp" } },
+        ]),
       ],
     };
     await renderApp({
@@ -317,18 +309,12 @@ describe("event form submit payload", () => {
       ...frontendSettings,
       taxMapping: { eventType: 2, accessibility: 3 },
       taxonomies: [
-        {
-          id: 2,
-          name: { de: "T", en: "T" },
-          slug: "t",
-          terms: [{ id: 21, name: { de: "Konzert", en: "Concert" } }],
-        },
-        {
-          id: 3,
-          name: { de: "B", en: "B" },
-          slug: "b",
-          terms: [{ id: 31, name: { de: "Rampe", en: "Ramp" } }],
-        },
+        taxonomy(2, { de: "T", en: "T" }, "t", [
+          { id: 21, name: { de: "Konzert", en: "Concert" } },
+        ]),
+        taxonomy(3, { de: "B", en: "B" }, "b", [
+          { id: 31, name: { de: "Rampe", en: "Ramp" } },
+        ]),
       ],
     };
     await renderApp({

@@ -47,7 +47,7 @@ export function ListMore({
   /** What the list shows (its filter and order): another one starts the count of pages added anew. */
   queryKey: string | null;
   label: string;
-  onLoadMore: () => Promise<unknown> | undefined | void;
+  onLoadMore: () => Promise<unknown> | undefined;
   showSpinner: boolean;
 }) {
   const { t } = useAppTranslations();

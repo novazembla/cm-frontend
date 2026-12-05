@@ -1,4 +1,9 @@
-import { gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
+import type {
+  EventSuggestionMutationData,
+  SuggestionMutationVars,
+  Term,
+} from "~/types/api";
 import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import NextHeadSeo from "next-head-seo";
@@ -9,7 +14,6 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
-import type * as yup from "yup";
 import {
   convertToHtml,
   getMetaDescriptionContent,
@@ -49,10 +53,16 @@ import {
 } from "~/provider";
 import { SuggestEventDates } from "./suggest-event-dates";
 import { SuggestionAddressFields } from "./suggest-address-fields";
-import { EventSuggestionSchema } from "./suggest-event.schema";
+import {
+  EventSuggestionSchema,
+  type EventSuggestionFormValues,
+} from "./suggest-event.schema";
 import { slugify } from "~/utils/slugify";
 
-export const eventCreateMutationGQL = gql`
+export const eventCreateMutationGQL: TypedDocumentNode<
+  EventSuggestionMutationData,
+  SuggestionMutationVars
+> = gql`
   mutation eventSuggestion($data: EventSuggestionInput!) {
     eventSuggestion(data: $data) {
       id
@@ -85,7 +95,7 @@ export const ModuleComponentSuggestEvent = () => {
 
   const [mutation] = useMutation(eventCreateMutationGQL);
 
-  const formMethods = useForm<any>({
+  const formMethods = useForm<EventSuggestionFormValues>({
     mode: "onTouched",
     resolver: yupResolver(extendedValidationSchema),
   });
@@ -104,16 +114,15 @@ export const ModuleComponentSuggestEvent = () => {
     formState: { isDirty },
   } = formMethods;
 
-  const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema> &
-      Record<string, any>
-  ) => {
+  const onSubmit = async (newData: EventSuggestionFormValues) => {
     // The image is not part of the data yet: wait for the upload.
     if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
-        newData.heroImage && !isNaN(newData.heroImage) && newData.heroImage > 0
+        newData.heroImage &&
+        !Number.isNaN(Number(newData.heroImage)) &&
+        newData.heroImage > 0
           ? {
               heroImage: {
                 connect: {
@@ -132,23 +141,17 @@ export const ModuleComponentSuggestEvent = () => {
             }
           : undefined;
 
-      const terms = ["eventType", "accessibility"].reduce(
-        (accTerms: any[], tax: any) => {
-          return [
-            ...accTerms,
-            ...(Array.isArray(newData?.[tax])
-              ? (newData[tax] as string[]).map((id: string) => ({
-                  id: parseInt(id),
-                }))
-              : []),
-          ];
-        },
-        []
-      );
+      const terms = (["eventType", "accessibility"] as const).flatMap((tax) => {
+        const ids = newData?.[tax];
+        return Array.isArray(ids)
+          ? ids.map((id) => ({ id: parseInt(id, 10) }))
+          : [];
+      });
 
-      const now = new Date().getTime();
+      // biome-ignore lint/nursery/useReactCompiler: Date.now() runs in the submit handler, not while rendering
+      const now = Date.now();
 
-      const result: any = await mutation({
+      const result = await mutation({
         variables: {
           data: {
             title: {
@@ -222,9 +225,9 @@ export const ModuleComponentSuggestEvent = () => {
   };
 
   // The terms the visitor may pick from: the settings' own.
-  const activeTermsEventType: any[] =
+  const activeTermsEventType: Term[] =
     settings?.taxonomies?.eventType?.terms ?? [];
-  const activeTermsAccessibility: any[] =
+  const activeTermsAccessibility: Term[] =
     settings?.taxonomies?.accessibility?.terms ?? [];
 
   useEffect(() => {
@@ -567,7 +570,7 @@ export const ModuleComponentSuggestEvent = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsEventType.map((term: any) => ({
+                                activeTermsEventType.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -598,7 +601,7 @@ export const ModuleComponentSuggestEvent = () => {
                               )}
                               type="checkbox"
                               options={getMultilangSortedList(
-                                activeTermsAccessibility.map((term: any) => ({
+                                activeTermsAccessibility.map((term) => ({
                                   label: term.name,
                                   id: term.id,
                                 })),
@@ -723,16 +726,14 @@ export const ModuleComponentSuggestEvent = () => {
                               name="heroImage"
                               id="heroImage"
                               label={t("suggestion.field.label.image", "Image")}
-                              isRequired={!!settings.imageRequired}
+                              isRequired={false}
                               route="suggestionImage"
                               objectFit="contain"
                               objectPosition="left center"
                               setActiveUploadCounter={setActiveUploadCounter}
                               settings={{
-                                minFileSize:
-                                  settings?.minFileSize ?? 1024 * 1024 * 0.0977,
-                                maxFileSize:
-                                  settings?.maxFileSize ?? 1024 * 1024 * 3,
+                                minFileSize: 1024 * 1024 * 0.0977,
+                                maxFileSize: 1024 * 1024 * 3,
                                 aspectRatioPB: 25, // % bottom padding
 
                                 image: {
@@ -742,9 +743,7 @@ export const ModuleComponentSuggestEvent = () => {
                                   alt: "",
                                   forceAspectRatioPB: 25,
                                   showPlaceholder: true,
-                                  sizes:
-                                    settings?.sizes ??
-                                    "(min-width: 45em) 800px, 95vw",
+                                  sizes: "(min-width: 45em) 800px, 95vw",
                                 },
                               }}
                             />

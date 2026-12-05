@@ -81,7 +81,7 @@ type Listener = (event: { matches: boolean; media: string }) => void;
 
 class BandMediaQueryList {
   matches: boolean;
-  onchange: ((event: any) => void) | null = null;
+  onchange: Listener | null = null;
   listeners = new Set<Listener>();
   eventListeners = new Set<Listener>();
 
@@ -131,8 +131,12 @@ export function setViewport(band: BandName | Size): void {
     if (matches === mql.matches) return;
     mql.matches = matches;
     const event = { matches, media: mql.media };
-    mql.listeners.forEach((fn) => fn(event));
-    mql.eventListeners.forEach((fn) => fn(event));
+    mql.listeners.forEach((fn) => {
+      fn(event);
+    });
+    mql.eventListeners.forEach((fn) => {
+      fn(event);
+    });
     mql.onchange?.(event);
   });
 

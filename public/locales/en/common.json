@@ -240,6 +240,7 @@
         "copy": "Copy HTML"
       },
       "noLocationSelected": "Please select some locations via the search form above",
+      "previewTitle": "Preview of the embedded map",
       "select": {
         "button": {
           "removeLocation": "Remove location from list"
@@ -536,7 +537,8 @@
   },
   "tours": {
     "embed": {
-      "chooseTour": "Please choose a tour"
+      "chooseTour": "Please choose a tour",
+      "previewTitle": "Preview of the embedded tour map"
     }
   },
   "trackingPopup": {

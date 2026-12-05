@@ -41,7 +41,7 @@ export const SafeHtml = ({
 
     // Links to other hosts carry target="_blank" from the cleaning, so the browser opens them in a new tab itself.
     if (url.host === locationUrl.host) {
-      router.push(url.pathname + url.search + url.hash, undefined, {
+      void router.push(url.pathname + url.search + url.hash, undefined, {
         locale: i18n.language,
       });
       e.preventDefault();

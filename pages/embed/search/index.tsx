@@ -1,7 +1,7 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
 import { ModuleComponentLocationsEmbed } from "~/components/modules/locationsEmbed";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
 import LayoutLight from "~/components/app/LayoutLight";
 
 const Locations = () => {

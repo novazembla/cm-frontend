@@ -1,3 +1,7 @@
+import type { Translated } from "./api";
+
+export type NavLink = { path: Translated; title: Translated };
+
 export interface AppProps {
   children?: React.ReactNode;
 }
@@ -21,7 +25,7 @@ export interface AppConfig {
   mapStyleJsonUrl: string;
   defaultLanguage: string;
   activeLanguages: string[];
-  nav: Record<string, any[]>;
+  nav: Record<string, NavLink[]>;
   umamiId: string;
   umamiUrl: string;
   eventLookAheadDays: number;

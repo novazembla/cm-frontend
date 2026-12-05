@@ -1,9 +1,13 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
 import SeiteRoute from "~/pages/seite/[slug]";
 import PageRoute from "~/pages/page/[slug]";
+import type { FrontendSettings, PageDetail } from "~/types/api";
 import { world } from "../fixtures/world";
+import { must } from "../support/must";
+import { taxMappingOf } from "../support/taxMapping";
 import { tr } from "./locale";
 import { callsTo, mapCalls } from "./mapRecorder";
 import { lastSeo, seoProps } from "./seoRecorder";
@@ -16,14 +20,25 @@ vi.mock(
 vi.mock("next-head-seo", async () => (await import("./seoRecorder")).seoModule);
 
 const pageOf = (slug: string) =>
-  (world.answer("frontendSettings+page", { slug }) as any).data.page;
+  must(world.data("frontendSettings+page", { slug }).page);
+
+const institutionTerms = (settings: FrontendSettings) =>
+  must(
+    settings.taxonomies.find(
+      (t) => String(t.id) === taxMappingOf(settings).typeOfInstitution
+    )
+  ).terms;
 
 // Both content routes without their map layout.
-const Seite = (props: any) => <SeiteRoute {...props} />;
-const Page = (props: any) => <PageRoute {...props} />;
+const Seite = (props: ComponentProps<typeof SeiteRoute>) => (
+  <SeiteRoute {...props} />
+);
+const Page = (props: ComponentProps<typeof PageRoute>) => (
+  <PageRoute {...props} />
+);
 
 const render = (
-  page: any,
+  page: PageDetail,
   locale: "de" | "en",
   router = createTestRouter(locale, { asPath: "/x" })
 ) =>
@@ -91,9 +106,7 @@ describe("content page: the list of institution types", () => {
 
   it("the placeholder is replaced by every type of institution of the settings", async () => {
     await render(withList("<p>Arten:</p>[list-type-of-institutions]"), "de");
-    const types = world.settings.taxonomies.find(
-      (t: any) => String(t.id) === world.settings.taxMapping.typeOfInstitution
-    ).terms;
+    const types = institutionTerms(world.settings);
     expect(types.length).toBeGreaterThan(0);
     for (const type of types)
       expect(screen.getByText(type.name.de)).toBeTruthy();
@@ -102,12 +115,10 @@ describe("content page: the list of institution types", () => {
 
   it("the types are listed alphabetically in the page's language", async () => {
     await render(withList("[list-type-of-institutions]"), "en");
-    const types = world.settings.taxonomies.find(
-      (t: any) => String(t.id) === world.settings.taxMapping.typeOfInstitution
-    ).terms;
-    const expected = types.map((t: any) => t.name.en).sort();
-    const shown = expected.map((name: string) => screen.getByText(name));
-    const positions = shown.map((el: Element) =>
+    const types = institutionTerms(world.settings);
+    const expected = types.map((t) => t.name.en).sort();
+    const shown = expected.map((name) => screen.getByText(name));
+    const positions = shown.map((el) =>
       Array.from(document.body.querySelectorAll("*")).indexOf(el)
     );
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
@@ -116,14 +127,12 @@ describe("content page: the list of institution types", () => {
 
 describe("content page: the settings stay as the page got them", () => {
   it("listing the types of institution does not reorder the settings' own list", async () => {
-    const settings = structuredClone(world.settings) as any;
-    const taxonomy = settings.taxonomies.find(
-      (t: any) => String(t.id) === settings.taxMapping.typeOfInstitution
-    );
-    taxonomy.terms.sort((a: any, b: any) =>
+    const settings = structuredClone(world.settings);
+    const terms = institutionTerms(settings);
+    terms.sort((a, b) =>
       a.name.de < b.name.de ? 1 : a.name.de > b.name.de ? -1 : 0
     );
-    const before = taxonomy.terms.map((t: any) => t.id);
+    const before = terms.map((t) => t.id);
     expect(before.length).toBeGreaterThan(1);
     const page = {
       ...structuredClone(pageOf("impressum")),
@@ -135,7 +144,7 @@ describe("content page: the settings stay as the page got them", () => {
       pageProps: { frontendSettings: settings, page },
       router: createTestRouter("de", { asPath: "/x" }),
     });
-    expect(taxonomy.terms.map((t: any) => t.id)).toEqual(before);
+    expect(terms.map((t) => t.id)).toEqual(before);
   });
 });
 

@@ -255,7 +255,10 @@ async function graphql(query, variables, operationName) {
 export const portBusy = () =>
   new Promise((resolvePort) => {
     const socket = net.connect({ host: "127.0.0.1", port: API_PORT });
-    socket.once("connect", () => (socket.destroy(), resolvePort(true)));
+    socket.once("connect", () => {
+      socket.destroy();
+      resolvePort(true);
+    });
     socket.once("error", () => resolvePort(false));
   });
 
@@ -322,21 +325,22 @@ export function startApi(dir, env, logFile) {
     let seen = "";
     child.stdout.on("data", (c) => {
       seen += c;
-      if (new RegExp(`^${READY_LINE.replaceAll(".", "\\.")}$`, "m").test(seen))
-        clearTimeout(timer), resolveReady();
+      if (
+        new RegExp(`^${READY_LINE.replaceAll(".", "\\.")}$`, "m").test(seen)
+      ) {
+        clearTimeout(timer);
+        resolveReady();
+      }
     });
-    child.once(
-      "exit",
-      (code) => (
-        clearTimeout(timer),
-        flush(),
-        reject(
-          new Error(
-            `serve-api exited with ${code} before it was ready; see ${logFile}`
-          )
+    child.once("exit", (code) => {
+      clearTimeout(timer);
+      flush();
+      reject(
+        new Error(
+          `serve-api exited with ${code} before it was ready; see ${logFile}`
         )
-      )
-    );
+      );
+    });
   });
   return { child, ready, flush };
 }
@@ -620,7 +624,10 @@ async function main(args) {
     ["SIGTERM", 143],
     ["SIGHUP", 129],
   ]) {
-    process.once(signal, async () => (await stop(), process.exit(code)));
+    process.once(signal, async () => {
+      await stop();
+      process.exit(code);
+    });
   }
   try {
     if (!args.attach) {
@@ -760,7 +767,10 @@ async function main(args) {
       return entry;
     };
 
-    const push = (key, entry) => (files[key] ??= []).push(entry);
+    const push = (key, entry) => {
+      files[key] ??= [];
+      files[key].push(entry);
+    };
     for (let n = 0; n < queue.length; n++) {
       const r = queue[n];
       const { entry, payload } = await record(r);

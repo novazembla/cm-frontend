@@ -34,6 +34,10 @@ export const LocationEmbedCodeSearch = ({ query }: { query: string }) => {
             () => (
               <iframe
                 src={src}
+                title={t(
+                  "locations.embed.previewTitle",
+                  "Preview of the embedded map"
+                )}
                 width="100%"
                 height="300px"
                 style={{
@@ -41,7 +45,7 @@ export const LocationEmbedCodeSearch = ({ query }: { query: string }) => {
                 }}
               />
             ),
-            [src]
+            [src, t]
           )}
         </Box>
       </Box>

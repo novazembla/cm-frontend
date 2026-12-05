@@ -16,53 +16,51 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext, useSettingsContext } from "~/provider";
 
 import NextLink from "next/link";
+import type { CardLocationProps } from "~/types/props";
 
 export const CardLocation = ({
   location,
   fillContainer = true,
-}: {
-  location: any;
-  fillContainer?: boolean;
-}) => {
+}: CardLocationProps) => {
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
 
   const config = useConfigContext();
 
-  let meta: any;
+  let meta: string | undefined;
   let color = location ? config.colorDark : "#fff";
   let colorDark = config.colorDark;
 
-  if (location?.primaryTerms?.length > 0) {
-    meta = getMultilangValue(location?.primaryTerms?.[0]?.name);
+  const primaryTerm = location?.primaryTerms?.[0];
+  const firstTerm = location?.terms?.[0];
+  if ((location?.primaryTerms?.length ?? 0) > 0) {
+    meta = getMultilangValue(primaryTerm?.name);
 
-    if (settings?.terms && location?.primaryTerms?.[0]?.id in settings?.terms) {
-      color = settings?.terms[location?.primaryTerms?.[0]?.id].color ?? color;
+    if (settings?.terms && String(primaryTerm?.id) in settings.terms) {
+      const settingsTerm = settings.terms[Number(primaryTerm?.id)];
+      color = settingsTerm.color ?? color;
 
-      colorDark =
-        settings?.terms[location?.primaryTerms?.[0]?.id].colorDark ??
-        settings?.terms[location?.primaryTerms?.[0]?.id].color ??
-        color;
+      colorDark = settingsTerm.colorDark ?? settingsTerm.color ?? color;
     }
-  } else if (location?.terms?.length > 0) {
-    meta = getMultilangValue(location?.terms?.[0]?.name);
+  } else if ((location?.terms?.length ?? 0) > 0) {
+    meta = getMultilangValue(firstTerm?.name);
     if (
       settings?.terms &&
       settings?.taxonomies?.typeOfInstitution?.terms?.length &&
-      location?.terms?.[0]?.id in settings?.terms
+      String(firstTerm?.id) in settings.terms
     ) {
-      const terms = location?.terms.filter((t: any) =>
+      const terms = location?.terms?.filter((t) =>
         settings?.taxonomies?.typeOfInstitution?.terms.find(
-          (toit: any) => toit.id === t.id
+          (toit) => toit.id === t.id
         )
       );
       if (terms?.length) {
         meta = getMultilangValue(terms[0]?.name);
-        color = settings?.terms[terms[0]?.id].color ?? color;
+        color = settings.terms[terms[0]?.id].color ?? color;
         colorDark =
-          settings?.terms[terms[0]?.id].colorDark ??
-          settings?.terms[terms[0]?.id].color ??
+          settings.terms[terms[0]?.id].colorDark ??
+          settings.terms[terms[0]?.id].color ??
           color;
       }
     }
@@ -97,7 +95,7 @@ export const CardLocation = ({
         <Box w={isMobile ? "50%" : "33.33%"} pb={isMobile ? "0px" : "20px"}>
           <AspectRatio w="100%" ratio={3 / 2}>
             <Box bg={color}>
-              {location?.heroImage && location?.heroImage.id && (
+              {location?.heroImage?.id && (
                 <Box
                   w="100%"
                   h="100%"

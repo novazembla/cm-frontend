@@ -33,7 +33,7 @@ export function useAutoLoad({
   /** What the list shows (its filter and order): a pause holds for one query only. */
   queryKey: string | null;
   enabled: boolean;
-  onLoadMore: () => Promise<unknown> | undefined | void;
+  onLoadMore: () => Promise<unknown> | undefined;
   limit?: number;
 }) {
   // Whether the browser can tell when the marker comes near; known on the client only.

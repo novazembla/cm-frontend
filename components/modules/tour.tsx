@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, UIEvent, useCallback } from "react";
+import { useEffect, useState, useRef, type UIEvent, useCallback } from "react";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
@@ -36,16 +36,19 @@ import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { GetStaticPaths, GetStaticProps } from "next";
+import type { GetStaticPaths, GetStaticProps } from "next";
+import { previewAccessToken } from "~/utils/previewRead";
+import type { StaticPageProps, TourPageProps } from "~/types/props";
 import { useRouter } from "next/router";
 import NextLink from "next/link";
+import type { MapTourType } from "~/services/MapTour";
 import debounce from "lodash/debounce";
 import { tourQuery, createTourStops } from "./tourShared";
 import { PageTitle } from "../ui/PageTitle";
 
 const MOBILE_CARD_WIDTH = 275;
 
-export const ModuleComponentTour = ({ tour }: { tour: any }) => {
+export const ModuleComponentTour = ({ tour }: TourPageProps) => {
   const cultureMap = useMapContext();
   const router = useRouter();
   const { isMobile, isTablet, isDesktopAndUp } = useIsBreakPoint();
@@ -57,8 +60,8 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
 
   const isMobileRef = useRef<boolean>(false);
   const observeVScrollPositionRef = useRef<boolean>(false);
-  const containersRef = useRef<any>(null);
-  const parsedTourStopsRef = useRef<any>(null);
+  const containersRef = useRef<NodeListOf<HTMLDivElement> | null>(null);
+  const parsedTourStopsRef = useRef<MapTourType[] | null>(null);
   const currentHighlightIndexRef = useRef<number>(-2);
   const footerRef = useRef<HTMLDivElement>(null);
   const tourStopsCardsContainerRef = useRef<HTMLDivElement>(null);
@@ -140,8 +143,8 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
       return;
 
     if (containersRef.current?.length) {
-      const newIndex = [...containersRef.current].reduce(
-        (acc: number, container: HTMLDivElement, index: number) => {
+      const newIndex = [...containersRef.current].reduce<number>(
+        (acc, container, index) => {
           if (
             index > 1 &&
             container.offsetTop - 20 <= window.scrollY + 100 &&
@@ -164,7 +167,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
           settings
         );
 
-        cultureMap.setTourStops(stops);
+        if (stops) cultureMap.setTourStops(stops);
 
         if (parsedTourStopsRef.current?.[Math.max(newIndex, 0)]) {
           cultureMap.panTo(
@@ -207,7 +210,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
           settings
         );
 
-        cultureMap.setTourStops(stops);
+        if (stops) cultureMap.setTourStops(stops);
         if (parsedTourStopsRef.current?.[Math.max(newIndex, 0)]) {
           cultureMap.panTo(
             parsedTourStopsRef.current[Math.max(newIndex, 0)].lng,
@@ -229,7 +232,9 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
       return;
 
     containersRef.current =
-      tourStopsCardsContainerRef.current.querySelectorAll(".cardContainer");
+      tourStopsCardsContainerRef.current.querySelectorAll<HTMLDivElement>(
+        ".cardContainer"
+      );
 
     const onResizeDebounced = debounce(onResize, 350);
     window.addEventListener("resize", onResizeDebounced);
@@ -281,7 +286,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (tour?.tourStops?.length > 0 && settings && cultureMap) {
+    if ((tour?.tourStops?.length ?? 0) > 0 && settings && cultureMap) {
       if (tour?.path) {
         const stops = createTourStops(
           tour?.tourStops,
@@ -297,7 +302,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
           isMobileRef.current ||
           (typeof window !== "undefined" && window.scrollY === 0)
         ) {
-          cultureMap.setTourStops(stops);
+          if (stops) cultureMap.setTourStops(stops);
 
           if (!scrollState.wasBack()) {
             cultureMap.fitToCurrentTourBounds();
@@ -312,15 +317,15 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
         ) {
           cultureMap.setInitallyFitToBounds(false);
           cultureMap.panTo(
-            stops[0].lng,
-            stops[0].lat,
+            stops?.[0].lng,
+            stops?.[0].lat,
             !isMobileRef.current,
             isMobileRef.current
           );
           scrollState.set("vertical", router.asPath.replace(/[^a-z]/g, ""), 0);
         }
 
-        parsedTourStopsRef.current = stops;
+        parsedTourStopsRef.current = stops ?? null;
       }
     }
     return () => {
@@ -454,7 +459,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                 onScroll={
                   isMobile
                     ? (e: UIEvent<HTMLDivElement>) => {
-                        const scrollLeft = (e.target as any).scrollLeft;
+                        const scrollLeft = (e.target as HTMLElement).scrollLeft;
                         onVerticalScroll(scrollLeft);
                       }
                     : undefined
@@ -487,7 +492,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                             ratio={isMobile ? 3 / 2 : 16 / 9}
                           >
                             <Box bg={color}>
-                              {tour?.heroImage && tour?.heroImage?.id && (
+                              {tour?.heroImage?.id && (
                                 <Box
                                   w="100%"
                                   h="100%"
@@ -747,7 +752,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                         "2xl": "35px",
                       }}
                     >
-                      {tour?.tourStops?.length > 0 && (
+                      {(tour?.tourStops?.length ?? 0) > 0 && (
                         <Flex alignItems="center" mb="0.25em">
                           <Box
                             textStyle="categories"
@@ -761,7 +766,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                           <Box textStyle="card">{tour?.tourStops?.length}</Box>
                         </Flex>
                       )}
-                      {!isMobile && tour?.tourStops?.length > 0 && (
+                      {!isMobile && (tour?.tourStops?.length ?? 0) > 0 && (
                         <Flex alignItems="center" mb="0.25em">
                           <Box
                             textStyle="categories"
@@ -777,7 +782,7 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                           </Box>
                         </Flex>
                       )}
-                      {!isMobile && tour?.tourStops?.length > 1 && (
+                      {!isMobile && (tour?.tourStops?.length ?? 0) > 1 && (
                         <Flex alignItems="center" mb="0.25em">
                           <Box
                             textStyle="categories"
@@ -833,19 +838,22 @@ export const ModuleComponentTour = ({ tour }: { tour: any }) => {
                     </Box>
                   </Box>
                 </Box>
-                {tour?.tourStops?.length > 0 &&
-                  tour?.tourStops.map((tourStop: any) => (
+                {(tour?.tourStops?.length ?? 0) > 0 &&
+                  tour?.tourStops.map((tourStop) => (
                     <Box
                       key={`ts-${tourStop.number}`}
                       {...mobileCardWrapper}
                       className="cardContainer"
                       onClick={(e) => {
-                        let container;
-                        let parent: any = (e.target as any).parentNode;
+                        let container: HTMLElement | undefined;
+                        let parent: Node | null = (e.target as Node).parentNode;
                         let count = 20;
                         while (!container) {
                           if (!parent) break;
-                          if (parent.classList.contains("cardContainer")) {
+                          if (
+                            parent instanceof HTMLElement &&
+                            parent.classList.contains("cardContainer")
+                          ) {
                             container = parent;
                             break;
                           }
@@ -883,8 +891,10 @@ export const ModuleTourGetStaticPaths: GetStaticPaths = () => ({
   fallback: "blocking",
 });
 
-export const ModuleTourGetStaticProps: GetStaticProps = async (context) => {
-  const accessToken = (context?.previewData as any)?.accessToken;
+export const ModuleTourGetStaticProps: GetStaticProps<
+  StaticPageProps<TourPageProps>
+> = async (context) => {
+  const accessToken = previewAccessToken(context?.previewData);
 
   const data = await queryForBuild({
     query: tourQuery,

@@ -1,4 +1,5 @@
 import NextLink from "next/link";
+import type { QuickSearchHit } from "~/types/api";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { SVG } from "~/components/ui/SVG";
@@ -11,14 +12,14 @@ export const QuickSearchItem = ({
   item,
   module,
 }: {
-  item: any;
+  item: QuickSearchHit | null | undefined;
   module: string;
 }) => {
   const { i18n, getMultilangValue } = useAppTranslations();
   const { onQuickSearchToggle } = useQuickSearchContext();
   const { isMobile } = useIsBreakPoint();
 
-  if (!item) return <></>;
+  if (!item) return null;
 
   let path = "";
   switch (module) {
@@ -43,10 +44,8 @@ export const QuickSearchItem = ({
     <Box mt="2">
       <chakra.a
         asChild
+        href={`/${path}/${getMultilangValue(item.slug)}`}
         textDecoration="none !important"
-        onClick={() => {
-          onQuickSearchToggle();
-        }}
         display="flex !important"
         justifyContent="space-between"
         alignItems="center"
@@ -59,6 +58,9 @@ export const QuickSearchItem = ({
         <NextLink
           href={`/${path}/${getMultilangValue(item.slug)}`}
           locale={i18n.language}
+          onClick={() => {
+            onQuickSearchToggle();
+          }}
         >
           <chakra.span display="block" pr="2">
             <chakra.span className="clampTwoLines" fontWeight="bold">

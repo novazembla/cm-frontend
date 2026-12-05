@@ -1,4 +1,5 @@
-import React, { useCallback } from "react";
+import type React from "react";
+import { useCallback } from "react";
 import { Flex, Link, chakra } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 
@@ -33,9 +34,9 @@ export const PageTitle = ({
       if (window.history.length > 1) {
         router.back();
       } else if (url) {
-        router.push(url);
+        void router.push(url);
       } else {
-        router.push("/"); // fallback to homepage if no url provided
+        void router.push("/"); // fallback to homepage if no url provided
       }
     },
     [router, url]

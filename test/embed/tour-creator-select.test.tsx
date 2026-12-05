@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { createTestRouter, renderApp } from "../support/renderApp";
@@ -17,15 +18,17 @@ vi.mock(
 
 // The tour embed creator: the preview and the code follow the tour chosen in the radio group.
 
-const Tour = (props: any) => <CreateTour {...props} />;
-const tours = (
-  world.answer("tours", {
+const Tour = (props: ComponentProps<typeof CreateTour>) => (
+  <CreateTour {...props} />
+);
+const tours = must(
+  world.data("tours", {
     where: {},
     orderBy: [{ orderNumber: "asc" }],
     pageSize: 100,
     pageIndex: 0,
-  }) as any
-).data.tours;
+  }).tours
+);
 
 const code = () =>
   must(

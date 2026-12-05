@@ -1,7 +1,7 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 import { settingsStaticProps } from "~/services/staticProps";
 import { ModuleComponentEvents } from "~/components/modules/events";
-import { GetStaticProps } from "next";
+import type { GetStaticProps } from "next";
 import LayoutFull from "~/components/app/LayoutFull";
 
 const Events = ({ ...props }) => {

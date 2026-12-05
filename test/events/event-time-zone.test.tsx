@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import {
   afterAll,
   afterEach,
@@ -14,6 +15,7 @@ import * as veranstaltungPage from "~/pages/veranstaltung/[slug]";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 import { CardEvent } from "~/components/ui/CardEvent";
 import { pinDateText } from "~/services/mapPins";
+import type { EventDetail } from "~/types/api";
 import { world } from "../fixtures/world";
 import { resetViewport, setViewport } from "../support/viewport";
 import { must } from "../support/must";
@@ -46,13 +48,13 @@ afterEach(() => {
 
 // a copy: the recorded answer is shared by every test of the run
 const eventOf = (slug: string) =>
-  structuredClone(
-    (world.answer("frontendSettings+event", { slug }) as any).data.event
-  );
+  structuredClone(must(world.data("frontendSettings+event", { slug }).event));
 
-const renderPage = (event: any) =>
+const renderPage = (event: EventDetail) =>
   renderApp({
-    Component: (props: any) => <veranstaltungPage.default {...props} />,
+    Component: (props: ComponentProps<typeof veranstaltungPage.default>) => (
+      <veranstaltungPage.default {...props} />
+    ),
     locale: "de",
     pageProps: { frontendSettings: world.settings, event },
     router: createTestRouter("de", {
@@ -61,7 +63,10 @@ const renderPage = (event: any) =>
     }),
   });
 
-const renderCard = (Card: any, event: unknown) =>
+const renderCard = (
+  Card: typeof CardEvent,
+  event: ComponentProps<typeof CardEvent>["event"]
+) =>
   renderApp({
     Component: () => <Card event={event} />,
     locale: "de",
@@ -177,7 +182,7 @@ describe("event times in Berlin: map popup", () => {
   it("the day of an event pin is the Berlin day, not the browser's", () => {
     // 22:30 UTC on 1 June is 00:30 in Berlin on 2 June, and 18:30 in New York on 1 June
     const props = {
-      type: "event",
+      type: "event" as const,
       firstEventDate: "2025-06-01T22:30:00.000Z",
       lastEventDate: "2025-06-01T22:30:00.000Z",
     };
