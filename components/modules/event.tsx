@@ -263,7 +263,8 @@ export const ModuleComponentEvent = ({
   const accessibilityTerms = eventAccessibilityTerms(
     taxonomies?.["accessibility"],
     event?.locations,
-    settings?.taxMapping?.accessibility
+    settings?.taxMapping?.accessibility,
+    !!event?.hasOwnPlace
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change

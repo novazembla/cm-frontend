@@ -80,6 +80,7 @@ export const EventIcsExport = ({
       title: getMultilangValue(event?.title),
       slug,
       address: event?.address ?? "",
+      fullAddress: event?.fullAddress ?? null,
       metaDesc: getMultilangValue(event?.metaDesc),
       description: getMultilangValue(event?.description),
       venues: (event?.locations ?? []).map((location: any) => ({

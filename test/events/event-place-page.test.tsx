@@ -478,7 +478,7 @@ describe("event page: accessibility terms and the own place, as recorded", () =>
         .map((t: any) => t.iconKey)
     );
 
-  it("[BUG] FE-5601 an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
+  it("an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
     const event = eventOf("event-own-place-and-venue-de");
     expect(event.hasOwnPlace).toBe(true);
     expect(
@@ -490,14 +490,25 @@ describe("event page: accessibility terms and the own place, as recorded", () =>
     expect(screen.queryByText("Accessibility Information")).toBeNull();
   });
 
-  it("[BUG] FE-5601 an event with its own place and a host shows none of the host's accessibility terms", async () => {
-    const event = eventOf("event-own-place-host-1-de");
+  it("an event with its own place and a host shows none of the host's accessibility terms", async () => {
+    const event = eventOf("event-own-place-host-2-de");
     expect(event.hasOwnPlace).toBe(true);
     expect(
       event.terms.filter((t: any) => t.taxonomyId === accessibility())
     ).toEqual([]);
     expect(venueKeys(event).length).toBeGreaterThan(0);
     await show(event);
+    expect(shownIcons()).toEqual([]);
+  });
+
+  it("English twin: an event with its own place and a venue shows none of the venue's accessibility terms", async () => {
+    const event = eventOf("event-own-place-and-venue-en");
+    expect(event.hasOwnPlace).toBe(true);
+    expect(
+      event.terms.filter((t: any) => t.taxonomyId === accessibility())
+    ).toEqual([]);
+    expect(venueKeys(event).length).toBeGreaterThan(0);
+    await show(event, "en");
     expect(shownIcons()).toEqual([]);
   });
 

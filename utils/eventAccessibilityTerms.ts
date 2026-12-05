@@ -1,6 +1,7 @@
 // The accessibility terms an event page shows. An event with terms of its own shows those. An event without any shows
 // the terms its venues carry for the accessibility taxonomy, each term once. Only terms are inherited, never a venue's
-// text, and the filters keep working on the event's own terms.
+// text, and the filters keep working on the event's own terms. An event with its own place inherits nothing: its
+// linked location is the organising institution, not where the event happens.
 
 type Term = {
   id: number | string;
@@ -11,9 +12,11 @@ type Term = {
 export function eventAccessibilityTerms(
   ownTerms: Term[] | null | undefined,
   venues: { terms?: Term[] | null }[] | null | undefined,
-  accessibilityTaxonomyId: number | string | null | undefined
+  accessibilityTaxonomyId: number | string | null | undefined,
+  hasOwnPlace = false
 ): Term[] {
   if (ownTerms && ownTerms.length > 0) return ownTerms;
+  if (hasOwnPlace) return [];
   if (
     accessibilityTaxonomyId === null ||
     accessibilityTaxonomyId === undefined ||

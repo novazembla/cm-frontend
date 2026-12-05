@@ -99,7 +99,7 @@ test.describe("popup anchor on a spiderfy leg", { tag: ["@desktop"] }, () => {
   });
 });
 
-// FE-2911: the touch offset shifts the popup to the right of the pin, and the map's own flip to the other side is not enough near the edge
+// The touch offset shifts the popup to the right of the pin; near an edge of the map the popup is moved back inside it
 test.describe("popup stays inside the map with touch", {
   tag: ["@mobile"],
 }, () => {
@@ -151,7 +151,7 @@ test.describe("popup stays inside the map with touch", {
     ).toBeLessThanOrEqual(map.bottom);
   }
 
-  test("[BUG] FE-2911 PA-4 the popup of a spiderfy leg stays inside the map on a phone", async ({
+  test("PA-4 the popup of a spiderfy leg stays inside the map on a phone", async ({
     page,
     map,
   }, info) => {
@@ -185,7 +185,7 @@ test.describe("popup stays inside the map with touch", {
     expectInside(await boxes(page));
   });
 
-  test("[BUG] FE-2911 PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone", async ({
+  test("PA-5 the popup of a pin 45 px from the right edge stays inside the map on a phone", async ({
     page,
     map,
   }, info) => {

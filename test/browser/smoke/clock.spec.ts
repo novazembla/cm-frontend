@@ -6,9 +6,21 @@ const preload = resolve(__dirname, "../clock-preload.cjs");
 
 const HYDRATION = /hydrat|did not match|Text content does not match/i;
 
-// The calendar day of the pin in Europe/Berlin, and the midnight that starts it.
-const PIN_DAY = PINNED_NOW.slice(0, 10);
-const PIN_MIDNIGHT = Date.parse(`${PIN_DAY}T00:00:00${PINNED_NOW.slice(-6)}`);
+// The Berlin midnight `days` calendar days after the pinned day (either offset of Berlin, whichever is midnight there).
+const berlinMidnightAfter = (days: number) => {
+  const [y, m, d] = PINNED_NOW.slice(0, 10).split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    hourCycle: "h23",
+  });
+  const at = ["+01:00", "+02:00"]
+    .map((offset) => new Date(`${day}T00:00:00${offset}`))
+    .find((date) => hour.format(date) === "00");
+  if (!at) throw new Error(`no Berlin midnight on ${day}`);
+  return at;
+};
 
 test.use({ scenario: "smoke" });
 
@@ -96,9 +108,8 @@ test.describe("pinned clock", { tag: ["@mobile", "@desktop"] }, () => {
       "events",
       (r) => r.side === "browser"
     );
-    const expected = new Date(
-      PIN_MIDNIGHT + 100 * 24 * 60 * 60 * 1000
-    ).toISOString(); // eventLookAheadDays
+    // eventLookAheadDays: the Berlin midnight 100 calendar days after the pinned day
+    const expected = berlinMidnightAfter(100).toISOString();
     expect(row.variables?.where?.dates?.some?.date?.lt).toBe(expected);
   });
 });

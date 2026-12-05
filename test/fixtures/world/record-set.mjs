@@ -51,8 +51,27 @@ export function readNavPageSlugs(root = FRONTEND_ROOT) {
   return { de: [...slugs.de], en: [...slugs.en] };
 }
 
-const ONE_DAY = 1000 * 60 * 60 * 24;
 const EVENT_LOOK_AHEAD_DAYS = 100; // config/index.ts › eventLookAheadDays
+
+const berlinHour = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+/**
+ * The Berlin midnight `days` calendar days after the pin's day, as the page counts them (calendar days, not 24-hour
+ * steps, so a window across a clock change still ends at a midnight). Independent of the process time zone.
+ */
+export function berlinMidnightAfter(pin, days) {
+  const [y, m, d] = pin.slice(0, 10).split("-").map(Number);
+  const day = new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+  for (const offset of ["+01:00", "+02:00"]) {
+    const at = new Date(`${day}T00:00:00${offset}`);
+    if (berlinHour.format(at) === "00") return at;
+  }
+  throw new Error(`no Berlin midnight on ${day}`);
+}
 
 /** The `orderBy` of the event list: first date, title, then the unique id (as `eventsOrderBy` in components/modules/events.tsx). */
 export const eventsOrderBy = (lang) => [
@@ -69,15 +88,12 @@ export const locationsOrderBy = (lang) => [
 
 /** `events` variables of ModuleComponentEvents on first load, on the pinned day. */
 export function eventsVariables(lang, pageIndex, pin) {
-  const midnight = Date.parse(`${pin.slice(0, 10)}T00:00:00${pin.slice(-6)}`);
   return {
     where: {
       dates: {
         some: {
           date: {
-            lt: new Date(
-              midnight + ONE_DAY * EVENT_LOOK_AHEAD_DAYS
-            ).toISOString(),
+            lt: berlinMidnightAfter(pin, EVENT_LOOK_AHEAD_DAYS).toISOString(),
           },
         },
       },
@@ -127,8 +143,7 @@ export const eventsSearchVariables = (lang, term, pin) =>
 
 /** The date clause of the events filter for the days `from` (included) to `to` (excluded), counted from today's local midnight. */
 export function eventsDayWindow(pin, from, to) {
-  const midnight = Date.parse(`${pin.slice(0, 10)}T00:00:00${pin.slice(-6)}`);
-  const at = (days) => new Date(midnight + ONE_DAY * days).toISOString();
+  const at = (days) => berlinMidnightAfter(pin, days).toISOString();
   return {
     dates: {
       some: { AND: [{ date: { gte: at(from) } }, { date: { lt: at(to) } }] },

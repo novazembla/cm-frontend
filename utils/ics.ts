@@ -14,6 +14,8 @@ export type IcsEvent = {
   slug: string;
   /** The "Veranstaltungsort" text, HTML. */
   address: string;
+  /** The event's own address; when it has a part, it names the place instead of `address`, as on the event page. */
+  fullAddress?: VenueAddress | null;
   /** In the page language, HTML or text. */
   metaDesc: string;
   /** In the page language, HTML. */
@@ -211,7 +213,9 @@ const hostOf = (siteUrl: string) => {
 };
 
 const locationOf = (event: IcsEvent): string => {
-  const parts = htmlToLines(event.address);
+  const fullAddress = formatAddress(event.fullAddress);
+  const parts =
+    fullAddress.length > 0 ? fullAddress : htmlToLines(event.address);
   for (const venue of event.venues) {
     const name = htmlToLines(venue.title).join(" ");
     if (name === "") continue;

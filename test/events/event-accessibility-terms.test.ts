@@ -80,4 +80,18 @@ describe("eventAccessibilityTerms", () => {
       bare,
     ]);
   });
+  it("an event with its own place inherits none of its venues' terms", () => {
+    const venue = { terms: [term(2, ACCESS)] };
+    expect(eventAccessibilityTerms([], [venue], ACCESS, true)).toEqual([]);
+    expect(eventAccessibilityTerms(undefined, [venue], ACCESS, true)).toEqual(
+      []
+    );
+  });
+
+  it("an event with its own place keeps its own terms", () => {
+    const own = [term(1, ACCESS)];
+    expect(
+      eventAccessibilityTerms(own, [{ terms: [term(2, ACCESS)] }], ACCESS, true)
+    ).toEqual(own);
+  });
 });

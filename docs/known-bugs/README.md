@@ -43,8 +43,6 @@ Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists
 
 | Pattern | What goes wrong | Code (every copy) | Generic fix |
 |---|---|---|---|
-| `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx`, `components/modules/location.tsx` | Add calendar days (`setDate(getDate() + n)`) |
-| `popup-touch-offset-fixed` | The popup of a pin or a spiderfy leg gets the fixed touch offset whatever the place, so near the right edge it leaves the map | `services/MapPopup.ts`, `services/CultureMap.ts`, `services/MapClusterDetail.ts` | Keep the popup inside the map: pick the anchor and offset from the space around the point |
 
 ## Decided as intended, not bugs
 

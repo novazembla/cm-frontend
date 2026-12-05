@@ -31,7 +31,7 @@ const Veranstaltungen = (props: any) => (
 );
 
 const LOOK_AHEAD = {
-  dates: { some: { date: { lt: "2030-07-05T23:00:00.000Z" } } },
+  dates: { some: { date: { lt: "2030-07-05T22:00:00.000Z" } } },
 };
 const recordedPage = (locale: "de" | "en", pageIndex: number) =>
   (

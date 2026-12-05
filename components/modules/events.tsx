@@ -46,7 +46,14 @@ import { PageTitle } from "../ui/PageTitle";
 import { Calendar } from "../forms/Calendar";
 import { keywordForAddress } from "./locationsShared";
 
-const ONE_DAY = 1000 * 60 * 60 * 24;
+// A local midnight a number of calendar days after the given day's midnight. Counting calendar days, not 24-hour steps,
+// keeps every window ending at a midnight when a clock change lies inside it.
+const midnightAfter = (days: number, from: Date = new Date()): Date => {
+  const day = new Date(from);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() + days);
+  return day;
+};
 
 const padTo2Digits = (num: number) => {
   return num.toString().padStart(2, "0");
@@ -136,10 +143,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       dates: {
         some: {
           date: {
-            lt: new Date(
-              new Date().setHours(0, 0, 0, 0) +
-                ONE_DAY * config.eventLookAheadDays
-            ),
+            lt: midnightAfter(config.eventLookAheadDays),
           },
         },
       },
@@ -175,10 +179,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
           dates: {
             some: {
               date: {
-                lt: new Date(
-                  new Date().setHours(0, 0, 0, 0) +
-                    ONE_DAY * config.eventLookAheadDays
-                ),
+                lt: midnightAfter(config.eventLookAheadDays),
               },
             },
           },
@@ -340,9 +341,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                   },
                   {
                     date: {
-                      lt: new Date(
-                        allVars?.customDate.getTime() + ONE_DAY
-                      ).toISOString(),
+                      lt: midnightAfter(1, allVars?.customDate).toISOString(),
                     },
                   },
                 ],
@@ -351,13 +350,13 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
           });
         }
       } else {
-        let begin = new Date(new Date().setHours(0, 0, 0, 0));
-        let end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
+        let begin = midnightAfter(0);
+        let end = midnightAfter(1);
 
         switch (allVars?.eventDateRange) {
           case "tomorrow":
-            begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
-            end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
+            begin = midnightAfter(1);
+            end = midnightAfter(2);
             break;
 
           case "weekend": {
@@ -365,23 +364,19 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
             // and Sunday the weekend that is running, from today to Monday.
             const weekday = begin.getDay();
             if (weekday === 6) {
-              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
+              end = midnightAfter(2);
             } else if (weekday === 0) {
-              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
+              end = midnightAfter(1);
             } else {
-              begin = new Date(
-                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (6 - weekday)
-              );
-              end = new Date(
-                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (8 - weekday)
-              );
+              begin = midnightAfter(6 - weekday);
+              end = midnightAfter(8 - weekday);
             }
             break;
           }
 
           case "7days":
-            begin = new Date(new Date().setHours(0, 0, 0, 0));
-            end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 7);
+            begin = midnightAfter(0);
+            end = midnightAfter(7);
             break;
         }
         where.push({
@@ -422,10 +417,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       dates: {
         some: {
           date: {
-            lt: new Date(
-              new Date().setHours(0, 0, 0, 0) +
-                ONE_DAY * config.eventLookAheadDays
-            ),
+            lt: midnightAfter(config.eventLookAheadDays),
           },
         },
       },

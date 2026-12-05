@@ -421,7 +421,7 @@ describe("event dates export: the download", () => {
     ["event-own-place-no-venue-de", "Siegfriedstraße 100\\, 10365 Berlin"],
     ["event-own-place-and-venue-de", "Gundelfinger Straße 20\\, 10318 Berlin"],
   ])(
-    "[BUG] FE-5702 an event with its own place exports its full address as the place (%s)",
+    "an event with its own place exports its full address as the place (%s)",
     async (slug, address) => {
       await render(slug);
       const dialog = await openDialog();

@@ -55,13 +55,12 @@ export class MapPopup {
     try {
       this.popupAnimating = true;
 
-      this.popup.setOffset(
-        offset?.length
-          ? offset
-          : primaryInput === "mouse"
-            ? this.cultureMap.POPUP_OFFSET_MOUSE
-            : this.cultureMap.POPUP_OFFSET_TOUCH
-      );
+      const popupOffset: [number, number] = offset?.length
+        ? offset
+        : primaryInput === "mouse"
+          ? this.cultureMap.POPUP_OFFSET_MOUSE
+          : this.cultureMap.POPUP_OFFSET_TOUCH;
+      this.popup.setOffset(popupOffset);
 
       const containerElem: any = document.createElement("div");
       const titleElem: any = document.createElement("div");
@@ -149,6 +148,8 @@ export class MapPopup {
         .setDOMContent(containerElem)
         .addTo(this.cultureMap.map);
       this.popupAttached = true;
+      // The touch popup stands beside the point; near an edge of the map that pushes it out of the map.
+      if (primaryInput !== "mouse") this.keepInsideMap(popupOffset);
       this.cultureMap.overlayZoomLevel = this.cultureMap?.map?.getZoom() ?? 0;
 
       setTimeout(() => {
@@ -159,6 +160,34 @@ export class MapPopup {
       }, 20);
     } catch (err) {
       // an error here is dropped on purpose: the map keeps working if this call fails
+    }
+  }
+
+  // Moves the popup back inside the map's box by the amount it sticks out, keeping a small margin. The map may pick
+  // another anchor after a move, so the box is measured once more.
+  keepInsideMap(offset: [number, number]) {
+    const map = this.cultureMap?.map;
+    const popupElem = this.popup.getElement();
+    if (!map || !popupElem) return;
+    const content =
+      popupElem.querySelector(".maplibregl-popup-content") ?? popupElem;
+    const box = map.getContainer().getBoundingClientRect();
+    const margin = 4;
+    const shift = (start: number, end: number, min: number, max: number) => {
+      if (end - start > max - min - 2 * margin) return 0;
+      if (end > max - margin) return max - margin - end;
+      if (start < min + margin) return min + margin - start;
+      return 0;
+    };
+    let [x, y] = offset;
+    for (let round = 0; round < 2; round++) {
+      const rect = content.getBoundingClientRect();
+      const dx = shift(rect.left, rect.right, box.left, box.right);
+      const dy = shift(rect.top, rect.bottom, box.top, box.bottom);
+      if (dx === 0 && dy === 0) return;
+      x += dx;
+      y += dy;
+      this.popup.setOffset([x, y]);
     }
   }
 

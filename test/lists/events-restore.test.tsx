@@ -37,14 +37,20 @@ const ORDER_DE = [
 ];
 // 2030-03-28 is a Thursday, three days before the DST change
 const PIN = new Date(2030, 2, 28, 10, 37);
-const DAY = 24 * 60 * 60 * 1000;
+// the look-ahead ends at the local midnight 100 calendar days after the pinned day
+const lookAheadEnd = () => {
+  const day = new Date(PIN);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() + 100);
+  return day;
+};
 const LOOK_AHEAD = {
   AND: [
     {
       dates: {
         some: {
           date: {
-            lt: new Date(new Date(PIN).setHours(0, 0, 0, 0) + 100 * DAY),
+            lt: lookAheadEnd(),
           },
         },
       },

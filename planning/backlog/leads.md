@@ -8,7 +8,7 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 - **[3] Event list: past events in the default view** (owner question; asked by the owner in round `leads`)
   - **What:** the default view of the event list ("Alle"/"All", `components/modules/events.tsx`) sends only an upper date limit (before today plus `eventLookAheadDays`), no lower one, so events whose last date is over are listed. The owner wants them hidden by default.
-  - **To do:** add a lower limit to the same `where` (variables only, no contract change); test first, re-record the list's answers, write the rule into `docs/rules/site.md`. To decide with the owner: an event stays until the end of the day of its last date in Berlin time (a running multi-day event stays), and whether "Alle" keeps its label. Do it together with the `[2]` lead "Event list filters … use the browser's day" and FE-512/FE-513: same code, same re-recording.
+  - **To do:** add a lower limit to the same `where` (variables only, no contract change); test first, re-record the list's answers, write the rule into `docs/rules/site.md`. To decide with the owner: an event stays until the end of the day of its last date in Berlin time (a running multi-day event stays), and whether "Alle" keeps its label. Do it together with the `[2]` lead "Event list filters … use the browser's day": same code (`midnightAfter` in `components/modules/events.tsx`), same re-recording.
   - **Why this score:** visible on the main list, a small change, but it needs a re-recording.
 
 - **[3] Home page: pin the highlight card's paragraph space** (test gap; from `leads`)
@@ -18,7 +18,7 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 - **[2] Event list filters: "today", "tomorrow" and "weekend" use the browser's day** (owner question; found while recording FE-5901–FE-5904)
   - **What:** `components/modules/events.tsx` builds the day windows with `setHours(0,0,0,0)` and `getDay()`, and `formatDate` builds the own-date filter from `getFullYear`/`getMonth`/`getDate`, all in the browser's zone. The rule "Event times are Berlin time" (`docs/rules/site.md`) covers shown times, not filters.
-  - **To do:** an owner decision whether the filters also follow Berlin days; if yes, record the bug (it shares code with FE-512/FE-513, pattern `day-by-milliseconds`).
+  - **To do:** an owner decision whether the filters also follow Berlin days; if yes, record the bug (the windows are built by `midnightAfter` in `components/modules/events.tsx`, which counts calendar days in the browser's zone).
   - **Why this score:** only visitors outside Berlin's zone near midnight see another day's list; one decision settles it.
 
 - **[2] Event suggestion form: picked times in the browser's zone** (owner question; found while recording FE-5901–FE-5904)
@@ -78,7 +78,7 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 - **[1] Calendar file: small gaps** (test gap; from `ics`)
   - **What:** `utils/ics.ts` builds the UID as `${event.id}-…` with no guard, so an event without an id would get a UID starting with "-". No test asserts that the blob address is revoked. The entry's `URL` is not percent-encoded, which is fine while slugs stay ASCII.
-  - **To do:** add the id guard and one assertion for the revoke when the file is next touched, for example with FE-5702.
+  - **To do:** add the id guard and one assertion for the revoke when the file is next touched.
   - **Why this score:** none of these happens with today's data.
 
 - **[1] Home page: `panTo` accepts `null` coordinates** (bug candidate; from `bugs-1`)

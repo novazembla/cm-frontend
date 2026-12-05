@@ -169,7 +169,7 @@ describe("event date ranges across a clock change", () => {
     );
   });
 
-  it("[BUG] FE-512 every window ends at a local midnight, also when a clock change lies inside it", async () => {
+  it("every window ends at a local midnight, also when a clock change lies inside it", async () => {
     const cases: [string, Date, string, string, string][] = [
       [
         "today on the short day (March 31)",
@@ -221,7 +221,7 @@ describe("event date ranges across a clock change", () => {
     }
   });
 
-  it("[BUG] FE-513 the look-ahead window of 100 days ends at a local midnight, also across a clock change", async () => {
+  it("the look-ahead window of 100 days ends at a local midnight, also across a clock change", async () => {
     const { lookAhead } = await windowFor(at1037(2030, 3, 28), "date=today");
     expect(lookAhead).toBe(local(2030, 7, 6));
   });

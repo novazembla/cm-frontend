@@ -442,6 +442,34 @@ describe("calendar file: location and description", () => {
     );
   });
 
+  it("the event's full address names the place instead of the free-text address, with the venues after it", () => {
+    const fullAddress = {
+      street1: "Siegfriedstraße",
+      houseNumber: "100",
+      postCode: "10365",
+      city: "Berlin",
+    };
+    expect(
+      line(
+        build(
+          {
+            address: "<p>Im Hof</p>",
+            fullAddress,
+            venues: [{ title: "Halle", slug: "halle" }],
+          },
+          [timed]
+        ),
+        "LOCATION"
+      )
+    ).toBe("LOCATION:Siegfriedstraße 100\\, 10365 Berlin\\, Halle");
+    expect(
+      line(
+        build({ address: "<p>Im Hof</p>", fullAddress: {} }, [timed]),
+        "LOCATION"
+      )
+    ).toBe("LOCATION:Im Hof");
+  });
+
   it("a partial address: empty parts are skipped", () => {
     const only = (address: object) =>
       line(
