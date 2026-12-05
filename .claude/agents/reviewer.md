@@ -17,6 +17,7 @@ You review one step from its plan section and its diff. You do not get the worki
 - **Tests** (runbook §10): no assertion of a normal test changed without an owner decision; closed `[BUG]` tests kept their assertion; setup changes do not weaken what a test proves; a new test for a bug fixed in the step has red-first output; new page tests have a browser-only reason.
 - **Contract** (`docs/rules/contract.md`): no GraphQL document added, changed or removed, and no change to which reads carry the preview token, outside the plan step.
 - **What visitors see:** texts in both languages, routes, accessible names and roles stay unless the plan step says otherwise.
+- **Texts (i18n):** run `npm run i18n:status` when the diff touches `t()` calls or `public/locales/`. It must be clean in both languages. Every key the diff adds or renames is in both locale files, with plural keys (`_one`, `_other`) where the call passes `count`. No key the code still uses is removed, and the `defaultValue` in the code matches the English text.
 - **Dependency steps:** the breaking-change table against the diff and the guides, without redoing the research; the lockfile holds no production package that moved without a plan.
 - **Hygiene:** no bug, step or decision IDs in production code; no new `.only`, `.skip`, `it.fails`, `biome-ignore`, `fallow-ignore`, `@ts-ignore` or `@ts-expect-error` without a reason; nothing outside the owned paths.
 

@@ -38,7 +38,8 @@ You do one step: the brief names the goal, the owned paths, the IDs and what to 
 - **Waiting:** run your own commands in the foreground (a long one in the background, then a polling loop in Bash on its exit file, timeout 600000), and wait for another holder's lock on the lock folder (`while [ -d <lock> ]; do sleep 10; done`). Never wait with `pgrep -f <pattern>`: the waiting shell's own command line contains the pattern, so the loop never ends and stays behind as a background task. Never end your turn while a command you started is running, or your locks stay held.
 - **Editing files:** use the edit tool. On macOS `sed -i -E` takes `-E` as the backup suffix: the edit does not land and `<file>-E` copies are left behind; if a shell edit is unavoidable, use `perl -pi -e`.
 - **`rm`:** only as a direct standalone command with explicit absolute paths. No chaining, no variables, no `find -delete`, no `xargs rm`.
-- **Before reporting:** `npm run typecheck` and `npm run lint` clean (0 errors and 0 warnings, tests and scripts included); for production code, the hygiene grep (runbook §14).
+- **Texts (i18n):** a new or renamed `t()` key goes into both `public/locales/de/common.json` and `public/locales/en/common.json`. A call that passes `count` needs the plural keys (`<key>_one`, `<key>_other`), not just the bare key. Remove the keys the code no longer uses. Change a text that visitors see only when the brief says so.
+- **Before reporting:** `npm run typecheck` and `npm run lint` clean (0 errors and 0 warnings, tests and scripts included); `npm run i18n:status` clean (it exits non-zero on a missing key) when the step touches `t()` calls or the locale files; for production code, the hygiene grep (runbook §14).
 
 ## Report
 
