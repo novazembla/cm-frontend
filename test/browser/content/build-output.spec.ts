@@ -45,10 +45,17 @@ test.describe("build output of the main pass", { tag: ["@desktop"] }, () => {
     expect(scripts.length).toBeGreaterThan(0);
     expect(maps.length).toBeGreaterThan(0);
     for (const map of maps) expect(statSync(map).size, map).toBeGreaterThan(0);
-    // a page's own chunk maps back to the repo's files
-    const sources = maps.flatMap(
-      (m) => (JSON.parse(readFileSync(m, "utf8")).sources ?? []) as string[]
-    );
+    // a page's own chunk maps back to the repo's files; an index map keeps its sources in its sections
+    const sources = maps.flatMap((m) => {
+      const map = JSON.parse(readFileSync(m, "utf8")) as {
+        sources?: string[];
+        sections?: { map: { sources?: string[] } }[];
+      };
+      return [
+        ...(map.sources ?? []),
+        ...(map.sections ?? []).flatMap((s) => s.map.sources ?? []),
+      ];
+    });
     expect(sources.some((s) => /components\/app\/Footer\.tsx$/.test(s))).toBe(
       true
     );

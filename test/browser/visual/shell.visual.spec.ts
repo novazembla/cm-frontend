@@ -15,10 +15,14 @@ const SHELL_BANDS = [
   "@desktop-l",
 ];
 
+const CONSENT_BANNER = "visual: consent banner";
+
 test.use({ clock: "fixed" });
-test.beforeEach(async ({ context }) => {
+test.beforeEach(async ({ context }, testInfo) => {
   test.setTimeout(SHOT_TIMEOUT);
-  await declineTracking(context);
+  // the consent banner shot is the one that needs a fresh visitor without a stored choice
+  if (!testInfo.titlePath.includes(CONSENT_BANNER))
+    await declineTracking(context);
 });
 
 test.describe("visual: map page", { tag: SHELL_BANDS }, () => {
@@ -159,12 +163,12 @@ test.describe("visual: phone menu open", { tag: ["@mobile"] }, () => {
     }));
 });
 
-// The consent banner on purpose: a fresh visitor has no stored choice, so the cookie the other shots set is removed first.
-test.describe("visual: consent banner", {
+// The consent banner on purpose: a fresh visitor has no stored choice, so this describe skips the "no tracking" choice
+// the other shots store before the page loads.
+test.describe(CONSENT_BANNER, {
   tag: ["@mobile", "@desktop"],
 }, () => {
-  test("/karte: the banner over the page", async ({ page, map, context }) => {
-    await context.clearCookies();
+  test("/karte: the banner over the page", async ({ page, map }) => {
     await shoot(page, {
       path: "/karte",
       name: "consent-banner",
