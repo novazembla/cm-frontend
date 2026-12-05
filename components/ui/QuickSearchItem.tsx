@@ -1,4 +1,3 @@
-import React from "react";
 import NextLink from "next/link";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
@@ -15,7 +14,7 @@ export const QuickSearchItem = ({
   item: any;
   module: string;
 }) => {
-  const { t, i18n, getMultilangValue } = useAppTranslations();
+  const { i18n, getMultilangValue } = useAppTranslations();
   const { onQuickSearchToggle } = useQuickSearchContext();
   const { isMobile } = useIsBreakPoint();
 
@@ -42,11 +41,8 @@ export const QuickSearchItem = ({
 
   return (
     <Box mt="2">
-     
       <chakra.a
-        href={`/${path}/${getMultilangValue(item.slug)}`}
-      locale={i18n.language}
-        as={NextLink}
+        asChild
         textDecoration="none !important"
         onClick={() => {
           onQuickSearchToggle();
@@ -60,14 +56,19 @@ export const QuickSearchItem = ({
         pl={isMobile ? "0" : "8% !important"}
         transition="none"
       >
-        <chakra.span display="block" pr="2">
-          <chakra.span className="clampTwoLines" fontWeight="bold">
-            <MultiLangValue json={item.title} />
+        <NextLink
+          href={`/${path}/${getMultilangValue(item.slug)}`}
+          locale={i18n.language}
+        >
+          <chakra.span display="block" pr="2">
+            <chakra.span className="clampTwoLines" fontWeight="bold">
+              <MultiLangValue json={item.title} />
+            </chakra.span>
           </chakra.span>
-        </chakra.span>
-        <chakra.span display="block">
-          <SVG type="chevron_right" width={20} height={20} />
-        </chakra.span>
+          <chakra.span display="block">
+            <SVG type="chevron_right" width={20} height={20} />
+          </chakra.span>
+        </NextLink>
       </chakra.a>
     </Box>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Head from "next/head";
 import { Box } from "@chakra-ui/react";
@@ -8,38 +8,31 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { AppProps } from "~/types";
 import { LoadingBarLight } from "./LoadingBarLight";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
 import NextHeadSeo from "next-head-seo";
 
-export const LayoutLight = ({ children }: AppProps) => {
-  const settings = useSettingsContext();
+const LayoutLight = ({ children }: AppProps) => {
   const config = useConfigContext();
 
   const { t } = useAppTranslations();
   const [fontsLoaded, setFontsLoaded] = useState(false);
 
-  const onResize = debounce(() => {
-    document.documentElement.style.setProperty(
-      "--vh",
-      (window.innerHeight * 0.01).toFixed(5) + "px"
-    );
-  }, 350);
+  // Built once: a new one per render would re-add the listener on every render.
+  const onResize = useMemo(
+    () =>
+      debounce(() => {
+        document.documentElement.style.setProperty(
+          "--vh",
+          (window.innerHeight * 0.01).toFixed(5) + "px"
+        );
+      }, 350),
+    []
+  );
 
   useEffect(() => {
     let mounted = true;
     if (typeof window !== "undefined") {
-      if (navigator.userAgent.toLowerCase().indexOf("firefox") > -1) {
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredGray",
-          "rgba(180,180,180,0.95)"
-        );
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredWhite",
-          "rgba(255,255,255,0.95)"
-        );
-      }
-
       if ("fonts" in document) {
         document.fonts.ready.then(() => {
           if (mounted) setFontsLoaded(true);
@@ -76,8 +69,7 @@ export const LayoutLight = ({ children }: AppProps) => {
       if (typeof window === "undefined") return;
       window.removeEventListener("resize", onResize);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [onResize]);
 
   let mapJsonBaseUrl;
 
@@ -85,7 +77,9 @@ export const LayoutLight = ({ children }: AppProps) => {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
-    } catch (err) {}
+    } catch (err) {
+      // An unreadable address leaves the value unset.
+    }
   }
 
   return (

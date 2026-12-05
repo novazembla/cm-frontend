@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, FormControl, Flex, chakra } from "@chakra-ui/react";
+import { Switch, Field, Flex, chakra } from "@chakra-ui/react";
 import { useFormContext, Controller } from "react-hook-form";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
@@ -13,7 +13,6 @@ export const FieldSwitch = ({
   isReadOnly = false,
   isDisabled = false,
   defaultChecked = false,
-  colorScheme,
 }: {
   name: string;
   label: string | React.ReactNode;
@@ -22,7 +21,6 @@ export const FieldSwitch = ({
   isReadOnly?: boolean;
   isDisabled?: boolean;
   defaultChecked?: boolean;
-  colorScheme?: string;
 }) => {
   const {
     control,
@@ -32,10 +30,12 @@ export const FieldSwitch = ({
   const flattenedErrors = flattenErrors(errors);
 
   return (
-    <FormControl
+    <Field.Root
       mt="1"
-      {...{ isRequired, isDisabled, isReadOnly }}
-      isInvalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
+      readOnly={isReadOnly}
+      invalid={!!flattenedErrors[name]?.message}
     >
       <Flex alignItems="center">
         <Controller
@@ -46,24 +46,40 @@ export const FieldSwitch = ({
           }
           render={({ field: { onChange, onBlur, value } }) => {
             return (
-            <Switch
-              display="flex"
-              mt="1"
-              onChange={onChange}
-              onBlur={onBlur}
-              isDisabled={isDisabled}
-              isChecked={typeof isChecked !== "undefined" ? !!isChecked : value}
-              isInvalid={!!flattenedErrors[name]?.message}
-              colorScheme={colorScheme}
-              isRequired={isRequired}
-              isReadOnly={isReadOnly}
-            >
-              <chakra.span textStyle="formOptions" display="inline-block" transform="translateY(-4px)">{label}</chakra.span>
-            </Switch>
-          )}}
+              <Switch.Root
+                display="flex"
+                mt="1"
+                disabled={isDisabled}
+                checked={
+                  typeof isChecked !== "undefined" ? !!isChecked : !!value
+                }
+                invalid={!!flattenedErrors[name]?.message}
+                required={isRequired}
+                readOnly={isReadOnly}
+              >
+                {/* the form hears the change in the same event: the library's own change callback comes a tick later */}
+                <Switch.HiddenInput
+                  onChange={(event) => {
+                    if (!isReadOnly) onChange(event.target.checked);
+                  }}
+                  onBlur={onBlur}
+                />
+                <Switch.Control />
+                <Switch.Label>
+                  <chakra.span
+                    textStyle="formOptions"
+                    display="inline-block"
+                    transform="translateY(-4px)"
+                  >
+                    {label}
+                  </chakra.span>
+                </Switch.Label>
+              </Switch.Root>
+            );
+          }}
         />
       </Flex>
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-    </FormControl>
+    </Field.Root>
   );
 };

@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   chakra,
@@ -8,10 +7,10 @@ import {
   LinkOverlay,
 } from "@chakra-ui/react";
 
-import {MultiLangValue} from "~/components/ui/MultiLangValue";
-import {ApiImage} from "~/components/ui/ApiImage";
-import {TrimmedTextWithBottomEdge} from "~/components/ui/TrimmedTextWithBottomEdge";
-import {SVG} from "~/components/ui/SVG";
+import { MultiLangValue } from "~/components/ui/MultiLangValue";
+import { ApiImage } from "~/components/ui/ApiImage";
+import { TrimmedTextWithBottomEdge } from "~/components/ui/TrimmedTextWithBottomEdge";
+import { SVG } from "~/components/ui/SVG";
 
 import { htmlToTrimmedString } from "~/utils";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -32,7 +31,7 @@ export const CardTour = ({
   const config = useConfigContext();
 
   let meta: any;
-  let color = config.colorDark;
+  const color = config.colorDark;
 
   if (tour?.tourStops?.length) {
     meta = `${tour?.tourStops.length} ${t("tour.card.tourStops", "Stops")}`;
@@ -70,10 +69,10 @@ export const CardTour = ({
                   <Box
                     w="100%"
                     h="100%"
-                    sx={{
+                    css={{
                       mixBlendMode: "screen",
 
-                      "img, picture": {
+                      "& img, & picture": {
                         filter: " grayscale(1)",
                       },
                     }}
@@ -88,7 +87,7 @@ export const CardTour = ({
                       objectFit="cover"
                       cropPosition={tour?.heroImage?.cropPosition}
                       imgCssProps={{
-                        borderTopRightRadius: "var(--chakra-radii-lg)",
+                        borderTopRightRadius: "lg",
                       }}
                     />
                   </Box>
@@ -97,11 +96,11 @@ export const CardTour = ({
             </AspectRatio>
             {meta && (
               <Box
+                textStyle="categories"
                 position="absolute"
                 bottom="0"
                 left="0"
                 bg="cm.accentDark"
-                textStyle="categories"
                 fontWeight="bold"
                 color="#fff"
                 py="3px"
@@ -115,14 +114,14 @@ export const CardTour = ({
         </Box>
         <Box
           px={{
-                base: "20px",
-                md: "30px",
-                "2xl": "35px"
-              }}
+            base: "20px",
+            md: "30px",
+            "2xl": "35px",
+          }}
           pt={{
             base: "12px",
             md: "30px",
-            "2xl": "35px"
+            "2xl": "35px",
           }}
           pb={isMobile ? "0px" : "20px"}
           w={isMobile ? "100%" : "66.66%"}
@@ -137,44 +136,52 @@ export const CardTour = ({
           </Flex>
           <chakra.h2
             mb="0.3em !important"
-            sx={{
-              a: {
+            css={{
+              "& a": {
                 _hover: {
                   color: "#333 !important",
                 },
               },
             }}
-          > 
+          >
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(tour.slug)}/`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
-              className={isMobile ? "clampTwoLines" : "clampThreeLines"}
+              className={`linkOverlay ${
+                isMobile ? "clampTwoLines" : "clampThreeLines"
+              }`}
             >
-              <MultiLangValue json={tour.title} />
+              <NextLink
+                href={`${
+                  i18n.language === "en" ? "/en" : ""
+                }/${type}/${getMultilangValue(tour.slug)}/`}
+              >
+                <MultiLangValue json={tour.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
       </Flex>
 
-      <Box px={{
-                base: "20px",
-                md: "30px",
-                "2xl": "35px"
-              }} pb={{
-                base: "20px",
-                md: "30px",
-                "2xl": "35px"
-              }}>
+      <Box
+        px={{
+          base: "20px",
+          md: "30px",
+          "2xl": "35px",
+        }}
+        pb={{
+          base: "20px",
+          md: "30px",
+          "2xl": "35px",
+        }}
+      >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -188,7 +195,7 @@ export const CardTour = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

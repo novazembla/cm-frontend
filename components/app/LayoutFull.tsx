@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Head from "next/head";
 
@@ -11,7 +11,7 @@ import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { AppProps } from "~/types";
 import { LoadingBar } from "./LoadingBar";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useConfigContext } from "~/provider";
 import debounce from "lodash/debounce";
 import NextHeadSeo from "next-head-seo";
 
@@ -25,32 +25,26 @@ import {
   MainContentContextProvider,
 } from "~/provider";
 
-export const LayoutFull = ({ children }: AppProps) => {
+const LayoutFull = ({ children }: AppProps) => {
   const config = useConfigContext();
   const { t } = useAppTranslations();
   const { isMobile, isTablet } = useIsBreakPoint();
   const [fontsLoaded, setFontsLoaded] = useState(false);
-  const onResize = debounce(() => {
-    document.documentElement.style.setProperty(
-      "--vh",
-      (window.innerHeight * 0.01).toFixed(5) + "px"
-    );
-  }, 350);
+  // Built once: a new one per render would re-add the listener on every render.
+  const onResize = useMemo(
+    () =>
+      debounce(() => {
+        document.documentElement.style.setProperty(
+          "--vh",
+          (window.innerHeight * 0.01).toFixed(5) + "px"
+        );
+      }, 350),
+    []
+  );
 
   useEffect(() => {
     let mounted = true;
     if (typeof window !== "undefined") {
-      if (navigator.userAgent.toLowerCase().indexOf("firefox") > -1) {
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredGray",
-          "rgba(180,180,180,0.95)"
-        );
-        document.documentElement.style.setProperty(
-          "--chakra-colors-blur-blurredWhite",
-          "rgba(255,255,255,0.95)"
-        );
-      }
-
       if ("fonts" in document) {
         document.fonts.ready.then(() => {
           if (mounted) setFontsLoaded(true);
@@ -67,6 +61,18 @@ export const LayoutFull = ({ children }: AppProps) => {
     if (typeof window === "undefined") return;
 
     window.addEventListener("resize", onResize);
+
+    return () => {
+      if (typeof window === "undefined") return;
+      window.removeEventListener("resize", onResize);
+    };
+  }, [onResize]);
+
+  // Measured again after every render (fonts, breakpoints, each page shown in the layout): the browser's address bar
+  // may have changed height since the last one.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
     onResize();
 
     const div = document.createElement("div");
@@ -83,13 +89,33 @@ export const LayoutFull = ({ children }: AppProps) => {
       `${div.offsetHeight - window.innerHeight}px`
     );
     div.remove();
+  });
 
-    return () => {
-      if (typeof window === "undefined") return;
-      window.removeEventListener("resize", onResize);
-    };
-    
-  }, [onResize]);
+  // One element for as long as the texts stay: next/head moves a head that renders again behind the others, and the
+  // last title wins, so a layout that renders again (fonts, breakpoints) would put its title over the page's own.
+  const defaultSeo = useMemo(
+    () => (
+      <NextHeadSeo
+        title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
+          "logo.culturemap2",
+          "Lichtenberg"
+        )}`}
+        maxDescriptionCharacters={300}
+        og={{
+          image: `${config.baseUrl}/img/social-media.png`,
+          type: "article",
+          siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
+            "logo.culturemap2",
+            "Lichtenberg"
+          )}`,
+        }}
+        twitter={{
+          card: "summary",
+        }}
+      />
+    ),
+    [t, config.baseUrl]
+  );
 
   let mapJsonBaseUrl;
 
@@ -97,7 +123,9 @@ export const LayoutFull = ({ children }: AppProps) => {
     try {
       const url = new URL(config.mapStyleJsonUrl);
       mapJsonBaseUrl = `${url.protocol}//${url.host}`;
-    } catch (err) {}
+    } catch (err) {
+      // An unreadable address leaves the value unset.
+    }
   }
   return (
     <ScrollStateContextProvider>
@@ -130,31 +158,12 @@ export const LayoutFull = ({ children }: AppProps) => {
               )}
             </Head>
             <UserTracking />
-            <NextHeadSeo
-              title={`${t("logo.culturemap1", "CULTURE MAP")} ${t(
-                "logo.culturemap2",
-                "Lichtenberg"
-              )}`}
-              maxDescriptionCharacters={300}
-              og={{
-                image: `${config.baseUrl}/img/social-media.png`,
-                type: "article",
-                siteName: `${t("logo.culturemap1", "CULTURE MAP")} ${t(
-                  "logo.culturemap2",
-                  "Lichtenberg"
-                )}`,
-              }}
-              twitter={{
-                card: "summary",
-              }}
-            />
+            {defaultSeo}
             <chakra.a href="#content" className="skipToContent">
               {t("header.skipToContent", "Skip to content")}
             </chakra.a>
             <LoadingBar color="cm.accentLight" />
-            {(isMobile || isTablet) && (
-              <MobileNav />
-            )}
+            {(isMobile || isTablet) && <MobileNav />}
             {fontsLoaded && <Header />}
 
             <Map layout="full" />

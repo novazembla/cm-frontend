@@ -1,5 +1,5 @@
 import React from "react";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { Text } from "@chakra-ui/react";
 
 type TypeErrorMessage = {
@@ -8,10 +8,10 @@ type TypeErrorMessage = {
 };
 
 export const TextErrorMessage = ({
-  error
+  error,
 }: {
-  error: TypeErrorMessage | string;  
-}): JSX.Element | null => {
+  error: TypeErrorMessage | string;
+}): React.JSX.Element | null => {
   const { t } = useTranslation();
 
   let message;
@@ -27,7 +27,9 @@ export const TextErrorMessage = ({
   // make sure first character is uppder case
   message = message.charAt(0).toUpperCase() + message.slice(1);
 
-  return <Text pb="4" color="cm.accentLight" className="form-error">{message}</Text>;
+  return (
+    <Text pb="4" color="cm.accentLight" className="form-error">
+      {message}
+    </Text>
+  );
 };
-
-export default TextErrorMessage;

@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
-import { Flex, Box, IconButton } from "@chakra-ui/react";
+import { Flex, Box } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -14,7 +15,6 @@ import {
   useMenuButtonContext,
   useQuickSearchContext,
 } from "~/provider";
-import { chakraToBreakpointArray } from "~/theme";
 import { Logo } from "./Logo";
 
 export const Header = (/* props */) => {
@@ -22,7 +22,7 @@ export const Header = (/* props */) => {
 
   const { isDesktopAndUp, isTablet, isTabletWide } = useIsBreakPoint();
 
-  const { t, getMultilangValue , i18n} = useAppTranslations();
+  const { t, getMultilangValue, i18n } = useAppTranslations();
 
   const config = useConfigContext();
 
@@ -46,11 +46,11 @@ export const Header = (/* props */) => {
   return (
     <Box
       m="0"
-      px={chakraToBreakpointArray({
+      px={{
         base: "20px",
         md: "45px",
         "2xl": "0px",
-      })}
+      }}
       position="fixed"
       w="100%"
       top="0"
@@ -68,7 +68,7 @@ export const Header = (/* props */) => {
       borderColor="#660D36"
       transform="translate3d(0,0,0)"
       ref={headerRef}
-      sx={{
+      css={{
         touchAction: "none",
       }}
       role="banner"
@@ -99,18 +99,18 @@ export const Header = (/* props */) => {
         {isDesktopAndUp && (
           <Flex flexGrow={10} justifyContent="flex-end">
             <Flex
-              justifyContent="flex-end"
               textStyle="navigation"
+              justifyContent="flex-end"
               textAlign="right"
               role="navigation"
-              aria-label={t('navigation.primary', "main navigation")}
+              aria-label={t("navigation.primary", "main navigation")}
               pl={{
                 base: "2em",
                 xl: "0%",
                 "2xl": "0",
               }}
-              sx={{
-                a: {
+              css={{
+                "& a": {
                   textTransform: "uppercase",
                   marginTop: "0.4em",
                   marginLeft: {
@@ -159,7 +159,7 @@ export const Header = (/* props */) => {
               {!isTabletWide && (
                 <Box position="relative" w="40px" h="40px" pr="3em">
                   <Box
-                    opacity={isQuickSearchOpen ? 1 : 0 }
+                    opacity={isQuickSearchOpen ? 1 : 0}
                     transition="opacity 0.3s"
                   >
                     <Box
@@ -175,7 +175,15 @@ export const Header = (/* props */) => {
                           "menu.button.closeSearch",
                           "Close search"
                         )}
-                        icon={<SVG wrapped width={80} height={80} type="cross" fill />}
+                        icon={
+                          <SVG
+                            wrapped
+                            width={80}
+                            height={80}
+                            type="cross"
+                            fill
+                          />
+                        }
                         position="relative"
                         borderRadius="0"
                         p="0"
@@ -211,7 +219,7 @@ export const Header = (/* props */) => {
                     </Box>
                   </Box>
                   <Box
-                    opacity={isQuickSearchOpen ? 0 : 1 }
+                    opacity={isQuickSearchOpen ? 0 : 1}
                     transition="opacity 0.3s"
                   >
                     <Box
@@ -224,7 +232,15 @@ export const Header = (/* props */) => {
                     >
                       <IconButton
                         aria-label={t("menu.button.openSearch", "Open search")}
-                        icon={<SVG wrapped width={64} height={62} type="search" fill />}
+                        icon={
+                          <SVG
+                            wrapped
+                            width={64}
+                            height={62}
+                            type="search"
+                            fill
+                          />
+                        }
                         position="relative"
                         borderRadius="0"
                         p="0"
@@ -265,10 +281,7 @@ export const Header = (/* props */) => {
                 </Box>
               )}
               <Box position="relative" w="40px" h="40px" pr="3em">
-                <Box
-                  opacity={isMenuOpen ? 1 : 0 }
-                  transition="opacity 0.3s"
-                >
+                <Box opacity={isMenuOpen ? 1 : 0} transition="opacity 0.3s">
                   <Box
                     position="absolute"
                     top="0"
@@ -279,7 +292,9 @@ export const Header = (/* props */) => {
                   >
                     <IconButton
                       aria-label={t("menu.button.closeMenu", "Close menu")}
-                      icon={<SVG wrapped width={80} height={80} type="cross" fill />}
+                      icon={
+                        <SVG wrapped width={80} height={80} type="cross" fill />
+                      }
                       position="relative"
                       borderRadius="0"
                       p="0"
@@ -313,10 +328,7 @@ export const Header = (/* props */) => {
                     />
                   </Box>
                 </Box>
-                <Box
-                  opacity={isMenuOpen ? 0 : 1 }
-                  transition="opacity 0.3s"
-                >
+                <Box opacity={isMenuOpen ? 0 : 1} transition="opacity 0.3s">
                   <Box
                     position="absolute"
                     top="0"
@@ -327,7 +339,16 @@ export const Header = (/* props */) => {
                   >
                     <IconButton
                       aria-label={t("menu.button.openMenu", "Open menu")}
-                      icon={<SVG wrapped width={30} height={30} type="menu-tablet" fill />                      }
+                      icon={
+                        <SVG
+                          wrapped
+                          width={30}
+                          height={30}
+                          type="menu-tablet"
+                          fill
+                          loading="eager"
+                        />
+                      }
                       position="relative"
                       borderRadius="0"
                       p="0"
@@ -362,7 +383,6 @@ export const Header = (/* props */) => {
                         boxShadow: "none",
                       }}
                     />
-                    
                   </Box>
                 </Box>
               </Box>

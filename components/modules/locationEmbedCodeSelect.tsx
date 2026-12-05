@@ -2,19 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { gql } from "@apollo/client";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import {
-  IconButton,
-  Box,
-  useClipboard,
-  Button,
-  Flex,
-  Textarea,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, Textarea, Grid } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
+import { IconButton } from "~/components/ui/IconButton";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { PageTitle } from "~/components/ui/PageTitle";
-import { useRouter } from "next/router"; 
-import { useConfigContext, useMapContext, useSettingsContext } from "~/provider";
+import { useRouter } from "next/router";
+import {
+  useConfigContext,
+  useMapContext,
+  useSettingsContext,
+} from "~/provider";
 import { getMetaDescriptionContent, getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useForm, FormProvider } from "react-hook-form";
@@ -60,8 +59,11 @@ export const ModuleComponentLocationEmbedCode = ({
   });
 
   const { handleSubmit } = formMethods;
-  const onSubmit = async () => {};
+  const onSubmit = async () => {
+    // the form only collects the selection, nothing is sent
+  };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -70,7 +72,7 @@ export const ModuleComponentLocationEmbedCode = ({
     ","
   )}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
-  const { onCopy } = useClipboard(embedcode);
+  const onCopy = () => copyToClipboard(embedcode);
 
   return (
     <MainContent>
@@ -90,6 +92,7 @@ export const ModuleComponentLocationEmbedCode = ({
         )}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -97,7 +100,6 @@ export const ModuleComponentLocationEmbedCode = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -188,7 +190,15 @@ export const ModuleComponentLocationEmbedCode = ({
                             "locations.embed.select.button.removeLocation",
                             "Remove location from list"
                           )}
-                          icon={<SVG type="cross" wrapped width={60} height={60} fill />}
+                          icon={
+                            <SVG
+                              type="cross"
+                              wrapped
+                              width={60}
+                              height={60}
+                              fill
+                            />
+                          }
                           borderRadius="0"
                           p="0"
                           className="svgHover tabbedFocus"
@@ -202,9 +212,9 @@ export const ModuleComponentLocationEmbedCode = ({
                           transform="translateY(-3px)"
                           overflow="hidden"
                           onClick={() => {
-                            const locs:any = {...locations};
+                            const locs: any = { ...locations };
                             delete locs[(locations as any)[key]?.id];
-                            setLocations(locs)
+                            setLocations(locs);
                           }}
                           transition="all 0.3s"
                           _hover={{
@@ -283,7 +293,9 @@ export const ModuleComponentLocationEmbedCode = ({
                 spellCheck="false"
                 autoCorrect="off"
                 autoCapitalize="off"
-                onChange={() => {}}
+                onChange={() => {
+                  // the code is only shown; the field is read-only in effect
+                }}
                 onFocus={(e) => {
                   e.target.select();
                 }}

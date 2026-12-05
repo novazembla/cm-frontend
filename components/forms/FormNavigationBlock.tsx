@@ -1,6 +1,6 @@
 import { useRouter } from "next/router";
 import { useEffect } from "react";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 
 export const FormNavigationBlock = ({
   shouldBlock,
@@ -18,7 +18,8 @@ export const FormNavigationBlock = ({
     const handleWindowClose = (e: BeforeUnloadEvent) => {
       if (!shouldBlock) return;
       e.preventDefault();
-      return (e.returnValue = message);
+      e.returnValue = message;
+      return message;
     };
     const handleBrowseAway = () => {
       if (!shouldBlock) return;

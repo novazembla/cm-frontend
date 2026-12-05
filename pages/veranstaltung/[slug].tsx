@@ -3,32 +3,20 @@ import { ReactElement } from "react";
 import { GetStaticPaths, GetStaticProps } from "next";
 
 import LayoutFull from "~/components/app/LayoutFull";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import {
   ModuleEventGetStaticProps,
   ModuleEventGetStaticPaths,
   ModuleComponentEvent,
 } from "~/components/modules/event";
 
-const Event = ({
-  event,
-  ...props
-}: {
-  event: any;
-  props: any;
-}) => {
-  return (
-    <ModuleComponentEvent
-      event={event}
-      {...props}
-    />
-  );
+const Event = ({ event, ...props }: { event: any; props: any }) => {
+  return <ModuleComponentEvent event={event} {...props} />;
 };
 
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleEventGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

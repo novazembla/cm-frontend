@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleTourGetStaticProps,
@@ -15,7 +15,6 @@ const Tour = ({ ...props }) => {
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleTourGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {
@@ -39,5 +38,3 @@ Tour.getLayout = function getLayout(page: ReactElement) {
 };
 
 export default Tour;
-
-

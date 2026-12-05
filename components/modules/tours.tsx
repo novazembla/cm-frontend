@@ -3,8 +3,8 @@ import { gql } from "@apollo/client";
 import { CardTour } from "~/components/ui/CardTour";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
-import { Box, Grid, chakra } from "@chakra-ui/react";
+import { queryForBuild } from "~/services";
+import { Box, Grid } from "@chakra-ui/react";
 import { GetStaticProps } from "next";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
@@ -81,6 +81,7 @@ export const ModuleComponentTours = ({
   const cultureMap = useMapContext();
   const config = useConfigContext();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -98,6 +99,7 @@ export const ModuleComponentTours = ({
         )}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -105,7 +107,6 @@ export const ModuleComponentTours = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -130,9 +131,7 @@ export const ModuleComponentTours = ({
 };
 
 export const ModuleToursGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
-
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: toursQuery,
     variables: initialQueryState,
   });

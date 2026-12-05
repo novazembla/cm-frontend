@@ -1,7 +1,6 @@
 import React from "react";
-import { FormErrorMessage } from "@chakra-ui/react";
+import { Field } from "@chakra-ui/react";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-
 
 type TypeErrorMessage = {
   key: string;
@@ -9,10 +8,10 @@ type TypeErrorMessage = {
 };
 
 export const FieldErrorMessage = ({
-  error
+  error,
 }: {
-  error: TypeErrorMessage | string;  
-}): JSX.Element | null => {
+  error: TypeErrorMessage | string;
+}): React.JSX.Element | null => {
   const { t } = useAppTranslations();
 
   let message;
@@ -28,7 +27,9 @@ export const FieldErrorMessage = ({
   // make sure first character is uppder case
   message = message.charAt(0).toUpperCase() + message.slice(1);
 
-  return <FormErrorMessage mt="0.5">{message}</FormErrorMessage>;
+  return (
+    <Field.ErrorText asChild mt="0.5">
+      <div>{message}</div>
+    </Field.ErrorText>
+  );
 };
-
-export default FieldErrorMessage;

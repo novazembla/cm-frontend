@@ -1,5 +1,7 @@
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
+import { pinKind, pinPath, pinDateText } from "./mapPins";
+import type { DetailKind } from "~/utils/detailPath";
 
 export type MapHighlightType = {
   id: number;
@@ -8,32 +10,33 @@ export type MapHighlightType = {
   color: string;
   title: any;
   slug: any;
+  // the default is a location
+  type?: DetailKind;
 };
 
 export class MapHighlights {
   cultureMap: CultureMap;
-  isVisible: boolean = false;
+  isVisible = false;
 
   events: Record<string, any> = {};
 
   layers: string[] = ["highlights"];
-  
+
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
   }
 
   setData(data?: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map) return;
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map) return;
 
-      if (!self.cultureMap.map.getSource("highlights")) {
-        self.cultureMap.map.addSource("highlights", {
+      if (!this.cultureMap.map.getSource("highlights")) {
+        this.cultureMap.map.addSource("highlights", {
           type: "geojson",
           data: data ?? {},
         });
       } else {
-        (self.cultureMap?.map?.getSource("highlights") as any)?.setData(
+        (this.cultureMap?.map?.getSource("highlights") as any)?.setData(
           data ?? {}
         );
       }
@@ -41,14 +44,13 @@ export class MapHighlights {
   }
 
   render() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map || !self.cultureMap.map.getSource("highlights"))
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map || !this.cultureMap.map.getSource("highlights"))
         return;
 
-      self.clear();
+      this.clear();
 
-      self.cultureMap?.map?.addLayer({
+      this.cultureMap?.map?.addLayer({
         id: "highlights",
         type: "circle",
         source: "highlights",
@@ -71,145 +73,124 @@ export class MapHighlights {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const props = feature?.properties;
+          const path = pinPath(props, this.cultureMap.tHelper);
+          if (!path) return;
 
-          const slug = `/${
-            self.cultureMap.tHelper.i18n?.language === "en"
-              ? "location"
-              : "ort"
-          }/${self.cultureMap.tHelper.getMultilangValue(
-            JSON.parse(feature?.properties?.slug)
-          )}`;
-
-          self.cultureMap.popup.show(
+          this.cultureMap.popup.show(
             coordinates,
-            self.cultureMap.tHelper.getMultilangValue(titles),
-            feature?.properties?.strokeColor ?? feature?.properties?.color,
-            slug
+            this.cultureMap.tHelper.getMultilangValue(props?.title),
+            props?.strokeColor ?? props?.color,
+            path,
+            undefined,
+            pinKind(props),
+            pinDateText(props, this.cultureMap.tHelper.i18n?.language)
           );
         } catch (err) {
           console.log(err);
         }
       };
 
-      self.events["zoom"] = () => {
-        if (self.cultureMap.isAnimating) return;
+      this.events["zoom"] = () => {
+        if (this.cultureMap.isAnimating) return;
 
         if (
-          self.cultureMap.map &&
-          (self.cultureMap.map.getZoom() <
-            self.cultureMap.overlayZoomLevel -
-              self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
-            self.cultureMap.map.getZoom() >
-              self.cultureMap.overlayZoomLevel +
-                self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
+          this.cultureMap.map &&
+          (this.cultureMap.map.getZoom() <
+            this.cultureMap.overlayZoomLevel -
+              this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
+            this.cultureMap.map.getZoom() >
+              this.cultureMap.overlayZoomLevel +
+                this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
         ) {
-          self.cultureMap.overlayZoomLevel = 0;
-          self.cultureMap.popup.hide();
+          this.cultureMap.overlayZoomLevel = 0;
+          this.cultureMap.popup.hide();
         }
       };
-      self.cultureMap.map.on("zoom", self.events["zoom"]);
+      this.cultureMap.map.on("zoom", this.events["zoom"]);
 
       if (primaryInput !== "touch") {
-        self.events["mouseenter-highlights"] = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
-          if (self.cultureMap.map) {
+        this.events["mouseenter-highlights"] = (e: any) => {
+          if (this.cultureMap.isAnimating) return;
+          if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
-            self.cultureMap.map.getCanvas().style.cursor = "pointer";
+            this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseenter",
           "highlights",
-          self.events["mouseenter-highlights"]
+          this.events["mouseenter-highlights"]
         );
 
-        self.events["mouseleave-highlights"] = () => {
-          if (self.cultureMap.map) {
-            self.cultureMap.map.getCanvas().style.cursor = "";
-            self.cultureMap.popup.hide();
+        this.events["mouseleave-highlights"] = () => {
+          if (this.cultureMap.map) {
+            this.cultureMap.map.getCanvas().style.cursor = "";
+            this.cultureMap.popup.hide();
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseleave",
           "highlights",
-          self.events["mouseleave-highlights"]
+          this.events["mouseleave-highlights"]
         );
       }
 
-      self.events["click-highlights"] = (e: any) => {
+      this.events["click-highlights"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
-          if (e?.features?.[0]?.properties?.slug) {
+          this.cultureMap.clusterDetail.hideClickOpened();
+          const feature = e?.features?.[0];
+          const path = pinPath(feature?.properties, this.cultureMap.tHelper);
+          if (path) {
             try {
-              const slug = `/${
-                self.cultureMap.tHelper.i18n?.language === "en"
-                  ? "location"
-                  : "ort"
-              }/${self.cultureMap.tHelper.getMultilangValue(
-                JSON.parse(e?.features?.[0]?.properties?.slug)
-              )}`;
-
-              self.cultureMap.onMapPointNavigate(slug);
-            } catch (err) {}
+              this.cultureMap.onMapPointNavigate(
+                path,
+                pinKind(feature.properties) === "event"
+                  ? feature.geometry.coordinates.slice()
+                  : undefined
+              );
+            } catch (err) {
+              // an error here is dropped on purpose: the map keeps working if this call fails
+            }
           }
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
       };
 
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "click",
         "highlights",
-        self.events["click-highlights"]
+        this.events["click-highlights"]
       );
     }
   }
 
-  hide() {
-    const self = this;
-    if (!self.isVisible) return;
-    
-    self.cultureMap.toggleLayersVisibility(self.layers, "none");
-
-    self.isVisible = false;
-  }
-
-  show() {
-    const self = this;
-    if (self.isVisible) return;
-
-    self.cultureMap.toggleLayersVisibility(self.layers, "visible");
-
-    self.isVisible = true;
-  }
-
   clear() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.isVisible = false;
+    if (this.cultureMap?.map) {
+      this.isVisible = false;
 
-      self.cultureMap.removeLayers(self.layers);
-      
-      if (Object.keys(self.events).length) {
-        Object.keys(self.events).forEach((key) => {
-          if (self.cultureMap?.map) {
+      this.cultureMap.removeLayers(this.layers);
+
+      if (Object.keys(this.events).length) {
+        Object.keys(this.events).forEach((key) => {
+          if (this.cultureMap?.map) {
             const params: string[] = key.split("-");
             if (params.length > 1) {
-              self.cultureMap.map.off(
+              this.cultureMap.map.off(
                 params[0] as any,
                 params[1],
-                self.events[key]
+                this.events[key]
               );
             } else {
-              self.cultureMap.map.off(key as any, self.events[key]);
+              this.cultureMap.map.off(key as any, this.events[key]);
             }
           }
         });
-        self.events = {};
+        this.events = {};
       }
     }
   }

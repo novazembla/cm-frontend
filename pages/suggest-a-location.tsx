@@ -1,35 +1,16 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { settingsStaticProps } from "~/services/staticProps";
 import { GetStaticProps } from "next";
 
 import LayoutFull from "~/components/app/LayoutFull";
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
-import { settingsQuery } from "~/graphql";
-import { getApolloClient } from "~/services";
 
-export const SuggestLocation = () => {
+const SuggestLocation = () => {
   return <ModuleComponentSuggestLocation />;
 };
 
-export const getStaticProps: GetStaticProps = async (context) => {
-  const {
-    // params,
-    locale,
-  } = context;
-  const client = getApolloClient();
-  
-  const { data } = await client.query({
-    query: settingsQuery,
-  });
-
-  return {
-    props: {
-      ...(await serverSideTranslations(locale ?? "en")),
-      frontendSettings: data?.frontendSettings,
-    },
-    revalidate: 300,
-  };
-}
+export const getStaticProps: GetStaticProps = async (context) =>
+  settingsStaticProps(context.locale);
 
 SuggestLocation.getLayout = function getLayout(page: ReactElement) {
   return <LayoutFull>{page}</LayoutFull>;

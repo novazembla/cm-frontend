@@ -12,6 +12,9 @@
     "showMore": "Show all"
   },
   "card": {
+    "event": {
+      "otherPlace": "At another place"
+    },
     "meta": {
       "event": "Event",
       "location": "Location",
@@ -35,6 +38,22 @@
     "detail": {
       "title": "Event"
     },
+    "ics": {
+      "button": "Export date(s) as iCal/ICS",
+      "closeDialog": "Close dialog",
+      "columnDate": "Date",
+      "columnSingle": "iCal",
+      "columnTime": "Time",
+      "downloadOne": "Download {{date}} as .ics",
+      "export_one": "Export {{count}} date",
+      "export_other": "Export {{count}} dates",
+      "hint": "Opening the downloaded file adds the date(s) to the calendar.",
+      "outlookNote": "Outlook puts several dates into a separate calendar. Single dates can be exported with the download icon.",
+      "selectAll": "Select all dates",
+      "selectAllLabel": "All",
+      "selectDate": "Select {{date}}",
+      "title": "Export date(s) to your calendar"
+    },
     "info": {
       "adminssionFee": {
         "freeEntrance": "Free entrance",
@@ -46,6 +65,7 @@
       "dateFrom": "From",
       "dateFromVon": "From",
       "dateUntil": "Until",
+      "directions": "Directions",
       "eventAddmissionFee": "Addmission Fee",
       "eventDatesMultiple": "Upcoming dates",
       "eventLocation": "Event Location",
@@ -58,7 +78,8 @@
       "eventLocation": "TBD"
     },
     "title": {
-      "location": "Location"
+      "location": "Location",
+      "organisingInstitution": "Organising institution"
     }
   },
   "events": {
@@ -91,8 +112,8 @@
         "toggleLabel": "The event is free"
       },
       "label": {
-        "address": "Address",
         "description": "Description",
+        "directions": "Directions",
         "facebook": "Facebook",
         "instagram": "Instagram",
         "organiser": "Organiser",
@@ -101,8 +122,8 @@
         "website": "Website"
       },
       "placeholder": {
-        "address": "Where takes the event place",
         "description": "Please describe the event briefly",
+        "directions": "How to get to the event, e.g. public transport or the way through the courtyard",
         "organiser": "Who organises the event",
         "ticketFee": "Please specify the admission fee(s) in the format \"Adminssion *,00 €\" or \"Admission from *,00 € to *,00 €\"",
         "title": "Please enter the name of the suggested event",
@@ -138,6 +159,10 @@
     "writeErrorEvent": "We could unfortunately not save your suggestion at the moment. Please try again later."
   },
   "form": {
+    "counter": {
+      "characters_one": "{{count}}/{{maxLength}} characters",
+      "characters_other": "{{count}}/{{maxLength}} characters"
+    },
     "filter": {
       "reset": "Reset all filters"
     },
@@ -148,7 +173,9 @@
       "autocomplete": {
         "search": {
           "loading": "Searching the database",
-          "notfound": "Nothing found"
+          "notfound": "Nothing found",
+          "resultsCount_one": "{{count}} result",
+          "resultsCount_other": "{{count}} results"
         }
       }
     }
@@ -166,7 +193,8 @@
     "droperror": {
       "invalidtype": "Type of chosen file is not accepted",
       "toolarge": "Chosen file is too large",
-      "toosmall": "Chosen file is too small"
+      "toosmall": "Chosen file is too small",
+      "toomany": "Only one image can be chosen"
     },
     "error": "Unfortunately, we could not finish you upload please try again later",
     "filesizeabove": "Size min. {{minFileSize}}",
@@ -184,6 +212,9 @@
       "icon": "back link icon",
       "title": "back"
     }
+  },
+  "list": {
+    "shown": "{{shown}} of {{total}} shown"
   },
   "location": {
     "detail": {
@@ -249,6 +280,12 @@
   "mainContent": {
     "slideToLeft": "Hide content",
     "slideToRight": "Show content"
+  },
+  "map": {
+    "popupclose": "Close popup",
+    "popupviewLocation": "View location",
+    "popupviewEvent": "View event",
+    "unavailable": "The map can't be shown in this browser."
   },
   "menu": {
     "button": {
@@ -336,9 +373,9 @@
   },
   "share": {
     "copyUrl": "Copy url to clipboard",
+    "onBluesky": "Share on Bluesky",
     "onFacebook": "Share on Facebook",
     "onFbMessenger": "Share with facebook messenger",
-    "onTwitter": "Share on Twitter",
     "onWhatsapp": "Share with Whatsapp"
   },
   "suggest": {
@@ -357,6 +394,7 @@
     "field": {
       "label": {
         "alt": "Image description",
+        "bluesky": "Bluesky",
         "city": "City",
         "comments": "Further comments",
         "credits": "Image credits",
@@ -378,7 +416,6 @@
         "suggestionSubmittersName": "Your name",
         "suggestionSubmittersTandCAcceptance": "I accept the terms and conditions",
         "title": "Name of location",
-        "twitter": "Twitter",
         "website": "Website",
         "youtube": "Youtube"
       },
@@ -465,7 +502,7 @@
   },
   "text": {
     "photo": {
-      "credits": "Photo"
+      "credits": "©"
     }
   },
   "tour": {

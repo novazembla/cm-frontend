@@ -12,6 +12,9 @@
     "showMore": "Alle anzeigen"
   },
   "card": {
+    "event": {
+      "otherPlace": "An einem anderen Ort"
+    },
     "meta": {
       "event": "Veranstaltung",
       "location": "Ort",
@@ -35,6 +38,22 @@
     "detail": {
       "title": "Veranstaltung"
     },
+    "ics": {
+      "button": "Termin(e) als iCal/ICS exportieren",
+      "closeDialog": "Dialog schließen",
+      "columnDate": "Datum",
+      "columnSingle": "iCal",
+      "columnTime": "Uhrzeit",
+      "downloadOne": "{{date}} als .ics herunterladen",
+      "export_one": "{{count}} Termin exportieren",
+      "export_other": "{{count}} Termine exportieren",
+      "hint": "Beim Öffnen der heruntergeladenen Datei werden die Termin(e) in den Kalender übernommen.",
+      "outlookNote": "Outlook legt für mehrere Termine einen eigenen Kalender an. Einzelne Termine lassen sich über das Download-Symbol exportieren.",
+      "selectAll": "Alle Termine auswählen",
+      "selectAllLabel": "Alle",
+      "selectDate": "{{date}} auswählen",
+      "title": "Termin(e) in den Kalender exportieren"
+    },
     "info": {
       "adminssionFee": {
         "freeEntrance": "kostenfrei",
@@ -46,6 +65,7 @@
       "dateFrom": "Ab",
       "dateFromVon": "Von",
       "dateUntil": "Bis",
+      "directions": "Anfahrt / Wegbeschreibung",
       "eventAddmissionFee": "Tickets",
       "eventDatesMultiple": "Weitere Termine",
       "eventLocation": "Veranstaltungsort",
@@ -58,7 +78,8 @@
       "eventLocation": "Wird zu einem späteren Zeitpunkt bekannt gegeben"
     },
     "title": {
-      "location": "Ort"
+      "location": "Ort",
+      "organisingInstitution": "Veranstaltende Einrichtung"
     }
   },
   "events": {
@@ -91,8 +112,8 @@
         "toggleLabel": "Diese Veranstaltung ist kostenfrei"
       },
       "label": {
-        "address": "Veranstaltungsort",
         "description": "Beschreibung",
+        "directions": "Anfahrt / Wegbeschreibung",
         "facebook": "Facebook",
         "instagram": "Instagram",
         "organiser": "Veranstalter",
@@ -101,8 +122,8 @@
         "website": "Webseite"
       },
       "placeholder": {
-        "address": "Wo findet die Veranstaltung statt?\nStrasse Hausnummer\nPLZ Berlin\nggf. Telefonnummer oder Email",
         "description": "Bitte beschreiben Sie die Veranstaltung kurz (max. 2000 Zeichen)",
+        "directions": "Wie kommt man zur Veranstaltung? z. B. öffentliche Verkehrsmittel oder der Weg durch den Hof",
         "organiser": "Wer organisiert die Veranstaltung?\nggf. Ansprechpartner\nStrasse Hausnummer\nPLZ Berlin\nggf. Telefonnummer oder Email",
         "ticketFee": "Bitte geben Sie einen Ticketpreis oder eine Preisspanne von/bis an.",
         "title": "Bitte geben Sie den Titel der Veranstaltung an",
@@ -138,6 +159,10 @@
     "writeErrorEvent": "Entschuldigung, wir konnten leider Ihren Veranstaltungsvorschlag nicht speichern. Bitte versuchen Sie es zu einem späteren Zeitpunkt noch einmal."
   },
   "form": {
+    "counter": {
+      "characters_one": "{{count}}/{{maxLength}} Zeichen",
+      "characters_other": "{{count}}/{{maxLength}} Zeichen"
+    },
     "filter": {
       "reset": "Filter zurücksetzen"
     },
@@ -148,7 +173,9 @@
       "autocomplete": {
         "search": {
           "loading": "Wir durchsuchen unsere Datenbank",
-          "notfound": "Keine Einträge gefunden"
+          "notfound": "Keine Einträge gefunden",
+          "resultsCount_one": "{{count}} Ergebnis",
+          "resultsCount_other": "{{count}} Ergebnisse"
         }
       }
     }
@@ -166,7 +193,8 @@
     "droperror": {
       "invalidtype": "Dieses Dateiformat kann nicht verwendet werden.",
       "toolarge": "Die ausgewählte Datei ist zu groß.",
-      "toosmall": "Die ausgewählte Datei ist zu klein."
+      "toosmall": "Die ausgewählte Datei ist zu klein.",
+      "toomany": "Es kann nur ein Bild ausgewählt werden."
     },
     "error": "Leider konnten wir Ihren Upload nicht abschließen, bitte versuchen Sie es später noch einmal.",
     "filesizeabove": "Min. Dateigrösse {{minFileSize}}",
@@ -184,6 +212,9 @@
       "icon": "Zurück Icon",
       "title": "Zurück"
     }
+  },
+  "list": {
+    "shown": "{{shown}} von {{total}} angezeigt"
   },
   "location": {
     "detail": {
@@ -250,13 +281,19 @@
     "slideToLeft": "Hauptinhalt ausblenden",
     "slideToRight": "Hauptinhalt einblenden"
   },
+  "map": {
+    "popupclose": "Popup schließen",
+    "popupviewLocation": "Ort ansehen",
+    "popupviewEvent": "Veranstaltung ansehen",
+    "unavailable": "Die Karte kann in diesem Browser nicht angezeigt werden."
+  },
   "menu": {
     "button": {
       "backToTop": "Nach oben",
-      "closeMenu": "Menü aneigen",
+      "closeMenu": "Menü schließen",
       "closeSearch": "Suchfenster schließen",
       "findMyLocation": "Mein Standort anzeigen",
-      "openMenu": "Menü schließen",
+      "openMenu": "Menü öffnen",
       "openSearch": "Suchfenster öffnen",
       "suggestLocation": "Kulturellen Ort vorschlagen",
       "zoomIntoMap": "Karte vergrößern",
@@ -336,9 +373,9 @@
   },
   "share": {
     "copyUrl": "In die Zwischenablage kopieren",
+    "onBluesky": "Auf Bluesky teilen",
     "onFacebook": "Auf Facebook teilen",
     "onFbMessenger": "Mit Facebook messenger versenden",
-    "onTwitter": "Auf Twitter teilen",
     "onWhatsapp": "Mit Whatsapp versenden"
   },
   "suggest": {
@@ -357,6 +394,7 @@
     "field": {
       "label": {
         "alt": "Kurze Bildbeschreibung",
+        "bluesky": "Bluesky",
         "city": "Stadt",
         "comments": "Weitere Anmerkungen",
         "credits": "Urheberrechtsinformation",
@@ -378,7 +416,6 @@
         "suggestionSubmittersName": "Ihr Name",
         "suggestionSubmittersTandCAcceptance": "Ich stimme einer Datenverarbeitung im Sinne der DSVGO zu.",
         "title": "Name des Ortes",
-        "twitter": "Twitter",
         "website": "Webseite",
         "youtube": "Youtube"
       },
@@ -465,7 +502,7 @@
   },
   "text": {
     "photo": {
-      "credits": "Foto"
+      "credits": "©"
     }
   },
   "tour": {

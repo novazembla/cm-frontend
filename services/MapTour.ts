@@ -1,5 +1,5 @@
 import { primaryInput } from "detect-it";
-import maplibregl from "maplibre-gl";
+import { LngLatBounds } from "maplibre-gl";
 import type { CultureMap } from "./CultureMap";
 
 export type MapTourType = {
@@ -15,12 +15,12 @@ export type MapTourType = {
 export class MapTour {
   cultureMap: CultureMap;
 
-  bounds: maplibregl.LngLatBounds;
+  bounds: LngLatBounds;
   events: Record<string, any> = {};
-  isVisible: boolean = false;
-  isDataSet: boolean = false;
-  isTourStopDataSet: boolean = false;
-  isPathDataSet: boolean = false;
+  isVisible = false;
+  isDataSet = false;
+  isTourStopDataSet = false;
+  isPathDataSet = false;
 
   layers: string[] = [
     "tourStops",
@@ -32,67 +32,63 @@ export class MapTour {
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
-    this.bounds = new maplibregl.LngLatBounds(
+    this.bounds = new LngLatBounds(
       [this.cultureMap.config.lng, this.cultureMap.config.lat],
       [this.cultureMap.config.lng, this.cultureMap.config.lat]
     );
   }
 
   setTourPathData(path: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map) return;
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map) return;
 
-      if (!self.cultureMap.map.getSource("tourPath")) {
-        self.cultureMap.map.addSource("tourPath", {
+      if (!this.cultureMap.map.getSource("tourPath")) {
+        this.cultureMap.map.addSource("tourPath", {
           type: "geojson",
           data: path,
         });
       } else {
-        (self.cultureMap?.map?.getSource("tourPath") as any)?.setData(path);
+        (this.cultureMap?.map?.getSource("tourPath") as any)?.setData(path);
       }
-      self.isPathDataSet = true;
-      self.isDataSet = self.isTourStopDataSet && self.isPathDataSet;
-
+      this.isPathDataSet = true;
+      this.isDataSet = this.isTourStopDataSet && this.isPathDataSet;
     }
   }
 
   setTourStopsData(stops: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map) return;
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map) return;
 
-      if (!self.cultureMap.map.getSource("tourStops")) {
-        self.cultureMap.map.addSource("tourStops", {
+      if (!this.cultureMap.map.getSource("tourStops")) {
+        this.cultureMap.map.addSource("tourStops", {
           type: "geojson",
           data: stops,
         });
       } else {
-        (self.cultureMap?.map?.getSource("tourStops") as any)?.setData(stops);
+        (this.cultureMap?.map?.getSource("tourStops") as any)?.setData(stops);
       }
 
-      self.bounds = new maplibregl.LngLatBounds(
-        [self.cultureMap.config.lng, self.cultureMap.config.lat],
-        [self.cultureMap.config.lng, self.cultureMap.config.lat]
-      );
+      // the bounds of the stops only: the configured centre is no part of a tour
+      let stopBounds: LngLatBounds | null = null;
 
       if (stops?.features?.length) {
         for (let i = 0; i < stops?.features?.length; i++) {
           if (stops?.features[i]?.geometry?.coordinates) {
             const coordinates = stops?.features[i]?.geometry?.coordinates ?? [
-              self.cultureMap.config.lng,
-              self.cultureMap.config.lat,
+              this.cultureMap.config.lng,
+              this.cultureMap.config.lat,
             ];
 
-            if (self.cultureMap.inBounds(coordinates)) {
-              self.bounds.extend(coordinates);
+            if (this.cultureMap.inBounds(coordinates)) {
+              if (stopBounds) stopBounds.extend(coordinates);
+              else stopBounds = new LngLatBounds(coordinates, coordinates);
             } else {
               const feature = stops?.features?.[i]?.features?.[i];
               console.warn(
                 `Skipped location as it is out of bounds: ID(${feature?.properties?.id?.replace(
                   "loc-",
                   ""
-                )}) - ${self.cultureMap.tHelper.getMultilangValue(
+                )}) - ${this.cultureMap.tHelper.getMultilangValue(
                   feature?.properties?.title
                 )}`
               );
@@ -100,20 +96,25 @@ export class MapTour {
           }
         }
       }
-      self.isTourStopDataSet = true;
-      self.isDataSet = self.isTourStopDataSet && self.isPathDataSet;
+      this.bounds =
+        stopBounds ??
+        new LngLatBounds(
+          [this.cultureMap.config.lng, this.cultureMap.config.lat],
+          [this.cultureMap.config.lng, this.cultureMap.config.lat]
+        );
+      this.isTourStopDataSet = true;
+      this.isDataSet = this.isTourStopDataSet && this.isPathDataSet;
     }
   }
 
   renderPath() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map || !self.cultureMap.map.getSource("tourPath"))
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map || !this.cultureMap.map.getSource("tourPath"))
         return;
 
-      if (self.cultureMap?.map?.getLayer("tourPath")) return;
+      if (this.cultureMap?.map?.getLayer("tourPath")) return;
 
-      self.cultureMap?.map?.addLayer({
+      this.cultureMap?.map?.addLayer({
         id: "tourPath",
         type: "line",
         source: "tourPath",
@@ -122,7 +123,7 @@ export class MapTour {
           "line-cap": "round",
         },
         paint: {
-          "line-color": self.cultureMap.config.colorDark,
+          "line-color": this.cultureMap.config.colorDark,
           "line-width": 2,
         },
       });
@@ -130,14 +131,13 @@ export class MapTour {
   }
 
   renderStops() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map || !self.cultureMap.map.getSource("tourStops"))
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map || !this.cultureMap.map.getSource("tourStops"))
         return;
 
-      if (self.cultureMap?.map?.getLayer("tourStops")) return;
+      if (this.cultureMap?.map?.getLayer("tourStops")) return;
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "tourStops",
         type: "circle",
         source: "tourStops",
@@ -148,13 +148,13 @@ export class MapTour {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "tourStopNumbers",
         type: "symbol",
         source: "tourStops",
         filter: ["has", "number"],
         layout: {
-          "text-field": "{number}",
+          "text-field": ["get", "number"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           "text-ignore-placement": true,
@@ -165,7 +165,7 @@ export class MapTour {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "tourStopsHighlight",
         type: "circle",
         source: "tourStops",
@@ -178,7 +178,7 @@ export class MapTour {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "tourStopsHighlightDot",
         type: "circle",
         source: "tourStops",
@@ -189,7 +189,7 @@ export class MapTour {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "tourStopsHighlightNumber",
         type: "symbol",
         source: "tourStops",
@@ -199,7 +199,7 @@ export class MapTour {
           ["==", ["get", "highlightNumber"], true],
         ],
         layout: {
-          "text-field": "{number}",
+          "text-field": ["get", "number"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           "text-ignore-placement": true,
@@ -210,11 +210,11 @@ export class MapTour {
         },
       });
 
-      self.cultureMap.map.moveLayer("tourStops");
-      self.cultureMap.map.moveLayer("tourStopNumbers");
-      self.cultureMap.map.moveLayer("tourStopsHighlight");
-      self.cultureMap.map.moveLayer("tourStopsHighlightDot");
-      self.cultureMap.map.moveLayer("tourStopsHighlightNumber");
+      this.cultureMap.map.moveLayer("tourStops");
+      this.cultureMap.map.moveLayer("tourStopNumbers");
+      this.cultureMap.map.moveLayer("tourStopsHighlight");
+      this.cultureMap.map.moveLayer("tourStopsHighlightDot");
+      this.cultureMap.map.moveLayer("tourStopsHighlightNumber");
 
       const showMapPop = (e: any) => {
         const feature = e?.features?.[0];
@@ -227,11 +227,11 @@ export class MapTour {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const titles = feature?.properties?.title;
 
-          self.cultureMap.popup.show(
+          this.cultureMap.popup.show(
             coordinates,
-            self.cultureMap.tHelper.getMultilangValue(titles),
+            this.cultureMap.tHelper.getMultilangValue(titles),
             feature?.properties?.color,
             feature?.properties?.slug
           );
@@ -240,149 +240,123 @@ export class MapTour {
         }
       };
 
-      self.events["zoom"] = () => {
-        if (self.cultureMap.isAnimating) return;
+      this.events["zoom"] = () => {
+        if (this.cultureMap.isAnimating) return;
 
         if (
-          self.cultureMap.map &&
-          (self.cultureMap.map.getZoom() <
-            self.cultureMap.overlayZoomLevel -
-              self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
-            self.cultureMap.map.getZoom() >
-              self.cultureMap.overlayZoomLevel +
-                self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
+          this.cultureMap.map &&
+          (this.cultureMap.map.getZoom() <
+            this.cultureMap.overlayZoomLevel -
+              this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
+            this.cultureMap.map.getZoom() >
+              this.cultureMap.overlayZoomLevel +
+                this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
         ) {
-          self.cultureMap.overlayZoomLevel = 0;
-          self.cultureMap.popup.hide();
+          this.cultureMap.overlayZoomLevel = 0;
+          this.cultureMap.popup.hide();
         }
       };
-      self.cultureMap.map.on("zoom", self.events["zoom"]);
+      this.cultureMap.map.on("zoom", this.events["zoom"]);
 
       if (primaryInput !== "touch") {
-        self.events["mouseenter-tourStops"] = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
-          if (self.cultureMap.map) {
+        this.events["mouseenter-tourStops"] = (e: any) => {
+          if (this.cultureMap.isAnimating) return;
+          if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
-            self.cultureMap.map.getCanvas().style.cursor = "pointer";
+            this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseenter",
           "tourStops",
-          self.events["mouseenter-tourStops"]
+          this.events["mouseenter-tourStops"]
         );
 
-        self.events["mouseleave-tourStops"] = () => {
-          if (self.cultureMap.map) {
-            self.cultureMap.map.getCanvas().style.cursor = "";
-            self.cultureMap.popup.hide();
+        this.events["mouseleave-tourStops"] = () => {
+          if (this.cultureMap.map) {
+            this.cultureMap.map.getCanvas().style.cursor = "";
+            this.cultureMap.popup.hide();
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseleave",
           "tourStops",
-          self.events["mouseleave-tourStops"]
+          this.events["mouseleave-tourStops"]
         );
       }
 
-      self.events["click-tourStops"] = (e: any) => {
+      this.events["click-tourStops"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
+          this.cultureMap.clusterDetail.hideAll();
           if (e?.features?.[0]?.properties?.slug) {
             try {
-              self.cultureMap.onMapPointNavigate(
+              this.cultureMap.onMapPointNavigate(
                 e?.features?.[0]?.properties?.slug
               );
-            } catch (err) {}
+            } catch (err) {
+              // an error here is dropped on purpose: the map keeps working if this call fails
+            }
           }
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
       };
 
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "click",
         "tourStops",
-        self.events["click-tourStops"]
+        this.events["click-tourStops"]
       );
     }
   }
 
   fitToBounds() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.cultureMap.fitToBounds(self.bounds, {
-        maxZoom: self.cultureMap.MAX_BOUNDS_ZOOM,
-        padding: self.cultureMap.getBoundsPadding(),
+    if (this.cultureMap?.map) {
+      this.cultureMap.fitToBounds(this.bounds, {
+        maxZoom: this.cultureMap.MAX_BOUNDS_ZOOM,
+        padding: this.cultureMap.getBoundsPadding(),
         animate: false,
         minZoom: 10,
       });
     }
   }
 
-  hide() {
-    const self = this;
-    if (!self.isVisible) return;
-
-    self.cultureMap.toggleLayersVisibility(
-      [...self.layers, "tourPath"],
-      "none"
-    );
-
-    self.isVisible = false;
-  }
-
-  show() {
-    const self = this;
-    if (self.isVisible) return;
-
-    self.cultureMap.toggleLayersVisibility(
-      [...self.layers, "tourPath"],
-      "visible"
-    );
-
-    self.isVisible = true;
-  }
-
   clear() {
-    const self = this;
-    self.clearPath();
-    self.clearStops();
-    self.isVisible = false;
-    self.isDataSet = false;
-    self.isTourStopDataSet = false;
-    self.isPathDataSet = false;
+    this.clearPath();
+    this.clearStops();
+    this.isVisible = false;
+    this.isDataSet = false;
+    this.isTourStopDataSet = false;
+    this.isPathDataSet = false;
   }
 
   clearPath() {
-    const self = this;
-    self.cultureMap.removeLayers(["tourPath"]);
+    this.cultureMap.removeLayers(["tourPath"]);
   }
 
   clearStops() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.cultureMap.removeLayers(self.layers);
+    if (this.cultureMap?.map) {
+      this.cultureMap.removeLayers(this.layers);
 
-      if (Object.keys(self.events).length) {
-        Object.keys(self.events).forEach((key) => {
-          if (self.cultureMap?.map) {
+      if (Object.keys(this.events).length) {
+        Object.keys(this.events).forEach((key) => {
+          if (this.cultureMap?.map) {
             const params: string[] = key.split("-");
             if (params.length > 1) {
-              self.cultureMap.map.off(
+              this.cultureMap.map.off(
                 params[0] as any,
                 params[1],
-                self.events[key]
+                this.events[key]
               );
             } else {
-              self.cultureMap.map.off(key as any, self.events[key]);
+              this.cultureMap.map.off(key as any, this.events[key]);
             }
           }
         });
-        self.events = {};
+        this.events = {};
       }
     }
   }

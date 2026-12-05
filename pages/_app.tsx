@@ -1,19 +1,23 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { appWithTranslation } from "next-i18next";
+import { appWithTranslation } from "next-i18next/pages";
 import { ChakraProvider } from "@chakra-ui/react";
 import type { NextPage } from "next";
-import "../styles/globals.scss";
+import "../styles/fonts.css";
 import type { AppProps } from "next/app";
 import Head from "next/head";
 import {
   ConfigContextProvider,
   AppApolloProvider,
   MapContextProvider,
+  LanguageSwitchContextProvider,
   SettingsContextProvider,
 } from "~/provider";
 
-import { chakraTheme } from "~/theme";
+import { system } from "~/theme";
+// Installs the listener that tells a list the visitor came back with the back or forward button.
+import "~/hooks/useListRestore";
+import { useStoredLanguage } from "~/hooks/useStoredLanguage";
 
 type NextPageWithLayout = NextPage & {
   getLayout?: (page: ReactElement) => ReactNode;
@@ -23,13 +27,30 @@ type AppPropsWithLayout = AppProps & {
   Component: NextPageWithLayout;
 };
 
+// biome-ignore lint/style/useComponentExportOnlyModules: Next.js loads the app through the default export, which must be the translation wrapper around the component, so the component itself is not exported
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
-  if (typeof window !== "undefined" && process.env.NODE_ENV === "development")
-    console.log(chakraTheme);
+  // The server answers a failed slug page with the prerendered 500 page. Right after the browser has taken it over, the
+  // router replaces it by the route of the address and hands the 500 page's props (marked with errorStatus) to that
+  // route's component, which has no data and throws. So the component of the first render is kept for as long as the
+  // props carry the mark.
+  const isErrorProps =
+    (pageProps as { errorStatus?: number } | undefined)?.errorStatus === 500;
+  const [errorPage] = useState(() => (isErrorProps ? Component : null));
+  const Page: NextPageWithLayout =
+    errorPage && isErrorProps ? errorPage : Component;
+  const getLayout = Page.getLayout || ((page) => page);
 
-  const getLayout = Component.getLayout || ((page) => page);
+  // The home page follows the language the visitor picked with the language switch.
+  useStoredLanguage();
 
-  /* eslint-disable react/jsx-props-no-spreading */
+  // Panels open and close with a CSS animation and stay in place until it has ended (theme/recipes/motion.ts). Where the
+  // browser cannot run animations at all, as in the unit tests' jsdom, the mark stays off and they switch at once.
+  useEffect(() => {
+    if (typeof document.getAnimations === "function") {
+      document.documentElement.setAttribute("data-animations", "");
+    }
+  }, []);
+
   return (
     <ConfigContextProvider>
       <Head>
@@ -56,12 +77,14 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
         <meta name="theme-color" content="#ffffff" />
       </Head>
       <AppApolloProvider>
-        <ChakraProvider theme={chakraTheme}>
+        <ChakraProvider value={system}>
           <SettingsContextProvider
             frontendSettings={(pageProps as any).frontendSettings}
           >
             <MapContextProvider>
-              {getLayout(<Component {...pageProps} />)}
+              <LanguageSwitchContextProvider>
+                {getLayout(<Page {...pageProps} />)}
+              </LanguageSwitchContextProvider>
             </MapContextProvider>
           </SettingsContextProvider>
         </ChakraProvider>

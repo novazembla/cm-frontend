@@ -11,6 +11,7 @@ export const settingsQueryPartial = `
     suggestionsMetaDesc
     suggestionsTandCInfo
     defaultMetaDesc
+    eventPlaceTermId
     taxonomies {
       id
       name

@@ -1,0 +1,44 @@
+import { test as base, expect } from "@playwright/test";
+import { withPageCoverage } from "../browser/fixtures/coverage";
+import { MapHelper } from "../browser/fixtures/map";
+import { closePages, serverGuardLog } from "../browser/fixtures/network-guard";
+import { declineTracking } from "../browser/fixtures/consent";
+import { installGuard } from "./guard";
+
+export { expect };
+
+type Fixtures = {
+  /** Auto: the network guard (browser and server side) and the stored "no tracking" choice, before any page exists. */
+  harness: void;
+  map: MapHelper;
+};
+
+export const test = base.extend<Fixtures>({
+  harness: [
+    async ({ context }, use) => {
+      const server = serverGuardLog();
+      const blocked = await installGuard(context);
+      await declineTracking(context);
+      await use();
+      // the pages go first (the guard stays installed on the context), so a late request cannot slip past
+      await closePages(context);
+      const refused = server.newLines();
+      if (refused.length)
+        throw new Error(
+          `${refused[0]}${refused.length > 1 ? ` (+${refused.length - 1} more)` : ""}`
+        );
+      if (blocked.length)
+        throw new Error(
+          `network guard: blocked requests outside 127.0.0.1: ${blocked.join(", ")}`
+        );
+    },
+    { auto: true },
+  ],
+  // Plain page in a normal run; in a coverage run the page's scripts are measured (browser/fixtures/coverage.ts).
+  page: async ({ page }, use) => {
+    await withPageCoverage(page, () => use(page));
+  },
+  map: async ({ page }, use) => {
+    await use(new MapHelper(page));
+  },
+});

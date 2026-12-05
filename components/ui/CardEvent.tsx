@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   chakra,
@@ -15,6 +14,7 @@ import { htmlToTrimmedString } from "~/utils";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useConfigContext } from "~/provider";
+import { formatBerlinDay } from "~/utils/berlinDate";
 import NextLink from "next/link";
 
 export const CardEvent = ({
@@ -29,8 +29,10 @@ export const CardEvent = ({
 
   const config = useConfigContext();
 
+  const locale = i18n.language === "de" ? "de-DE" : "en-GB";
+
   let meta: any;
-  let color = config.colorDark;
+  const color = config.colorDark;
 
   if (event?.dates?.length) {
     if (event?.dates?.length > 1) {
@@ -42,24 +44,22 @@ export const CardEvent = ({
           meta = `${t(
             "event.label.dateFrom",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(begin, locale)}`;
         } else {
           meta = `${t(
             "event.label.dateUntil",
             "Until"
-          )} ${end.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(end, locale)}`;
         }
-      } catch (err) {}
+      } catch (err) {
+        // An unreadable date leaves the label out.
+      }
     } else {
       try {
-        meta = `${new Date(event.firstEventDate).toLocaleDateString(
-          i18n.language === "de" ? "de-DE" : "en-GB"
-        )}`;
-      } catch (err) {}
+        meta = formatBerlinDay(event.firstEventDate, locale);
+      } catch (err) {
+        // An unreadable date leaves the label out.
+      }
     }
   }
 
@@ -95,10 +95,10 @@ export const CardEvent = ({
                   <Box
                     w="100%"
                     h="100%"
-                    sx={{
+                    css={{
                       mixBlendMode: "screen",
 
-                      "img, picture": {
+                      "& img, & picture": {
                         filter: " grayscale(1)",
                       },
                     }}
@@ -113,7 +113,7 @@ export const CardEvent = ({
                       objectFit="cover"
                       cropPosition={event?.heroImage?.cropPosition}
                       imgCssProps={{
-                        borderTopRightRadius: "var(--chakra-radii-lg)",
+                        borderTopRightRadius: "lg",
                       }}
                     />
                   </Box>
@@ -122,11 +122,11 @@ export const CardEvent = ({
             </AspectRatio>
             {meta && (
               <Box
+                textStyle="categories"
                 position="absolute"
                 bottom="0"
                 left="0"
                 bg="cm.accentDark"
-                textStyle="categories"
                 fontWeight="bold"
                 color="#fff"
                 py="3px"
@@ -162,8 +162,8 @@ export const CardEvent = ({
           </Flex>
           <chakra.h2
             mb="0.3em !important"
-            sx={{
-              a: {
+            css={{
+              "& a": {
                 _hover: {
                   color: "#333 !important",
                 },
@@ -171,18 +171,28 @@ export const CardEvent = ({
             }}
           >
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/${type}/${getMultilangValue(event.slug)}/`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
-              className={isMobile ? "clampTwoLines" : "clampThreeLines"}
+              className={`linkOverlay ${
+                isMobile ? "clampTwoLines" : "clampThreeLines"
+              }`}
             >
-              <MultiLangValue json={event.title} />
-            </LinkOverlay>            
+              <NextLink
+                href={`${
+                  i18n.language === "en" ? "/en" : ""
+                }/${type}/${getMultilangValue(event.slug)}/`}
+              >
+                <MultiLangValue json={event.title} />
+              </NextLink>
+            </LinkOverlay>
           </chakra.h2>
+          {event?.hasOwnPlace === true && (
+            <Box textStyle="card">
+              {t("card.event.otherPlace", "At another place")}
+            </Box>
+          )}
         </Box>
       </Flex>
 
@@ -200,9 +210,9 @@ export const CardEvent = ({
       >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -216,7 +226,7 @@ export const CardEvent = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",

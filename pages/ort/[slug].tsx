@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleLocationGetStaticProps,
@@ -11,13 +11,18 @@ import LayoutFull from "~/components/app/LayoutFull";
 
 const Location = ({ location, ...props }: { location: any; props: any }) => {
   const router = useRouter();
-  return <ModuleComponentLocation key={`kp-${router.asPath}`}  location={location} {...props} />;
+  return (
+    <ModuleComponentLocation
+      key={`kp-${router.asPath}`}
+      location={location}
+      {...props}
+    />
+  );
 };
 
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleLocationGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   ModuleLocationGetStaticProps,
@@ -15,7 +15,6 @@ const Location = ({ location, ...props }: { location: any; props: any }) => {
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModuleLocationGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

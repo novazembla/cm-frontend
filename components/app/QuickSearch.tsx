@@ -1,15 +1,24 @@
-import { useBreakpointValue, Box } from "@chakra-ui/react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useBreakpointValue, Box, Drawer } from "@chakra-ui/react";
 import dynamic from "next/dynamic";
 
 import { useQuickSearchContext } from "~/provider";
+import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-const QuickSearchForm = dynamic(() => import("./QuickSearchForm"));
+const QuickSearchForm = dynamic(() =>
+  import("./QuickSearchForm").then((m) => m.QuickSearchForm)
+);
+
+// the opener of the current layout (toolbar button, map button): the focus goes back to it when the search closes
+const searchOpener = () =>
+  document.querySelector<HTMLElement>(
+    'button[aria-controls="search"][aria-expanded="false"]'
+  );
 
 export const QuickSearch = () => {
-  const { isQuickSearchOpen } = useQuickSearchContext();
+  const { isQuickSearchOpen, onQuickSearchClose } = useQuickSearchContext();
+  const { t } = useAppTranslations();
 
-  const contentLeft = useBreakpointValue({
+  const contentLeft = useBreakpointValue<number | string>({
     base: 0,
     xl: "50px",
     "2xl": "calc(8vw - 55px)",
@@ -25,29 +34,32 @@ export const QuickSearch = () => {
 
   return (
     <Box id="search">
-      <AnimatePresence>
-        {isQuickSearchOpen ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            style={{
-              position: "fixed",
-              top: 0,
-              height: "calc(var(--vh) * 100)",
-              width: contentWidth,
-              left: contentLeft,
-              zIndex: 1100,
-            }}
-            key="search-open"
-          >
-            <QuickSearchForm />
-          </motion.div>
-        ) : (
-          <Box key="search-closed"></Box>
-        )}
-      </AnimatePresence>
+      <Drawer.Root
+        open={isQuickSearchOpen}
+        onOpenChange={(e) => {
+          if (!e.open) onQuickSearchClose();
+        }}
+        modal={false}
+        trapFocus
+        preventScroll
+        closeOnInteractOutside={false}
+        finalFocusEl={searchOpener}
+        ids={{ content: "search-panel" }}
+        aria-label={t("quicksearch.title", "Search")}
+      >
+        <Drawer.Content
+          style={{
+            position: "fixed",
+            top: 0,
+            height: "calc(var(--vh) * 100)",
+            width: contentWidth,
+            left: contentLeft,
+            zIndex: 1100,
+          }}
+        >
+          <QuickSearchForm />
+        </Drawer.Content>
+      </Drawer.Root>
     </Box>
   );
 };

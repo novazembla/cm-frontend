@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/router";
-import { Box } from "@chakra-ui/react";
+import { LoadingBarStrip } from "./LoadingBarStrip";
 import {
   useMenuButtonContext,
   useQuickSearchContext,
@@ -23,7 +23,8 @@ export const LoadingBar = ({
   const scrollState = useScrollStateContext();
 
   const [barVisible, setBarVisible] = useState(false);
-  const [initialLoadDone, setInitialLoadDone] = useState(false);
+  // Only the first answer of `loading` counts; a ref, as nothing is drawn from it.
+  const initialLoadDone = useRef(false);
 
   const showBar = useCallback(() => {
     scrollState.setWasBack(scrollState.isBack());
@@ -66,6 +67,7 @@ export const LoadingBar = ({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     router.beforePopState(() => {
       scrollState.setIsBack(true);
@@ -88,25 +90,19 @@ export const LoadingBar = ({
         document.body.removeEventListener("keyup", tabPressed);
       }
     };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (!initialLoadDone) {
+    if (!initialLoadDone.current) {
       if (loading) {
+        // biome-ignore lint/nursery/useReactCompiler: a page that is still loading when the bar mounts shows the bar at once; that is the first answer of the prop
         showBar();
       } else {
         hideBar();
-        setInitialLoadDone(true);
+        initialLoadDone.current = true;
       }
     }
-  }, [loading, showBar, hideBar, setInitialLoadDone, initialLoadDone]);
+  }, [loading, showBar, hideBar]);
 
-  return (
-    <Box
-      bg={color}
-      className={`loadingbar ${barVisible ? "loading" : ""}`}
-    ></Box>
-  );
+  return <LoadingBarStrip color={color} visible={barVisible} />;
 };

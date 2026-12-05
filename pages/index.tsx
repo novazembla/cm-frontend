@@ -5,26 +5,20 @@ import {
   useRef,
   UIEvent,
   useCallback,
+  useMemo,
 } from "react";
 
 import { GetStaticProps } from "next";
 import NextLink from "next/link";
-import { getApolloClient } from "~/services";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
-import {
-  Box,
-  Flex,
-  IconButton,
-  chakra,
-  Collapse,
-  Grid,
-  Portal,
-} from "@chakra-ui/react";
+import { queryForBuild } from "~/services";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
+import { Box, Flex, chakra, Grid, Portal, Collapsible } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { gql } from "@apollo/client";
 
 import LayoutFull from "~/components/app/LayoutFull";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { CardTour } from "~/components/ui/CardTour";
 import { CardLocation } from "~/components/ui/CardLocation";
 import { CardEvent } from "~/components/ui/CardEvent";
@@ -32,7 +26,12 @@ import { SVG } from "~/components/ui/SVG";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { getLocationColors, getMetaDescriptionContent } from "~/utils";
+import {
+  getLocationColors,
+  getMetaDescriptionContent,
+  getOwnPinColor,
+  hasOwnPoint,
+} from "~/utils";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
@@ -60,8 +59,8 @@ const homepageQuery = gql`
 
 const MOBILE_CARD_WIDTH = 275;
 
-export const Home = ({ homepage }: { homepage: any }) => {
-  const { t, getMultilangValue } = useAppTranslations();
+const Home = ({ homepage }: { homepage: any }) => {
+  const { t, i18n, getMultilangValue } = useAppTranslations();
   const settings = useSettingsContext();
   const config = useConfigContext();
   const cultureMap = useMapContext();
@@ -71,14 +70,18 @@ export const Home = ({ homepage }: { homepage: any }) => {
   const isMobileRef = useRef<boolean>(false);
   const containersRef = useRef<any>(null);
   const parsedHighlightsRef = useRef<any>(null);
+  // One entry per card shown, in card order; null for a card without a place.
+  const placeByCardRef = useRef<any[]>([]);
+  // The card that moved the map last and its place, one for both layouts: a new centring goes back there.
   const currentHightlightIndexRef = useRef<number>(-1);
+  const lastPlaceRef = useRef<{ lng: number; lat: number } | null>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const highlightsCardsContainerRef = useRef<HTMLDivElement>(null);
 
-  const [highlights, setHighlights] = useState<any[]>([]);
-  const [currentHightlightIndex, setCurrentHightlightIndex] = useState(0);
-
   const [isMSOpen, setIsMSOpen] = useState(true);
+  // On a direct load the map's data comes after the page: the own pin colours
+  // found then, by event id.
+  const [lateColors, setLateColors] = useState<Record<string, string>>({});
 
   const mobileCardWrapper = isMobile
     ? { flexBasis: "295px", minW: "295px", maxW: "295px" }
@@ -137,7 +140,12 @@ export const Home = ({ homepage }: { homepage: any }) => {
       }
     }
   }, []);
-  const onResizeDebounced = debounce(onResize, 350);
+
+  // The layout is measured after the resize settles, but the scroll handler must
+  // not treat a window that was made wide as narrow in the meantime.
+  const updateIsMobile = () => {
+    isMobileRef.current = window.matchMedia("(max-width: 44.999em)").matches;
+  };
 
   const onScroll = () => {
     if (
@@ -150,7 +158,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
       return;
 
     if (containersRef.current?.length) {
-      let newIndex = [...containersRef.current].reduce(
+      const newIndex = [...containersRef.current].reduce(
         (acc: number, container: HTMLDivElement, index: number) => {
           if (
             container.offsetTop - 20 <= window.scrollY + 100 &&
@@ -161,15 +169,18 @@ export const Home = ({ homepage }: { homepage: any }) => {
 
           return acc;
         },
-        0
+        // outside every card the last active card stays
+        currentHightlightIndexRef.current
       );
-      
+
       if (currentHightlightIndexRef.current !== newIndex) {
-        if (parsedHighlightsRef.current?.[newIndex]) {
+        const place = placeByCardRef.current?.[newIndex];
+        if (place) {
           currentHightlightIndexRef.current = newIndex;
+          lastPlaceRef.current = place;
           cultureMap.panTo(
-            parsedHighlightsRef.current?.[newIndex].lng,
-            parsedHighlightsRef.current?.[newIndex].lat,
+            place.lng,
+            place.lat,
             !isMobileRef.current,
             isMobileRef.current && !isMSOpen
           );
@@ -178,9 +189,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
-    setIsMSOpen(true);
-
     if (typeof window === "undefined" || !highlightsCardsContainerRef.current)
       return;
 
@@ -188,53 +198,71 @@ export const Home = ({ homepage }: { homepage: any }) => {
     containersRef.current =
       highlightsCardsContainerRef.current.querySelectorAll(".cardContainer");
 
+    const onResizeDebounced = debounce(onResize, 350);
+    window.addEventListener("resize", updateIsMobile);
     window.addEventListener("resize", onResizeDebounced);
     window.addEventListener("scroll", onScroll);
     onResize();
     onScroll();
     document.addEventListener("DOMContentLoaded", onResize);
-    setTimeout(onResize, 350);
+    const settleTimer = setTimeout(onResize, 350);
 
     return () => {
+      // A call that is still waiting must not reach a page that is gone.
+      clearTimeout(settleTimer);
+      onResizeDebounced.cancel();
       if (typeof window === "undefined") return;
+      window.removeEventListener("resize", updateIsMobile);
       window.removeEventListener("resize", onResizeDebounced);
       window.removeEventListener("scroll", onScroll);
     };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  // The places of the highlights, for the map; and the place of every card shown, in card order.
+  const { highlights, placeByCard } = useMemo(() => {
+    if (!(homepage?.highlights?.length > 0 && settings))
+      return { highlights: [] as any[], placeByCard: [] as any[] };
+    const placeByCard: any[] = [];
+    const highlights = homepage?.highlights.reduce(
+      (hAcc: any, highlight: any) => {
+        const countBefore = hAcc.length;
+        // a highlight is a place only with a point: without one it is neither drawn nor panned to
+        const hasPoint = (place: any) =>
+          Number.isFinite(place?.lng) && Number.isFinite(place?.lat);
+        if (highlight.type === "location" && hasPoint(highlight)) {
+          hAcc.push({
+            id: highlight.id,
+            lng: highlight?.lng,
+            lat: highlight?.lat,
+            title: highlight?.title,
+            slug: highlight?.slug,
+            color: getLocationColors(highlight, settings).color,
+          });
+        }
 
-    if (settings && cultureMap) {
-      cultureMap?.setCenter(
-        settings?.centerOfGravity?.lng ?? config?.lng,
-        settings?.centerOfGravity?.lat ?? config?.lat
-      );
-      cultureMap?.panOrMoveTo(
-        settings?.centerOfGravity?.lng ?? config?.lng,
-        settings?.centerOfGravity?.lat ?? config?.lat,
-        !isMobileRef.current,
-        isMobileRef.current && !isMSOpen
-      );
-    }
-
-    if (homepage?.highlights?.length > 0 && settings && cultureMap) {
-      const highlights = homepage?.highlights.reduce(
-        (hAcc: any, highlight: any) => {
-          if (highlight.type === "location") {
+        if (
+          highlight.type === "event" &&
+          new Date() <= new Date(highlight.lastEventDate ?? new Date())
+        ) {
+          // an event counts by its own place first, else by its venue
+          if (hasOwnPoint(highlight)) {
             hAcc.push({
               id: highlight.id,
-              lng: highlight?.lng,
-              lat: highlight?.lat,
-              title: highlight?.title,
-              slug: highlight?.slug,
-              color: getLocationColors(highlight, settings).color,
+              lng: highlight.lng,
+              lat: highlight.lat,
+              title: highlight.title,
+              slug: highlight.slug,
+              color:
+                lateColors[highlight.id] ??
+                getOwnPinColor(
+                  cultureMap,
+                  highlight,
+                  highlight?.location,
+                  settings
+                ),
+              type: "event",
             });
-          }
-
-          if (highlight.type === "event" && highlight?.location && new Date() <= new Date(highlight.lastEventDate ?? new Date())) {
+          } else if (hasPoint(highlight?.location)) {
             hAcc.push({
               id: highlight?.location.id,
               lng: highlight?.location?.lng,
@@ -244,83 +272,170 @@ export const Home = ({ homepage }: { homepage: any }) => {
               color: getLocationColors(highlight?.location, settings).color,
             });
           }
+        }
 
-          if (
-            highlight.type === "tour" &&
-            highlight?.tourStops?.length &&
-            highlight?.tourStops[0]?.location
-          ) {
-            hAcc.push({
-              id: highlight?.tourStops[0]?.location.id,
-              lng: highlight?.tourStops[0]?.location?.lng,
-              lat: highlight?.tourStops[0]?.location?.lat,
-              title: highlight?.tourStops[0]?.location?.title,
-              slug: highlight?.tourStops[0]?.location?.slug,
-              color: getLocationColors(
-                highlight?.tourStops[0]?.location,
-                settings
-              ).color,
-            });
-          }
+        if (
+          highlight.type === "tour" &&
+          highlight?.tourStops?.length &&
+          hasPoint(highlight?.tourStops[0]?.location)
+        ) {
+          hAcc.push({
+            id: highlight?.tourStops[0]?.location.id,
+            lng: highlight?.tourStops[0]?.location?.lng,
+            lat: highlight?.tourStops[0]?.location?.lat,
+            title: highlight?.tourStops[0]?.location?.title,
+            slug: highlight?.tourStops[0]?.location?.slug,
+            color: getLocationColors(
+              highlight?.tourStops[0]?.location,
+              settings
+            ).color,
+          });
+        }
 
-          return hAcc;
-        },
-        []
-      );
-      cultureMap.showCurrentView();
+        const isShownCard =
+          highlight.type !== "event" ||
+          new Date() <= new Date(highlight.lastEventDate ?? new Date());
+        if (isShownCard) {
+          placeByCard.push(
+            hAcc.length > countBefore ? hAcc[hAcc.length - 1] : null
+          );
+        }
 
-      if (highlights.length) {
-        cultureMap.setInitallyFitToBounds(false);
+        return hAcc;
+      },
+      []
+    );
+    return { highlights, placeByCard };
+  }, [homepage?.highlights, settings, cultureMap, lateColors]);
 
-        cultureMap.setHighlights(highlights);
-        setHighlights(highlights);
-        parsedHighlightsRef.current = highlights;
+  const hasHighlights = highlights.length > 0;
+
+  // Another language is a new opening: the map goes to the first view, as on any opening. This runs before the pan below.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the language resets the remembered card
+  useEffect(() => {
+    currentHightlightIndexRef.current = -1;
+    lastPlaceRef.current = null;
+  }, [i18n.language]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is centred again when the breakpoint, the mission statement or the language changes
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (settings && cultureMap) {
+      const remembered = lastPlaceRef.current;
+      if (remembered) {
+        // centred again (the bar opened or closed, a breakpoint crossed): stay at the card's place, not the first view
+        cultureMap?.panOrMoveTo(
+          remembered.lng,
+          remembered.lat,
+          !isMobileRef.current,
+          isMobileRef.current && !isMSOpen
+        );
+      } else {
+        cultureMap?.setCenter(
+          settings?.centerOfGravity?.lng ?? config?.lng,
+          settings?.centerOfGravity?.lat ?? config?.lat
+        );
+        cultureMap?.panOrMoveTo(
+          settings?.centerOfGravity?.lng ?? config?.lng,
+          settings?.centerOfGravity?.lat ?? config?.lat,
+          !isMobileRef.current,
+          isMobileRef.current && !isMSOpen
+        );
       }
     }
+
+    if (homepage?.highlights?.length > 0 && settings && cultureMap) {
+      cultureMap.showCurrentView();
+
+      if (hasHighlights) cultureMap.setInitallyFitToBounds(false);
+    }
+  }, [
+    homepage?.highlights,
+    hasHighlights,
+    settings,
+    isMSOpen,
+    cultureMap,
+    config,
+    isMobile,
+    i18n.language,
+  ]);
+
+  // The highlights are set apart from the pan above: a new colour sets them again and must not move the map.
+  useEffect(() => {
+    if (!(highlights.length && cultureMap)) return;
+    cultureMap.setHighlights(highlights);
+    parsedHighlightsRef.current = highlights;
+    placeByCardRef.current = placeByCard;
     return () => {
-      if (cultureMap) {
-        cultureMap.clearHighlights();
-      }
+      cultureMap.clearHighlights();
     };
-  }, [homepage?.highlights, settings, isMSOpen, cultureMap, config, isMobile]);
+  }, [highlights, placeByCard, cultureMap]);
+
+  // The pin colour of an event with its own place is found again when the map's data has arrived.
+  useEffect(() => {
+    if (!(settings && cultureMap && homepage?.highlights?.length > 0)) return;
+    let cancelled = false;
+    const baseData = cultureMap.baseData;
+    if (typeof baseData?.then === "function") {
+      baseData.then(() => {
+        if (cancelled) return;
+        const changed: Record<string, string> = {};
+        for (const highlight of homepage.highlights) {
+          if (highlight.type !== "event" || !hasOwnPoint(highlight)) continue;
+          const color = getOwnPinColor(
+            cultureMap,
+            highlight,
+            highlight?.location,
+            settings
+          );
+          const shown = parsedHighlightsRef.current?.find(
+            (h: any) => h.type === "event" && h.id === highlight.id
+          );
+          if (shown && shown.color !== color) changed[highlight.id] = color;
+        }
+        if (Object.keys(changed).length)
+          setLateColors((current) => ({ ...current, ...changed }));
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [homepage?.highlights, settings, cultureMap]);
 
   if (!homepage) return <></>;
 
   const missionStatement = homepage?.missionStatement && (
-    <Collapse in={isMSOpen}>
-      <Box
-        layerStyle="white"
-        borderBottom="1px solid"
-        borderColor="cm.accentDark"
-        position={isMobile ? "fixed" : "static"}
-        top="60px"
-        zIndex="2"
-        p={{ base: "20px", md: "40px", "2xl": "50px" }}
-        transform="translate3d(0,0,0)"
-      >
-        <Box px={!isMobile ? "10px" : 0}>
-          <Box
-            textStyle={!isMobile ? "larger" : undefined}
-            className={isMobile ? "clampThreeLines" : undefined}
-          >
-            <b>
-              <MultiLangHtml json={homepage?.missionStatement} />
-            </b>
-          </Box>
-          <Flex
-            w="100%"
-            alignItems="center"
-            justifyContent={isMobile ? "space-between" : "flex-end"}
-            mt="1em"
-          >
-            {homepage?.missionStatementPage?.slug && (
-              <NextLink
-                href={`/page/${getMultilangValue(
-                  homepage?.missionStatementPage?.slug
-                )}/`}
-                passHref
-              >
+    <Collapsible.Root display="contents" open={isMSOpen}>
+      <Collapsible.Content>
+        <Box
+          layerStyle="white"
+          borderBottom="1px solid"
+          borderColor="cm.accentDark"
+          position={isMobile ? "fixed" : "static"}
+          top="60px"
+          zIndex="2"
+          p={{ base: "20px", md: "40px", "2xl": "50px" }}
+          transform="translate3d(0,0,0)"
+        >
+          <Box px={!isMobile ? "10px" : 0}>
+            <Box
+              textStyle={!isMobile ? "larger" : undefined}
+              className={isMobile ? "clampThreeLines" : undefined}
+            >
+              <b>
+                <SafeHtmlMultiLang json={homepage?.missionStatement} />
+              </b>
+            </Box>
+            <Flex
+              w="100%"
+              alignItems="center"
+              justifyContent={isMobile ? "space-between" : "flex-end"}
+              mt="1em"
+            >
+              {homepage?.missionStatementPage?.slug && (
                 <chakra.a
+                  asChild
                   w={isMobile ? "30px" : "40px"}
                   h={isMobile ? "17px" : "22px"}
                   p="0"
@@ -331,51 +446,71 @@ export const Home = ({ homepage }: { homepage: any }) => {
                   display="inline-block"
                   title={t("mission.statement.read", "read mission statement")}
                 >
-                  <SVG
-                    type="arrow-right"
-                    wrapped width={isMobile ? 30 : 40} height={isMobile ? 17 : 22}
-                    alt={t("mission.statement.link", "arrow right")}
-                    fill
-                  />
+                  <NextLink
+                    href={`/${i18n.language === "en" ? "page" : "seite"}/${getMultilangValue(
+                      homepage?.missionStatementPage?.slug
+                    )}`}
+                  >
+                    <SVG
+                      type="arrow-right"
+                      wrapped
+                      width={isMobile ? 30 : 40}
+                      height={isMobile ? 17 : 22}
+                      alt={t("mission.statement.link", "arrow right")}
+                      fill
+                    />
+                  </NextLink>
                 </chakra.a>
-              </NextLink>
-            )}
-            {isMobile && (
-              <IconButton
-                icon={<SVG type="cross" wrapped width={isMobile ? 60 : 80} height={isMobile ? 60 : 80} fill />}
-                w={isMobile ? "30px" : "40px"}
-                h={isMobile ? "30px" : "40px"}
-                minW="30px"
-                borderRadius="0"
-                p="0"
-                className="svgHover tabbedFocus"
-                _focus={{
-                  bg: "transparent",
-                  boxShadow: "none",
-                }}
-                paddingInlineStart="0"
-                paddingInlineEnd="0"
-                padding="0"
-                bg="transparent"
-                overflow="hidden"
-                transition="all 0.3s"
-                _hover={{
-                  bg: "transparent",
-                }}
-                _active={{
-                  bg: "transparent",
-                }}
-                aria-label={t("mission.statement.close", "close")}
-                onClick={() => setIsMSOpen(!isMSOpen)}
-              />
-            )}
-          </Flex>
+              )}
+              {isMobile && (
+                <IconButton
+                  icon={
+                    <SVG
+                      type="cross"
+                      wrapped
+                      width={isMobile ? 60 : 80}
+                      height={isMobile ? 60 : 80}
+                      fill
+                    />
+                  }
+                  w={isMobile ? "30px" : "40px"}
+                  h={isMobile ? "30px" : "40px"}
+                  minW="30px"
+                  borderRadius="0"
+                  p="0"
+                  className="svgHover tabbedFocus"
+                  _focus={{
+                    bg: "transparent",
+                    boxShadow: "none",
+                  }}
+                  paddingInlineStart="0"
+                  paddingInlineEnd="0"
+                  padding="0"
+                  bg="transparent"
+                  overflow="hidden"
+                  transition="all 0.3s"
+                  _hover={{
+                    bg: "transparent",
+                  }}
+                  _active={{
+                    bg: "transparent",
+                  }}
+                  aria-label={t("mission.statement.close", "close")}
+                  onClick={() => setIsMSOpen(!isMSOpen)}
+                />
+              )}
+            </Flex>
+          </Box>
         </Box>
-      </Box>
-    </Collapse>
+      </Collapsible.Content>
+    </Collapsible.Root>
   );
 
-  const activeHighlights = (homepage?.highlights ?? []).filter(h => h.type !== "event" || new Date() <= new Date(h.lastEventDate ?? new Date()));
+  const activeHighlights = (homepage?.highlights ?? []).filter(
+    (h) =>
+      h.type !== "event" ||
+      new Date() <= new Date(h.lastEventDate ?? new Date())
+  );
 
   return (
     <MainContent
@@ -383,6 +518,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
       isVerticalContent={!isTablet && !isDesktopAndUp}
     >
       <NextHeadSeo
+        canonical={`${config.baseUrl}${i18n.language === "en" ? "/en" : "/"}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
           getMultilangValue(homepage?.metaDesc),
@@ -396,8 +532,8 @@ export const Home = ({ homepage }: { homepage: any }) => {
           <Box
             layerStyle="lightGray"
             overflow="hidden"
-            sx={{
-              article: {
+            css={{
+              "& article": {
                 mb: !isMobile ? "20px" : "0",
                 mr: !isMobile ? "0" : "20px",
               },
@@ -437,7 +573,7 @@ export const Home = ({ homepage }: { homepage: any }) => {
                       base: "row",
                       md: "column",
                     }}
-                    sx={{
+                    css={{
                       scrollSnapType: "x mandatory",
 
                       scrollBehavior: "smooth",
@@ -454,22 +590,25 @@ export const Home = ({ homepage }: { homepage: any }) => {
                         ? (e: UIEvent<HTMLDivElement>) => {
                             if (highlights?.length && cultureMap) {
                               const scrollLeft = (e.target as any).scrollLeft;
-                              let newIndex = Math.floor(
+                              const newIndex = Math.floor(
                                 (scrollLeft + (MOBILE_CARD_WIDTH + 20) * 0.25) /
                                   (MOBILE_CARD_WIDTH + 20)
                               );
 
                               if (
-                                currentHightlightIndex !== newIndex &&
-                                parsedHighlightsRef.current?.[newIndex]
+                                currentHightlightIndexRef.current !==
+                                  newIndex &&
+                                placeByCardRef.current?.[newIndex]
                               ) {
+                                currentHightlightIndexRef.current = newIndex;
+                                lastPlaceRef.current =
+                                  placeByCardRef.current[newIndex];
                                 cultureMap.panTo(
-                                  parsedHighlightsRef.current[newIndex].lng,
-                                  parsedHighlightsRef.current[newIndex].lat,
+                                  placeByCardRef.current[newIndex].lng,
+                                  placeByCardRef.current[newIndex].lat,
                                   !isMobile,
                                   isMobile && !isMSOpen
                                 );
-                                setCurrentHightlightIndex(newIndex);
                               }
                             }
                           }
@@ -543,11 +682,9 @@ export const getStaticProps: GetStaticProps = async (context) => {
     locale,
   } = context;
 
-  const client = getApolloClient();
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: homepageQuery,
     ...(context?.preview && accessToken
       ? {

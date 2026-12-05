@@ -1,9 +1,7 @@
-import React from "react";
 import {
   Box,
   chakra,
   Flex,
-  Img,
   AspectRatio,
   LinkBox,
   LinkOverlay,
@@ -17,7 +15,7 @@ import { SVG } from "~/components/ui/SVG";
 import { htmlToTrimmedString, getLocationColors } from "~/utils";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { useConfigContext, useSettingsContext } from "~/provider";
+import { useSettingsContext } from "~/provider";
 import NextLink from "next/link";
 
 export const CardTourStop = ({
@@ -32,8 +30,6 @@ export const CardTourStop = ({
   const { t, i18n, getMultilangValue, getMultilangHtml } = useAppTranslations();
   const settings = useSettingsContext();
   const { isMobile } = useIsBreakPoint();
-
-  const config = useConfigContext();
 
   let meta: any;
 
@@ -52,12 +48,13 @@ export const CardTourStop = ({
     200
   );
 
-  const image = (tourStop?.heroImage && tourStop?.heroImage.id) ? 
-      tourStop?.heroImage : 
-      (tourStop?.location?.heroImage && tourStop?.location?.heroImage.id) 
+  const image =
+    tourStop?.heroImage && tourStop?.heroImage.id
+      ? tourStop?.heroImage
+      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
         ? tourStop?.location?.heroImage
         : null;
-  
+
   return (
     <LinkBox
       as="article"
@@ -85,10 +82,10 @@ export const CardTourStop = ({
                 <Box
                   w="100%"
                   h="100%"
-                  sx={{
+                  css={{
                     mixBlendMode: "screen",
 
-                    "img, picture": {
+                    "& img, & picture": {
                       filter: " grayscale(1)",
                     },
                   }}
@@ -103,7 +100,7 @@ export const CardTourStop = ({
                     objectFit="cover"
                     cropPosition={image?.cropPosition}
                     imgCssProps={{
-                      borderTopRightRadius: "var(--chakra-radii-lg)",
+                      borderTopRightRadius: "lg",
                     }}
                   />
                 </Box>
@@ -111,11 +108,11 @@ export const CardTourStop = ({
             </Box>
           </AspectRatio>
           <Box
+            textStyle="categories"
             position="absolute"
             bottom="0"
             left="0"
             bg={color}
-            textStyle="categories"
             fontWeight="bold"
             color="#fff"
             p="0"
@@ -130,7 +127,7 @@ export const CardTourStop = ({
                 : "translateY(-8px) translateX(-16px)"
             }
             textAlign="center"
-            lineHeight="29px"
+            lineHeight={{ base: "29px", md: "29px", xl: "29px" }}
           >
             {tourStop?.number}
           </Box>
@@ -144,7 +141,7 @@ export const CardTourStop = ({
           pt={{
             base: "10px",
             md: "30px",
-            "2xl": "35px"
+            "2xl": "35px",
           }}
           pb={isMobile ? "0px" : "20px"}
           w={isMobile ? "100%" : "66.66%"}
@@ -161,8 +158,8 @@ export const CardTourStop = ({
           )}
           <chakra.h2
             mb="0.3em !important"
-            sx={{
-              a: {
+            css={{
+              "& a": {
                 _hover: {
                   color: "#333 !important",
                 },
@@ -170,16 +167,21 @@ export const CardTourStop = ({
             }}
           >
             <LinkOverlay
-              as={NextLink}
-              href={`${
-                i18n.language === "en" ? "/en" : ""
-              }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
               textStyle="headline"
+              asChild
               textDecoration="none"
               minH={isMobile ? "50px" : undefined}
-              className={isMobile ? "clampTwoLines" : "clampThreeLines"}
+              className={`linkOverlay ${
+                isMobile ? "clampTwoLines" : "clampThreeLines"
+              }`}
             >
-              <MultiLangValue json={tourStop.title} />
+              <NextLink
+                href={`${
+                  i18n.language === "en" ? "/en" : ""
+                }/tour/${getMultilangValue(tour.slug)}/${tourStop?.number}`}
+              >
+                <MultiLangValue json={tourStop.title} />
+              </NextLink>
             </LinkOverlay>
           </chakra.h2>
         </Box>
@@ -199,9 +201,9 @@ export const CardTourStop = ({
       >
         <Flex justifyContent="space-between" position="relative">
           <Box
+            textStyle="card"
             w={isMobile ? "100%" : "66.66%"}
             minH={isMobile ? "60px" : undefined}
-            textStyle="card"
           >
             {isMobile ? (
               <TrimmedTextWithBottomEdge
@@ -215,24 +217,26 @@ export const CardTourStop = ({
           </Box>
           <Box
             alignSelf="flex-end"
-            sx={{
+            css={{
               ...(isMobile
                 ? {
                     position: "absolute",
                     bottom: "-6px",
                     right: 0,
                     w: 17,
-                    h: 22
+                    h: 22,
                   }
                 : {
-                  w: 30,
-                  h: 40
-                }),
+                    w: 30,
+                    h: 40,
+                  }),
             }}
           >
             <SVG
               type="arrow-right"
-              wrapped width={isMobile ? 30 : 40} height={isMobile ? 17 : 22}
+              wrapped
+              width={isMobile ? 30 : 40}
+              height={isMobile ? 17 : 22}
               fill
             />
           </Box>

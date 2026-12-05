@@ -1,5 +1,6 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { primaryInput } from "detect-it";
+import { GPUInitializationError } from "maplibre-gl";
 
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -12,9 +13,13 @@ import {
   useConfigContext,
 } from "~/provider";
 
-import { chakra, Box, IconButton, Flex } from "@chakra-ui/react";
+import { chakra, Box, Flex } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { SVG } from "~/components/ui/SVG";
 import type { CultureMap } from "~/services/CultureMap";
+
+// Failed positions in a row after which the position watch ends.
+const maxGeolocationErrors = 5;
 
 const userGeoLocationOptions = {
   enableHighAccuracy: true,
@@ -31,7 +36,7 @@ export const Map = ({ layout }: { layout: string }) => {
   const mapContainer = useRef<HTMLDivElement>(null);
   const geolocationButton = useRef<HTMLButtonElement>(null);
   const buttonContainer = useRef<HTMLDivElement>(null);
-  const cultureMapRef = useRef<CultureMap>();
+  const cultureMapRef = useRef<CultureMap>(undefined);
 
   const { onMenuToggle, isMenuOpen } = useMenuButtonContext();
   const { isQuickSearchOpen, onQuickSearchToggle } = useQuickSearchContext();
@@ -43,24 +48,36 @@ export const Map = ({ layout }: { layout: string }) => {
   const buttonDiameter = isMobile ? 38 : 55;
   const buttonSpacing = isMobile ? "10px" : "14px";
   const [mapLoaded, setMapLoaded] = useState(false);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     if (cultureMapRef.current || !mapContainer.current || !cultureMap) return;
 
-    cultureMap.init(
-      mapContainer.current,
-      (state: boolean) => {
-        if (mounted) setMapLoaded(state);
-      },
-      layout === "light"
-    );
+    // A browser without WebGL2 makes the map constructor throw. The page
+    // works without the map, so that failure stops here and a notice stands in
+    // the map area. Any other error is a real fault and goes on.
+    try {
+      cultureMap.init(
+        mapContainer.current,
+        (state: boolean) => {
+          if (mounted) setMapLoaded(state);
+        },
+        layout === "light"
+      );
+    } catch (error) {
+      if (!(error instanceof GPUInitializationError)) throw error;
+      console.error(error);
+      // biome-ignore lint/nursery/useReactCompiler: the notice is the answer to the map failing to start, which only the start itself shows
+      setMapUnavailable(true);
+      return;
+    }
 
     cultureMapRef.current = cultureMap;
     return () => {
       mounted = false;
     };
-  }, [setMapLoaded, cultureMap, layout]);
+  }, [cultureMap, layout]);
 
   useEffect(() => {
     const onWheel = (e: MouseEvent) => e.preventDefault();
@@ -79,62 +96,73 @@ export const Map = ({ layout }: { layout: string }) => {
   const geoLocationWatchIdRef = useRef(0);
 
   const [geolocationActive, setGeolocationActive] = useState(false);
-  const [geolocationFirstPosition, setGeolocationFirstPosition] =
-    useState(false);
+  // A ref: the watch callback is the one from the render of the button press, a state would stay false in it and pan
+  // the map back to the visitor on every position.
+  const geolocationFirstPositionRef = useRef(false);
+
+  // Failed positions in a row; a good position starts the count again. A ref for the same reason as above.
+  const geolocationErrorCountRef = useRef(0);
+
+  const geolocationStop = () => {
+    setGeolocationActive(false);
+    geolocationFirstPositionRef.current = false;
+    geolocationErrorCountRef.current = 0;
+    cultureMap?.clearUserLocation();
+    if (geoLocationWatchIdRef.current !== 0) {
+      if ("geolocation" in navigator)
+        navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
+      geoLocationWatchIdRef.current = 0;
+    }
+  };
 
   const geolocationError = (err: GeolocationPositionError) => {
     console.error(err);
-    setGeolocationActive(false);
-    setGeolocationFirstPosition(false);
     cultureMap?.clearUserLocation();
+    geolocationErrorCountRef.current += 1;
+    // A refused permission cannot recover, so the watch ends at once. Other failures (unavailable, timeout) are
+    // usually short: the button stays on and the watch goes on until five fail in a row. The first-position flag
+    // stays, so the next position draws the dot again without panning the map.
+    if (
+      err?.code === 1 ||
+      geolocationErrorCountRef.current >= maxGeolocationErrors
+    ) {
+      geolocationStop();
+    }
   };
 
   const geolocationUpdate = (position: GeolocationPosition) => {
     if (position?.coords?.longitude && position?.coords?.latitude) {
+      geolocationErrorCountRef.current = 0;
       if (
         position?.coords?.longitude >= config.bounds[0][0] &&
         position?.coords?.longitude <= config.bounds[1][0] &&
         position?.coords?.latitude >= config.bounds[0][1] &&
         position?.coords?.latitude <= config.bounds[1][1]
       ) {
-
         cultureMap?.setUserLocation(
           position?.coords?.longitude,
           position?.coords?.latitude
         );
-        if (!geolocationFirstPosition) {
+        if (!geolocationFirstPositionRef.current) {
           cultureMap?.panTo(
             position?.coords?.longitude,
             position?.coords?.latitude
           );
-          setGeolocationFirstPosition(true);
+          geolocationFirstPositionRef.current = true;
         }
       } else {
-        setGeolocationActive(false);
-        setGeolocationFirstPosition(false);
-        cultureMap?.clearUserLocation();
-        if (geoLocationWatchIdRef.current !== 0) {
-          if ("geolocation" in navigator)
-            navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
-          geoLocationWatchIdRef.current = 0;
-        }
+        geolocationStop();
       }
     }
   };
 
   const geolocationToggle = () => {
     if (geolocationActive) {
-      if (geoLocationWatchIdRef.current !== 0) {
-        if ("geolocation" in navigator)
-          navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
-        geoLocationWatchIdRef.current = 0;
-      }
-      setGeolocationActive(false);
-      setGeolocationFirstPosition(false);
-      cultureMap?.clearUserLocation();
+      geolocationStop();
     } else {
       setGeolocationActive(true);
-      setGeolocationFirstPosition(false);
+      geolocationFirstPositionRef.current = false;
+      geolocationErrorCountRef.current = 0;
       if (geoLocationWatchIdRef.current !== 0) {
         if ("geolocation" in navigator)
           navigator.geolocation.clearWatch(geoLocationWatchIdRef.current);
@@ -169,23 +197,26 @@ export const Map = ({ layout }: { layout: string }) => {
               ? "20px"
               : "10px"
             : isDesktopAndUp
-            ? "100px"
-            : isTabletWide
-            ? "80px"
-            : "70px"
+              ? "100px"
+              : isTabletWide
+                ? "80px"
+                : "70px"
         }
         zIndex="2"
         transition="opacity 0.3s"
         opacity={buttonVisible ? 1 : 0}
         pointerEvents={buttonVisible ? undefined : "none"}
-        aria-hidden="true"
-        aria-label={t('navigation.quicksearchAndMap', 'Quicksearch and map navigation')}
-        role="presentation"
+        // hidden controls are neither announced nor focusable
+        inert={!buttonVisible}
+        aria-label={t(
+          "navigation.quicksearchAndMap",
+          "Quicksearch and map navigation"
+        )}
       >
         <Flex
           direction="column"
-          sx={{
-            div: {
+          css={{
+            "& div": {
               _last: {
                 mb: 0,
               },
@@ -194,15 +225,15 @@ export const Map = ({ layout }: { layout: string }) => {
         >
           {(isTabletWide || isDesktopAndUp) && layout !== "light" && (
             <Box
+              layerStyle="blurredWhite"
               position="relative"
               mb={buttonSpacing}
               w={buttonDiameter}
               h={buttonDiameter}
               borderRadius={buttonDiameter}
-              layerStyle="blurredWhite"
             >
               <Box
-                opacity={isQuickSearchOpen ? 1 : 0 }
+                opacity={isQuickSearchOpen ? 1 : 0}
                 transition="opacity 0.3s"
               >
                 <Box
@@ -212,21 +243,16 @@ export const Map = ({ layout }: { layout: string }) => {
                   w={buttonDiameter}
                   h={buttonDiameter}
                   zIndex={isQuickSearchOpen ? 2 : 1}
-                  sx={{
+                  css={{
                     touchAction: "none",
                   }}
                 >
                   <IconButton
                     variant="outline"
-                    aria-label={t("menu.button.openSearch", "Open search")}
-                    icon={
-                      <SVG
-                        type="cross"
-                        fill
-                      />
-                    }
+                    aria-label={t("menu.button.closeSearch", "Close search")}
+                    icon={<SVG type="cross" fill />}
                     position="relative"
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -241,12 +267,12 @@ export const Map = ({ layout }: { layout: string }) => {
                     aria-controls="search"
                     aria-haspopup="true"
                     aria-expanded="true"
-                    aria-hidden={isQuickSearchOpen ? undefined : "true" }
+                    aria-hidden={isQuickSearchOpen ? undefined : "true"}
                   />
                 </Box>
               </Box>
               <Box
-                opacity={isQuickSearchOpen ? 0 : 1 }
+                opacity={isQuickSearchOpen ? 0 : 1}
                 transition="opacity 0.3s"
               >
                 <Box
@@ -256,21 +282,16 @@ export const Map = ({ layout }: { layout: string }) => {
                   w={buttonDiameter}
                   h={buttonDiameter}
                   zIndex={isQuickSearchOpen ? 1 : 2}
-                  sx={{
+                  css={{
                     touchAction: "none",
                   }}
                 >
                   <IconButton
                     variant="outline"
-                    aria-label={t("menu.button.closeSearch", "Close search")}
-                    icon={
-                      <SVG
-                        type="search"
-                        fill
-                      />
-                    }
+                    aria-label={t("menu.button.openSearch", "Open search")}
+                    icon={<SVG type="search" fill />}
                     position="relative"
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -289,7 +310,6 @@ export const Map = ({ layout }: { layout: string }) => {
                     aria-haspopup="true"
                     aria-expanded="false"
                     aria-hidden={isQuickSearchOpen ? "true" : undefined}
-                    
                   />
                 </Box>
               </Box>
@@ -297,79 +317,76 @@ export const Map = ({ layout }: { layout: string }) => {
           )}
 
           <Box
+            layerStyle="blurredWhite"
             mb={buttonSpacing}
             w={buttonDiameter}
             h={buttonDiameter}
             borderRadius={buttonDiameter}
-            layerStyle="blurredWhite"
-            sx={{
+            css={{
               touchAction: "none",
             }}
           >
             <IconButton
               variant="outline"
               aria-label={t("menu.button.zoomIntoMap", "Zoom in")}
-              icon={
-                <SVG
-                  type="plus"
-                  fill
-                />
-              }
+              icon={<SVG type="plus" fill />}
               position="relative"
-              borderRadius="100"
+              borderRadius="100px"
               p="0"
               paddingInlineStart="0"
               paddingInlineEnd="0"
               w={buttonDiameter}
               h={buttonDiameter}
               bg="transparent"
-              onClick={() => {
+              onClick={(e) => {
+                // the DOM event tells the map this is the visitor's move
                 if (cultureMapRef?.current?.map)
-                  cultureMapRef.current.map.zoomIn({ duration: 1000 });
+                  cultureMapRef.current.map.zoomIn(
+                    { duration: 1000 },
+                    { originalEvent: e.nativeEvent }
+                  );
               }}
             />
           </Box>
           <Box
+            layerStyle="blurredWhite"
             mb={buttonSpacing}
             w={buttonDiameter}
             h={buttonDiameter}
             borderRadius={buttonDiameter}
-            layerStyle="blurredWhite"
-            sx={{
+            css={{
               touchAction: "none",
             }}
           >
             <IconButton
               variant="outline"
               aria-label={t("menu.button.zoomOutOfMap", "Zoom out")}
-              icon={
-                <SVG
-                  type="minus"
-                  fill
-                />
-              }
+              icon={<SVG type="minus" fill />}
               position="relative"
-              borderRadius="100"
+              borderRadius="100px"
               p="0"
               paddingInlineStart="0"
               paddingInlineEnd="0"
               w={buttonDiameter}
               h={buttonDiameter}
               bg="transparent"
-              onClick={() => {
+              onClick={(e) => {
                 if (cultureMapRef?.current?.map)
-                  cultureMapRef.current.map.zoomOut({ duration: 1000 });
+                  cultureMapRef.current.map.zoomOut(
+                    { duration: 1000 },
+                    { originalEvent: e.nativeEvent }
+                  );
               }}
             />
           </Box>
           {isMobile && primaryInput === "touch" && (
             <Box
+              layerStyle="blurredWhite"
               mb={buttonSpacing}
               w={buttonDiameter}
               h={buttonDiameter}
               borderRadius={buttonDiameter}
-              layerStyle="blurredWhite"
-              sx={{
+              css={{
                 touchAction: "none",
               }}
             >
@@ -377,25 +394,16 @@ export const Map = ({ layout }: { layout: string }) => {
                 ref={geolocationButton}
                 variant="outline"
                 aria-label={t("menu.button.findMyLocation", "Find my location")}
-                icon={
-                  <SVG
-                    type="location"
-                    fill
-                  />
-                }
+                icon={<SVG type="location" fill />}
                 position="relative"
-                borderRadius="100"
+                borderRadius="100px"
                 p="0"
                 paddingInlineStart="0"
                 paddingInlineEnd="0"
                 w={buttonDiameter}
                 h={buttonDiameter}
-                bg="transparent"
-                sx={
-                  geolocationActive
-                    ? { shadow: "0 0px 3px 1px #E42B20", bg: "white" }
-                    : {}
-                }
+                bg={geolocationActive ? "white" : "transparent"}
+                shadow={geolocationActive ? "0 0px 3px 1px #E42B20" : undefined}
                 onClick={geolocationToggle}
               />
             </Box>
@@ -424,8 +432,24 @@ export const Map = ({ layout }: { layout: string }) => {
           tabIndex={-1}
         />
       </Box>
+      {mapUnavailable && (
+        <Box
+          role="status"
+          position="fixed"
+          zIndex="1"
+          left="50%"
+          bottom="20px"
+          transform="translateX(-50%)"
+          maxW="calc(100vw - 20px)"
+          px="4"
+          py="2"
+          textAlign="center"
+          layerStyle="blurredWhite"
+          pointerEvents="none"
+        >
+          {t("map.unavailable", "The map can't be shown in this browser.")}
+        </Box>
+      )}
     </>
   );
 };
-
-export default Map;

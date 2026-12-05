@@ -1,9 +1,9 @@
-import React from "react";
 import { Box, Text, SimpleGrid } from "@chakra-ui/react";
-import { ApiImage, ImageCropPosition } from "~/components/ui/ApiImage";
+import { ApiImage } from "~/components/ui/ApiImage";
+import { ImageCropPosition } from "~/components/ui/ApiImageEnums";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-
+import { hasCredit } from "~/utils/hasCredit";
 
 export const Images = ({ images }: { images: any }) => {
   const { getMultilangValue, t } = useAppTranslations();
@@ -13,16 +13,16 @@ export const Images = ({ images }: { images: any }) => {
   return (
     <SimpleGrid
       columns={1}
-      spacingY="1em"
+      rowGap="1em"
       px={{
         base: "20px",
         md: "30px",
-        "2xl": "35px"
+        "2xl": "35px",
       }}
       pb={{
         base: "20px",
         md: "30px",
-        "2xl": "35px"
+        "2xl": "35px",
       }}
     >
       {images.map((image: any, index: number) => {
@@ -49,9 +49,10 @@ export const Images = ({ images }: { images: any }) => {
               useImageAspectRatioPB={true}
             />
 
-            {image.credits !== "" && (
+            {hasCredit(image.credits) && (
               <Text textStyle="finePrint" mt="0.5">
-                {t('text.photo.credits', 'Photo')}: <MultiLangValue json={image.credits} />
+                {t("text.photo.credits", "©")}{" "}
+                <MultiLangValue json={image.credits} />
               </Text>
             )}
           </Box>

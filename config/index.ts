@@ -58,7 +58,6 @@ export const appConfigMainNav = [
 ];
 
 export const appConfigFooterNav = [
-  
   {
     path: {
       de: "/seite/nutzungshinweise",
@@ -114,8 +113,9 @@ export const appConfigFooterNav = [
 export const appConfig: AppConfig = {
   colorLight: "#E42B20",
   colorDark: "#660D36",
+  // the bubble of a group whose spiderfy is open on the map (the site's text colour)
+  colorClusterOpen: "#333",
   contactEmail: "info@culturemap.test",
-  twitterHandle: "balichtenberg",
   apiUrl: `${process.env.NEXT_PUBLIC_API_URL ?? ""}`,
   baseUrl: `${process.env.NEXT_PUBLIC_URL ?? ""}`,
   apiGraphQLUrl: `${process.env.NEXT_PUBLIC_API_URL}/graphql`,
@@ -124,11 +124,14 @@ export const appConfig: AppConfig = {
   activeLanguages: ["en", "de"],
   lat: 52.52559,
   lng: 13.493659,
-  bounds: [[12.583801,52.154557],[14.117298,52.869959]],
+  bounds: [
+    [12.583801, 52.154557],
+    [14.117298, 52.869959],
+  ],
   minZoom: 10,
   zoom: 13,
   boundingBoxZoom: 13,
-  maxZoom: 20,
+  maxZoom: 18,
   clusterRadius: 35,
   nav: {
     main: appConfigMainNav,

@@ -1,0 +1,62 @@
+# Known bugs
+
+This folder is the single list of the **open** bugs of the website known today (policy: `docs/testing/bug-policy.md`, §3.7 for the maintenance rules). Its target size is zero. Bugs of the API and the admin app are listed in the monorepo, not here.
+
+**Where entries go:**
+- An entry whose **Module:** bullet names exactly one module lives in `<module>.md` (module names: policy §3.5; the file is created with its first entry).
+- An entry whose **Module:** bullet names two or more modules lives in `cross-cutting.md`.
+- When a change adds or removes a module, move the entry to the matching file in the same step (cut and paste the whole entry). `check-bugs` reports an entry in the wrong file as an error.
+- Inside each file, entries sit under area headings (`## Preview`, `## Event list`, …); add one when you need it.
+- This README holds the rules, the patterns, "Decided as intended" and "Owner questions" – never an entry.
+- Editing while agents run in parallel: policy §3.3 (Edit tool, targeted inserts, re-read before each edit, only your own entries).
+
+**Fixed = entry deleted.** Whoever fixes a bug removes `[BUG] <ID>` from its test title (it becomes a normal test) and deletes the entry in the same change. If it was the last entry naming a pattern, the pattern's row below goes too. Git history and the commit message, which names the ID, are the record.
+
+**IDs.** `FE-n` for bugs, `SEC-n` for security issues (policy §3.3). Each entry is headed `### FE-n <title>`, and its `[BUG]` tests use exactly that ID.
+
+**Entry format** (policy §3.1):
+
+```markdown
+### FE-n <short title>
+- **Severity:** critical | high | medium | low
+- **Class:** <one or more classes, policy §3.5>
+- **Module:** <one or more modules, policy §3.5>
+- **Pattern:** `slug` (only if the cause is shared or copied code)
+- **What the code does:** …
+- **What it should do:** …
+- **Where:** `file › function or component` (no line numbers)
+- **Proven by:** `<file> › <full test title>` | pending – <reason> | exempt – <reason> (owner decision <ref>)
+- **Security:** SEC-n – <rating> – <what an attacker can do> (only for security issues)
+```
+
+**Proven.** A bug is proven when a `[BUG]` test fails by assertion on today's code. `npm test` skips `[BUG]` tests; `npm run test:all` runs them and checks them against this list with `check-bugs`.
+
+**Severity:** **critical** = any visitor can exploit it with serious impact, or the site is down; **high** = security issue with a precondition, or a main path (map, lists, detail pages, forms) broken for many visitors; **medium** = wrong behaviour visitors will hit; **low** = edge case, cosmetic or latent.
+
+**Security.** A security issue has a `**Security:** SEC-n – <rating> – <what an attacker can do>` bullet on its main entry. `docs/known-security-issues.md` is generated from these bullets by `node scripts/test/security-view.mjs`; never edit it by hand.
+
+Counts: `node scripts/test/check-bugs.mjs --summary`.
+
+## Patterns
+
+Shared causes in code (policy §3.1 step 2). `check-bugs --pattern <slug>` lists the bugs of a pattern.
+
+| Pattern | What goes wrong | Code (every copy) | Generic fix |
+|---|---|---|---|
+| `day-by-milliseconds` | Days are added as 24-hour steps, so ranges are an hour off across a clock change | `components/modules/events.tsx`, `components/modules/location.tsx` | Add calendar days (`setDate(getDate() + n)`) |
+| `popup-touch-offset-fixed` | The popup of a pin or a spiderfy leg gets the fixed touch offset whatever the place, so near the right edge it leaves the map | `services/MapPopup.ts`, `services/CultureMap.ts`, `services/MapClusterDetail.ts` | Keep the popup inside the map: pick the anchor and offset from the space around the point |
+
+## Decided as intended, not bugs
+
+- The back link of a page title goes back in the browser history, even when the visitor arrived from another site: `components/ui/PageTitle.tsx › PageTitle` (`test/app-shell/page-title.test.tsx › PageTitle with history, the back link goes back even when the visitor arrived from another site`).
+- The settings stay as first loaded while the visitor navigates client-side, because every page carries the same settings: `provider › SettingsContextProvider` (`test/app-shell/settings-provider.test.tsx › keeps the settings of the first render when the page props change`).
+- `Escape` hides the consent banner without storing a choice; the banner returns on the next route change: `components/app/UserTracking.tsx › UserTracking` (`test/app-shell/user-tracking.test.tsx › UserTracking banner Escape hides the banner and stores no choice`).
+- The geolocation button gives no message when the visitor's position is outside the map area: no dot is drawn and the map does not move. A message would be a feature (`test/browser/map/geolocation.spec.ts › M7-5 a position outside the area draws no dot and does not move the map`).
+- Tour stop pages have no next or previous links, only the back arrow and the link to the tour: `components/modules/tourStop.tsx › ModuleComponentTourStop`. They would be a feature.
+- Embeds are German only: an embed made on an English page points at the German embed page, and an English embedded map opens places and tour stops at the address of the site without `/en`: `components/modules/locationEmbedCodeSearch.tsx`, `components/modules/locationEmbedCodeSelect.tsx`, `components/modules/toursEmbedCode.tsx`, `services/CultureMap.ts › CultureMap.onMapPointNavigate` (`test/embed/embed-code-english.test.tsx`, `test/embed/map-point-navigate.test.ts`).
+- The event detail page shows times without " UHR", unlike the list cards: `components/modules/event.tsx › getTime` is called with `de-DE`, which adds no suffix.
+- The unfiltered event list asks for no lower date bound, so it does not filter out events that are over: the API unpublishes an event once none of its dates is today or later (`components/modules/events.tsx › ModuleComponentEvents`, `test/events/event-list.test.tsx › event list: German the unfiltered list sends no lower date bound: the API unpublishes events without a date from today on`).
+
+## Owner questions
+
+None open.

@@ -1,0 +1,2405 @@
+{
+  "key": "tours",
+  "documentSha": "6cf03eb0841d84511d7a6282e86707bfded5fb6868c8c36b80bf1dda62442858",
+  "entries": [
+    {
+      "label": "tours, first load",
+      "variables": {
+        "where": {},
+        "orderBy": [
+          {
+            "orderNumber": "asc"
+          }
+        ],
+        "pageSize": 100,
+        "pageIndex": 0
+      },
+      "data": {
+        "frontendSettings": {
+          "centerOfGravity": {
+            "lat": 52.511721,
+            "lng": 13.497919
+          },
+          "mapJsonUrl": null,
+          "taxMapping": {
+            "eventType": "4",
+            "accessibility": "5",
+            "targetAudience": "2",
+            "typeOfInstitution": "1",
+            "typeOfOrganisation": "3"
+          },
+          "suggestionsIntro": {
+            "de": "<p>Sie kennen einen Kulturort in Lichtenberg, der auf der Karte fehlt? Schlagen Sie ihn vor – die Redaktion prüft jeden Vorschlag, bevor er veröffentlicht wird.</p>",
+            "en": "<p>Do you know a cultural venue in Lichtenberg that is missing from the map? Suggest it – the editors check every suggestion before it is published.</p>"
+          },
+          "suggestionsIntroEvent": {
+            "de": "<p>Hier können Sie eine Veranstaltung vorschlagen. Bitte geben Sie Ort, Datum und Uhrzeit möglichst genau an.</p>",
+            "en": "<p>Suggest an event here. Please give the venue, date and time as precisely as possible.</p>"
+          },
+          "quickSearchInfo": {
+            "de": "<p>Suchen Sie nach Orten, Veranstaltungen und Touren, z. B. „Bibliothek“ oder „Konzert“.</p>",
+            "en": "<p>Search for venues, events and tours, e.g. “library” or “concert”.</p>"
+          },
+          "suggestionsMetaDesc": {
+            "de": "Kulturort oder Veranstaltung in Lichtenberg vorschlagen.",
+            "en": "Suggest a cultural venue or event in Lichtenberg."
+          },
+          "suggestionsTandCInfo": {
+            "de": "<p>Mit dem Absenden bestätigen Sie, dass Sie die Rechte an Text und Bildern besitzen und der Veröffentlichung zustimmen.</p>",
+            "en": "<p>By submitting you confirm that you own the rights to the text and images and agree to their publication.</p>"
+          },
+          "defaultMetaDesc": {
+            "de": "<p>Die Kulturkarte Lichtenberg zeigt Kulturorte, Veranstaltungen und Touren im Bezirk.</p>",
+            "en": "<p>The Lichtenberg culture map shows cultural venues, events and tours in the district.</p>"
+          },
+          "eventPlaceTermId": 12,
+          "taxonomies": [
+            {
+              "id": 1,
+              "name": {
+                "de": "Einrichtungsart",
+                "en": "Type of Institution"
+              },
+              "slug": {
+                "de": "einrichtungsart",
+                "en": "type"
+              },
+              "terms": [
+                {
+                  "id": 1,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Begegnungsstätten",
+                    "en": "Community Places"
+                  },
+                  "slug": {
+                    "de": "begegnungsstaetten",
+                    "en": "community-places"
+                  },
+                  "color": "#E5007D",
+                  "taxonomyId": 1,
+                  "colorDark": "#9E0057",
+                  "_count": {
+                    "locations": 18,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 2,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Einrichtungen der kulturellen Bildung",
+                    "en": "Institution of cultural education"
+                  },
+                  "slug": {
+                    "de": "einrichtungen-der-kulturellen-bildung",
+                    "en": "institution-of-cultural-education"
+                  },
+                  "color": "#F39200",
+                  "taxonomyId": 1,
+                  "colorDark": "#A86500",
+                  "_count": {
+                    "locations": 15,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 3,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Erinnerungsorte",
+                    "en": "Memorials"
+                  },
+                  "slug": {
+                    "de": "erinnerungsorte",
+                    "en": "memorials"
+                  },
+                  "color": "#6F6F6E",
+                  "taxonomyId": 1,
+                  "colorDark": "#3C3C3B",
+                  "_count": {
+                    "locations": 9,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 4,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freischaffende Künstler*innen",
+                    "en": "Artists"
+                  },
+                  "slug": {
+                    "de": "freischaffende-kuenstlerinnen",
+                    "en": "artists"
+                  },
+                  "color": "#951B81",
+                  "taxonomyId": 1,
+                  "colorDark": "#64125A",
+                  "_count": {
+                    "locations": 10,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 5,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kirchen",
+                    "en": "Churches"
+                  },
+                  "slug": {
+                    "de": "kirchen",
+                    "en": "churches"
+                  },
+                  "color": "#8B5A2B",
+                  "taxonomyId": 1,
+                  "colorDark": "#5C3B1C",
+                  "_count": {
+                    "locations": 6,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 6,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kultureinrichtungen",
+                    "en": "Cultural Institutions"
+                  },
+                  "slug": {
+                    "de": "kultureinrichtungen",
+                    "en": "cultural-institutions"
+                  },
+                  "color": "#0069B4",
+                  "taxonomyId": 1,
+                  "colorDark": "#00447A",
+                  "_count": {
+                    "locations": 36,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 7,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kulturinitiativen",
+                    "en": "Cultural Initiatives"
+                  },
+                  "slug": {
+                    "de": "kulturinitiativen",
+                    "en": "cultural-initiatives"
+                  },
+                  "color": "#009EE3",
+                  "taxonomyId": 1,
+                  "colorDark": "#006A99",
+                  "_count": {
+                    "locations": 8,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 8,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kunst im Stadtraum",
+                    "en": "Public Art"
+                  },
+                  "slug": {
+                    "de": "kunst-im-stadtraum",
+                    "en": "public-art"
+                  },
+                  "color": "#E30613",
+                  "taxonomyId": 1,
+                  "colorDark": "#99040D",
+                  "_count": {
+                    "locations": 10,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 9,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Stiftungen",
+                    "en": "Foundations"
+                  },
+                  "slug": {
+                    "de": "stiftungen",
+                    "en": "foundations"
+                  },
+                  "color": "#BE9E55",
+                  "taxonomyId": 1,
+                  "colorDark": "#80693A",
+                  "_count": {
+                    "locations": 4,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 10,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Universitäten/ Hochschulen",
+                    "en": "Universities"
+                  },
+                  "slug": {
+                    "de": "universitaeten-hochschulen",
+                    "en": "universities"
+                  },
+                  "color": "#3AAA35",
+                  "taxonomyId": 1,
+                  "colorDark": "#267023",
+                  "_count": {
+                    "locations": 4,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 11,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Unternehmen der Kreativwirtschaft",
+                    "en": "Creative Industry"
+                  },
+                  "slug": {
+                    "de": "unternehmen-der-kreativwirtschaft",
+                    "en": "creative-industry"
+                  },
+                  "color": "#00A19A",
+                  "taxonomyId": 1,
+                  "colorDark": "#006B66",
+                  "_count": {
+                    "locations": 10,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 12,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Veranstaltungsort",
+                    "en": "Event location"
+                  },
+                  "slug": {
+                    "de": "veranstaltungsort",
+                    "en": "event-location"
+                  },
+                  "color": "#7A4FD6",
+                  "taxonomyId": 1,
+                  "colorDark": "#4F2F9A",
+                  "_count": {
+                    "locations": 0,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 2,
+              "name": {
+                "de": "Angebote für",
+                "en": "Target Audience"
+              },
+              "slug": {
+                "de": "angebote-fuer",
+                "en": "target-audience"
+              },
+              "terms": [
+                {
+                  "id": 13,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Familien",
+                    "en": "Families"
+                  },
+                  "slug": {
+                    "de": "familien",
+                    "en": "families"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 36,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 14,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kinder/Jugendliche",
+                    "en": "Children/Adolecents"
+                  },
+                  "slug": {
+                    "de": "kinderjugendliche",
+                    "en": "childrenadolecents"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 18,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 15,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Menschen mit Beeinträchtigungen",
+                    "en": "People with impairments"
+                  },
+                  "slug": {
+                    "de": "menschen-mit-beeintraechtigungen",
+                    "en": "people-with-impairments"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 2,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 16,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Migrant*innen",
+                    "en": "Migrants"
+                  },
+                  "slug": {
+                    "de": "migrantinnen",
+                    "en": "migrants"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 5,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 17,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Senior*innen",
+                    "en": "Senior Citizens"
+                  },
+                  "slug": {
+                    "de": "seniorinnen",
+                    "en": "senior-citizens"
+                  },
+                  "color": "",
+                  "taxonomyId": 2,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 13,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 3,
+              "name": {
+                "de": "Trägerart",
+                "en": "Type of Organisation"
+              },
+              "slug": {
+                "de": "traegerart",
+                "en": "type-of-organisation"
+              },
+              "terms": [
+                {
+                  "id": 18,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freier Träger",
+                    "en": "Non-profit Institution"
+                  },
+                  "slug": {
+                    "de": "freier-traeger",
+                    "en": "non-profit-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 49,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 19,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Öffentlicher Träger",
+                    "en": "Public Institution"
+                  },
+                  "slug": {
+                    "de": "oeffentlicher-traeger",
+                    "en": "public-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 32,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 20,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Privatwirtschaftlich",
+                    "en": "Private Institution"
+                  },
+                  "slug": {
+                    "de": "privatwirtschaftlich",
+                    "en": "private-institution"
+                  },
+                  "color": "",
+                  "taxonomyId": 3,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 18,
+                    "events": 0
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 4,
+              "name": {
+                "de": "Veranstaltungsart",
+                "en": "Event Categories"
+              },
+              "slug": {
+                "de": "veranstaltungsart",
+                "en": "event-categories"
+              },
+              "terms": [
+                {
+                  "id": 21,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Ausstellungen",
+                    "en": "Exhibitions"
+                  },
+                  "slug": {
+                    "de": "ausstellungen",
+                    "en": "exhibitions"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 16
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 22,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Lesung",
+                    "en": "Lecture"
+                  },
+                  "slug": {
+                    "de": "lesung",
+                    "en": "lecture"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 8
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 23,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Feste, Events",
+                    "en": "Festivals, Events"
+                  },
+                  "slug": {
+                    "de": "ecat-feste-events",
+                    "en": "ecat-en-festivals-events"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 24,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kinder, Jugendliche",
+                    "en": "Children, Youth"
+                  },
+                  "slug": {
+                    "de": "ecat-kinder-jugendliche",
+                    "en": "ecat-en-children-youth"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 18
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 25,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Lesungen, Vorträge",
+                    "en": "Readings"
+                  },
+                  "slug": {
+                    "de": "ecat-lesungen-vortraege",
+                    "en": "ecat-en-readings"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 15
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 26,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Musik, Konzerte",
+                    "en": "Music, Concerts"
+                  },
+                  "slug": {
+                    "de": "ecat-musik-konzerte",
+                    "en": "ecat-en-music-concerts"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 18
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 27,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Politik, Bürgerservice",
+                    "en": "Politics"
+                  },
+                  "slug": {
+                    "de": "ecat-politik-buergerservice",
+                    "en": "ecat-en-politics"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 3
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 28,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Senioren",
+                    "en": "Seniors"
+                  },
+                  "slug": {
+                    "de": "ecat-senioren",
+                    "en": "ecat-en-seniors"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 6
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 29,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Freizeit, Sport",
+                    "en": "Free Time, Sports"
+                  },
+                  "slug": {
+                    "de": "ecat-freizeit-sport",
+                    "en": "ecat-en-free-time-sports"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 7
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 30,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bühnen, Filme",
+                    "en": "Stages, Movies"
+                  },
+                  "slug": {
+                    "de": "ecat-buehnen-filme",
+                    "en": "ecat-en-stages-movies"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 4
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 31,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Frauen",
+                    "en": "Women"
+                  },
+                  "slug": {
+                    "de": "ecat-frauen",
+                    "en": "ecat-en-women"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 7
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 32,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Gesundheit, Umwelt",
+                    "en": "Health, Environment"
+                  },
+                  "slug": {
+                    "de": "ecat-gesundheit-umwelt",
+                    "en": "ecat-en-health-environment"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 33,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Spaziergänge, Ausflüge",
+                    "en": "Walks, Excursions"
+                  },
+                  "slug": {
+                    "de": "ecat-spaziergaenge-ausfluege",
+                    "en": "ecat-en-walks-excursions"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 34,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Weihnachtszeit, Jahreswechsel",
+                    "en": "Christmas, New Year"
+                  },
+                  "slug": {
+                    "de": "ecat-weihnachtszeit-jahreswechsel",
+                    "en": "ecat-en-christmas-new-year"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 10
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 35,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Wochen- und Flohmärkte",
+                    "en": "Wochen- und Flohmärkte"
+                  },
+                  "slug": {
+                    "de": "ecat-wochen-und-flohmaerkte",
+                    "en": "ecat-en-wochen-und-flohmaerkte"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 36,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Tanz, Theater",
+                    "en": "Dance, Theatre"
+                  },
+                  "slug": {
+                    "de": "ecat-tanz-theater",
+                    "en": "ecat-en-dance-theatre"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 11
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 37,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Kunst, Kultur",
+                    "en": "Kunst, Kultur"
+                  },
+                  "slug": {
+                    "de": "ecat-kunst-kultur",
+                    "en": "ecat-en-kunst-kultur"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 14
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 38,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bildung, Schule",
+                    "en": "Bildung, Schule"
+                  },
+                  "slug": {
+                    "de": "ecat-bildung-schule",
+                    "en": "ecat-en-bildung-schule"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 3
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 39,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Infoveranstaltungen",
+                    "en": "information events"
+                  },
+                  "slug": {
+                    "de": "ecat-infoveranstaltungen",
+                    "en": "ecat-en-information-events"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 10
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 40,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Erinnerungskultur",
+                    "en": "Erinnerungskultur"
+                  },
+                  "slug": {
+                    "de": "ecat-erinnerungskultur",
+                    "en": "ecat-en-erinnerungskultur"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 6
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 41,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Bibliotheken",
+                    "en": "Bibliotheken"
+                  },
+                  "slug": {
+                    "de": "ecat-bibliotheken",
+                    "en": "ecat-en-bibliotheken"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 21
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 42,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Galerien",
+                    "en": "Galerien"
+                  },
+                  "slug": {
+                    "de": "ecat-galerien",
+                    "en": "ecat-en-galerien"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 4
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 43,
+                  "hasReducedVisibility": false,
+                  "iconKey": "",
+                  "name": {
+                    "de": "Netzwerk der Wärme",
+                    "en": "Netzwerk der Wärme"
+                  },
+                  "slug": {
+                    "de": "ecat-netzwerk-der-waerme",
+                    "en": "ecat-en-netzwerk-der-waerme"
+                  },
+                  "color": "",
+                  "taxonomyId": 4,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 0,
+                    "events": 19
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            },
+            {
+              "id": 5,
+              "name": {
+                "de": "Barrierefreiheit",
+                "en": "Accessibility Information"
+              },
+              "slug": {
+                "de": "barrierefreiheit",
+                "en": "accessibility-information"
+              },
+              "terms": [
+                {
+                  "id": 44,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "Rollstuhlgerecht",
+                    "en": "Wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "rollstuhlgerecht",
+                    "en": "wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 42,
+                    "events": 22
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 45,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "WC Rollstuhlgerecht",
+                    "en": "WC wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "wc-rollstuhlgerecht",
+                    "en": "wc-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 8,
+                    "events": 15
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 46,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "WC für Rollstuhl geeignet",
+                    "en": "WC suitable for wheelchair"
+                  },
+                  "slug": {
+                    "de": "wc-fuer-rollstuhl-geeignet",
+                    "en": "wc-suitable-for-wheelchair"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 47,
+                  "hasReducedVisibility": false,
+                  "iconKey": "wc_bedingt_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "WC für Rollstuhl bedingt geeignet",
+                    "en": "WC conditionally wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "wc-fuer-rollstuhl-bedingt-geeignet",
+                    "en": "wc-conditionally-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 1,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 48,
+                  "hasReducedVisibility": false,
+                  "iconKey": "aufzug_rollstuhlgerecht.png",
+                  "name": {
+                    "de": "Aufzug rollstuhlgerecht",
+                    "en": "Elevator wheelchair accessible"
+                  },
+                  "slug": {
+                    "de": "aufzug-rollstuhlgerecht",
+                    "en": "elevator-wheelchair-accessible"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 12,
+                    "events": 17
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 49,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "Rollstuhl geeignet",
+                    "en": "Wheelchair suitable"
+                  },
+                  "slug": {
+                    "de": "rollstuhl-geeignet",
+                    "en": "wheelchair-suitable"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 5,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 50,
+                  "hasReducedVisibility": false,
+                  "iconKey": "zugang_rollstuhlungeeignet.png",
+                  "name": {
+                    "de": "Nicht rollstuhlgeeignet",
+                    "en": "Not suitable for wheelchair"
+                  },
+                  "slug": {
+                    "de": "nicht-rollstuhlgeeignet",
+                    "en": "not-suitable-for-wheelchair"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 1
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 51,
+                  "hasReducedVisibility": true,
+                  "iconKey": "fahrradstellplatz.png",
+                  "name": {
+                    "de": "Fahrradabstellplatz",
+                    "en": "Bicycle parking"
+                  },
+                  "slug": {
+                    "de": "fahrradabstellplatz",
+                    "en": "bicycle-parking"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 3,
+                    "events": 2
+                  },
+                  "__typename": "Term"
+                },
+                {
+                  "id": 52,
+                  "hasReducedVisibility": false,
+                  "iconKey": "parken_rollstuhlgeeignet.png",
+                  "name": {
+                    "de": "Ausgewiesener Behindertenparkplatz",
+                    "en": "Designated handicapped parking space"
+                  },
+                  "slug": {
+                    "de": "ausgewiesener-behindertenparkplatz",
+                    "en": "designated-handicapped-parking-space"
+                  },
+                  "color": "",
+                  "taxonomyId": 5,
+                  "colorDark": "",
+                  "_count": {
+                    "locations": 4,
+                    "events": 15
+                  },
+                  "__typename": "Term"
+                }
+              ],
+              "__typename": "Taxonomy"
+            }
+          ],
+          "__typename": "FrontendSettings"
+        },
+        "tours": {
+          "tours": [
+            {
+              "id": 1,
+              "title": {
+                "de": "Tour: complete (DE)",
+                "en": "Tour: complete (EN)"
+              },
+              "slug": {
+                "de": "tour-complete-de",
+                "en": "tour-complete-en"
+              },
+              "teaser": {
+                "de": "Jedes Feld ausgefüllt: Teaser, Beschreibung, Dauer, Strecke, Bilder, Stationen mit Bildern.",
+                "en": "Every field filled in: teaser, description, duration, distance, images, stops with images."
+              },
+              "status": 4,
+              "orderNumber": 1,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 1,
+                  "title": {
+                    "de": "Erlöserkirche Lichtenberg",
+                    "en": "Church of the Redeemer, Lichtenberg"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 2,
+                  "title": {
+                    "de": "Stasi-Museum",
+                    "en": "Stasi Museum"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 3,
+                  "title": {
+                    "de": "Museum Lichtenberg im Stadthaus",
+                    "en": "Museum Lichtenberg in the Stadthaus"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 4,
+                  "title": {
+                    "de": "Dorfkirche Lichtenberg",
+                    "en": "Lichtenberg Village Church"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 125,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/01-mural-frankfurter-allee-150-berlin-lichtenberg-02.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 253420,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02",
+                  "en": "Mural Frankfurter Allee 150 Berlin-Lichtenberg 02"
+                },
+                "credits": {
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 2,
+              "title": {
+                "de": "Tour: no stops (DE)",
+                "en": "Tour: no stops (EN)"
+              },
+              "slug": {
+                "de": "tour-no-stops-de",
+                "en": "tour-no-stops-en"
+              },
+              "teaser": {
+                "de": "Noch ohne Stationen.",
+                "en": "No stops yet."
+              },
+              "status": 4,
+              "orderNumber": 2,
+              "tourStopCount": 0,
+              "tourStops": [],
+              "heroImage": null,
+              "__typename": "Tour"
+            },
+            {
+              "id": 3,
+              "title": {
+                "de": "Tour: 3 stops (DE)",
+                "en": "Tour: 3 stops (EN)"
+              },
+              "slug": {
+                "de": "tour-3-stops-de",
+                "en": "tour-3-stops-en"
+              },
+              "teaser": {
+                "de": "",
+                "en": ""
+              },
+              "status": 4,
+              "orderNumber": 3,
+              "tourStopCount": 3,
+              "tourStops": [
+                {
+                  "id": 5,
+                  "title": {
+                    "de": "AAA Location: used by tour stop (DE)",
+                    "en": "AAA Location: used by tour stop (EN)"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 6,
+                  "title": {
+                    "de": "Skulptur „Oskar“",
+                    "en": "Sculpture “Oskar”"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 7,
+                  "title": {
+                    "de": "Gedenkrelief Harro Schulze-Boysen",
+                    "en": "Harro Schulze-Boysen Memorial Relief"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 132,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1143,
+                      "isWebP": false
+                    },
+                    "480-343-jpg": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 343,
+                      "isWebP": false
+                    },
+                    "1080-772-jpg": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 772,
+                      "isWebP": false
+                    },
+                    "480-343-webp": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 343,
+                      "isWebP": true
+                    },
+                    "720-514-webp": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 514,
+                      "isWebP": true
+                    },
+                    "1080-772-webp": {
+                      "url": "http://127.0.0.1:4580/images/12-skulptur-fanningerstr-32-liber-oskar.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 772,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 289305,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "Skulptur Fanningerstr 32 (Liber) Oskar",
+                  "en": "Skulptur Fanningerstr 32 (Liber) Oskar"
+                },
+                "credits": {
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 4,
+              "title": {
+                "de": "Tour: 12 stops (DE)",
+                "en": "Tour: 12 stops (EN)"
+              },
+              "slug": {
+                "de": "tour-12-stops-de",
+                "en": "tour-12-stops-en"
+              },
+              "teaser": {
+                "de": "",
+                "en": ""
+              },
+              "status": 4,
+              "orderNumber": 4,
+              "tourStopCount": 12,
+              "tourStops": [
+                {
+                  "id": 8,
+                  "title": {
+                    "de": "Galerie Weitling",
+                    "en": "Weitling Gallery"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 9,
+                  "title": {
+                    "de": "Kiezladen Weitlingkiez",
+                    "en": "Weitlingkiez Neighbourhood Shop"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 10,
+                  "title": {
+                    "de": "Wandbild Weitlingstraße",
+                    "en": "Weitlingstraße Mural"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 11,
+                  "title": {
+                    "de": "Erlöserkirche Lichtenberg",
+                    "en": "Church of the Redeemer, Lichtenberg"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 12,
+                  "title": {
+                    "de": "Druckwerkstatt Türrschmidt",
+                    "en": "Türrschmidt Print Workshop"
+                  },
+                  "number": 5,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 13,
+                  "title": {
+                    "de": "Atelierhaus Lückstraße",
+                    "en": "Lückstraße Studio House"
+                  },
+                  "number": 6,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 14,
+                  "title": {
+                    "de": "Skulptur „Oskar“",
+                    "en": "Sculpture “Oskar”"
+                  },
+                  "number": 7,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 15,
+                  "title": {
+                    "de": "Gedenkrelief Harro Schulze-Boysen",
+                    "en": "Harro Schulze-Boysen Memorial Relief"
+                  },
+                  "number": 8,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 16,
+                  "title": {
+                    "de": "Schmuckvase an der Mildred-Harnack-Schule",
+                    "en": "Ornamental Vase at the Mildred Harnack School"
+                  },
+                  "number": 9,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 17,
+                  "title": {
+                    "de": "Graffitimauer im Stadtpark",
+                    "en": "Graffiti Wall in the City Park"
+                  },
+                  "number": 10,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 18,
+                  "title": {
+                    "de": "Mosaik an der Parkaue",
+                    "en": "Parkaue Mosaic"
+                  },
+                  "number": 11,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 19,
+                  "title": {
+                    "de": "Brunnen an der Parkaue",
+                    "en": "Parkaue Fountain"
+                  },
+                  "number": 12,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 134,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/03-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 177546,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04",
+                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 04"
+                },
+                "credits": {
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 5,
+              "title": {
+                "de": "Tour: stops share a location (DE)",
+                "en": "Tour: stops share a location (EN)"
+              },
+              "slug": {
+                "de": "tour-stops-share-a-location-de",
+                "en": "tour-stops-share-a-location-en"
+              },
+              "teaser": {
+                "de": "",
+                "en": ""
+              },
+              "status": 4,
+              "orderNumber": 5,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 20,
+                  "title": {
+                    "de": "Schmuckvase an der Mildred-Harnack-Schule",
+                    "en": "Ornamental Vase at the Mildred Harnack School"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 21,
+                  "title": {
+                    "de": "Rathaus Lichtenberg",
+                    "en": "Lichtenberg Town Hall"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 22,
+                  "title": {
+                    "de": "Schmuckvase an der Mildred-Harnack-Schule",
+                    "en": "Ornamental Vase at the Mildred Harnack School"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 23,
+                  "title": {
+                    "de": "Rathaus Lichtenberg",
+                    "en": "Lichtenberg Town Hall"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": null,
+              "__typename": "Tour"
+            },
+            {
+              "id": 8,
+              "title": {
+                "de": "Tour: long path (DE)",
+                "en": "Tour: long path (EN)"
+              },
+              "slug": {
+                "de": "tour-long-path-de",
+                "en": "tour-long-path-en"
+              },
+              "teaser": {
+                "de": "",
+                "en": ""
+              },
+              "status": 4,
+              "orderNumber": 8,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 28,
+                  "title": {
+                    "de": "Anton-Saefkow-Bibliothek",
+                    "en": "Anton Saefkow Library"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 29,
+                  "title": {
+                    "de": "Kulturverein Fennpfuhl",
+                    "en": "Fennpfuhl Culture Association"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 30,
+                  "title": {
+                    "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                    "en": "Anna Seghers Library in the Linden-Center"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 31,
+                  "title": {
+                    "de": "Naturhof Malchow",
+                    "en": "Malchow Nature Farm"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": null,
+              "__typename": "Tour"
+            },
+            {
+              "id": 9,
+              "title": {
+                "de": "Tour: DE only (DE)",
+                "en": ""
+              },
+              "slug": {
+                "de": "tour-de-only-de",
+                "en": ""
+              },
+              "teaser": {
+                "de": "",
+                "en": ""
+              },
+              "status": 4,
+              "orderNumber": 9,
+              "tourStopCount": 2,
+              "tourStops": [
+                {
+                  "id": 32,
+                  "title": {
+                    "de": "Graffitimauer im Stadtpark",
+                    "en": ""
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 33,
+                  "title": {
+                    "de": "Mosaik an der Parkaue",
+                    "en": ""
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": null,
+              "__typename": "Tour"
+            },
+            {
+              "id": 10,
+              "title": {
+                "de": "Kunst im Stadtraum rund um die Parkaue",
+                "en": "Public Art around the Parkaue"
+              },
+              "slug": {
+                "de": "kunst-im-stadtraum-rund-um-die-parkaue",
+                "en": "public-art-around-the-parkaue"
+              },
+              "teaser": {
+                "de": "Skulpturen, Reliefs und Graffiti zwischen Stadtpark und Rathaus.",
+                "en": "Sculptures, reliefs and graffiti between the city park and the town hall."
+              },
+              "status": 4,
+              "orderNumber": 10,
+              "tourStopCount": 6,
+              "tourStops": [
+                {
+                  "id": 34,
+                  "title": {
+                    "de": "Skulptur „Oskar“",
+                    "en": "Sculpture “Oskar”"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 35,
+                  "title": {
+                    "de": "Gedenkrelief Harro Schulze-Boysen",
+                    "en": "Harro Schulze-Boysen Memorial Relief"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 36,
+                  "title": {
+                    "de": "Schmuckvase an der Mildred-Harnack-Schule",
+                    "en": "Ornamental Vase at the Mildred Harnack School"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 37,
+                  "title": {
+                    "de": "Graffitimauer im Stadtpark",
+                    "en": "Graffiti Wall in the City Park"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 38,
+                  "title": {
+                    "de": "Mosaik an der Parkaue",
+                    "en": "Parkaue Mosaic"
+                  },
+                  "number": 5,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 39,
+                  "title": {
+                    "de": "Brunnen an der Parkaue",
+                    "en": "Parkaue Fountain"
+                  },
+                  "number": 6,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 146,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 744,
+                      "isWebP": false
+                    },
+                    "480-223-jpg": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 223,
+                      "isWebP": false
+                    },
+                    "1080-502-jpg": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 502,
+                      "isWebP": false
+                    },
+                    "480-223-webp": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 223,
+                      "isWebP": true
+                    },
+                    "720-335-webp": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 335,
+                      "isWebP": true
+                    },
+                    "1080-502-webp": {
+                      "url": "http://127.0.0.1:4580/images/09-graffitimauer-stadtpark-lichtenberg-berlin.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 502,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 218836,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "Graffitimauer Stadtpark Lichtenberg Berlin",
+                  "en": "Graffitimauer Stadtpark Lichtenberg Berlin"
+                },
+                "credits": {
+                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
+                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 11,
+              "title": {
+                "de": "Den Weitlingkiez entdecken",
+                "en": "Discovering the Weitlingkiez"
+              },
+              "slug": {
+                "de": "den-weitlingkiez-entdecken",
+                "en": "discovering-the-weitlingkiez"
+              },
+              "teaser": {
+                "de": "Galerien, Werkstätten und eine Kirche im Kiez am Bahnhof Lichtenberg.",
+                "en": "Galleries, workshops and a church near Lichtenberg station."
+              },
+              "status": 4,
+              "orderNumber": 11,
+              "tourStopCount": 6,
+              "tourStops": [
+                {
+                  "id": 40,
+                  "title": {
+                    "de": "Galerie Weitling",
+                    "en": "Weitling Gallery"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 41,
+                  "title": {
+                    "de": "Kiezladen Weitlingkiez",
+                    "en": "Weitlingkiez Neighbourhood Shop"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 42,
+                  "title": {
+                    "de": "Wandbild Weitlingstraße",
+                    "en": "Weitlingstraße Mural"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 43,
+                  "title": {
+                    "de": "Erlöserkirche Lichtenberg",
+                    "en": "Church of the Redeemer, Lichtenberg"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 44,
+                  "title": {
+                    "de": "Druckwerkstatt Türrschmidt",
+                    "en": "Türrschmidt Print Workshop"
+                  },
+                  "number": 5,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 45,
+                  "title": {
+                    "de": "Atelierhaus Lückstraße",
+                    "en": "Lückstraße Studio House"
+                  },
+                  "number": 6,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 149,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 884,
+                      "isWebP": false
+                    },
+                    "480-265-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": false
+                    },
+                    "1080-597-jpg": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": false
+                    },
+                    "480-265-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 265,
+                      "isWebP": true
+                    },
+                    "720-398-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 398,
+                      "isWebP": true
+                    },
+                    "1080-597-webp": {
+                      "url": "http://127.0.0.1:4580/images/18-2011-1-8-lichtberg-ama-fec-35-parkaue.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 597,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 247234,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "2011-1-8 Lichtberg - AMA fec (35) Parkaue",
+                  "en": "2011-1-8 Lichtberg - AMA fec (35) Parkaue"
+                },
+                "credits": {
+                  "de": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "Angela M. Arnold (=44penguins), CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 12,
+              "title": {
+                "de": "Bibliotheken in Lichtenberg",
+                "en": "Libraries in Lichtenberg"
+              },
+              "slug": {
+                "de": "bibliotheken-in-lichtenberg",
+                "en": "libraries-in-lichtenberg"
+              },
+              "teaser": {
+                "de": "Vier Stadtteilbibliotheken von Fennpfuhl bis Hohenschönhausen.",
+                "en": "Four district libraries from Fennpfuhl to Hohenschönhausen."
+              },
+              "status": 4,
+              "orderNumber": 12,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 46,
+                  "title": {
+                    "de": "Egon-Erwin-Kisch-Bibliothek",
+                    "en": "Egon Erwin Kisch Library"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 47,
+                  "title": {
+                    "de": "Anton-Saefkow-Bibliothek",
+                    "en": "Anton Saefkow Library"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 48,
+                  "title": {
+                    "de": "Bodo-Uhse-Bibliothek",
+                    "en": "Bodo Uhse Library"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 49,
+                  "title": {
+                    "de": "Anna-Seghers-Bibliothek im Linden-Center Hohenschönhausen",
+                    "en": "Anna Seghers Library in the Linden-Center"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": null,
+              "__typename": "Tour"
+            },
+            {
+              "id": 13,
+              "title": {
+                "de": "Erinnerungsorte in Lichtenberg",
+                "en": "Places of Remembrance in Lichtenberg"
+              },
+              "slug": {
+                "de": "erinnerungsorte-in-lichtenberg",
+                "en": "places-of-remembrance-in-lichtenberg"
+              },
+              "teaser": {
+                "de": "Vom Stasi-Museum bis zum Museum Berlin-Karlshorst.",
+                "en": "From the Stasi Museum to the Museum Berlin-Karlshorst."
+              },
+              "status": 4,
+              "orderNumber": 13,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 50,
+                  "title": {
+                    "de": "Stasi-Museum",
+                    "en": "Stasi Museum"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 51,
+                  "title": {
+                    "de": "Gedenkrelief Harro Schulze-Boysen",
+                    "en": "Harro Schulze-Boysen Memorial Relief"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 52,
+                  "title": {
+                    "de": "Zentralfriedhof Friedrichsfelde/Feierhalle",
+                    "en": "Friedrichsfelde Central Cemetery, Funeral Hall"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 53,
+                  "title": {
+                    "de": "Museum Berlin-Karlshorst",
+                    "en": "Museum Berlin-Karlshorst"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 154,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1232,
+                      "isWebP": false
+                    },
+                    "480-370-jpg": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 370,
+                      "isWebP": false
+                    },
+                    "1080-832-jpg": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 832,
+                      "isWebP": false
+                    },
+                    "480-370-webp": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 370,
+                      "isWebP": true
+                    },
+                    "720-554-webp": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 554,
+                      "isWebP": true
+                    },
+                    "1080-832-webp": {
+                      "url": "http://127.0.0.1:4580/images/15-gedenktafel-schulze-boysen-str-12-liber-harro-schu.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 832,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 233417,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "Gedenktafel Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Gedenktafel Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
+                },
+                "credits": {
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            },
+            {
+              "id": 14,
+              "title": {
+                "de": "Von Friedrichsfelde nach Karlshorst",
+                "en": "From Friedrichsfelde to Karlshorst"
+              },
+              "slug": {
+                "de": "von-friedrichsfelde-nach-karlshorst",
+                "en": "from-friedrichsfelde-to-karlshorst"
+              },
+              "teaser": {
+                "de": "Schloss, Dorfkirche und Kulturhaus im Südosten des Bezirks.",
+                "en": "Palace, village church and Kulturhaus in the south-east of the district."
+              },
+              "status": 4,
+              "orderNumber": 14,
+              "tourStopCount": 4,
+              "tourStops": [
+                {
+                  "id": 54,
+                  "title": {
+                    "de": "Schloss Friedrichsfelde",
+                    "en": "Friedrichsfelde Palace"
+                  },
+                  "number": 1,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 55,
+                  "title": {
+                    "de": "Dorfkirche Friedrichsfelde",
+                    "en": "Friedrichsfelde Village Church"
+                  },
+                  "number": 2,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 56,
+                  "title": {
+                    "de": "Hochschule für Technik und Wirtschaft, Campus Treskowallee",
+                    "en": "HTW Berlin, Treskowallee Campus"
+                  },
+                  "number": 3,
+                  "__typename": "TourStop"
+                },
+                {
+                  "id": 57,
+                  "title": {
+                    "de": "Kulturhaus Karlshorst",
+                    "en": "Kulturhaus Karlshorst"
+                  },
+                  "number": 4,
+                  "__typename": "TourStop"
+                }
+              ],
+              "heroImage": {
+                "id": 157,
+                "status": 4,
+                "meta": {
+                  "availableSizes": {
+                    "original": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1600,
+                      "height": 1067,
+                      "isWebP": false
+                    },
+                    "480-320-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": false
+                    },
+                    "1080-720-jpg": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": true,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": false
+                    },
+                    "480-320-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 480,
+                      "height": 320,
+                      "isWebP": true
+                    },
+                    "720-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 720,
+                      "height": 480,
+                      "isWebP": true
+                    },
+                    "1080-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
+                      "isJpg": false,
+                      "width": 1080,
+                      "height": 720,
+                      "isWebP": true
+                    }
+                  },
+                  "mimeType": "image/jpeg",
+                  "size": 298902,
+                  "imageType": "normal"
+                },
+                "alt": {
+                  "de": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627",
+                  "en": "WLM-DE-BE-2018-Friedrichsfelde-Schloss Friedrichsfelde-4627"
+                },
+                "credits": {
+                  "de": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons",
+                  "en": "Rainer Halama, CC BY-SA 4.0, via Wikimedia Commons"
+                },
+                "cropPosition": 0,
+                "__typename": "Image"
+              },
+              "__typename": "Tour"
+            }
+          ],
+          "totalCount": 12,
+          "__typename": "TourQueryResult"
+        }
+      }
+    }
+  ]
+}

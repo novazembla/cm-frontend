@@ -1,9 +1,15 @@
-import { useState, useRef, useCallback, useEffect } from "react";
-import { Box, IconButton, useBreakpointValue } from "@chakra-ui/react";
+import {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+} from "react";
+import { Box, useBreakpointValue } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { AnimatePresence, motion, useAnimation } from "framer-motion";
 import { useRouter } from "next/router";
 import {
   useMenuButtonContext,
@@ -14,9 +20,10 @@ import { SVG } from "~/components/ui/SVG";
 
 import debounce from "lodash/debounce";
 import { primaryInput } from "detect-it";
-import useIsMounted from "~/hooks/useIsMounted";
+import { usePanGesture } from "~/hooks/usePanGesture";
 
-const MotionBox = motion(Box);
+// Where the drawer and its chevron rest when open (and before the first paint, so the server and the browser agree).
+const restTransform = "translateX(0px) translateZ(0)";
 
 const contentPaddingTop = {
   base: "60px",
@@ -36,13 +43,28 @@ export const MainContent = ({
   isVerticalContent?: boolean;
   children: React.ReactNode;
 }) => {
-  const isMounted = useIsMounted();
   const mainContentRef = useRef<HTMLDivElement>(null);
   const motionBoxRef = useRef<HTMLDivElement>(null);
+  const chevronRef = useRef<HTMLDivElement>(null);
   const isAnimationRunningRef = useRef<boolean>(false);
   const panPositionXRef = useRef<number>(0);
   const panActive = useRef<boolean>(false);
   const currentWindowWidth = useRef<number>(0);
+  // The timers of the slide and of the end of a pan: they stop with the drawer.
+  const animationTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+  const panTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(
+    () => () => {
+      clearTimeout(animationTimer.current);
+      clearTimeout(panTimer.current);
+    },
+    []
+  );
+  // The width the layout was last computed for: a change of the height alone (address bar, keyboard) is no reason to
+  // bring a hidden drawer back.
+  const lastWidthRef = useRef(0);
 
   const { isMenuOpen } = useMenuButtonContext();
   const { isQuickSearchOpen } = useQuickSearchContext();
@@ -56,10 +78,7 @@ export const MainContent = ({
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
 
-  const [eventListenerAdded, setEventListenerAdded] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
-
-  const controls = useAnimation();
 
   const { t } = useAppTranslations();
 
@@ -75,7 +94,7 @@ export const MainContent = ({
   });
 
   // also update quicksearch
-  const contentLeft = useBreakpointValue({
+  const contentLeft = useBreakpointValue<number | string>({
     base: 0,
     xl: "50px",
     "2xl": "calc(8vw - 55px)",
@@ -86,13 +105,30 @@ export const MainContent = ({
     "2xl": "calc(8vw - 55px)",
   });
 
-  const onResize = useCallback(() => {
-    if (!isMounted) return;
-    let dL = window.innerWidth - 60;
+  // Moves the drawer and the chevron together: at once while a finger moves, with the slide transition otherwise.
+  // The position is written to the elements, not kept in state: a state that did not change (a pan back to 0 and then
+  // open) would leave the drawer where the finger let go.
+  const place = useCallback((x: number, animate: boolean) => {
+    for (const el of [motionBoxRef.current, chevronRef.current]) {
+      if (!el) continue;
+      // "" falls back to the class: transform in 0.3 s
+      el.style.transitionProperty = animate ? "" : "none";
+      el.style.transform = `translateX(${x}px) translateZ(0)`;
+    }
+  }, []);
 
-    const isMobile = window.matchMedia(
-      "(min-width: 21em) and (max-width: 44.999em)"
-    ).matches;
+  // Reads the current props and state whenever it runs, as the resize listener is added once: a page that asks for
+  // vertical content on small screens still asks for it then. A resize of the window changes nothing while the drawer is
+  // not active or while only the height changed.
+  const onResize = useEffectEvent((fromWindow: boolean) => {
+    if (fromWindow) {
+      if (!isMainContentActive) return;
+      if (window.innerWidth === lastWidthRef.current) return;
+    }
+    let dL = window.innerWidth - 60;
+    lastWidthRef.current = window.innerWidth;
+
+    const isMobile = window.matchMedia("(max-width: 44.999em)").matches;
     const isTablet = window.matchMedia(
       "(min-width: 45em) and (max-width: 61.9999em)"
     ).matches;
@@ -117,14 +153,7 @@ export const MainContent = ({
 
     setDragLeft(dL);
 
-    controls.stop();
-    controls.start({
-      translateX: 0,
-      transition: {
-        duration: 0.3,
-        bounce: false,
-      },
-    });
+    place(0, true);
 
     setIsDrawerOpen(true);
     setMainContentStatus(true);
@@ -142,36 +171,26 @@ export const MainContent = ({
         motionBoxRef.current.style.top = "0px";
       }
     }
-  }, [controls, setMainContentStatus, isVerticalContent, isMounted]);
-
-  const onResizeDebounced = debounce(onResize, 350);
+  });
 
   useEffect(() => {
-    if (!isMainContentActive) return;
-
-    if (typeof window === "undefined") return;
-
-    if (!eventListenerAdded) {
-      setEventListenerAdded(true);
-      window.addEventListener("resize", onResizeDebounced);
-    }
-
-    onResize();
+    lastWidthRef.current = window.innerWidth;
+    const onResizeDebounced = debounce(() => onResize(true), 350);
+    window.addEventListener("resize", onResizeDebounced);
 
     return () => {
-      if (typeof window === "undefined") return;
-
+      onResizeDebounced.cancel();
       window.removeEventListener("resize", onResizeDebounced);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A new page or a change of the vertical layout lays the drawer out again.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the route and the layout flag only trigger the run, the effect event reads them
   useEffect(() => {
-    onResize();
-  }, [router.asPath, onResize]);
+    onResize(false);
+  }, [router.asPath, isVerticalContent]);
 
   const close = useCallback(() => {
-    if (!isMounted) return;
     if (!isMainContentActive) return;
     if (isAnimationRunningRef.current) return;
 
@@ -180,32 +199,18 @@ export const MainContent = ({
 
     isAnimationRunningRef.current = true;
 
-    controls.stop();
-    controls.start({
-      translateX: dragLeft * -1,
-      transition: {
-        duration: 0.3,
-        bounce: false,
-      },
-    });
+    place(dragLeft * -1, true);
 
     setIsAnimating(true);
-    setTimeout(() => {
-      if (!isMounted) return;
+    clearTimeout(animationTimer.current);
+    animationTimer.current = setTimeout(() => {
       panActive.current = false;
       isAnimationRunningRef.current = false;
       setIsAnimating(false);
     }, 350);
-  }, [
-    controls,
-    setMainContentStatus,
-    dragLeft,
-    isMainContentActive,
-    isMounted,
-  ]);
+  }, [place, setMainContentStatus, dragLeft, isMainContentActive]);
 
   const open = useCallback(() => {
-    if (!isMounted) return;
     if (!isMainContentActive) return;
     if (isAnimationRunningRef.current) return;
 
@@ -213,23 +218,16 @@ export const MainContent = ({
     setMainContentStatus(true);
     isAnimationRunningRef.current = true;
 
-    controls.stop();
-    controls.start({
-      translateX: 0,
-      transition: {
-        duration: 0.3,
-        bounce: false,
-      },
-    });
+    place(0, true);
 
     setIsAnimating(true);
-    setTimeout(() => {
-      if (!isMounted) return;
+    clearTimeout(animationTimer.current);
+    animationTimer.current = setTimeout(() => {
       panActive.current = false;
       isAnimationRunningRef.current = false;
       setIsAnimating(false);
     }, 350);
-  }, [controls, setMainContentStatus, isMainContentActive, isMounted]);
+  }, [place, setMainContentStatus, isMainContentActive]);
 
   const toggle = () => {
     if (!isMainContentActive) return;
@@ -242,13 +240,88 @@ export const MainContent = ({
     }
   };
 
+  // The provider keeps the two functions for the other parts of the page (the loading bar opens the drawer).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new route registers them again
   useEffect(() => {
-    if (!isMounted) return;
-    if (typeof window === "undefined") return;
+    // biome-ignore lint/nursery/useReactCompiler: false positive of the nursery rule, which takes the context function setMainContentFunctions for a state setter; the provider only stores the two functions in refs
     setMainContentFunctions(open, close);
-  }, [router.asPath, setMainContentFunctions, open, close, isMounted]);
+  }, [router.asPath, setMainContentFunctions, open, close]);
 
-  let toggleLabel = isDrawerOpen
+  const pan = usePanGesture({
+    onTap: !isDrawerOpen
+      ? (event) => {
+          if (
+            isAnimationRunningRef.current ||
+            panActive.current ||
+            !isMainContentActive
+          )
+            return;
+          event.preventDefault();
+          open();
+        }
+      : undefined,
+    ...(isDrawer && primaryInput === "touch"
+      ? {
+          onPanStart: () => {
+            panPositionXRef.current = 0;
+            panActive.current = true;
+          },
+          onPan: (_event, info) => {
+            if (isAnimationRunningRef.current) return;
+
+            if (Math.abs(info.offset.y) > Math.abs(info.offset.x)) {
+              return;
+            }
+
+            if (!isDrawerOpen) {
+              panPositionXRef.current = -dragLeft + info.offset.x;
+              if (info.offset.x > 30) {
+                open();
+              } else {
+                place(-dragLeft + info.offset.x, false);
+              }
+            } else {
+              panPositionXRef.current = Math.min(info.offset.x, 0);
+              place(Math.min(info.offset.x, 0), false);
+            }
+          },
+          onPanEnd: (_event, info) => {
+            clearTimeout(panTimer.current);
+            panTimer.current = setTimeout(() => {
+              panActive.current = false;
+            }, 100);
+
+            if (isAnimationRunningRef.current) return;
+
+            if (Math.abs(info.offset.y) > Math.abs(panPositionXRef.current)) {
+              return;
+            }
+
+            // an open drawer that was only pulled to the right (or not at all) stays where it is
+            if (isDrawerOpen && panPositionXRef.current >= 0) {
+              place(0, true);
+              return;
+            }
+
+            if (Math.abs(panPositionXRef.current) > dragLeft * 0.25) {
+              if (panPositionXRef.current < 0) {
+                close();
+              } else {
+                open();
+              }
+            } else {
+              if (panPositionXRef.current < 0) {
+                open();
+              } else {
+                close();
+              }
+            }
+          },
+        }
+      : {}),
+  });
+
+  const toggleLabel = isDrawerOpen
     ? t("mainContent.slideToLeft", "Hide content")
     : t("mainContent.slideToRight", "Show content");
 
@@ -275,13 +348,17 @@ export const MainContent = ({
           display={
             isTabletWide || isDesktopAndUp || !isDrawerOpen ? "none" : undefined
           }
-          sx={{
+          css={{
             touchAction: "none",
           }}
         ></Box>
       )}
       {isDrawer && !isVerticalContent && (isTabletWide || isDesktopAndUp) && (
-        <motion.div
+        <Box
+          ref={chevronRef}
+          transitionProperty="transform"
+          transitionDuration="0.3s"
+          transitionTimingFunction="quad-in-out"
           style={{
             position: "fixed",
             top: isDesktopAndUp ? 100 : 80,
@@ -289,15 +366,7 @@ export const MainContent = ({
             height: 55,
             width: 20,
             zIndex: 2,
-            translateZ: 0,
-          }}
-          animate={controls}
-          transition={{
-            duration: isAnimationRunningRef.current ? 0.3 : 0,
-            bounce: false,
-          }}
-          transformTemplate={({ translateX }) => {
-            return `translateX(${translateX}) translateZ(0)`;
+            transform: restTransform,
           }}
         >
           <Box
@@ -341,11 +410,24 @@ export const MainContent = ({
                   bg: "transparent",
                 }}
                 _focus={{
+                  bg: "transparent",
+                  shadow: "none",
+                }}
+                _focusVisible={{
                   bg: "#999",
+                  shadow: "none",
                 }}
                 position="relative"
                 aria-label={toggleLabel}
-                icon={<SVG type="large_chevron" fill wrapped width={24} height={24}/>}
+                icon={
+                  <SVG
+                    type="large_chevron"
+                    fill
+                    wrapped
+                    width={24}
+                    height={24}
+                  />
+                }
                 p="0"
                 color="cm.accentLight"
                 onClick={toggle}
@@ -357,13 +439,16 @@ export const MainContent = ({
               />
             </Box>
           </Box>
-        </motion.div>
+        </Box>
       )}
-    
-      <MotionBox
+
+      <Box
+        layerStyle={layerStyle}
         key={`drawer-${router.asPath}`}
         className="motionDragContainer"
-        layerStyle={layerStyle}
+        transitionProperty="transform"
+        transitionDuration="0.3s"
+        transitionTimingFunction="quad-in-out"
         style={{
           position: "absolute",
           top: isVerticalContent
@@ -376,130 +461,49 @@ export const MainContent = ({
           touchAction:
             isDrawerOpen && primaryInput === "touch" ? "pan-y" : "none",
           cursor: !isDrawerOpen ? "pointer" : undefined,
-          translateY: 0,
+          transform: restTransform,
         }}
         aria-hidden={isMenuOpen || isQuickSearchOpen ? "true" : undefined}
-        transformTemplate={({ translateX }: { translateX: any }) => {
-          return `translateX(${translateX}) translateZ(0)`;
-        }}
         ref={motionBoxRef}
-        {...{
-          onTap: !isDrawerOpen
-            ? (event: any) => {
-                if (
-                  isAnimationRunningRef.current ||
-                  panActive.current ||
-                  !isMainContentActive
-                )
-                  return;
-                event.preventDefault();
-                open();
-              }
-            : undefined,
-          animate: controls,
-          ...(isDrawer && primaryInput === "touch"
-            ? {
-                onPanStart: (event: any, info: any) => {
-                  panPositionXRef.current = 0;
-                  panActive.current = true;
-                },
-                onPan: (event: any, info: any) => {
-                  if (isAnimationRunningRef.current) return;
-
-                  if (Math.abs(info.offset.y) > Math.abs(info.offset.x)) {
-                    return;
-                  }
-
-                  if (!isDrawerOpen) {
-                    panPositionXRef.current = -dragLeft + info.offset.x;
-                    if (info.offset.x > 30) {
-                      open();
-                    } else {
-                      controls.set({
-                        translateX: -dragLeft + info.offset.x,
-                      });
-                    }
-                  } else {
-                    panPositionXRef.current = Math.min(info.offset.x, 0);
-                    controls.set({
-                      translateX: Math.min(info.offset.x, 0),
-                    });
-                  }
-                },
-                onPanEnd: (_event: any, info: any) => {
-                  setTimeout(() => {
-                    panActive.current = false;
-                  }, 100);
-
-                  if (isAnimationRunningRef.current) return;
-
-                  if (
-                    Math.abs(info.offset.y) > Math.abs(panPositionXRef.current)
-                  ) {
-                    return;
-                  }
-
-                  if (Math.abs(panPositionXRef.current) > dragLeft * 0.25) {
-                    if (panPositionXRef.current < 0) {
-                      close();
-                    } else {
-                      open();
-                    }
-                  } else {
-                    if (panPositionXRef.current < 0) {
-                      open();
-                    } else {
-                      close();
-                    }
-                  }
-                },
-              }
-            : undefined),
-        }}
+        {...pan}
       >
         <Box
           position="relative"
           w="100%"
           h="100%"
-          pointerEvents={
-            !isDrawerOpen || panActive.current || isAnimationRunningRef.current
-              ? "none"
-              : undefined
-          }
+          pointerEvents={!isDrawerOpen || isAnimating ? "none" : undefined}
         >
           <Box
             className="content"
             pt={isVerticalContent ? 0 : contentPaddingTop}
             h="100%"
           >
-            <AnimatePresence>
-              <motion.main
-                ref={mainContentRef}
-                className="mainContent"
-                id="content"
-                role="main"
-                aria-label={t("aria.region.main", "main content")}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.35 }}
-                style={{
-                  willChange: "opacity, transform",
-                  backfaceVisibility: "hidden",
-                  transform: "translateZ(0)",
-                  minHeight: isMobile
-                    ? isVerticalContent
-                      ? undefined
-                      : "calc(100vh - 60px)"
-                    : "calc(100vh - 80px)",
-                }}
-              >
-                {children}
-              </motion.main>
-            </AnimatePresence>
+            <Box
+              as="main"
+              ref={mainContentRef}
+              className="mainContent"
+              id="content"
+              role="main"
+              aria-label={t("aria.region.main", "main content")}
+              animationName="fade-in"
+              animationDuration="0.35s"
+              animationTimingFunction="quad-in-out"
+              style={{
+                willChange: "opacity, transform",
+                backfaceVisibility: "hidden",
+                transform: "translateZ(0)",
+                minHeight: isMobile
+                  ? isVerticalContent
+                    ? undefined
+                    : "calc(100vh - 60px)"
+                  : "calc(100vh - 80px)",
+              }}
+            >
+              {children}
+            </Box>
           </Box>
         </Box>
-      </MotionBox>
+      </Box>
     </>
   );
 };

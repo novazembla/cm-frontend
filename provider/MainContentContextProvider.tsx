@@ -1,33 +1,5 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useRef,
-} from "react";
-
-type MainContentContext = {
-  isMainContentOpen: boolean;
-  isMainContentActive: boolean;
-  setIsMainContentActive: Function;
-  setMainContentStatus: Function;
-  setMainContentFunctions: Function;
-  mainContentClose: Function;
-  mainContentOpen: Function;
-};
-
-// create context
-const MainContentContext = createContext<MainContentContext>({
-  isMainContentOpen: true,
-  isMainContentActive: false,
-  setIsMainContentActive: (state: boolean) => {},
-  setMainContentStatus: (state: boolean) => {},
-  setMainContentFunctions: (open: Function, close: Function) => {},
-  mainContentOpen: () => {},
-  mainContentClose: () => {},
-});
-
-export const useMainContentContext = () => useContext(MainContentContext);
+import React, { useState, useCallback, useRef } from "react";
+import { MainContentContext } from "./MainContentContext";
 
 // context provider
 export const MainContentContextProvider = ({
@@ -36,17 +8,17 @@ export const MainContentContextProvider = ({
   children: React.ReactNode;
 }) => {
   const [isMainContentOpen, onMainContentToggle] = useState(true);
-  const [isMainContentActive, setIsMainContentActive] = useState(false)
-  const refOpen = useRef<any>(null);
-  const refClose = useRef<any>(null);
+  const [isMainContentActive, setIsMainContentActive] = useState(false);
+  const refOpen = useRef<(() => void) | null>(null);
+  const refClose = useRef<(() => void) | null>(null);
 
   const setMainContentStatus = useCallback(
     (state: boolean) => onMainContentToggle(state),
-    [onMainContentToggle]
+    []
   );
 
   const setMainContentFunctions = useCallback(
-    (open: Function, close: Function) => {
+    (open: () => void, close: () => void) => {
       refOpen.current = open;
       refClose.current = close;
     },

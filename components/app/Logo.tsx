@@ -11,18 +11,23 @@ export const Logo = ({ layout }: { layout: string }) => {
   return (
     <Box textStyle="logo" textDecoration="none !important" whiteSpace="nowrap">
       <Link
-        as={ActiveLink}
-        activeClassName="activeLogo"
-        href={`${config.baseUrl}${i18n.language === "en" ? "/en" : "/"}`}
+        asChild
         color="#333"
         textDecoration="none !important"
         whiteSpace="nowrap"
-        target={layout === "light" ? "_blank" : undefined}
       >
-        <chakra.span letterSpacing="1px">{t("logo.culturemap1", "CULTURE MAP")}</chakra.span>{" "}
-        <chakra.span fontWeight="normal">
-          {t("logo.culturemap2", "Lichtenberg")}
-        </chakra.span>
+        <ActiveLink
+          activeClassName="activeLogo"
+          href={`${config.baseUrl}${i18n.language === "en" ? "/en" : "/"}`}
+          target={layout === "light" ? "_blank" : undefined}
+        >
+          <chakra.span letterSpacing="1px">
+            {t("logo.culturemap1", "CULTURE MAP")}
+          </chakra.span>{" "}
+          <chakra.span fontWeight="normal">
+            {t("logo.culturemap2", "Lichtenberg")}
+          </chakra.span>
+        </ActiveLink>
       </Link>
     </Box>
   );

@@ -1,23 +1,23 @@
 import { useState } from "react";
-import { chakra, HStack, useClipboard, Flex } from "@chakra-ui/react";
+import { chakra, HStack, Flex } from "@chakra-ui/react";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-import { useConfigContext } from "~/provider";
 import { SVGShareIcons } from "./SVGShareIcons";
 import { primaryInput } from "detect-it";
 
 export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
   const { t } = useAppTranslations();
-  const config = useConfigContext();
   const txt = document.createElement("textarea");
   txt.innerHTML = title;
-  const parsedTitle = encodeURIComponent(txt.value);
+  const plainTitle = txt.value;
+  const parsedTitle = encodeURIComponent(plainTitle);
 
-  const { onCopy } = useClipboard(url);
+  const onCopy = () => copyToClipboard(url);
 
   const [copied, setIsCopied] = useState(false);
   return (
     <Flex justifyContent="flex-end">
-      <HStack spacing="0.75em" justifyContent="right">
+      <HStack gap="0.75em" justifyContent="right">
         <chakra.a
           className="svgHoverRI tabbedFocus"
           href={`http://www.facebook.com/sharer.php?u=${encodeURIComponent(
@@ -33,16 +33,16 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
         </chakra.a>
         <chakra.a
           className="svgHoverRI tabbedFocus"
-          href={`https://twitter.com/intent/tweet?text=${parsedTitle}&url=${encodeURIComponent(
-            url
-          )}${config.twitterHandle ? `&via=${config.twitterHandle}` : ""}`}
+          href={`https://bsky.app/intent/compose?text=${encodeURIComponent(
+            `${plainTitle} ${url}`
+          )}`}
           target="_blank"
           rel="nofollow noreferrer"
-          title={t("share.onTwitter", "Share on Twitter")}
+          title={t("share.onBluesky", "Share on Bluesky")}
           py="1px"
           pl="2px"
         >
-          <SVGShareIcons type="twitter" width="28px" height="25px" />
+          <SVGShareIcons type="bluesky" width="28px" height="25px" />
         </chakra.a>
 
         {primaryInput === "touch" && (
@@ -73,7 +73,7 @@ export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
         )}
 
         <chakra.a
-          className={`svgHoverRI tabbedFocus${copied}? " active":""`}
+          className={`svgHoverRI tabbedFocus${copied ? " active" : ""}`}
           href="#"
           title={t("share.copyUrl", "Copy url to clipboard")}
           py="2px"

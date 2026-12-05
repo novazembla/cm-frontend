@@ -19,7 +19,13 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     }
   );
 
-  // Redirect to the path from the fetched post
-  // We don't redirect to req.query.slug as that might lead to open redirect vulnerabilities
-  res.redirect(req.query.slug as string);
+  // Redirect only to a path on this site: one "/" that is not followed by
+  // another "/" or a "\" (browsers read both as a host), anything else goes home.
+  const slug = req.query.slug;
+  // Tabs and line breaks are dropped by browsers ("/<tab>/host" would become "//host").
+  const isSitePath =
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are exactly what the path must not contain
+    typeof slug === "string" && /^\/(?![/\\])[^\u0000-\u001f]*$/.test(slug);
+
+  res.redirect(isSitePath ? slug : "/");
 }

@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
-import { ImageStatusEnum, ApiImageMetaInformation } from "~/components/ui/ApiImage";
+import type { ApiImageMetaInformation } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 
-import { useLazyQuery, gql } from "@apollo/client";
+import { gql, type TypedDocumentNode } from "@apollo/client";
 
-export const imageStatusGQL = gql`
+import { useLazyQuery } from "@apollo/client/react";
+import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { ignoreAbort } from "~/services/ignoreAbort";
+
+export const imageStatusGQL: TypedDocumentNode<any, any> = gql`
   query imageStatus($id: Int!) {
     imageStatus(id: $id) {
       id
@@ -12,7 +17,6 @@ export const imageStatusGQL = gql`
     }
   }
 `;
-
 
 type PollingState = {
   status: undefined | ImageStatusEnum;
@@ -32,11 +36,7 @@ export const useImageStatusPoll = (
 ): [undefined | ImageStatusEnum, undefined | ApiImageMetaInformation] => {
   const [statusInformation, setStatusInformation] = useState(defaultState);
 
-  const [triggerPoll, { data, loading, error }] = useLazyQuery(imageStatusGQL, {
-    variables: {
-      id,
-    },
-  });
+  const [triggerPoll, { data, loading, error }] = useLazyQuery(imageStatusGQL);
 
   let runPoll = true;
 
@@ -52,7 +52,8 @@ export const useImageStatusPoll = (
   )
     runPoll = false;
 
-  if (error) {
+  // Only a network or server error ends the poll; an answer carrying GraphQL errors counts as no answer.
+  if (error && !CombinedGraphQLErrors.is(error)) {
     if (statusInformation.status !== ImageStatusEnum.ERROR) {
       setStatusInformation({
         status: ImageStatusEnum.ERROR,
@@ -62,11 +63,7 @@ export const useImageStatusPoll = (
 
     runPoll = false;
   } else if (!loading && pollData) {
-    if (
-      pollData?.id &&
-      pollData?.status &&
-      pollData?.status !== status
-    ) {
+    if (pollData?.id && pollData?.status && pollData?.status !== status) {
       if (pollData?.status !== statusInformation.status) {
         setStatusInformation({
           status: pollData?.status,
@@ -88,16 +85,15 @@ export const useImageStatusPoll = (
 
     if (runPoll)
       intervalTimeout = setInterval(() => {
-        triggerPoll();
+        ignoreAbort(triggerPoll({ variables: { id } }));
       }, pollingIntervalMs);
 
     return () => {
       if (intervalTimeout) {
         clearInterval(intervalTimeout);
       }
-        
     };
-  }, [runPoll, triggerPoll]);
+  }, [runPoll, triggerPoll, id]);
 
   return [statusInformation.status, statusInformation.meta];
 };

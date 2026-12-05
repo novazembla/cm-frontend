@@ -1,13 +1,7 @@
-import React, { createContext, useContext } from "react";
-import { AppConfig } from "~/types";
+import React from "react";
 
 import { appConfig } from "~/config";
-
-
-// create context
-const ConfigContext = createContext<AppConfig>(appConfig);
-
-export const useConfigContext = () => useContext(ConfigContext);
+import { ConfigContext } from "./ConfigContext";
 
 // context provider
 export const ConfigContextProvider = ({

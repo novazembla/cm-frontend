@@ -1,0 +1,235 @@
+{
+  "key": "locations:embedSearch",
+  "documentSha": "13f3d6b8e15132a0599845f0c9a74cebb229dda44cba600981b59b27000779e8",
+  "entries": [
+    {
+      "label": "embed search \"Location\"",
+      "variables": {
+        "where": {
+          "fullText": {
+            "contains": "Location",
+            "mode": "insensitive"
+          }
+        }
+      },
+      "data": {
+        "locations": {
+          "locations": [
+            {
+              "id": 81,
+              "title": {
+                "de": "AAA Location: complete (DE)",
+                "en": "AAA Location: complete (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 82,
+              "title": {
+                "de": "AAA Location: minimal (DE)",
+                "en": "AAA Location: minimal (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 86,
+              "title": {
+                "de": "AAA Location: published (DE)",
+                "en": "AAA Location: published (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 91,
+              "title": {
+                "de": "AAA Location: DE only (DE)",
+                "en": ""
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 92,
+              "title": {
+                "de": "",
+                "en": "AAA Location: EN only (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 93,
+              "title": {
+                "de": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (DE)",
+                "en": "AAA Location: long title – ein sehr langer Titel, der zeigt, wie Listen, Karten, Formulare und Detailseiten mit Überlänge umgehen, ohne dass Layout oder Umbruch kaputtgehen, auch wenn niemand so etwas freiwillig eingibt (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 94,
+              "title": {
+                "de": "AAA Location: Umlaute äöü ÄÖÜ ß (DE)",
+                "en": "AAA Location: Umlaute äöü ÄÖÜ ß (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 95,
+              "title": {
+                "de": "AAA Location: HTML description (DE)",
+                "en": "AAA Location: HTML description (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 96,
+              "title": {
+                "de": "AAA Location: visible from next week (DE)",
+                "en": "AAA Location: visible from next week (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 97,
+              "title": {
+                "de": "AAA Location: visible until yesterday (DE)",
+                "en": "AAA Location: visible until yesterday (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 98,
+              "title": {
+                "de": "AAA Location: used by tour stop (DE)",
+                "en": "AAA Location: used by tour stop (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 99,
+              "title": {
+                "de": "AAA Location: many events (DE)",
+                "en": "AAA Location: many events (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 100,
+              "title": {
+                "de": "AAA Location: hosts own-place events (DE)",
+                "en": "AAA Location: hosts own-place events (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 101,
+              "title": {
+                "de": "AAA Location: no coordinates (DE)",
+                "en": "AAA Location: no coordinates (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 102,
+              "title": {
+                "de": "AAA Location: same address A (DE)",
+                "en": "AAA Location: same address A (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 103,
+              "title": {
+                "de": "AAA Location: same address B (DE)",
+                "en": "AAA Location: same address B (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 104,
+              "title": {
+                "de": "AAA Location: next to another (DE)",
+                "en": "AAA Location: next to another (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 105,
+              "title": {
+                "de": "AAA Location: 3 institution types (DE)",
+                "en": "AAA Location: 3 institution types (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 106,
+              "title": {
+                "de": "AAA Location: no terms (DE)",
+                "en": "AAA Location: no terms (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 107,
+              "title": {
+                "de": "AAA Location: owned by contributor (DE)",
+                "en": "AAA Location: owned by contributor (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 108,
+              "title": {
+                "de": "AAA Location: image processing failed (DE)",
+                "en": "AAA Location: image processing failed (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 109,
+              "title": {
+                "de": "AAA Location: many images (DE)",
+                "en": "AAA Location: many images (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 110,
+              "title": {
+                "de": "AAA Location: edge of the area (DE)",
+                "en": "AAA Location: edge of the area (EN)"
+              },
+              "__typename": "Location"
+            },
+            {
+              "id": 111,
+              "title": {
+                "de": "AAA Location: two paragraph description (DE)",
+                "en": "AAA Location: two paragraph description (EN)"
+              },
+              "__typename": "Location"
+            }
+          ],
+          "totalCount": 24,
+          "__typename": "LocationQueryResult"
+        }
+      }
+    },
+    {
+      "label": "embed search \"zzzz\"",
+      "variables": {
+        "where": {
+          "fullText": {
+            "contains": "zzzz",
+            "mode": "insensitive"
+          }
+        }
+      },
+      "data": {
+        "locations": {
+          "locations": [],
+          "totalCount": 0,
+          "__typename": "LocationQueryResult"
+        }
+      }
+    }
+  ]
+}

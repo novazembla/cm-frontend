@@ -1,21 +1,24 @@
-import { gql, useQuery } from "@apollo/client";
-import { useEffect, useRef, useState } from "react";
+import { gql, NetworkStatus, type TypedDocumentNode } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ErrorMessage } from "~/components/ui/ErrorMessage";
 import { ListedEvent } from "~/components/ui/ListedEvent";
 import { LoadingIcon } from "~/components/ui/LoadingIcon";
 
+import { Box, Flex, Grid } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { ListMore } from "~/components/ui/ListMore";
+import { useListRestore } from "~/hooks/useListRestore";
+import { ChevronDownIcon } from "~/components/ui/SVG";
 import {
-  Accordion,
-  AccordionButton,
-  AccordionIcon,
-  AccordionItem,
-  AccordionPanel,
-  Box,
-  Button,
-  Flex,
-  Grid,
-} from "@chakra-ui/react";
+  FilterAccordionBody,
+  FilterAccordionContent,
+  FilterAccordionIndicator,
+  FilterAccordionItem,
+  FilterAccordionRoot,
+  FilterAccordionTrigger,
+} from "~/components/ui/FilterAccordion";
 import { Footer } from "~/components/app/Footer";
 import { MainContent } from "~/components/app/MainContent";
 import { FieldCheckboxGroup } from "~/components/forms/FieldCheckboxGroup";
@@ -23,7 +26,7 @@ import { FieldRadioGroup } from "~/components/forms/FieldRadioGroup";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { object } from "yup";
 
 import NextHeadSeo from "next-head-seo";
@@ -37,10 +40,11 @@ import {
   getMultilangSortedList,
   getSeoAppTitle,
 } from "~/utils";
-import FieldInput from "../forms/FieldInput";
+import { FieldInput } from "../forms/FieldInput";
 import { PageTitle } from "../ui/PageTitle";
 
 import { Calendar } from "../forms/Calendar";
+import { keywordForAddress } from "./locationsShared";
 
 const ONE_DAY = 1000 * 60 * 60 * 24;
 
@@ -56,7 +60,7 @@ const formatDate = (date: Date) => {
   ].join("-");
 };
 
-const eventsQuery = gql`
+const eventsQuery: TypedDocumentNode<any, any> = gql`
   query events($where: JSON, $orderBy: JSON, $pageIndex: Int, $pageSize: Int) {
     events(
       where: $where
@@ -72,6 +76,7 @@ const eventsQuery = gql`
         firstEventDate
         lastEventDate
         address
+        fullAddress
         terms {
           id
           taxonomyId
@@ -87,28 +92,45 @@ const eventsQuery = gql`
   }
 `;
 
+// The id comes last because it is unique: events of the same day with the same
+// title would otherwise come back in no defined order, and paging could skip or repeat one.
+const eventsOrderBy = (language: string) => [
+  { firstEventDate: "asc" },
+  { [`title_${language}`]: "asc" },
+  { id: "asc" },
+];
+
 const initialQueryState = {
   where: {},
-  orderBy: [
-    {
-      firstEventDate: "asc",
-    },
-  ],
   pageSize: 50,
   pageIndex: 0,
 };
 
-export const EventsFilterSchema = object().shape({});
+// The day a filter in the address names, at the start of that day; null without one or when it cannot be read.
+const getCustomDateOfFilter = (filter?: string): Date | null => {
+  try {
+    const urlParams = new URLSearchParams(filter);
+    if (!urlParams.get("customDate")) return null;
+    return new Date(
+      new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
+    );
+  } catch {
+    return null;
+  }
+};
+
+const EventsFilterSchema = object().shape({});
 
 export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
   const cultureMap = useMapContext();
   const resultRef = useRef<HTMLDivElement>(null);
   const config = useConfigContext();
+  const { t, i18n, getMultilangValue } = useAppTranslations();
 
   const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [isFiltered, setIsFiltered] = useState(false);
   const [isKeywordOpened, setKeywordIsOpen] = useState(false);
-  const [currentQueryState, setCurrentQueryState] = useState<any>({
+  // The query the list shows now; the filter effect compares against it to see whether a fetch is due.
+  const currentQueryStateRef = useRef<any>({
     where: {
       ...initialQueryState.where,
       dates: {
@@ -122,13 +144,19 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         },
       },
     },
-    orderBy: initialQueryState.orderBy,
+    orderBy: eventsOrderBy(i18n.language),
   });
 
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
-  const [extendedValidationSchema, setExtendedValidationSchema] =
-    useState(EventsFilterSchema);
-  const [customDate, setCustomDate] = useState<Date | null>(new Date());
+  const extendedValidationSchema = EventsFilterSchema;
+  // The day the visitor picked, with the filter it was picked under; a new filter brings its own day.
+  const [pickedDate, setPickedDate] = useState<{
+    filter: string | undefined;
+    day: Date | null;
+  } | null>(null);
+  const customDate: Date | null =
+    pickedDate && pickedDate.filter === filter
+      ? pickedDate.day
+      : getCustomDateOfFilter(filter);
 
   const settings = useSettingsContext();
 
@@ -136,34 +164,39 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [cultureMap]);
 
-  const { t, i18n, getMultilangValue } = useAppTranslations();
-
-  const { data, loading, error, fetchMore, refetch } = useQuery(eventsQuery, {
-    notifyOnNetworkStatusChange: true,
-    variables: {
-      ...initialQueryState,
-      where: {
-        ...initialQueryState.where,
-        dates: {
-          some: {
-            date: {
-              lt: new Date(
-                new Date().setHours(0, 0, 0, 0) +
-                  ONE_DAY * config.eventLookAheadDays
-              ),
+  const { data, loading, error, fetchMore, refetch, networkStatus } = useQuery(
+    eventsQuery,
+    {
+      notifyOnNetworkStatusChange: true,
+      variables: {
+        ...initialQueryState,
+        where: {
+          ...initialQueryState.where,
+          dates: {
+            some: {
+              date: {
+                lt: new Date(
+                  new Date().setHours(0, 0, 0, 0) +
+                    ONE_DAY * config.eventLookAheadDays
+                ),
+              },
             },
           },
         },
+        orderBy: eventsOrderBy(i18n.language),
       },
-      orderBy: [
-        {
-          firstEventDate: "asc",
-        },
-        {
-          [`title_${i18n.language}`]: "asc",
-        },
-      ],
-    },
+    }
+  );
+
+  // Going back to the list shows the pages that were loaded before; every other visit starts at the first page.
+  const restore = useListRestore({
+    list: "events",
+    pageSize: initialQueryState.pageSize,
+    enabled: true,
+    count: data?.events?.events?.length ?? 0,
+    totalCount: data?.events?.totalCount ?? 0,
+    refetch,
+    fetchMore,
   });
 
   const formMethods = useForm<any>({
@@ -171,127 +204,97 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     resolver: yupResolver(extendedValidationSchema),
   });
 
-  const { handleSubmit, reset, getValues, setValue, watch } = formMethods;
+  const { handleSubmit, reset, getValues, setValue, control } = formMethods;
 
-  const onSubmit = async () => {};
+  const onSubmit = async () => {
+    // the filter works on every change; there is nothing to send
+  };
 
-  const [activeTermsET, setActiveTermsET] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
-  const [accordionDefaultIndex, setAccordionDefaultIndex] = useState<
-    number[] | null
-  >(null);
+  // The terms that have events.
+  const activeTermsET: any[] = useMemo(
+    () =>
+      settings?.taxonomies?.eventType?.terms?.filter(
+        (t: any) => t._count?.events > 0
+      ) ?? [],
+    [settings?.taxonomies?.eventType?.terms]
+  );
+  const activeTermsAccessibility: any[] = useMemo(
+    () =>
+      settings?.taxonomies?.accessibility?.terms?.filter(
+        (t: any) => t._count?.events > 0
+      ) ?? [],
+    [settings?.taxonomies?.accessibility?.terms]
+  );
+  // The filter sections that are open at the start: the ones the filter in the address uses.
+  const accordionDefaultIndex: string[] = useMemo(() => {
+    const urlParams = new URLSearchParams(filter);
+    const aDI: string[] = [];
+    if (urlParams.get("date") && urlParams.get("date") !== "all")
+      aDI.push("range");
+    if (urlParams.get("s")) aDI.push("keyword");
+    if (urlParams.get("tet")) aDI.push("eventType");
+    if (urlParams.get("tacc")) aDI.push("accessibility");
+    return aDI;
+  }, [filter]);
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.eventType?.terms) {
-        const terms = settings?.taxonomies?.eventType?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (t._count?.events > 0) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
         resetVars = {
           ...resetVars,
           customDate: null,
           eventDateRange: "all",
           eventType: [],
         };
-        setActiveTermsET(terms);
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        const terms = settings?.taxonomies?.accessibility?.terms?.reduce(
-          (acc: any, t: any) => {
-            if (t._count?.events > 0) return [...acc, t];
-
-            return acc;
-          },
-          []
-        );
-
-        if (terms?.length) {
+        if (activeTermsAccessibility.length) {
           resetVars = {
             ...resetVars,
             accessibility: [],
           };
         }
-        setActiveTermsAccessibility(terms);
       }
 
       reset(resetVars);
     }
-  }, [settings?.taxonomies, reset]);
-
-  useEffect(() => {
-    let customDate: Date | null = null;
-    try {
-      const urlParams = new URLSearchParams(filter);
-
-      if (urlParams.get("customDate"))
-        customDate = new Date(
-          new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
-        );
-
-      if (customDate && urlParams.get("date") === "ownDate") {
-        setCustomDate(customDate);
-      }
-    } catch (err) {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [settings?.taxonomies, activeTermsAccessibility, reset]);
 
   useEffect(() => {
     if (filter) {
       const urlParams = new URLSearchParams(filter);
 
       const tets: string[] = urlParams.get("tet")
-        ? urlParams.get("tet")?.split(",") ?? []
+        ? (urlParams.get("tet")?.split(",") ?? [])
         : [];
 
       const taccs: string[] = urlParams.get("tacc")
-        ? urlParams.get("tacc")?.split(",") ?? []
+        ? (urlParams.get("tacc")?.split(",") ?? [])
         : [];
-
-      let customDate: Date | null = null;
-      try {
-        if (urlParams.get("customDate"))
-          customDate = new Date(
-            new Date(urlParams.get("customDate") as string).setHours(0, 0, 0, 0)
-          );
-
-        if (customDate) {
-          setCustomDate(customDate);
-        }
-      } catch (err) {}
 
       reset({
         s: urlParams.get("s") ?? "",
-        customDate,
+        customDate: getCustomDateOfFilter(filter),
         eventDateRange: urlParams.get("date") ?? "all",
         eventType: tets.map((id) => id.toString()),
         accessibility: taccs.map((id) => id.toString()),
       });
     }
-  }, [filter, reset, activeTermsET]);
+  }, [filter, reset]);
 
+  const watchedValues = useWatch({ control });
+  const watchVariables = JSON.stringify(watchedValues);
+  // Whether any filter is set; the reset button waits for one.
+  const isFiltered =
+    (watchedValues?.eventDateRange ?? "all") !== "all" ||
+    !!watchedValues?.eventType?.length ||
+    !!watchedValues?.accessibility?.length ||
+    (watchedValues?.s?.trim()?.length ?? 0) > 2;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the values are read with getValues; the effect runs when any of them changes
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const urlParams = new URLSearchParams(filter);
-    const aDI: number[] = [];
-    if (urlParams.get("date") && urlParams.get("date") !== "all") aDI.push(0);
-    if (urlParams.get("s")) aDI.push(1);
-    if (urlParams.get("tet")) aDI.push(2);
-
-    setAccordionDefaultIndex(aDI);
-    setIsFiltered(aDI.length > 0);
-  }, [filter]);
-
-  const watchVariables = JSON.stringify(watch());
-  useEffect(() => {
-    const allVars = watch();
+    const allVars = getValues();
 
     const where: any = [];
     const termsEventType = allVars?.eventType?.map((id: string) =>
@@ -357,44 +360,24 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
             end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
             break;
 
-          case "weekend":
-            switch (begin.getDay()) {
-              case 1:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 5);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 7);
-                break;
-
-              case 2:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 4);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 6);
-                break;
-
-              case 3:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 3);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 5);
-                break;
-
-              case 4:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 4);
-                break;
-
-              case 5:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 3);
-                break;
-
-              case 6:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 7);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 9);
-                break;
-
-              case 0:
-                begin = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 6);
-                end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 8);
-                break;
+          case "weekend": {
+            // Monday to Friday: the coming Saturday and Sunday. On Saturday
+            // and Sunday the weekend that is running, from today to Monday.
+            const weekday = begin.getDay();
+            if (weekday === 6) {
+              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY * 2);
+            } else if (weekday === 0) {
+              end = new Date(new Date().setHours(0, 0, 0, 0) + ONE_DAY);
+            } else {
+              begin = new Date(
+                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (6 - weekday)
+              );
+              end = new Date(
+                new Date().setHours(0, 0, 0, 0) + ONE_DAY * (8 - weekday)
+              );
             }
             break;
+          }
 
           case "7days":
             begin = new Date(new Date().setHours(0, 0, 0, 0));
@@ -425,14 +408,14 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
     if (allVars?.s?.trim() && allVars.s.trim().length > 2) {
       where.push({
         fullText: {
-          contains: allVars.s,
+          contains: allVars.s.trim(),
           mode: "insensitive",
         },
       });
     }
 
     let newQueryState = {
-      ...currentQueryState,
+      ...currentQueryStateRef.current,
     };
 
     where.push({
@@ -461,25 +444,19 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       //   };
     }
 
-    if (where?.length > 1 || allVars?.eventDateRange !== "all") {
-      setIsFiltered(true);
-    } else {
-      setIsFiltered(false);
-    }
-
-    if (JSON.stringify(currentQueryState) !== JSON.stringify(newQueryState)) {
-      refetch({
-        ...newQueryState,
-        pageIndex: 0,
-        pageSize: initialQueryState.pageSize,
-      }).then(() => {
-        if (!isInitialLoad) {
+    if (
+      JSON.stringify(currentQueryStateRef.current) !==
+      JSON.stringify(newQueryState)
+    ) {
+      restore.load(newQueryState).then((kind) => {
+        // a restored list stands where the visitor left it
+        if (kind === "fresh" && !isInitialLoad) {
           resultRef?.current?.scrollIntoView({
             block: "center",
             behavior: "smooth",
           });
         }
-        setIsInitialLoad(false);
+        if (kind !== "stale") setIsInitialLoad(false);
       });
 
       const query: any = {
@@ -495,7 +472,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       const queryString = Object.keys(query)
         .reduce((acc: any, key: string) => {
           if (key === "s" && query[key]?.length)
-            return [...acc, `s=${query[key]}`];
+            return [...acc, `s=${keywordForAddress(query[key])}`];
 
           if (key === "date" && query[key])
             return [...acc, `date=${query[key]}`];
@@ -513,7 +490,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       const queryStringEncoded = Object.keys(query)
         .reduce((acc: any, key: string) => {
           if (key === "s" && query[key]?.length)
-            return [...acc, `s=${encodeURIComponent(query[key])}`];
+            return [...acc, `s=${keywordForAddress(query[key])}`];
 
           if (key === "date" && query[key])
             return [...acc, `date=${query[key]}`];
@@ -553,31 +530,29 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
         `${baseUrl}${queryString ? `/${queryString}` : ""}`
       );
 
-      setCurrentQueryState(newQueryState);
-      setCurrentPageIndex(0);
+      currentQueryStateRef.current = newQueryState;
     }
   }, [
     watchVariables,
-    watch,
+    getValues,
     refetch,
-    currentQueryState,
     i18n?.language,
     filter,
     config.eventLookAheadDays,
-    setIsInitialLoad,
-    isInitialLoad
+    isInitialLoad,
+    restore.load,
   ]);
 
-  const totalCount: number =  data?.events?.totalCount ?? 0;
-  let resultText = t("events.totalCount_one", "{{totalCount}} event found", {
-    totalCount,
-  });
-  if (totalCount > 1) {
-    resultText = t("events.totalCount_other", "{{totalCount}} events found", {
-      totalCount,
-    });
-  }
- 
+  const totalCount: number = data?.events?.totalCount ?? 0;
+  const resultText =
+    totalCount === 1
+      ? t("events.totalCount_one", "{{totalCount}} event found", {
+          totalCount,
+        })
+      : t("events.totalCount_other", "{{totalCount}} events found", {
+          totalCount,
+        });
+
   const urlParams = new URLSearchParams(filter);
 
   return (
@@ -603,123 +578,132 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
       >
         <Box layerStyle="pageBg">
           <Box layerStyle="page">
-            <PageTitle h1 type="high" title={t("events.page.title", "Events")} />
+            <PageTitle
+              h1
+              type="high"
+              title={t("events.page.title", "Events")}
+            />
 
             <FormProvider {...formMethods}>
               <form noValidate onSubmit={handleSubmit(onSubmit)}>
                 {accordionDefaultIndex && (
-                  <Accordion
-                    allowToggle
-                    allowMultiple
-                    defaultIndex={accordionDefaultIndex}
-                  >
-                    <AccordionItem>
+                  <FilterAccordionRoot defaultValue={accordionDefaultIndex}>
+                    <FilterAccordionItem value="range">
                       <h2>
-                        <AccordionButton pt="0" className="tabbedFocus">
+                        <FilterAccordionTrigger pt="0" className="tabbedFocus">
                           <Box
+                            textStyle="larger"
                             flex="1"
                             textAlign="left"
-                            textStyle="larger"
                             fontWeight="bold"
                           >
                             {t("events.filter.title.dateRange", "Date (range)")}
                           </Box>
-                          <AccordionIcon
+                          <FilterAccordionIndicator
+                            asChild
                             color="cm.accentLight"
                             fontSize="2xl"
-                          />
-                        </AccordionButton>
+                          >
+                            <ChevronDownIcon aria-hidden />
+                          </FilterAccordionIndicator>
+                        </FilterAccordionTrigger>
                       </h2>
-                      <AccordionPanel pb={4}>
-                        <Box>
-                          <FieldRadioGroup
-                            id="eventDateRange"
-                            name="eventDateRange"
-                            isRequired={false}
-                            label={t(
-                              "events.filter.title.eventDateRange",
-                              "Date range"
+                      <FilterAccordionContent>
+                        <FilterAccordionBody pb={4}>
+                          <Box>
+                            <FieldRadioGroup
+                              id="eventDateRange"
+                              name="eventDateRange"
+                              isRequired={false}
+                              label={t(
+                                "events.filter.title.eventDateRange",
+                                "Date range"
+                              )}
+                              defaultValue={
+                                (urlParams.get("date") as string) ?? "all"
+                              }
+                              options={[
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.all",
+                                    "All"
+                                  ),
+                                  id: "all",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.today",
+                                    "Today"
+                                  ),
+                                  id: "today",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.tomorrow",
+                                    "Tomorrow"
+                                  ),
+                                  id: "tomorrow",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.weekend",
+                                    "Upcoming weekend"
+                                  ),
+                                  id: "weekend",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.next7days",
+                                    "Next 7 days"
+                                  ),
+                                  id: "7days",
+                                },
+                                {
+                                  label: t(
+                                    "events.filter.eventDateRange.chooseDate",
+                                    "Select own date"
+                                  ),
+                                  id: "ownDate",
+                                },
+                              ]}
+                            />
+                            {getValues("eventDateRange") === "ownDate" && (
+                              <Box mt="1em" mb="1em">
+                                <Calendar
+                                  value={customDate}
+                                  onDateSelect={(day) => {
+                                    setValue("customDate", day);
+                                    setPickedDate({ filter, day });
+                                  }}
+                                />
+                              </Box>
                             )}
-                            defaultValue={
-                              (urlParams.get("date") as string) ?? "all"
-                            }
-                            options={[
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.all",
-                                  "All"
-                                ),
-                                id: "all",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.today",
-                                  "Today"
-                                ),
-                                id: "today",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.tomorrow",
-                                  "Tomorrow"
-                                ),
-                                id: "tomorrow",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.weekend",
-                                  "Upcoming weekend"
-                                ),
-                                id: "weekend",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.next7days",
-                                  "Next 7 days"
-                                ),
-                                id: "7days",
-                              },
-                              {
-                                label: t(
-                                  "events.filter.eventDateRange.chooseDate",
-                                  "Select own date"
-                                ),
-                                id: "ownDate",
-                              },
-                            ]}
-                          />
-                          {getValues("eventDateRange") === "ownDate" && (
-                            <Box mt="1em" mb="1em">
-                              <Calendar
-                                defaultDate={customDate}
-                                onDateSelect={(value) => {
-                                  setValue(
-                                    "customDate",
-                                    new Date(value.setHours(0, 0, 0, 0))
-                                  );
-                                  setCustomDate(
-                                    new Date(value.setHours(0, 0, 0, 0))
-                                  );
-                                }}
-                              />
-                            </Box>
-                          )}
-                        </Box>
-                      </AccordionPanel>
-                    </AccordionItem>
-                    <AccordionItem
-                      sx={{
-                        "> div": {
-                        "overflow": isKeywordOpened ? "visible !important" : undefined
-                      }
-                     }}
+                          </Box>
+                        </FilterAccordionBody>
+                      </FilterAccordionContent>
+                    </FilterAccordionItem>
+                    <FilterAccordionItem
+                      value="keyword"
+                      css={{
+                        "& > div": {
+                          overflow: isKeywordOpened
+                            ? "visible !important"
+                            : undefined,
+                        },
+                      }}
                     >
-                      <h2 >
-                        <AccordionButton pt="0" className="tabbedFocus" onClick={() => {setKeywordIsOpen(!isKeywordOpened)}}>
+                      <h2>
+                        <FilterAccordionTrigger
+                          pt="0"
+                          className="tabbedFocus"
+                          onClick={() => {
+                            setKeywordIsOpen(!isKeywordOpened);
+                          }}
+                        >
                           <Box
+                            textStyle="larger"
                             flex="1"
                             textAlign="left"
-                            textStyle="larger"
                             fontWeight="bold"
                           >
                             {t(
@@ -727,37 +711,45 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                               "Search by keyword"
                             )}
                           </Box>
-                          <AccordionIcon
+                          <FilterAccordionIndicator
+                            asChild
                             color="cm.accentLight"
                             fontSize="2xl"
-                          />
-                        </AccordionButton>
+                          >
+                            <ChevronDownIcon aria-hidden />
+                          </FilterAccordionIndicator>
+                        </FilterAccordionTrigger>
                       </h2>
 
-                      <AccordionPanel pt={2} pb={4}>
-                        <FieldInput
-                          type="text"
-                          name="s"
-                          id="s"
-                          label={t("quicksearch.placeholder", "Keyword")}
-                          settings={{
-                            hideLabel: true,
-                            placeholder: t(
-                              "quicksearch.placeholder",
-                              "Keyword"
-                            ),
-                          }}
-                        />
-                      </AccordionPanel>
-                    </AccordionItem>
+                      <FilterAccordionContent>
+                        <FilterAccordionBody pt={2} pb={4}>
+                          <FieldInput
+                            type="text"
+                            name="s"
+                            id="s"
+                            label={t("quicksearch.placeholder", "Keyword")}
+                            settings={{
+                              hideLabel: true,
+                              placeholder: t(
+                                "quicksearch.placeholder",
+                                "Keyword"
+                              ),
+                            }}
+                          />
+                        </FilterAccordionBody>
+                      </FilterAccordionContent>
+                    </FilterAccordionItem>
                     {activeTermsET?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value="eventType">
                         <h2>
-                          <AccordionButton pt={0} className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt={0}
+                            className="tabbedFocus"
+                          >
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -765,42 +757,50 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                                 "Type of event"
                               )}
                             </Box>
-                            <AccordionIcon
+                            <FilterAccordionIndicator
+                              asChild
                               color="cm.accentLight"
                               fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            >
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pt={2} pb={4}>
-                          <FieldCheckboxGroup
-                            id="eventType"
-                            name="eventType"
-                            isRequired={false}
-                            label={t(
-                              "events.filter.title.eventType",
-                              "Type of event"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsET.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
-                        </AccordionPanel>
-                      </AccordionItem>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pt={2} pb={4}>
+                            <FieldCheckboxGroup
+                              id="eventType"
+                              name="eventType"
+                              isRequired={false}
+                              label={t(
+                                "events.filter.title.eventType",
+                                "Type of event"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsET.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
                     {activeTermsAccessibility?.length > 0 && (
-                      <AccordionItem>
+                      <FilterAccordionItem value="accessibility">
                         <h2>
-                          <AccordionButton pt="0" className="tabbedFocus">
+                          <FilterAccordionTrigger
+                            pt="0"
+                            className="tabbedFocus"
+                          >
                             <Box
+                              textStyle="larger"
                               flex="1"
                               textAlign="left"
-                              textStyle="larger"
                               fontWeight="bold"
                             >
                               {t(
@@ -808,35 +808,40 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                                 "Accessibility Information"
                               )}
                             </Box>
-                            <AccordionIcon
+                            <FilterAccordionIndicator
+                              asChild
                               color="cm.accentLight"
                               fontSize="2xl"
-                            />
-                          </AccordionButton>
+                            >
+                              <ChevronDownIcon aria-hidden />
+                            </FilterAccordionIndicator>
+                          </FilterAccordionTrigger>
                         </h2>
-                        <AccordionPanel pb={4}>
-                          <FieldCheckboxGroup
-                            id="accessibility"
-                            name="accessibility"
-                            isRequired={false}
-                            label={t(
-                              "locations.filter.title.accessibility",
-                              "Accessibility Information"
-                            )}
-                            type="checkbox"
-                            options={getMultilangSortedList(
-                              activeTermsAccessibility.map((term: any) => ({
-                                label: term.name,
-                                id: term.id,
-                              })),
-                              "label",
-                              getMultilangValue
-                            )}
-                          />
-                        </AccordionPanel>
-                      </AccordionItem>
+                        <FilterAccordionContent>
+                          <FilterAccordionBody pb={4}>
+                            <FieldCheckboxGroup
+                              id="accessibility"
+                              name="accessibility"
+                              isRequired={false}
+                              label={t(
+                                "locations.filter.title.accessibility",
+                                "Accessibility Information"
+                              )}
+                              type="checkbox"
+                              options={getMultilangSortedList(
+                                activeTermsAccessibility.map((term: any) => ({
+                                  label: term.name,
+                                  id: term.id,
+                                })),
+                                "label",
+                                getMultilangValue
+                              )}
+                            />
+                          </FilterAccordionBody>
+                        </FilterAccordionContent>
+                      </FilterAccordionItem>
                     )}
-                  </Accordion>
+                  </FilterAccordionRoot>
                 )}
 
                 <Flex pt={4} justifyContent="flex-end" w="100%">
@@ -849,7 +854,7 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                         customDate: null,
                         eventDateRange: "all",
                         eventType: [],
-                        accessibilty: [],
+                        accessibility: [],
                       });
                     }}
                   >
@@ -864,50 +869,55 @@ export const ModuleComponentEvents = ({ filter }: { filter?: string }) => {
                 borderColor="cm.accentDark"
                 borderTop="1px solid"
                 borderBottom="1px solid"
-                justifyContent={loading ? "center" : "flex-start"}
+                justifyContent={
+                  loading || restore.holding ? "center" : "flex-start"
+                }
                 h="50px"
                 alignItems="center"
                 ref={resultRef}
               >
-                {(!data || loading) && <LoadingIcon my="0" />}
-                {!loading && !error && <Box>{resultText}</Box>}
+                {(!data || loading || restore.holding) && (
+                  <LoadingIcon my="0" />
+                )}
+                {!loading && !restore.holding && !error && (
+                  <Box>{resultText}</Box>
+                )}
                 {error && <ErrorMessage type="dataLoad" />}
               </Flex>
             </Box>
             <Box w="100%">
-              {data?.events?.events?.length > 0 && (
-                <Box mt="3" w="100%">
+              {data?.events?.events?.length > 0 && !restore.holding && (
+                <Box mt="3" w="100%" {...restore.listProps}>
                   {data?.events?.events.map((event: any) => (
                     <ListedEvent key={`event-${event.id}`} event={event} />
                   ))}
                 </Box>
               )}
 
-              {data?.events?.totalCount > data?.events?.events?.length &&
-                !loading &&
-                !error && (
-                  <Box textAlign="center" mt="2em">
-                    <Button
-                      onClick={() => {
-                        const nextPageIndex = Math.floor(
-                          data?.events?.events?.length /
-                            initialQueryState?.pageSize
-                        );
-                        fetchMore({
-                          variables: {
-                            pageIndex: nextPageIndex,
-                          },
-                        });
-                        setCurrentPageIndex(nextPageIndex);
-                      }}
-                      variant="ghost"
-                    >
-                      {t("events.loadMore", "Load more events")}
-                    </Button>
-                  </Box>
-                )}
-
-              {loading && currentPageIndex > 0 && <LoadingIcon />}
+              <ListMore
+                count={data?.events?.events?.length ?? 0}
+                totalCount={data?.events?.totalCount ?? 0}
+                loading={loading}
+                loadingMore={
+                  loading && networkStatus === NetworkStatus.fetchMore
+                }
+                error={!!error}
+                holding={restore.restoring}
+                queryKey={restore.queryKey}
+                label={t("events.loadMore", "Load more events")}
+                showSpinner
+                onLoadMore={() =>
+                  fetchMore({
+                    variables: {
+                      pageIndex: Math.floor(
+                        data?.events?.events?.length /
+                          initialQueryState.pageSize
+                      ),
+                      pageSize: initialQueryState.pageSize,
+                    },
+                  })
+                }
+              />
             </Box>
           </Box>
         </Box>

@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useState, useEffect } from "react";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import type * as yup from "yup";
-import { boolean, object, mixed, number, string } from "yup";
 import {
   getMultilangSortedList,
   isEmptyHtml,
@@ -11,17 +10,20 @@ import {
   getMetaDescriptionContent,
 } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-import { useMutation, gql } from "@apollo/client";
+import { gql } from "@apollo/client";
 
-import { Box, chakra, Grid, Text, Button } from "@chakra-ui/react";
+import { useMutation } from "@apollo/client/react";
+
+import { Box, chakra, Grid, Text } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
-import { ImageStatusEnum } from "~/components/ui/ApiImage";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
 
 import { FieldCheckboxGroup } from "~/components/forms/FieldCheckboxGroup";
 import { FieldInput } from "~/components/forms/FieldInput";
@@ -42,49 +44,15 @@ import pick from "lodash/pick";
 import { useRouter } from "next/router";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { slugify } from "~/utils/slugify";
+import { SuggestionAddressFields } from "./suggest-address-fields";
+import { SuggestionSchema } from "./suggest-location.schema";
 
-export const SuggestionSchema = object().shape({
-  title: string().required(),
-  description: string().required(),
-  street1: string().required(),
-  houseNumber: string().required(),
-  // t("validation.error.postcode", "Please provide a valid postcode")
-  postCode: number().typeError("validation.error.postcode").required(),
-  city: string().required(),
-  phone1: string(),
-  alt: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
-  }),
-  credits: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
-  }),
-  email1: string().email(),
-  facebook: string().url(),
-  twitter: string().url(),
-  instagram: string().url(),
-  youtube: string().url(),
-  website: string().url(),
-  suggestionSubmittersName: string().required(),
-  suggestionSubmittersEmail: string().email().required(),
-
-  // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: boolean()
-      .required("suggestion.imageConfirmation.required")
-      .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: boolean(),
-  }),
-
-  // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
-  suggestionTandC: boolean()
-    .required("suggestion.tAndC.required")
-    .oneOf([true], "suggestion.tAndC.required"),
-});
+// The event place term stands for events with an own place; a location is never suggested with it.
+const withoutEventPlaceTerm = (eventPlaceTermId: unknown, terms: any[]): any =>
+  terms.filter(
+    (term) =>
+      eventPlaceTermId == null || Number(term.id) !== Number(eventPlaceTermId)
+  );
 
 export const locationCreateMutationGQL = gql`
   mutation suggestion($data: LocationSuggestionInput!) {
@@ -93,7 +61,6 @@ export const locationCreateMutationGQL = gql`
     }
   }
 `;
-
 
 export const ModuleComponentSuggestLocation = () => {
   const { t, i18n, getMultilangValue } = useAppTranslations();
@@ -106,14 +73,14 @@ export const ModuleComponentSuggestLocation = () => {
   const [successfullySubmitted, setSuccessfullySubmitted] = useState(false);
   const [activeUploadCounter, setActiveUploadCounter] = useState(0);
 
-  const [extendedValidationSchema, setExtendedValidationSchema] =
-    useState(SuggestionSchema);
+  const extendedValidationSchema = SuggestionSchema;
 
   const settings = useSettingsContext();
 
   const router = useRouter();
   const cultureMap = useMapContext();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -128,13 +95,16 @@ export const ModuleComponentSuggestLocation = () => {
   const {
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { isDirty },
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema>
+    newData: yup.InferType<typeof extendedValidationSchema> &
+      Record<string, any>
   ) => {
+    // The image is not part of the data yet: wait for the upload.
+    if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
@@ -143,6 +113,7 @@ export const ModuleComponentSuggestLocation = () => {
               heroImage: {
                 connect: {
                   id: newData.heroImage,
+                  claimKey: newData.heroImageClaimKey,
                 },
                 update: {
                   cropPosition: 0,
@@ -168,7 +139,9 @@ export const ModuleComponentSuggestLocation = () => {
           return [
             ...accTerms,
             ...(Array.isArray(newData?.[tax])
-              ? (newData[tax] as string[]).map((id: string) => ({id: parseInt(id)}))
+              ? (newData[tax] as string[]).map((id: string) => ({
+                  id: parseInt(id),
+                }))
               : []),
           ];
         }, []);
@@ -192,7 +165,7 @@ export const ModuleComponentSuggestLocation = () => {
             description: {
               [i18n.language]: convertToHtml(newData.description),
               [i18n.language === "en" ? "de" : "en"]: convertToHtml(
-                newData.description_other
+                newData.description_other ?? ""
               ),
             },
             terms: {
@@ -207,11 +180,13 @@ export const ModuleComponentSuggestLocation = () => {
             contactInfo: {
               email2: "",
               phone2: "",
-              ...pick(newData, ["email1", "phone1"]),
+              ...pick(newData, ["email1"]),
+              // An empty phone number is not sent.
+              ...(newData.phone1 ? { phone1: newData.phone1 } : {}),
             },
             socialMedia: pick(newData, [
               "facebook",
-              "twitter",
+              "bluesky",
               "instagram",
               "youtube",
               "website",
@@ -232,7 +207,7 @@ export const ModuleComponentSuggestLocation = () => {
         },
       });
 
-      if (!result?.errors && result?.data?.suggestion?.id) {
+      if (!result?.error && result?.data?.suggestion?.id) {
         setSuccessfullySubmitted(true);
         window.scrollTo({
           top: 0,
@@ -247,17 +222,22 @@ export const ModuleComponentSuggestLocation = () => {
     }
   };
 
-  const [activeTermsToI, setActiveTermsToI] = useState([]);
-  const [activeTermsToO, setActiveTermsToO] = useState([]);
-  const [activeTermsTA, setActiveTermsTA] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
+  // The terms the visitor may pick from: the settings' own, without the event place term.
+  const activeTermsOf = (taxonomy: string): any[] => {
+    const terms = settings?.taxonomies?.[taxonomy]?.terms;
+    return terms
+      ? withoutEventPlaceTerm(settings?.eventPlaceTermId, terms)
+      : [];
+  };
+  const activeTermsToI = activeTermsOf("typeOfInstitution");
+  const activeTermsToO = activeTermsOf("typeOfOrganisation");
+  const activeTermsTA = activeTermsOf("targetAudience");
+  const activeTermsAccessibility = activeTermsOf("accessibility");
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        setActiveTermsToI(settings?.taxonomies?.typeOfInstitution?.terms);
-
         if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -266,8 +246,6 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.typeOfOrganisation?.terms) {
-        setActiveTermsToO(settings?.taxonomies?.typeOfOrganisation?.terms);
-
         if (settings?.taxonomies?.typeOfOrganisation?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -276,8 +254,6 @@ export const ModuleComponentSuggestLocation = () => {
         }
       }
       if (settings?.taxonomies?.targetAudience?.terms) {
-        setActiveTermsTA(settings?.taxonomies?.targetAudience?.terms);
-
         if (settings?.taxonomies?.targetAudience?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -287,8 +263,6 @@ export const ModuleComponentSuggestLocation = () => {
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        setActiveTermsAccessibility(settings?.taxonomies?.accessibility?.terms);
-
         if (settings?.taxonomies?.accessibility?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -301,10 +275,11 @@ export const ModuleComponentSuggestLocation = () => {
     }
   }, [settings?.taxonomies, reset]);
 
-  const heroImage = watch("heroImage");
-  const suggestionSubmittersImageRightsConfirmation = watch(
-    "suggestionSubmittersImageRightsConfirmation"
-  );
+  const heroImage = useWatch({ control, name: "heroImage" });
+  const suggestionSubmittersImageRightsConfirmation = useWatch({
+    control,
+    name: "suggestionSubmittersImageRightsConfirmation",
+  });
 
   // t("suggestion.writeError", "We could unfortunately not save your suggestion at the moment. Please try again later.")
   return (
@@ -355,7 +330,9 @@ export const ModuleComponentSuggestLocation = () => {
                       <SVG
                         type="ok"
                         fill
-                        wrapped width={70} height={70}
+                        wrapped
+                        width={70}
+                        height={70}
                         className="svg-dark"
                       />
                     </Box>
@@ -390,7 +367,7 @@ export const ModuleComponentSuggestLocation = () => {
                     mb={isMobile ? "2em" : "3em"}
                     fontWeight="bold"
                   >
-                    <MultiLangHtml json={settings?.suggestionsIntro} />
+                    <SafeHtmlMultiLang json={settings?.suggestionsIntro} />
                   </Box>
                 )}
                 <FormProvider {...formMethods}>
@@ -434,7 +411,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldInput
                           type="text"
                           name="title"
-                          id="title"
+                          id="suggestionTitle"
                           label={t(
                             "suggestion.field.label.title",
                             "Name of location"
@@ -453,6 +430,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldTextArea
                           name="description"
                           id="description"
+                          counterLimit={2000}
                           label={
                             i18n.language === "en"
                               ? t(
@@ -478,6 +456,7 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldTextArea
                           name="description_other"
                           id="description_other"
+                          counterLimit={2000}
                           label={
                             i18n.language === "en"
                               ? t(
@@ -523,77 +502,7 @@ export const ModuleComponentSuggestLocation = () => {
                           "Please enter the address of the location. We will use this information to place the location on the map"
                         )}
                       </Text>
-                      <TwoColFieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="street1"
-                            id="street1"
-                            label={t("suggestion.field.label.street", "Street")}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.street1",
-                                "Siegfriedstr."
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="houseNumber"
-                            id="houseNumber"
-                            label={t(
-                              "suggestion.field.label.houseNumber",
-                              "House number"
-                            )}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.houseNumber",
-                                "11"
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                      </TwoColFieldRow>
-                      <TwoColFieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="postCode"
-                            id="postCode"
-                            label={t(
-                              "suggestion.field.label.postcode",
-                              "Post code"
-                            )}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              placeholder: t(
-                                "suggestion.field.placeholder.postcode",
-                                "12345"
-                              ),
-                            }}
-                          />
-                        </FieldRow>
-                        <FieldRow>
-                          <FieldInput
-                            type="text"
-                            name="city"
-                            id="city"
-                            label={t("suggestion.field.label.city", "City")}
-                            isRequired={true}
-                            settings={{
-                              hideLabel: false,
-                              defaultValue: "Berlin",
-                            }}
-                          />
-                        </FieldRow>
-                      </TwoColFieldRow>
+                      <SuggestionAddressFields />
                     </Box>
                     <Box
                       mb="2em"
@@ -616,8 +525,8 @@ export const ModuleComponentSuggestLocation = () => {
                       <FieldRow>
                         <FieldInput
                           type="text"
-                          name="phone"
-                          id="phone"
+                          name="phone1"
+                          id="phone1"
                           label={t(
                             "suggestion.field.label.phone",
                             "Phone number"
@@ -724,7 +633,7 @@ export const ModuleComponentSuggestLocation = () => {
                                 "Image description"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -744,7 +653,7 @@ export const ModuleComponentSuggestLocation = () => {
                                 "Image credits"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -829,11 +738,11 @@ export const ModuleComponentSuggestLocation = () => {
                         <FieldRow>
                           <FieldInput
                             type="text"
-                            name="twitter"
-                            id="twitter"
+                            name="bluesky"
+                            id="bluesky"
                             label={t(
-                              "suggestion.field.label.twitter",
-                              "Twitter"
+                              "suggestion.field.label.bluesky",
+                              "Bluesky"
                             )}
                             settings={{
                               hideLabel: false,
@@ -1092,7 +1001,7 @@ export const ModuleComponentSuggestLocation = () => {
                         {!isEmptyHtml(
                           getMultilangValue(settings?.suggestionsTandCInfo)
                         ) && (
-                          <MultiLangHtml
+                          <SafeHtmlMultiLang
                             json={settings?.suggestionsTandCInfo}
                           />
                         )}
@@ -1128,7 +1037,11 @@ export const ModuleComponentSuggestLocation = () => {
                       </FieldRow>
                       <FieldRow>
                         <Box textAlign="right" mt="2em" w="100%">
-                          <Button type="submit" variant="ghost">
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            disabled={activeUploadCounter > 0}
+                          >
                             {t("suggestion.button.submit", "Submit suggestion")}
                           </Button>
                         </Box>

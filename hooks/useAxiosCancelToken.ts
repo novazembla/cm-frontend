@@ -1,15 +1,17 @@
-import { useRef, useEffect } from 'react';
-import axios from 'axios';
+import { useRef, useEffect } from "react";
+import axios from "axios";
 
 export const useAxiosCancelToken = () => {
-  const axiosSource = useRef<ReturnType<typeof axios.CancelToken.source>>();
+  const axiosSource = useRef<
+    ReturnType<typeof axios.CancelToken.source> | undefined
+  >(undefined);
   const createNewCancelToken = () => {
     axiosSource.current = axios.CancelToken.source();
     return axiosSource.current.token;
   };
 
   const getCancelToken = () => axiosSource?.current?.token;
-  
+
   const getCanceler = () => axiosSource?.current?.cancel;
 
   useEffect(
@@ -22,5 +24,10 @@ export const useAxiosCancelToken = () => {
     []
   );
 
-  return { createNewCancelToken, isCancel: axios.isCancel, getCancelToken, getCanceler };
+  return {
+    createNewCancelToken,
+    isCancel: axios.isCancel,
+    getCancelToken,
+    getCanceler,
+  };
 };

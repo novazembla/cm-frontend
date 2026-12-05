@@ -1,36 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { Images } from "~/components/ui/Images";
-import { SVG } from "~/components/ui/SVG";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { CardLocation } from "~/components/ui/CardLocation";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import {
   useMapContext,
   useConfigContext,
   useSettingsContext,
   useScrollStateContext,
+  useLanguageSwitchPage,
 } from "~/provider";
-import {
-  Box,
-  Flex,
-  AspectRatio,
-  Text,
-  IconButton,
-  chakra,
-  Grid,
-  Button,
-} from "@chakra-ui/react";
+import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { GetStaticProps } from "next";
 import { useRouter } from "next/router";
-import { getLocationColors, getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import {
+  getLocationColors,
+  getMetaDescriptionContent,
+  getSeoAppTitle,
+  getSeoImage,
+} from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 
 import { tourQuery, createTourStops } from "./tourShared";
 
@@ -51,9 +49,9 @@ export const ModuleComponentTourStop = ({
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, i18n, getMultilangValue } = useAppTranslations();
+  useLanguageSwitchPage("tour", tour?.slug, tourStop?.number);
 
-  const [color, setColor] = useState("#333");
-  const [colorDark, setColorDark] = useState(config.colorDark);
+  const { color, colorDark } = getLocationColors(tourStop?.location, settings);
 
   const scrollState = useScrollStateContext();
 
@@ -69,6 +67,7 @@ export const ModuleComponentTourStop = ({
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour stop component stays mounted
   useEffect(() => {
     if (cultureMap) {
       cultureMap.clearOnloadJobs();
@@ -82,11 +81,6 @@ export const ModuleComponentTourStop = ({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    const { color, colorDark } = getLocationColors(
-      tourStop?.location,
-      settings
-    );
 
     if (tour?.tourStops?.length > 0 && settings && cultureMap) {
       const currentStop = tour?.tourStops.find(
@@ -125,10 +119,6 @@ export const ModuleComponentTourStop = ({
       }
     }
 
-    if (color) setColor(color);
-
-    if (colorDark) setColorDark(colorDark);
-
     return () => {
       if (cultureMap) cultureMap.clearHighlights();
     };
@@ -138,18 +128,18 @@ export const ModuleComponentTourStop = ({
     tourStop,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
     router.asPath,
     scrollState,
   ]);
 
-  let meta: any = t("card.meta.tour", "Tour");
+  const meta: any = t("card.meta.tour", "Tour");
 
-  const image = (tourStop?.heroImage && tourStop?.heroImage.id) ? 
-      tourStop?.heroImage : 
-      (tourStop?.location?.heroImage && tourStop?.location?.heroImage.id) 
+  const image =
+    tourStop?.heroImage && tourStop?.heroImage.id
+      ? tourStop?.heroImage
+      : tourStop?.location?.heroImage && tourStop?.location?.heroImage.id
         ? tourStop?.location?.heroImage
         : null;
 
@@ -172,6 +162,7 @@ export const ModuleComponentTourStop = ({
         }}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -179,7 +170,6 @@ export const ModuleComponentTourStop = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box>
           <Box px="20px" pt="0.5em">
@@ -213,7 +203,7 @@ export const ModuleComponentTourStop = ({
                       )}
                     </Box>
                   </AspectRatio>
-                  {tourStop?.heroImage?.credits !== "" && (
+                  {hasCredit(image?.credits) && (
                     <Text
                       textStyle="finePrint"
                       mt="0.5"
@@ -223,7 +213,8 @@ export const ModuleComponentTourStop = ({
                         "2xl": "35px",
                       }}
                     >
-                      {t('text.photo.credits', 'Photo')}: <MultiLangValue json={tourStop?.heroImage?.credits} />
+                      {t("text.photo.credits", "©")}{" "}
+                      <MultiLangValue json={image?.credits} />
                     </Text>
                   )}
                 </Box>
@@ -266,10 +257,10 @@ export const ModuleComponentTourStop = ({
                 )}
                 <Flex justifyContent="space-between">
                   <chakra.h1
-                    mb="0.3em !important"
                     textStyle="headline"
-                    sx={{
-                      a: {
+                    mb="0.3em !important"
+                    css={{
+                      "& a": {
                         _hover: {
                           color: "#333 !important",
                         },
@@ -292,11 +283,11 @@ export const ModuleComponentTourStop = ({
               >
                 {tourStop.teaser && (
                   <Box textStyle="larger" mb="1em" fontWeight="bold">
-                    <MultiLangHtml json={tourStop.teaser} />
+                    <SafeHtmlMultiLang json={tourStop.teaser} />
                   </Box>
                 )}
 
-                <MultiLangHtml json={tourStop.description} />
+                <SafeHtmlMultiLang json={tourStop.description} />
               </Box>
 
               {tourStop?.images?.length > 0 && (
@@ -354,11 +345,9 @@ export const ModuleComponentTourStop = ({
 };
 
 export const ModuleTourStopGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: tourQuery,
     variables: {
       slug: context?.params?.slug,

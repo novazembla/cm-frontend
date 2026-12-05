@@ -1,20 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import Cookies from "js-cookie";
 
 import { useRouter } from "next/router";
 import { useConfigContext } from "~/provider";
-import { Button, Box, chakra, Flex } from "@chakra-ui/react";
+import { Box, chakra, Flex } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-
-
-const COOKIE_NAME = "cm-allow-tracking";
-import FocusLock from "react-focus-lock";
+import { readTrackingChoice, storeTrackingChoice } from "~/utils/storedChoices";
 
 export const UserTracking = () => {
   const config = useConfigContext();
   const { t } = useAppTranslations();
   const [trackUser, setTrackUser] = useState(false);
-  const [scriptAdded, setScriptAdded] = useState(false);
+  // The script is added once; nothing is drawn from it, so it is a ref.
+  const scriptAdded = useRef(false);
   const [showPopup, setShowPopup] = useState(false);
   const [fadingOut, setFadeingOut] = useState(false);
   const router = useRouter();
@@ -25,9 +23,7 @@ export const UserTracking = () => {
     if ((window as any)?.umami && trackUserRef.current) {
       (window as any).umami.trackView(url);
     } else {
-      const trackUser = Cookies.get(COOKIE_NAME);
-
-      if (trackUser !== "yes" && trackUser !== "no") {
+      if (readTrackingChoice() === null) {
         setShowPopup(true);
       }
     }
@@ -40,6 +36,7 @@ export const UserTracking = () => {
     }, 750);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: kept from the ESLint rule, the effect runs once on mount
   useEffect(() => {
     const tEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -53,31 +50,33 @@ export const UserTracking = () => {
 
     router.events.on("routeChangeComplete", trackView);
     return () => {
+      router.events.off("routeChangeComplete", trackView);
       if (typeof document !== "undefined") {
         document.body.removeEventListener("keyup", tEscape);
       }
     };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The choice exists only in the browser's storage: reading it while rendering would make the server's page differ from
+  // the browser's first render, so the choice is read once after mounting.
   useEffect(() => {
-    const trackUser = Cookies.get(COOKIE_NAME);
+    const trackUser = readTrackingChoice();
 
     if (trackUser === "yes") {
+      // biome-ignore lint/nursery/useReactCompiler: state from the storage after mount, to keep the first render equal to the server's
       setTrackUser(true);
       trackUserRef.current = true;
     } else if (trackUser !== "no") {
       setShowPopup(true);
     }
-  }, [setTrackUser, setShowPopup]);
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (trackUser && !scriptAdded) {
+    if (trackUser && !scriptAdded.current) {
       if (config.umamiId && config.umamiUrl) {
-        var script = document.createElement("script");
+        const script = document.createElement("script");
         script.src = config.umamiUrl;
         script.async = true;
         script.setAttribute("data-website-id", config.umamiId);
@@ -94,11 +93,10 @@ export const UserTracking = () => {
         document.head.appendChild(script);
       }
 
-      setScriptAdded(true);
+      scriptAdded.current = true;
     }
   }, [
     trackUser,
-    scriptAdded,
     config.umamiUrl,
     config.umamiId,
     router.defaultLocale,
@@ -110,120 +108,138 @@ export const UserTracking = () => {
   return (
     <>
       {showPopup && (
-        <FocusLock autoFocus={false}>
-          <chakra.aside
-            layerStyle="blurredWhite"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="cpopup_label"
-            aria-describedby="cpopup_desc"
-            position="fixed"
-            top={{
-              base: "70px",
-              md: "auto",
+        <chakra.aside
+          layerStyle="blurredWhite"
+          role="region"
+          aria-labelledby="cpopup_label"
+          aria-describedby="cpopup_desc"
+          position="fixed"
+          top={{
+            base: "70px",
+            md: "auto",
+          }}
+          bottom={{
+            md: "0px",
+          }}
+          left={{
+            base: "10px",
+            md: "0px",
+          }}
+          w={{
+            base: "calc(100% - 20px)",
+            md: "100%",
+          }}
+          h={{
+            base: "calc(100% - 160px)",
+            md: "auto",
+          }}
+          zIndex="1000"
+          transition="opacity 0.5s"
+          opacity={fadingOut ? 0 : 1}
+          maxH="100%"
+          overflowY="auto"
+          css={{
+            // A phone held sideways has no room for the tall box: it takes the wide layout, as from md up.
+            "@media (max-height: 500px) and (orientation: landscape)": {
+              top: "auto",
+              bottom: "0px",
+              left: "0px",
+              width: "100%",
+              height: "auto",
+            },
+          }}
+        >
+          <Flex
+            p={{
+              base: "20px",
+              md: "30px",
+              "2xl": "45px",
             }}
-            bottom={{
-              md: "0px",
+            flexDirection={{
+              base: "column",
+              md: "row",
             }}
-            left={{
-              base: "10px",
-              md: "0px",
+            justifyContent={{
+              base: "flex-end",
+              md: "space-between",
             }}
-            w={{
-              base: "calc(100% - 20px)",
-              md: "100%",
+            alignItems={{
+              md: "center",
             }}
-            h={{
-              base: "calc(100% - 160px)",
-              md: "auto",
+            h="100%"
+            maxW="1000px"
+            mx="auto"
+            css={{
+              "@media (max-height: 500px) and (orientation: landscape)": {
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                height: "auto",
+                padding: "15px 30px",
+              },
             }}
-            zIndex="1000"
-            transition="opacity 0.5s"
-            opacity={fadingOut ? 0 : 1}
           >
-            <Flex
-              p={{
-                base: "20px",
+            <Box
+              pb={{
+                base: "2em",
+                md: "0",
+              }}
+              pr={{
+                base: "0",
                 md: "30px",
-                "2xl": "45px"
+                "2xl": "45px",
               }}
-              flexDirection={{
-                base: "column",
-                md: "row",
-              }}
-              justifyContent={{
-                base: "flex-end",
-                md: "space-between",
-              }}
-              alignItems={{
-                md: "center",
-              }}
-              h="100%"
-              maxW="1000px"
-              mx="auto"
             >
-              <Box
-                pb={{
-                  base: "2em",
-                  md: "0",
-                }}
-                pr={{
-                  base: "0",
-                  md: "30px",
-                  "2xl": "45px"
-                }}
-              >
-                <chakra.h2 id="cpopup_label" textStyle="larger">
-                  {t("trackingPopup.title", "Usage statistics")}
-                </chakra.h2>
-                <Box id="cpopup_desc">
-                  <p>
-                    {t(
-                      "trackingPopup.desc",
-                      "To be able to improve our services we'd like to anonymously record the individual pages you're visiting."
-                    )}
-                  </p>
-                </Box>
+              <chakra.h2 textStyle="larger" id="cpopup_label">
+                {t("trackingPopup.title", "Usage statistics")}
+              </chakra.h2>
+              <Box id="cpopup_desc">
+                <p>
+                  {t(
+                    "trackingPopup.desc",
+                    "To be able to improve our services we'd like to anonymously record the individual pages you're visiting."
+                  )}
+                </p>
               </Box>
-              <Box
-                my={{
-                  base: "2em",
-                  md: "1em",
-                }}
-              >
-                <Flex flexDirection="column">
-                  <Button
-                    onClick={() => {
-                      Cookies.set(COOKIE_NAME, "no", { expires: 365 });
-                      setTrackUser(false);
-                      trackUserRef.current = false;
-                      fadeOut();
-                    }}
-                    variant="ghost"
-                    minW="160px"
-                    mx="auto"
-                    mb="1em"
-                  >
-                    {t("trackingPopup.buttonNo", "No, thanks")}
-                  </Button>
-                  <Button
-                    onClick={() => {
-                      Cookies.set(COOKIE_NAME, "yes", { expires: 365 });
-                      setTrackUser(true);
-                      trackUserRef.current = true;
-                      fadeOut();
-                    }}
-                    variant="ghost"
-                    minW="160px"
-                    mx="auto"
-                  >
-                    {t("trackingPopup.buttonYes", "Okay")}
-                  </Button>
-                </Flex>
-              </Box>
-            </Flex>
-          </chakra.aside>
-        </FocusLock>
+            </Box>
+            <Box
+              my={{
+                base: "2em",
+                md: "1em",
+              }}
+            >
+              <Flex flexDirection="column">
+                <Button
+                  onClick={() => {
+                    storeTrackingChoice("no");
+                    setTrackUser(false);
+                    trackUserRef.current = false;
+                    fadeOut();
+                  }}
+                  variant="ghost"
+                  minW="160px"
+                  mx="auto"
+                  mb="1em"
+                >
+                  {t("trackingPopup.buttonNo", "No, thanks")}
+                </Button>
+                <Button
+                  onClick={() => {
+                    storeTrackingChoice("yes");
+                    setTrackUser(true);
+                    trackUserRef.current = true;
+                    fadeOut();
+                  }}
+                  variant="ghost"
+                  minW="160px"
+                  mx="auto"
+                >
+                  {t("trackingPopup.buttonYes", "Okay")}
+                </Button>
+              </Flex>
+            </Box>
+          </Flex>
+        </chakra.aside>
       )}
     </>
   );

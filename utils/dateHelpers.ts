@@ -1,4 +1,4 @@
-import { i18n } from "next-i18next";
+import { i18n } from "next-i18next/pages";
 
 export const isValidDate = (d: any) => {
   if (Object.prototype.toString.call(d) === "[object Date]") {
@@ -16,7 +16,9 @@ export const parseDateToTime = (t: any, fallback: string) => {
           minute: "2-digit",
         })
       : fallback;
-  } catch (err) {}
+  } catch (err) {
+    // An unreadable time falls back to the given text.
+  }
 
   return fallback;
 };

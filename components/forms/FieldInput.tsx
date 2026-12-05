@@ -1,28 +1,22 @@
-import React, {
+import {
   ChangeEventHandler,
   ChangeEvent,
   MouseEventHandler,
   MouseEvent,
   useRef,
   useEffect,
+  useState,
 } from "react";
 import { useFormContext } from "react-hook-form";
 
-import {
-  FormControl,
-  FormLabel,
-  Input,
-  InputGroup,
-  InputRightElement,
-  IconButton,
-  useBoolean,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Field, Box, Input, VisuallyHidden } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { HiOutlineEyeOff, HiOutlineEye } from "react-icons/hi";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
+import { FieldLabel } from "./FieldLabel";
 import { flattenErrors } from "./helpers";
 
 export interface FieldInputSettings {
@@ -62,7 +56,7 @@ export const FieldInput = ({
   type: string;
 }) => {
   const fieldRef = useRef<HTMLInputElement | null>(null);
-  const [revealFlag, setRevealFlag] = useBoolean();
+  const [revealFlag, setRevealFlag] = useState(false);
   const { t } = useTranslation();
 
   const {
@@ -71,8 +65,7 @@ export const FieldInput = ({
     setValue,
   } = useFormContext();
 
-  let fieldProps: FieldInputSettings = {
-    key: `key-${id}`,
+  const fieldProps: FieldInputSettings = {
     name: name,
     type: type,
   };
@@ -114,11 +107,11 @@ export const FieldInput = ({
   const visibilityClickEvent: MouseEventHandler<HTMLButtonElement> = (
     event: MouseEvent
   ) => {
-    setRevealFlag.toggle();
+    setRevealFlag((flag) => !flag);
     fieldRef?.current?.focus();
   };
 
-  const { ref, onBlur, onChange } = register(id, { required: isRequired });
+  const { ref, onBlur, onChange } = register(name, { required: isRequired });
 
   let input = (
     <Input
@@ -132,6 +125,9 @@ export const FieldInput = ({
         onChangeHandler(event);
       }}
       {...fieldProps}
+      // room for the button of the password field
+      pe={type === "password" ? "2.5rem" : undefined}
+      aria-required={isRequired ? "true" : undefined}
       ref={(e: HTMLInputElement) => {
         ref(e);
         fieldRef.current = e; // you can still assign to ref
@@ -145,7 +141,7 @@ export const FieldInput = ({
   // (visibly) filled.
   useEffect(() => {
     let counter = 0;
-    let interval = setInterval(() => {
+    const interval = setInterval(() => {
       if (fieldRef.current && fieldRef.current.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
@@ -159,18 +155,28 @@ export const FieldInput = ({
     return () => {
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, setValue]);
 
   if (type === "password") {
     input = (
-      <InputGroup size="md">
+      <Box w="100%" display="flex" position="relative" isolation="isolate">
         {input}
-        <InputRightElement width="2.5rem">
+        <Box
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          position="absolute"
+          top="0"
+          right="0"
+          zIndex={2}
+          w="2.5rem"
+          h="2.5rem"
+          fontSize="md"
+        >
           <IconButton
             border="1px"
             borderColor="gray.300"
-            colorScheme="gray"
+            _active={{ bg: "gray.300" }}
             color="gray.800"
             aria-label={
               revealFlag
@@ -186,32 +192,31 @@ export const FieldInput = ({
             minW="1.75rem"
             icon={revealFlag ? <HiOutlineEyeOff /> : <HiOutlineEye />}
           />
-        </InputRightElement>
-      </InputGroup>
+        </Box>
+      </Box>
     );
   }
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel htmlFor={id} mb="0.5">
+          <FieldLabel htmlFor={id} mb="0.5">
             {label}
-          </FormLabel>
+          </FieldLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel htmlFor={id} mb="0.5">
+        <FieldLabel htmlFor={id} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
       )}
       {input}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-    </FormControl>
+    </Field.Root>
   );
 };
-
-export default FieldInput;

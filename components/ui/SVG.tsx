@@ -1,6 +1,6 @@
 import React from "react";
-import { Box } from "@chakra-ui/react";
-import Image from 'next/image';
+import { Box, chakra } from "@chakra-ui/react";
+import Image from "next/image";
 
 import ArrowSVG from "~/assets/svg/v2/arrow_right.svg";
 import ArrowUpSVG from "~/assets/svg/v2/arrow_up.svg";
@@ -24,6 +24,8 @@ type SVGBaseProps = {
   type: string;
   className?: string;
   alt?: string;
+  // "eager" for an icon that is in view as soon as the page draws
+  loading?: "lazy" | "eager";
 };
 
 type SVGFixedSizeProps = SVGBaseProps & {
@@ -60,7 +62,8 @@ export const SVG = ({
   objectFit,
   className = "svg",
   wrapped,
-  alt
+  alt,
+  loading,
 }: SVGProps) => {
   let Component = ArrowSVG;
 
@@ -123,13 +126,13 @@ export const SVG = ({
     case "large_chevron":
       Component = LargeChrevronSVG;
       break;
-    
+
     case "s_energie":
       Component = SenatEnergie;
       break;
-
   }
-  const Img = <Image
+  const Img = (
+    <Image
       className={className}
       alt={alt ?? ""}
       src={Component}
@@ -137,19 +140,59 @@ export const SVG = ({
       height={!fill ? height : undefined}
       style={{
         objectFit: objectFit ?? "contain",
+        // the global `img { height: auto }` would otherwise derive the height from the drawing's own proportions
+        ...(!fill ? { width: `${width}px`, height: `${height}px` } : {}),
       }}
       fill={fill}
+      loading={loading}
     ></Image>
-  
-  return wrapped ? <Box sx={
-                      {
-                        "position": "relative",
-                        "width": `${width}px`,
-                        "height": `${height}px`,
-                        "flexGrow": 0,
-                        "flexShrink": 0
-                      }
-                    }>
-                      {Img}
-                    </Box> : Img;
+  );
+
+  return wrapped ? (
+    <Box
+      css={{
+        position: "relative",
+        width: `${width}px`,
+        height: `${height}px`,
+        flexGrow: 0,
+        flexShrink: 0,
+      }}
+    >
+      {Img}
+    </Box>
+  ) : (
+    Img
+  );
 };
+
+// Inline chevrons, drawn like the chevrons of the Chakra icon set: one 24 px path, as large as the font and in the text colour
+type ChevronProps = React.ComponentProps<typeof chakra.svg>;
+
+const Chevron = ({ path, ...props }: { path: string } & ChevronProps) => (
+  <chakra.svg
+    viewBox="0 0 24 24"
+    focusable="false"
+    w="1em"
+    h="1em"
+    display="inline-block"
+    lineHeight="1em"
+    flexShrink={0}
+    color="currentColor"
+    verticalAlign="middle"
+    {...props}
+  >
+    <path fill="currentColor" d={path} />
+  </chakra.svg>
+);
+
+export const ChevronLeftIcon = (props: ChevronProps) => (
+  <Chevron path="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" {...props} />
+);
+
+export const ChevronRightIcon = (props: ChevronProps) => (
+  <Chevron path="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" {...props} />
+);
+
+export const ChevronDownIcon = (props: ChevronProps) => (
+  <Chevron path="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" {...props} />
+);

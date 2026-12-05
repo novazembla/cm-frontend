@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
-import { SVG } from "~/components/ui/SVG";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
 import {
@@ -10,21 +9,19 @@ import {
   useConfigContext,
   useSettingsContext,
   useScrollStateContext,
+  useLanguageSwitchPage,
 } from "~/provider";
-import {
-  Box,
-  Flex,
-  AspectRatio,
-  Text,
-  IconButton,
-  chakra,
-  Grid,
-  Button,
-} from "@chakra-ui/react";
+import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useRouter } from "next/router";
-import { getMetaDescriptionContent, getSeoAppTitle, getSeoImage } from "~/utils";
+import {
+  getMetaDescriptionContent,
+  getSeoAppTitle,
+  getSeoImage,
+} from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 import NextHeadSeo from "next-head-seo";
 import { createTourStops } from "./tourShared";
 import { PageTitle } from "~/components/ui/PageTitle";
@@ -37,9 +34,10 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, i18n } = useAppTranslations();
+  useLanguageSwitchPage("tour", tour?.slug, 0);
 
-  const [color, setColor] = useState("#333");
-  const [colorDark, setColorDark] = useState(config.colorDark);
+  const color = "#333";
+  const colorDark = config.colorDark;
 
   const scrollState = useScrollStateContext();
 
@@ -55,6 +53,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map is reset on every route change, also when this tour component stays mounted
   useEffect(() => {
     if (cultureMap) {
       cultureMap.clearOnloadJobs();
@@ -85,10 +84,6 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
       }
     }
 
-    if (color) setColor(color);
-
-    if (colorDark) setColorDark(colorDark);
-
     return () => {
       if (cultureMap) cultureMap.clearHighlights();
     };
@@ -97,14 +92,11 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
     tour?.path,
     settings,
     cultureMap,
-    config,
     getMultilangValue,
     tour?.slug,
-    color,
-    colorDark,
   ]);
 
-  let meta: any = t("card.meta.tour", "Tour");
+  const meta: any = t("card.meta.tour", "Tour");
   return (
     <MainContent>
       <NextHeadSeo
@@ -124,6 +116,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
         }}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -131,7 +124,6 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -140,8 +132,8 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
             backlink
             url={`${config.baseUrl}${
               i18n.language === "en" ? "/en" : ""
-            }/tour/${getMultilangValue(tour?.slug)}/0`}
-           />
+            }/tour/${getMultilangValue(tour?.slug)}`}
+          />
 
           <Box bg="#fff" borderRadius="lg" overflow="hidden">
             {tour?.heroImage?.id && (
@@ -164,7 +156,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                     )}
                   </Box>
                 </AspectRatio>
-                {tour?.heroImage?.credits !== "" && (
+                {hasCredit(tour?.heroImage?.credits) && (
                   <Text
                     textStyle="finePrint"
                     mt="0.5"
@@ -174,7 +166,8 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                       "2xl": "35px",
                     }}
                   >
-                    {t('text.photo.credits', 'Photo')}: <MultiLangValue json={tour?.heroImage?.credits} />
+                    {t("text.photo.credits", "©")}{" "}
+                    <MultiLangValue json={tour?.heroImage?.credits} />
                   </Text>
                 )}
               </Box>
@@ -216,10 +209,10 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
 
               <Flex justifyContent="space-between" w="100%">
                 <chakra.h1
-                  mb="0.3em !important"
                   textStyle="headline"
-                  sx={{
-                    a: {
+                  mb="0.3em !important"
+                  css={{
+                    "& a": {
                       _hover: {
                         color: "#333 !important",
                       },
@@ -228,7 +221,7 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
                   w="90%"
                 >
                   <MultiLangValue json={tour.title} />
-                </chakra.h1>                
+                </chakra.h1>
               </Flex>
             </Box>
 
@@ -242,11 +235,11 @@ export const ModuleComponentTourIntroduction = ({ tour }: { tour: any }) => {
             >
               {tour.teaser && (
                 <Box textStyle="larger" mb="1em" fontWeight="bold">
-                  <MultiLangHtml json={tour.teaser} />
+                  <SafeHtmlMultiLang json={tour.teaser} />
                 </Box>
               )}
 
-              <MultiLangHtml json={tour.description} />
+              <SafeHtmlMultiLang json={tour.description} />
             </Box>
             <Box
               p={{

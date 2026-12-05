@@ -1,104 +1,157 @@
-import maplibregl from "maplibre-gl";
+import { type GeoJSONSource, LngLatBounds } from "maplibre-gl";
 import { primaryInput } from "detect-it";
 import type { CultureMap } from "./CultureMap";
+import { pinDateText, pinKind, pinPath } from "./mapPins";
+import { LEG_LIMIT } from "./MapClusterDetail";
+
+// The layer that draws the bubbles of the open groups over the others.
+const OPEN_LAYER = "clusters-open";
+
+const openGroupsFilter = (ids: number[]): any =>
+  ids.length
+    ? ["in", ["get", "cluster_id"], ["literal", ids]]
+    : ["==", ["get", "cluster_id"], -1];
+
+// The legs of a group (as many as a spiderfy draws), or nothing when the source cannot tell.
+const getLeaves = async (source: GeoJSONSource, clusterId: number) => {
+  try {
+    const leafFeatures = await source.getClusterLeaves(clusterId, LEG_LIMIT, 0);
+    return leafFeatures?.length ? leafFeatures : null;
+  } catch {
+    return null;
+  }
+};
 
 export class MapViewClustered {
   cultureMap: CultureMap;
-  bounds: maplibregl.LngLatBounds;
+  bounds: LngLatBounds;
   events: Record<string, any> = {};
-  isVisible: boolean = false;
-  isDataSet: boolean = false;
+  isVisible = false;
+  isDataSet = false;
+  // whether the data holds a place to fit to
+  hasPlaces = false;
+  // the data the source shows: another one closes the open groups
+  currentData: any = null;
 
-  layers: string[] = ["clusters", "cluster-count", "clustered-locations"];
+  layers: string[] = [
+    "clusters",
+    OPEN_LAYER,
+    "cluster-count",
+    "clustered-locations",
+  ];
 
   constructor(cultureMap: CultureMap) {
     this.cultureMap = cultureMap;
-    this.bounds = new maplibregl.LngLatBounds(
+    this.bounds = new LngLatBounds(
       [this.cultureMap.config.lng, this.cultureMap.config.lat],
       [this.cultureMap.config.lng, this.cultureMap.config.lat]
     );
   }
 
   setData(data?: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (!self.cultureMap?.map) return;
+    if (this.cultureMap?.map) {
+      if (!this.cultureMap?.map) return;
 
-      self.hide();
-      
-      if (!self.cultureMap.map.getSource("clustered-locations")) {
-        self.cultureMap.map.addSource("clustered-locations", {
+      this.hide();
+
+      const nextData =
+        data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {};
+      if (nextData !== this.currentData) {
+        // the groups of the old data are gone, and so is what was remembered about them
+        this.cultureMap.clusterDetail.reset();
+        this.currentData = nextData;
+      }
+
+      if (!this.cultureMap.map.getSource("clustered-locations")) {
+        this.cultureMap.map.addSource("clustered-locations", {
           type: "geojson",
-          data: data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {},
+          data:
+            data ??
+            this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+            {},
           cluster: true,
-          maxzoom: self.cultureMap.config.maxZoom,
-          clusterMaxZoom: self.cultureMap.config.maxZoom, // Max zoom to cluster points on
-          clusterRadius: self.cultureMap.config.clusterRadius, // Radius of each cluster when clustering points (defaults to 50)
+          // maplibre wants the source's maxzoom above clusterMaxZoom; pins stay clustered up to the map's largest zoom
+          maxzoom: this.cultureMap.config.maxZoom + 1,
+          clusterMaxZoom: this.cultureMap.config.maxZoom, // Max zoom to cluster points on
+          clusterRadius: this.cultureMap.config.clusterRadius, // Radius of each cluster when clustering points (defaults to 50)
         });
       } else {
         (
-          self.cultureMap?.map?.getSource("clustered-locations") as any
-        )?.setData(data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {});
+          this.cultureMap?.map?.getSource("clustered-locations") as any
+        )?.setData(
+          data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {}
+        );
       }
 
-      let bounds: maplibregl.LngLatBounds | undefined;
+      let bounds: LngLatBounds | undefined;
 
-      if ((data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})?.features?.length) {
+      if (
+        (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
+          ?.features?.length
+      ) {
         for (
           let i = 0;
-          i < (data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})?.features?.length;
+          i <
+          (data ?? this.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
+            ?.features?.length;
           i++
         ) {
-          const coordinates = (data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
-            ?.features[i]?.geometry?.coordinates ?? [
-            self.cultureMap.config.lng,
-            self.cultureMap.config.lat,
+          const coordinates = (
+            data ??
+            this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+            {}
+          )?.features[i]?.geometry?.coordinates ?? [
+            this.cultureMap.config.lng,
+            this.cultureMap.config.lat,
           ];
 
-          if (self.cultureMap.inBounds(coordinates)) {
+          if (this.cultureMap.inBounds(coordinates)) {
             if (!bounds) {
-              bounds = new maplibregl.LngLatBounds(coordinates, coordinates);
+              bounds = new LngLatBounds(coordinates, coordinates);
             } else {
               bounds.extend(coordinates);
             }
           } else {
-            const feature = (data ?? self.cultureMap.geoJsonAllDataWithoutReducedVisibility ?? {})
-              ?.features[i];
+            const feature = (
+              data ??
+              this.cultureMap.geoJsonAllDataWithoutReducedVisibility ??
+              {}
+            )?.features[i];
             console.warn(
               `Skipped location as it is out of bounds: ID(${feature.properties.id.replace(
                 "loc-",
                 ""
-              )}) - ${self.cultureMap.tHelper.getMultilangValue(
+              )}) - ${this.cultureMap.tHelper.getMultilangValue(
                 feature?.properties?.title
               )}`
             );
           }
         }
       }
+      this.hasPlaces = !!bounds;
       if (bounds) {
-        self.bounds = bounds;
+        this.bounds = bounds;
       } else {
-        self.bounds = new maplibregl.LngLatBounds(
-          [self.cultureMap.config.lng, self.cultureMap.config.lat],
-          [self.cultureMap.config.lng, self.cultureMap.config.lat]
+        this.bounds = new LngLatBounds(
+          [this.cultureMap.config.lng, this.cultureMap.config.lat],
+          [this.cultureMap.config.lng, this.cultureMap.config.lat]
         );
       }
-      self.isDataSet = true;
+      this.isDataSet = true;
     }
   }
 
   render() {
-    const self = this;
-    if (self.cultureMap?.map) {
+    if (this.cultureMap?.map) {
       if (
-        !self.cultureMap?.map ||
-        !self.cultureMap.map.getSource("clustered-locations")
+        !this.cultureMap?.map ||
+        !this.cultureMap.map.getSource("clustered-locations")
       )
         return;
 
-      self.clear();
+      this.clear();
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "clusters",
         type: "circle",
 
@@ -113,7 +166,7 @@ export class MapViewClustered {
           //   * Blue, 20px circles when point count is less than 100
           //   * Yellow, 30px circles when point count is between 100 and 750
           //   * Pink, 40px circles when point count is greater than or equal to 750
-          "circle-color": self.cultureMap.config.colorDark,
+          "circle-color": this.cultureMap.config.colorDark,
           // "circle-color": [
           //   "step",
           //   ["get", "point_count"],
@@ -136,13 +189,27 @@ export class MapViewClustered {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
+        id: OPEN_LAYER,
+        type: "circle",
+        source: "clustered-locations",
+        filter: openGroupsFilter(this.cultureMap.clusterDetail.openIds()),
+        layout: {
+          visibility: "none",
+        },
+        paint: {
+          "circle-color": this.cultureMap.config.colorClusterOpen,
+          "circle-radius": 24,
+        },
+      });
+
+      this.cultureMap.map.addLayer({
         id: "cluster-count",
         type: "symbol",
         source: "clustered-locations",
         filter: ["has", "point_count"],
         layout: {
-          "text-field": "{point_count_abbreviated}",
+          "text-field": ["get", "point_count_abbreviated"],
           "text-font": ["Berlin Type Bold"],
           "text-size": 13,
           visibility: "none",
@@ -152,7 +219,7 @@ export class MapViewClustered {
         },
       });
 
-      self.cultureMap.map.addLayer({
+      this.cultureMap.map.addLayer({
         id: "clustered-locations",
         type: "circle",
         source: "clustered-locations",
@@ -177,121 +244,136 @@ export class MapViewClustered {
         },
       });
 
-      self.cultureMap.map.on("click", "clusters", (e) => {
-        if (self.cultureMap.clickBlock || !self.cultureMap.map) return;
+      // a click on a group: below the deepest zoom it zooms to where the group splits; a group that never
+      // splits, or any group at the deepest zoom, opens its legs
+      this.events["click-clusters"] = (e: any) => {
+        if (!this.cultureMap?.map) return;
 
-        const features = self.cultureMap.map.queryRenderedFeatures(e.point, {
-          layers: ["clusters"],
-        });
-        if (!features?.length) {
-          self.cultureMap.clusterDetail.hide();
-        }
-      });
-
-      // inspect a cluster on click
-      self.events["click-clusters"] = (e: any) => {
-        if (!self.cultureMap?.map) return;
-
-        var features = self.cultureMap.map.queryRenderedFeatures(e.point, {
+        const features = this.cultureMap.map.queryRenderedFeatures(e.point, {
           layers: ["clusters"],
         });
         if (!features?.length) return;
-        var clusterId = features[0].properties.cluster_id;
+        const clusterId = features[0].properties.cluster_id;
         if (!clusterId) return;
-        const clusterSource = (self.cultureMap.map as any).getSource(
+        const clusterSource = this.cultureMap.map.getSource<GeoJSONSource>(
           "clustered-locations"
         );
 
         if (!clusterSource) return;
 
-        clusterSource.getClusterChildren(
-          clusterId,
-          (err: any, children: any) => {
-            if (err) return;
-            clusterSource.getClusterExpansionZoom(
-              clusterId,
-              (err: any, zoom: any) => {
-                if (err || !self.cultureMap?.map) return;
+        const detail = this.cultureMap.clusterDetail;
+        const clickedCoordinates: [number, number] = (
+          features[0].geometry as any
+        ).coordinates.slice();
 
-                if (
-                  (children?.length > 1 && children[0].properties?.cluster) ||
-                  Math.floor(zoom) < self.cultureMap.config.maxZoom - 2
-                ) {
-                  self.cultureMap.map.easeTo(
-                    {
-                      center: (features[0].geometry as any).coordinates,
-                      offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                      zoom: Math.min(zoom, self.cultureMap.config.maxZoom - 2),
-                    },
-                    {
-                      cmAnimation: true,
-                    }
-                  );
-                  self.cultureMap.clusterDetail.hide();
-                } else {
-                  self.cultureMap.map.easeTo(
-                    {
-                      center: (features[0].geometry as any).coordinates,
-                      offset: self.cultureMap.getCenterOffset() ?? [0, 0],
-                      zoom: Math.max(
-                        17.5,
-                        Math.min(
-                          self.cultureMap.map.getZoom(),
-                          self.cultureMap.config.maxZoom - 1.1
-                        )
-                      ),
-                    },
-                    {
-                      cmAnimation: true,
-                    }
-                  );
-                  self.cultureMap.overlayZoomLevel =
-                    self.cultureMap.map.getZoom();
-                  clusterSource.getClusterLeaves(
-                    clusterId,
-                    100,
-                    0,
-                    (err: any, leafFeatures: any) => {
-                      if (err || !leafFeatures?.length) return;
-                      const coordinates = (
-                        features[0].geometry as any
-                      ).coordinates.slice();
-                      self.cultureMap.clusterDetail.show(
-                        coordinates,
-                        leafFeatures
-                      );
-                    }
-                  );
-                }
+        (async () => {
+          let zoom: number;
+          try {
+            zoom = await clusterSource.getClusterExpansionZoom(clusterId);
+          } catch {
+            return;
+          }
+          if (!this.cultureMap?.map) return;
+          const map = this.cultureMap.map;
+
+          // The zoom where the group splits; a group that never splits is given a zoom above the deepest one.
+          if (zoom <= this.cultureMap.config.maxZoom) {
+            detail.hideClickOpened();
+            map.easeTo(
+              {
+                center: clickedCoordinates,
+                offset: this.cultureMap.getCenterOffset() ?? [0, 0],
+                zoom,
+              },
+              {
+                cmAnimation: true,
               }
             );
+            return;
           }
-        );
+
+          // A click on an open group does nothing.
+          if (detail.isOpen(clusterId)) return;
+
+          const startZoom = map.getZoom();
+          if (this.cultureMap.isAtMaxZoom(startZoom)) {
+            this.cultureMap.overlayZoomLevel = startZoom;
+            const epoch = detail.autoEpoch;
+            const data = this.currentData;
+            const leafFeatures = await getLeaves(clusterSource, clusterId);
+            // a zoom change, a hide, new data or a second click came in while the leaves were fetched
+            if (
+              !leafFeatures ||
+              !this.cultureMap?.map ||
+              epoch !== detail.autoEpoch ||
+              data !== this.currentData ||
+              !this.cultureMap.isAtMaxZoom() ||
+              detail.isOpen(clusterId)
+            ) {
+              return;
+            }
+            detail.liftClosedMark(clusterId, leafFeatures);
+            detail.show(clusterId, clickedCoordinates, leafFeatures, "click");
+            return;
+          }
+
+          // Below the deepest zoom the map first centres the group, then its legs open: they would drift while
+          // the camera moves. The zoom stays.
+          detail.hideClickOpened();
+          const settle = async () => {
+            if (!this.cultureMap?.map) return;
+            // A zoom by the visitor that cuts the ease off still ends it with this ease's data, so the zoom
+            // tells it: the legs open only where the ease was meant to end. A pan-only ease that a drag cuts
+            // off opens them at the place it was cut off, which is fine.
+            if (Math.abs(map.getZoom() - startZoom) > 0.01) return;
+
+            const leafFeatures = await getLeaves(clusterSource, clusterId);
+            if (!leafFeatures) return;
+            // a newer click, a hide or an unmount came in while the leaves were fetched
+            if (detail.settleToken !== mine || !this.cultureMap?.map) return;
+            this.cultureMap.overlayZoomLevel = map.getZoom();
+            detail.liftClosedMark(clusterId, leafFeatures);
+            detail.show(clusterId, clickedCoordinates, leafFeatures, "click");
+          };
+          const mine = detail.waitForSettle(map, settle);
+          map.easeTo(
+            {
+              center: clickedCoordinates,
+              offset: this.cultureMap.getCenterOffset() ?? [0, 0],
+              zoom: startZoom,
+            },
+            {
+              cmAnimation: true,
+              // easeTo first ends the move that is running, which sends that move's moveend: this tag tells ours
+              cmSettle: mine,
+            }
+          );
+        })();
       };
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "click",
         "clusters",
-        self.events["click-clusters"]
+        this.events["click-clusters"]
       );
 
-      self.events["mouseenter-clusters"] = () => {
-        if (!self.cultureMap.map) return;
-        self.cultureMap.map.getCanvas().style.cursor = "pointer";
+      this.events["mouseenter-clusters"] = () => {
+        if (!this.cultureMap.map) return;
+        this.cultureMap.map.getCanvas().style.cursor = "pointer";
       };
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "mouseenter",
         "clusters",
-        self.events["mouseenter-clusters"]
+        this.events["mouseenter-clusters"]
       );
 
-      self.events["mouseleave-clusters"] = () => {
-        if (!self.cultureMap.map) return;
-        self.cultureMap.map.getCanvas().style.cursor = "";
+      this.events["mouseleave-clusters"] = () => {
+        if (!this.cultureMap.map) return;
+        this.cultureMap.map.getCanvas().style.cursor = "";
       };
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "mouseleave",
         "clusters",
-        self.events["mouseleave-clusters"]
+        this.events["mouseleave-clusters"]
       );
 
       const showMapPop = (e: any) => {
@@ -305,168 +387,184 @@ export class MapViewClustered {
           coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
         }
         try {
-          const titles = JSON.parse(feature?.properties?.title);
+          const props = feature?.properties;
+          const path = pinPath(props, this.cultureMap.tHelper);
+          if (!path) return;
 
-          const slug = `/${
-            self.cultureMap.tHelper.i18n?.language === "en" ? "location" : "ort"
-          }/${self.cultureMap.tHelper.getMultilangValue(
-            JSON.parse(feature?.properties?.slug)
-          )}`;
-
-          self.cultureMap.popup.show(
+          this.cultureMap.popup.show(
             coordinates,
-            self.cultureMap.tHelper.getMultilangValue(titles),
-            feature?.properties?.color,
-            slug
+            this.cultureMap.tHelper.getMultilangValue(props?.title),
+            props?.color,
+            path,
+            undefined,
+            pinKind(props),
+            pinDateText(props, this.cultureMap.tHelper.i18n?.language)
           );
-        } catch (err) {}
-      };
-
-      self.events["zoom"] = () => {
-        if (self.cultureMap.isAnimating) return;
-
-        if (
-          self.cultureMap.map &&
-          (self.cultureMap.map.getZoom() <
-            self.cultureMap.overlayZoomLevel -
-              self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
-            self.cultureMap.map.getZoom() >
-              self.cultureMap.overlayZoomLevel +
-                self.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR)
-        ) {
-          self.cultureMap.overlayZoomLevel = 0;
-          self.cultureMap.clusterDetail.hide();
-          self.cultureMap.popup.hide();
+        } catch (err) {
+          // an error here is dropped on purpose: the map keeps working if this call fails
         }
       };
-      self.cultureMap.map.on("zoom", self.events["zoom"]);
+
+      this.events["zoom"] = () => {
+        if (!this.cultureMap.map) return;
+        // the rule for the legs holds for moves by the code too
+        this.cultureMap.clusterDetail.onZoom(this.cultureMap.map.getZoom());
+
+        if (this.cultureMap.isAnimating) return;
+
+        if (
+          this.cultureMap.map.getZoom() <
+            this.cultureMap.overlayZoomLevel -
+              this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR ||
+          this.cultureMap.map.getZoom() >
+            this.cultureMap.overlayZoomLevel +
+              this.cultureMap.ZOOM_LEVEL_HIDE_ADJUSTOR
+        ) {
+          this.cultureMap.overlayZoomLevel = 0;
+          this.cultureMap.popup.hide();
+        }
+      };
+      this.cultureMap.map.on("zoom", this.events["zoom"]);
+
+      // At the deepest zoom every group on the screen opens. It does not wait for the base map: a move that ends or
+      // clusters that come in ask for a look, which happens on the frames that draw them; `idle` is the last word.
+      const detail = this.cultureMap.clusterDetail;
+      this.events["moveend"] = () => detail.requestOpen();
+      this.cultureMap.map.on("moveend", this.events["moveend"]);
+      this.events["sourcedata"] = (e: any) => {
+        if (e?.sourceId === "clustered-locations" && e?.isSourceLoaded) {
+          detail.requestOpen();
+        }
+      };
+      this.cultureMap.map.on("sourcedata", this.events["sourcedata"]);
+      this.events["render"] = () => detail.openIfWanted();
+      this.cultureMap.map.on("render", this.events["render"]);
+      this.events["idle"] = () => detail.openVisibleGroups(true);
+      this.cultureMap.map.on("idle", this.events["idle"]);
 
       if (primaryInput !== "touch") {
-        self.events["mouseenter-clustered-locations"] = (e: any) => {
-          if (self.cultureMap.isAnimating) return;
-          if (self.cultureMap.map) {
+        this.events["mouseenter-clustered-locations"] = (e: any) => {
+          if (this.cultureMap.isAnimating) return;
+          if (this.cultureMap.map) {
             // Change the cursor style as a UI indicator.
-            self.cultureMap.map.getCanvas().style.cursor = "pointer";
+            this.cultureMap.map.getCanvas().style.cursor = "pointer";
             if (e?.features?.[0]) showMapPop(e);
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseenter",
           "clustered-locations",
-          self.events["mouseenter-clustered-locations"]
+          this.events["mouseenter-clustered-locations"]
         );
 
-        self.events["mouseleave-clustered-locations"] = () => {
-          if (self.cultureMap.map) {
-            self.cultureMap.map.getCanvas().style.cursor = "";
-            self.cultureMap.popup.hide();
+        this.events["mouseleave-clustered-locations"] = () => {
+          if (this.cultureMap.map) {
+            this.cultureMap.map.getCanvas().style.cursor = "";
+            this.cultureMap.popup.hide();
           }
         };
 
-        self.cultureMap.map.on(
+        this.cultureMap.map.on(
           "mouseleave",
           "clustered-locations",
-          self.events["mouseleave-clustered-locations"]
+          this.events["mouseleave-clustered-locations"]
         );
       }
 
-      self.events["click-clustered-locations"] = (e: any) => {
+      this.events["click-clustered-locations"] = (e: any) => {
         if (primaryInput !== "touch") {
-          self.cultureMap.clusterDetail.hide();
-          if (e?.features?.[0]?.properties?.slug) {
+          this.cultureMap.clusterDetail.hideClickOpened();
+          const feature = e?.features?.[0];
+          const path = pinPath(feature?.properties, this.cultureMap.tHelper);
+          if (path) {
             try {
-              const slug = `/${
-                self.cultureMap.tHelper.i18n?.language === "en"
-                  ? "location"
-                  : "ort"
-              }/${self.cultureMap.tHelper.getMultilangValue(
-                JSON.parse(e?.features?.[0]?.properties?.slug)
-              )}`;
-
-              self.cultureMap.onMapPointNavigate(slug);
-            } catch (err) {}
+              this.cultureMap.onMapPointNavigate(
+                path,
+                pinKind(feature.properties) === "event"
+                  ? feature.geometry.coordinates.slice()
+                  : undefined
+              );
+            } catch (err) {
+              // an error here is dropped on purpose: the map keeps working if this call fails
+            }
           }
         } else {
           if (e?.features?.[0]?.properties) showMapPop(e);
         }
       };
 
-      self.cultureMap.map.on(
+      this.cultureMap.map.on(
         "click",
         "clustered-locations",
-        self.events["click-clustered-locations"]
+        this.events["click-clustered-locations"]
       );
 
-      self.show();
-      
-      const highlights = self.cultureMap.map.getLayer('highlights');
+      this.show();
+
+      const highlights = this.cultureMap.map.getLayer("highlights");
       if (highlights) {
-        self.cultureMap.map.moveLayer("highlights", "clustered-locations");
+        this.cultureMap.map.moveLayer("highlights", "clustered-locations");
       }
     }
   }
 
-  setFilter(filter: any) {
-    const self = this;
-    if (self.cultureMap?.map) {
-      if (self.cultureMap.map?.getLayer("unclustered-locations"))
-        self.cultureMap.map.setFilter("unclustered-locations", filter);
-      //["match", ["get", "id"], ["loc-1", "loc-2", "loc-3", "loc-4", "loc-5", "loc-8", "loc-10"], true, false]
-    }
+  // The bubbles of these groups are drawn in the colour of an open group.
+  // fallow-ignore-next-line unused-class-member -- called by MapClusterDetail through `views[...]`, which fallow cannot follow.
+  setOpenGroups(ids: number[]) {
+    const map = this.cultureMap?.map;
+    if (!map?.getLayer(OPEN_LAYER)) return;
+    map.setFilter(OPEN_LAYER, openGroupsFilter(ids));
   }
 
   fitToBounds() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.cultureMap.fitToBounds(self.bounds, {
-        maxZoom: self.cultureMap.MAX_BOUNDS_ZOOM,
-        padding: self.cultureMap.getBoundsPadding(),
+    if (this.cultureMap?.map && this.hasPlaces) {
+      this.cultureMap.fitToBounds(this.bounds, {
+        maxZoom: this.cultureMap.MAX_BOUNDS_ZOOM,
+        padding: this.cultureMap.getBoundsPadding(),
       });
     }
   }
 
   hide() {
-    const self = this;
-    if (!self.isVisible) return;
+    if (!this.isVisible) return;
 
-    self.cultureMap.toggleLayersVisibility(self.layers, "none");
+    this.cultureMap.toggleLayersVisibility(this.layers, "none");
 
-    self.isVisible = false;
+    this.isVisible = false;
   }
 
   show() {
-    const self = this;
-    if (self.isVisible) return;
+    if (this.isVisible) return;
 
-    self.cultureMap.toggleLayersVisibility(self.layers, "visible");
+    this.cultureMap.toggleLayersVisibility(this.layers, "visible");
 
-    self.isVisible = true;
+    this.isVisible = true;
   }
 
   clear() {
-    const self = this;
-    if (self.cultureMap?.map) {
-      self.isVisible = false;
-      self.isDataSet = true;
-      self.cultureMap.removeLayers(self.layers);
+    if (this.cultureMap?.map) {
+      this.isVisible = false;
+      this.isDataSet = true;
+      this.cultureMap.removeLayers(this.layers);
 
-      if (Object.keys(self.events).length) {
-        Object.keys(self.events).forEach((key) => {
-          if (self.cultureMap?.map) {
-            const params: string[] = key.split("-");
-            if (params.length > 1) {
-              self.cultureMap.map.off(
-                params[0] as any,
-                params[1],
-                self.events[key]
+      if (Object.keys(this.events).length) {
+        Object.keys(this.events).forEach((key) => {
+          if (this.cultureMap?.map) {
+            // The key is "<type>-<layer id>"; layer ids contain dashes too.
+            const dash = key.indexOf("-");
+            if (dash > 0) {
+              this.cultureMap.map.off(
+                key.slice(0, dash) as any,
+                key.slice(dash + 1),
+                this.events[key]
               );
             } else {
-              self.cultureMap.map.off(key as any, self.events[key]);
+              this.cultureMap.map.off(key as any, this.events[key]);
             }
           }
         });
-        self.events = {};
+        this.events = {};
       }
     }
   }

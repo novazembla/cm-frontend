@@ -1,9 +1,7 @@
-import React, { useContext } from "react";
-import { Box, chakra, Heading, Text } from "@chakra-ui/react";
+import { Box, chakra } from "@chakra-ui/react";
 
 import { QuickSearchItem } from "~/components/ui/QuickSearchItem";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
-
 
 export const QuickSearchResult = ({ result }: { result: any }) => {
   const { t } = useAppTranslations();
@@ -48,9 +46,21 @@ export const QuickSearchResult = ({ result }: { result: any }) => {
             }
 
             return (
-              <Box key={`${module?.module}`}  mb="2em" >
-                <chakra.h2 textStyle="heading" mb="4" borderBottom="1px solid" borderColor="cm.accentDark">
-                  <chakra.span display="inline-block" w="8%">{module?.totalCount}</chakra.span><chakra.span textStyle="categoriesHighlight" fontWeight="bold">{title}</chakra.span>
+              <Box key={`${module?.module}`} mb="2em">
+                <chakra.h2
+                  mb="4"
+                  borderBottom="1px solid"
+                  borderColor="cm.accentDark"
+                >
+                  <chakra.span display="inline-block" w="8%">
+                    {module?.totalCount}
+                  </chakra.span>
+                  <chakra.span
+                    textStyle="categoriesHighlight"
+                    fontWeight="bold"
+                  >
+                    {title}
+                  </chakra.span>
                 </chakra.h2>
                 {module?.items.map((item: any, i: any) => (
                   <QuickSearchItem

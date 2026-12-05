@@ -85,7 +85,7 @@ export const createTourStops = (
   settings: any
 ) => {
   return stops
-    ?.map((ts: any, index: number) => ({
+    ?.map((ts: any) => ({
       number: ts?.number,
       id: ts?.location.id,
       lng: ts?.location?.lng,
@@ -93,7 +93,7 @@ export const createTourStops = (
       title: ts?.title,
       slug: `/tour/${tourSlug}/${ts?.number}`,
       color: getLocationColors(ts?.location, settings).color,
-      highlight: index === newIndex,
+      highlight: ts?.number === newIndex + 1,
     }))
     .sort((a: any, b: any) => {
       if (a?.number < b?.number) return -1;

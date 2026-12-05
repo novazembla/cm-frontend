@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { serverSideTranslations } from "next-i18next/serverSideTranslations";
+import { serverSideTranslations } from "next-i18next/pages/serverSideTranslations";
 import { GetStaticPaths, GetStaticProps } from "next";
 
 import LayoutFull from "~/components/app/LayoutFull";
@@ -16,7 +16,6 @@ const Page = ({ page, ...props }: { page: any; props: any }) => {
 export const getStaticPaths: GetStaticPaths = async (context) => {
   return ModulePageGetStaticPaths(context);
 };
-
 
 export const getStaticProps: GetStaticProps = async (context) => {
   const {

@@ -1,8 +1,5 @@
-import { useEffect } from "react";
-import { Flex, IconButton, Box, Grid, chakra } from "@chakra-ui/react";
-import { motion, AnimatePresence } from "framer-motion";
-import { RemoveScroll } from "react-remove-scroll";
-import FocusLock from "react-focus-lock";
+import { Flex, Box, Drawer, chakra } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
 import {
   useMenuButtonContext,
@@ -29,175 +26,151 @@ export const MobileNav = () => {
   const { isMobile, isTablet, isTabletWide, isDesktopAndUp } =
     useIsBreakPoint();
 
-  useEffect(() => {
-    const menuEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        if (isMenuOpen) onMenuClose();
-      }
-    };
-
-    if (typeof document !== "undefined") {
-      document.body.addEventListener("keyup", menuEscape);
-    }
-
-    return () => {
-      if (typeof document !== "undefined") {
-        document.body.removeEventListener("keyup", menuEscape);
-      }
-    };
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMenuOpen]);
+  // the opener of the current layout (toolbar button, header button): the focus goes back to it when the menu closes
+  const menuOpener = () =>
+    document.querySelector<HTMLElement>(
+      'button[aria-controls="menu"][aria-expanded="false"]'
+    );
 
   return (
     <>
       <Box id="menu">
-        <AnimatePresence>
-          {!isDesktopAndUp &&
-            (!isMenuOpen ? (
-              <Box key="mobile-closed"></Box>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                style={{
-                  position: "fixed",
-                  top: 0,
-                  left: 0,
-                  height: "calc(var(--vh) * 100)",
-                  width: isTablet
-                    ? isTabletWide
-                      ? "66.66vw"
-                      : "80vw"
-                    : "100vw",
-                  zIndex: 1100,
-                }}
-                id="menu"
-                key="menu-open"
+        <Drawer.Root
+          open={!isDesktopAndUp && isMenuOpen}
+          onOpenChange={(e) => {
+            if (!e.open) onMenuClose();
+          }}
+          modal={false}
+          trapFocus
+          preventScroll
+          closeOnInteractOutside={false}
+          finalFocusEl={menuOpener}
+          ids={{ content: "menu-panel" }}
+          aria-label={t("menu.title", "Menu")}
+        >
+          <Drawer.Content
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              height: "calc(var(--vh) * 100)",
+              width: isTablet ? (isTabletWide ? "66.66vw" : "80vw") : "100vw",
+              zIndex: 1100,
+            }}
+          >
+            <Box
+              layerStyle="pageBg"
+              h="calc(var(--vh) * 100)"
+              w="100%"
+              overflowY="auto"
+              pt="60px"
+              pb={{
+                base: "80px",
+                md: "45px",
+              }}
+            >
+              <Flex
+                overflow="hidden"
+                minH="100%"
+                alignItems={isTablet ? "flex-start" : "flex-end"}
               >
-                <RemoveScroll>
-                  <FocusLock>
-                    <Box
-                      h="calc(var(--vh) * 100)"
-                      layerStyle="pageBg"
-                      w="100%"
-                      overflowY="auto"
-                      pt="60px"
-                      pb={{
-                        base: "80px",
-                        md: "45px",
-                      }}
-                    >
-                      <Flex
-                        overflow="hidden"
-                        minH="100%"
-                        alignItems={isTablet ? "flex-start" : "flex-end"}
-                      >
-                        <Flex w="100%" minH="100%" h="100%">
-                          <Flex
-                            sx={{
-                              a: {
-                                display: "inline-block",
-                                marginBottom: "0.3em",
-                                _last: {
-                                  marginBottom: 0,
-                                },
-                                pb: "3px",
-                                mt: "1.5em",
-                                borderBottom: "0.5px solid",
-                                borderColor: "cm.accentLight",
-                              },
-                            }}
-                            direction={{
-                              base: "column",
-                            }}
-                            textStyle="headline"
-                            fontWeight="bold"
-                            layerStyle="page"
-                            position="relative"
-                            w="100%"
-                            role="navigation"
-                            aria-label={t('navigation.primary', "primary navigation")}
-                          >
-                            {isTablet && (
-                              <PageTitle
-                                type="medium"
-                                title={t("menu.title", "Menu")}
-                              />
-                            )}
-                            {config.nav.main.map((link: any, index: number) => {
-                              if (link.path[i18n?.language]) {
-                                return (
-                                  <chakra.span key={`nav-link-${index}`}>
-                                    <ActiveLink
-                                      href={getMultilangValue(link.path)}
-                                    >
-                                      <MultiLangValue json={link.title} />
-                                    </ActiveLink>
-                                  </chakra.span>
-                                );
-                              }
-                              return null;
-                            })}
+                <Flex w="100%" minH="100%" h="100%">
+                  <Flex
+                    textStyle="headline"
+                    layerStyle="page"
+                    css={{
+                      "& a": {
+                        display: "inline-block",
+                        marginBottom: "0.3em",
+                        _last: {
+                          marginBottom: 0,
+                        },
+                        pb: "3px",
+                        mt: "1.5em",
+                        borderBottom: "0.5px solid",
+                        borderColor: "cm.accentLight",
+                      },
+                    }}
+                    direction={{
+                      base: "column",
+                    }}
+                    fontWeight="bold"
+                    position="relative"
+                    w="100%"
+                    role="navigation"
+                    aria-label={t("navigation.primary", "primary navigation")}
+                  >
+                    {isTablet && (
+                      <PageTitle
+                        type="medium"
+                        title={t("menu.title", "Menu")}
+                      />
+                    )}
+                    {config.nav.main.map((link: any, index: number) => {
+                      if (link.path[i18n?.language]) {
+                        return (
+                          <chakra.span key={`nav-link-${index}`}>
+                            <ActiveLink href={getMultilangValue(link.path)}>
+                              <MultiLangValue json={link.title} />
+                            </ActiveLink>
+                          </chakra.span>
+                        );
+                      }
+                      return null;
+                    })}
 
-                            <IconButton
-                              aria-label={t(
-                                "menu.button.closeMenu",
-                                "Close menu"
-                              )}
-                              icon={<SVG type="cross" fill  wrapped width={60} height={60}/>}
-                              position="absolute"
-                              top="20px"
-                              right="20px"
-                              borderRadius="0"
-                              p="0"
-                              className="svgHover tabbedVisible"
-                              paddingInlineStart="0"
-                              paddingInlineEnd="0"
-                              padding="0"
-                              bg="transparent"
-                              w="30px"
-                              h="30px"
-                              minW="30px"
-                              overflow="hidden"
-                              onClick={() => {
-                                onMenuClose();
-                              }}
-                              transition="background-color 0.3s"
-                              _hover={{
-                                bg: "transparent",
-                              }}
-                              _active={{
-                                bg: "transparent",
-                              }}
-                              _focus={{
-                                bg: "transparent",
-                                outline: "solid 2px #E42B20",
-                                outlineOffset: "5px",
-                              }}
-                              transform={
-                                isMobile
-                                  ? "translateY(-5px) translateX(5px)"
-                                  : undefined
-                              }
-                            />
-                          </Flex>
-                        </Flex>
-                      </Flex>
-                    </Box>
-                  </FocusLock>
-                </RemoveScroll>
-              </motion.div>
-            ))}
-        </AnimatePresence>
+                    <IconButton
+                      aria-label={t("menu.button.closeMenu", "Close menu")}
+                      icon={
+                        <SVG type="cross" fill wrapped width={60} height={60} />
+                      }
+                      position="absolute"
+                      top="20px"
+                      right="20px"
+                      borderRadius="0"
+                      p="0"
+                      className="svgHover tabbedVisible"
+                      paddingInlineStart="0"
+                      paddingInlineEnd="0"
+                      padding="0"
+                      bg="transparent"
+                      w="30px"
+                      h="30px"
+                      minW="30px"
+                      overflow="hidden"
+                      onClick={() => {
+                        onMenuClose();
+                      }}
+                      transition="background-color 0.3s"
+                      _hover={{
+                        bg: "transparent",
+                      }}
+                      _active={{
+                        bg: "transparent",
+                      }}
+                      _focus={{
+                        bg: "transparent",
+                        outline: "solid 2px #E42B20",
+                        outlineOffset: "5px",
+                      }}
+                      transform={
+                        isMobile
+                          ? "translateY(-5px) translateX(5px)"
+                          : undefined
+                      }
+                    />
+                  </Flex>
+                </Flex>
+              </Flex>
+            </Box>
+          </Drawer.Content>
+        </Drawer.Root>
       </Box>
       {isMobile && (
         <Flex
+          layerStyle="blurredLightGray"
           w="100%"
           h="80px"
-          layerStyle="blurredLightGray"
           position="fixed"
           left="0"
           bottom="0"
@@ -205,17 +178,16 @@ export const MobileNav = () => {
           justifyContent="space-evenly"
           alignItems="center"
           px="10%"
-          sx={{
+          css={{
             touchAction: "none",
           }}
           role="navigation"
-          aria-label={t('navigation.toolbar', "toolbar")}
+          aria-label={t("navigation.toolbar", "toolbar")}
         >
           <Box position="relative" w="52px" h="52px" order={2}>
-            <motion.div
-              animate={{ opacity: isMenuOpen ? 1 : 0 }}
-              initial={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+            <chakra.div
+              opacity={isMenuOpen ? 1 : 0}
+              transition="opacity {durations.fade} {easings.fade}"
             >
               <Box
                 position="absolute"
@@ -225,7 +197,7 @@ export const MobileNav = () => {
                 h="52px"
                 zIndex={isMenuOpen ? 2 : 1}
                 bg="#fff"
-                borderRadius="70"
+                borderRadius="70px"
               >
                 <IconButton
                   variant="outline"
@@ -233,8 +205,9 @@ export const MobileNav = () => {
                   icon={
                     <chakra.div position="relative" width="100%" height="100%">
                       <SVG type="cross" fill />
-                    </chakra.div>}
-                  borderRadius="100"
+                    </chakra.div>
+                  }
+                  borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
                   paddingInlineEnd="0"
@@ -252,11 +225,10 @@ export const MobileNav = () => {
                   aria-hidden={isMenuOpen ? undefined : "true"}
                 />
               </Box>
-            </motion.div>
-            <motion.div
-              animate={{ opacity: isMenuOpen ? 0 : 1 }}
-              initial={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
+            </chakra.div>
+            <chakra.div
+              opacity={isMenuOpen ? 0 : 1}
+              transition="opacity {durations.fade} {easings.fade}"
             >
               <Box
                 position="absolute"
@@ -271,9 +243,10 @@ export const MobileNav = () => {
                   aria-label={t("menu.button.openMenu", "Open menu")}
                   icon={
                     <chakra.div position="relative" width="100%" height="100%">
-                      <SVG type="menu-mobile" fill />
-                    </chakra.div>}
-                  borderRadius="100"
+                      <SVG type="menu-mobile" fill loading="eager" />
+                    </chakra.div>
+                  }
+                  borderRadius="100px"
                   p="0"
                   paddingInlineStart="0"
                   paddingInlineEnd="0"
@@ -294,18 +267,17 @@ export const MobileNav = () => {
                   aria-hidden={isMenuOpen ? "true" : undefined}
                 />
               </Box>
-            </motion.div>
+            </chakra.div>
           </Box>
 
           <Box position="relative" w="48px" h="48px" order={1}>
-            <motion.div
-              animate={{ opacity: isMenuOpen ? 0 : 1 }}
-              transition={{ duration: 0.3 }}
+            <chakra.div
+              opacity={isMenuOpen ? 0 : 1}
+              transition="opacity {durations.fade} {easings.fade}"
             >
-              <motion.div
-                animate={{ opacity: isQuickSearchOpen ? 1 : 0 }}
-                initial={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+              <chakra.div
+                opacity={isQuickSearchOpen ? 1 : 0}
+                transition="opacity {durations.fade} {easings.fade}"
               >
                 <Box
                   position="absolute"
@@ -315,17 +287,21 @@ export const MobileNav = () => {
                   h="48px"
                   zIndex={isMenuOpen ? 2 : 1}
                   bg="#fff"
-                  borderRadius="70"
+                  borderRadius="70px"
                 >
                   <IconButton
                     variant="outline"
                     aria-label={t("menu.button.closeSearch", "Close search")}
                     icon={
-                      <chakra.div position="relative" width="100%" height="100%">
+                      <chakra.div
+                        position="relative"
+                        width="100%"
+                        height="100%"
+                      >
                         <SVG type="cross" fill />
                       </chakra.div>
                     }
-                    borderRadius="100"
+                    borderRadius="100px"
                     p="0"
                     paddingInlineStart="0"
                     paddingInlineEnd="0"
@@ -343,11 +319,10 @@ export const MobileNav = () => {
                     aria-hidden={!isQuickSearchOpen ? "true" : undefined}
                   />
                 </Box>
-              </motion.div>
-              <motion.div
-                animate={{ opacity: isQuickSearchOpen ? 0 : 1 }}
-                initial={{ opacity: 1 }}
-                transition={{ duration: 0.3 }}
+              </chakra.div>
+              <chakra.div
+                opacity={isQuickSearchOpen ? 0 : 1}
+                transition="opacity {durations.fade} {easings.fade}"
               >
                 <Box
                   position="absolute"
@@ -362,7 +337,11 @@ export const MobileNav = () => {
                     aria-label={t("menu.button.openSearch", "Open search")}
                     borderRadius="48px"
                     icon={
-                      <chakra.div position="relative" width="100%" height="100%">
+                      <chakra.div
+                        position="relative"
+                        width="100%"
+                        height="100%"
+                      >
                         <SVG type="search" fill />
                       </chakra.div>
                     }
@@ -380,16 +359,14 @@ export const MobileNav = () => {
                     aria-expanded="false"
                   />
                 </Box>
-              </motion.div>
-            </motion.div>
+              </chakra.div>
+            </chakra.div>
           </Box>
 
-          <motion.div
-            animate={{ opacity: isMenuOpen ? 0 : 1 }}
-            transition={{ duration: 0.3 }}
-            style={{
-              order: 3,
-            }}
+          <chakra.div
+            opacity={isMenuOpen ? 0 : 1}
+            transition="opacity {durations.fade} {easings.fade}"
+            order={3}
           >
             <IconButton
               variant="outline"
@@ -397,7 +374,7 @@ export const MobileNav = () => {
                 "menu.button.suggestLocation",
                 "Suggest a new location"
               )}
-              borderRadius="100"
+              borderRadius="100px"
               icon={
                 <chakra.div position="relative" width="100%" height="100%">
                   <SVG type="suggestion" fill />
@@ -417,7 +394,7 @@ export const MobileNav = () => {
               tabIndex={isMenuOpen ? -1 : undefined}
               aria-hidden={isMenuOpen ? "true" : undefined}
             />
-          </motion.div>
+          </chakra.div>
         </Flex>
       )}
     </>

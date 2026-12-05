@@ -5,16 +5,16 @@ export interface AppProps {
 export interface AppConfig {
   colorLight: string;
   colorDark: string;
+  colorClusterOpen: string;
   lat: number;
   lng: number;
   minZoom: number;
   maxZoom: number;
   boundingBoxZoom: number;
   clusterRadius: number;
-  bounds: [[number, number], [number, number]],
+  bounds: [[number, number], [number, number]];
   zoom: number;
   contactEmail: string;
-  twitterHandle: string;
   apiUrl: string;
   baseUrl: string;
   apiGraphQLUrl: string;
@@ -25,14 +25,6 @@ export interface AppConfig {
   umamiId: string;
   umamiUrl: string;
   eventLookAheadDays: number;
-}
-
-export interface MapPin {
-  id: number;
-  type: string;
-  slug: Record<string, string>;
-  lat: number;
-  lng: number;
 }
 
 export interface QuickSearchResult {

@@ -1,25 +1,20 @@
-import { useEffect, useState } from "react";
-import { gql } from "@apollo/client";
+import { useEffect, useMemo } from "react";
 import { ApiImage } from "~/components/ui/ApiImage";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
+import { escapeHtml } from "~/utils/sanitizeHtml";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
-import {
-  Box,
-  Text,
-  chakra,
-  Grid,
-  Flex,
-  VStack,
-  Button,
-} from "@chakra-ui/react";
+import { queryForBuild } from "~/services";
+import { hasCredit } from "~/utils/hasCredit";
+import { Box, Text, Grid, VStack } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { GetStaticPaths, GetStaticProps } from "next";
 import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import { useRouter } from "next/router";
 import {
@@ -30,29 +25,7 @@ import {
 import NextHeadSeo from "next-head-seo";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { PageTitle } from "~/components/ui/PageTitle";
-import { settingsQueryPartial } from "~/graphql";
-
-export const pageQuery = gql`
-  query ($slug: String!) {
-    ${settingsQueryPartial}
-    page(slug: $slug) {
-      id
-      title
-      slug
-      intro
-      content
-      metaDesc
-      heroImage {
-        id
-        status
-        meta
-        alt
-        credits
-        cropPosition
-      }
-    }
-  }
-`;
+import { pageQuery } from "./pageQuery";
 
 export const ModuleComponentPage = ({ page }: { page: any }) => {
   const router = useRouter();
@@ -61,43 +34,45 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
   const settings = useSettingsContext();
 
   const { getMultilangValue, i18n, t } = useAppTranslations();
+  useLanguageSwitchPage("page", page?.slug);
 
-  const [typesOfOrganisation, setTypesOfOrganisation] = useState<any[]>([]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change, also when this page component stays mounted
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
 
-  useEffect(() => {
-    if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
-      setTypesOfOrganisation(
-        settings?.taxonomies?.typeOfInstitution?.terms
-          .sort((t1: any, t2: any) => {
-            if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
-              return -1;
-            if (getMultilangValue(t1.name) > getMultilangValue(t2.name))
-              return 1;
-            return 0;
-          })
-          .map((type: any) => {
-            return `
+  // Worked out while rendering; the settings' own list stays in the order the API sent it.
+  const typesOfOrganisation: string[] = useMemo(
+    () =>
+      [...(settings?.taxonomies?.typeOfInstitution?.terms ?? [])]
+        .sort((t1: any, t2: any) => {
+          if (getMultilangValue(t1.name) < getMultilangValue(t2.name))
+            return -1;
+          if (getMultilangValue(t1.name) > getMultilangValue(t2.name)) return 1;
+          return 0;
+        })
+        .map((type: any) => {
+          // Name and colour come from the API but go into markup the site builds: the name is escaped, and a colour
+          // with any character that is not part of a colour value is left out.
+          const color = /^[#\w(),.%\s-]+$/.test(`${type.color}`)
+            ? `background: ${escapeHtml(type.color)}; `
+            : "";
+          return `
           <div style="display:flex;align-items:center;margin: 0.2em 0;">
-            <div style="width: 20px; height: 20px; border-radius: 20px; transform: translateY(-1px); background: ${
-              type.color
-            }; margin-right: 0.35em"></div>
-            ${getMultilangValue(type.name)}
+            <div style="width: 20px; height: 20px; border-radius: 20px; transform: translateY(-1px); ${color}margin-right: 0.35em"></div>
+            ${escapeHtml(getMultilangValue(type.name))}
           </div>
         
         `;
-          })
-      );
-    }
-  }, [settings, getMultilangValue]);
+        }),
+    [settings, getMultilangValue]
+  );
 
   return (
     <MainContent isDrawer>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
+          i18n.language === "en" ? "/en/page" : "/seite"
         }/${getMultilangValue(page?.slug)}`}
         title={`${getMultilangValue(page?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
@@ -136,9 +111,9 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                       sizes="(min-width: 45rem) 700px, 100vw"
                     />
                   </Box>
-                  {page.heroImage.credits && (
+                  {hasCredit(page.heroImage.credits) && (
                     <Text fontSize="xs" mt="0.5" color="cm.text">
-                      {t("text.photo.credits", "Photo")}:{" "}
+                      {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={page.heroImage.credits} />
                     </Text>
                   )}
@@ -146,11 +121,14 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
               )}
               {page.intro && (
                 <Box textStyle="larger" mb="3em" fontWeight="bold">
-                  <MultiLangHtml json={page.intro} addMissingTranslationInfo />
+                  <SafeHtmlMultiLang
+                    json={page.intro}
+                    addMissingTranslationInfo
+                  />
                 </Box>
               )}
 
-              <MultiLangHtml
+              <SafeHtmlMultiLang
                 json={page.content}
                 addMissingTranslationInfo
                 replace={[
@@ -165,7 +143,11 @@ export const ModuleComponentPage = ({ page }: { page: any }) => {
                 <VStack marginTop="6" alignItems="flex-start" gap="2">
                   <Button
                     onClick={() => {
-                      router.push(`/ort-vorschlagen`);
+                      router.push(
+                        i18n.language === "en"
+                          ? `/suggest-a-location`
+                          : `/ort-vorschlagen`
+                      );
                     }}
                     variant="ghost"
                     minW="160px"
@@ -207,11 +189,9 @@ export const ModulePageGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModulePageGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: pageQuery,
     variables: {
       slug: context?.params?.slug,

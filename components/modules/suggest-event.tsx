@@ -1,10 +1,15 @@
-import { gql, useMutation } from "@apollo/client";
+import { gql } from "@apollo/client";
+import { useMutation } from "@apollo/client/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import NextHeadSeo from "next-head-seo";
 import { useEffect, useState } from "react";
-import { FormProvider, useFieldArray, useForm } from "react-hook-form";
+import {
+  FormProvider,
+  useFieldArray,
+  useForm,
+  useWatch,
+} from "react-hook-form";
 import type * as yup from "yup";
-import { boolean, mixed, object, string } from "yup";
 import {
   convertToHtml,
   getMetaDescriptionContent,
@@ -13,14 +18,15 @@ import {
   isEmptyHtml,
 } from "~/utils";
 
-import { Box, Button, chakra, Flex, Grid, Text } from "@chakra-ui/react";
+import { Box, chakra, Flex, Grid, Text } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
 import { Footer } from "~/components/app/Footer";
 import { MainContent } from "~/components/app/MainContent";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
 
-import { ImageStatusEnum } from "~/components/ui/ApiImage";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { ImageStatusEnum } from "~/components/ui/ApiImageEnums";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { SVG } from "~/components/ui/SVG";
 
 import pick from "lodash/pick";
@@ -42,53 +48,9 @@ import {
   useSettingsContext,
 } from "~/provider";
 import { SuggestEventDates } from "./suggest-event-dates";
+import { SuggestionAddressFields } from "./suggest-address-fields";
+import { EventSuggestionSchema } from "./suggest-event.schema";
 import { slugify } from "~/utils/slugify";
-
-export const EventSuggestionSchema = object().shape({
-  title: string().required(),
-  description: string().max(2000).required(),
-  address: string(),
-  organiser: string(),
-  isFree: boolean(),
-  // t("suggestion.ticketFee.required", "Please state the admission costs for the event")
-  ticketFee: mixed().when("isFree", {
-    is: (value: any) => !!!value,
-    then: string()
-      .required("suggestion.ticketFee.required").max(100),
-    otherwise: string(),
-  }),
-  alt: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
-  }),
-  credits: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: string().required(),
-    otherwise: string(),
-  }),
-  facebook: string().url(),
-  instagram: string().url(),
-  website: string().url(),
-  suggestionSubmittersName: string().required(),
-  suggestionSubmittersEmail: string().email().required(),
-  suggestionSubmittersPhone: string(),
-  suggestionComments: string(),
-
-  // t("suggestion.imageConfirmation.required", "Please confirm that the image can be published on our website")
-  suggestionSubmittersImageRightsConfirmation: mixed().when("heroImage", {
-    is: (value: any) => value && !isNaN(value) && value > 0,
-    then: boolean()
-      .required("suggestion.imageConfirmation.required")
-      .oneOf([true], "suggestion.imageConfirmation.required"),
-    otherwise: boolean(),
-  }),
-
-  // t("suggestion.tAndC.required", "Please confirm our terms and conditions")
-  suggestionTandC: boolean()
-    .required("suggestion.tAndC.required")
-    .oneOf([true], "suggestion.tAndC.required"),
-});
 
 export const eventCreateMutationGQL = gql`
   mutation eventSuggestion($data: EventSuggestionInput!) {
@@ -109,15 +71,14 @@ export const ModuleComponentSuggestEvent = () => {
   const [successfullySubmitted, setSuccessfullySubmitted] = useState(false);
   const [activeUploadCounter, setActiveUploadCounter] = useState(0);
 
-  const [extendedValidationSchema, setExtendedValidationSchema] = useState(
-    EventSuggestionSchema
-  );
+  const extendedValidationSchema = EventSuggestionSchema;
 
   const settings = useSettingsContext();
 
   const router = useRouter();
   const cultureMap = useMapContext();
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
@@ -129,7 +90,8 @@ export const ModuleComponentSuggestEvent = () => {
     resolver: yupResolver(extendedValidationSchema),
   });
 
-  const { fields, remove, insert } = useFieldArray({
+  // Registers the "dates" field array with the form; its helpers are not used here.
+  useFieldArray({
     control: formMethods.control,
     name: "dates",
     keyName: "fieldId",
@@ -138,13 +100,16 @@ export const ModuleComponentSuggestEvent = () => {
   const {
     handleSubmit,
     reset,
-    watch,
-    formState: { isDirty }
+    control,
+    formState: { isDirty },
   } = formMethods;
 
   const onSubmit = async (
-    newData: yup.InferType<typeof extendedValidationSchema>
+    newData: yup.InferType<typeof extendedValidationSchema> &
+      Record<string, any>
   ) => {
+    // The image is not part of the data yet: wait for the upload.
+    if (activeUploadCounter > 0) return;
     setHasFormError(false);
     try {
       const heroImage =
@@ -153,6 +118,7 @@ export const ModuleComponentSuggestEvent = () => {
               heroImage: {
                 connect: {
                   id: newData.heroImage,
+                  claimKey: newData.heroImageClaimKey,
                 },
                 update: {
                   cropPosition: 0,
@@ -166,23 +132,19 @@ export const ModuleComponentSuggestEvent = () => {
             }
           : undefined;
 
-      let terms: string[] = [];
-
-      if (settings?.taxonomies?.typeOfInstitution?.terms) {
-        terms = ["eventType", "accessibility"].reduce(
-          (accTerms: any[], tax: any) => {
-            return [
-              ...accTerms,
-              ...(Array.isArray(newData?.[tax])
-                ? (newData[tax] as string[]).map((id: string) => ({
-                    id: parseInt(id),
-                  }))
-                : []),
-            ];
-          },
-          []
-        );
-      }
+      const terms = ["eventType", "accessibility"].reduce(
+        (accTerms: any[], tax: any) => {
+          return [
+            ...accTerms,
+            ...(Array.isArray(newData?.[tax])
+              ? (newData[tax] as string[]).map((id: string) => ({
+                  id: parseInt(id),
+                }))
+              : []),
+          ];
+        },
+        []
+      );
 
       const now = new Date().getTime();
 
@@ -201,7 +163,14 @@ export const ModuleComponentSuggestEvent = () => {
               de: convertToHtml(newData.description),
               en: "",
             },
-            address: newData?.address ?? "",
+            fullAddress: {
+              co: "",
+              street1: newData.street1,
+              houseNumber: newData.houseNumber,
+              postCode: newData.postCode ? `${newData.postCode}` : "",
+              city: newData.city,
+            },
+            directions: newData?.directions ?? "",
             organiser: newData?.organiser ?? "",
             isFree: !!newData?.isFree,
             ticketFee: newData?.ticketFee ?? "",
@@ -209,11 +178,7 @@ export const ModuleComponentSuggestEvent = () => {
               create: newData.dates,
             },
             socialMedia: {
-              ...pick(newData, [
-                "facebook",
-                "instagram",
-                "website"
-              ]),
+              ...pick(newData, ["facebook", "instagram", "website"]),
             },
             meta: {
               ...pick(newData, [
@@ -239,7 +204,7 @@ export const ModuleComponentSuggestEvent = () => {
         },
       });
 
-      if (!result?.errors && result?.data?.eventSuggestion?.id) {
+      if (!result?.error && result?.data?.eventSuggestion?.id) {
         setSuccessfullySubmitted(true);
         setTimeout(() => {
           window?.scrollTo({
@@ -256,16 +221,17 @@ export const ModuleComponentSuggestEvent = () => {
     }
   };
 
-  const [activeTermsEventType, setActiveTermsEventType] = useState([]);
-  const [activeTermsAccessibility, setActiveTermsAccessibility] = useState([]);
+  // The terms the visitor may pick from: the settings' own.
+  const activeTermsEventType: any[] =
+    settings?.taxonomies?.eventType?.terms ?? [];
+  const activeTermsAccessibility: any[] =
+    settings?.taxonomies?.accessibility?.terms ?? [];
 
   useEffect(() => {
     let resetVars = {};
     if (settings?.taxonomies) {
       if (settings?.taxonomies?.eventType?.terms) {
-        setActiveTermsEventType(settings?.taxonomies?.eventType?.terms);
-
-        if (settings?.taxonomies?.typeOfInstitution?.terms?.length) {
+        if (settings?.taxonomies?.eventType?.terms?.length) {
           resetVars = {
             ...resetVars,
             eventType: [],
@@ -274,8 +240,6 @@ export const ModuleComponentSuggestEvent = () => {
       }
 
       if (settings?.taxonomies?.accessibility?.terms) {
-        setActiveTermsAccessibility(settings?.taxonomies?.accessibility?.terms);
-
         if (settings?.taxonomies?.accessibility?.terms?.length) {
           resetVars = {
             ...resetVars,
@@ -285,7 +249,7 @@ export const ModuleComponentSuggestEvent = () => {
       }
 
       reset({
-        resetVars,
+        ...resetVars,
         dates: [
           {
             date: new Date(),
@@ -297,12 +261,13 @@ export const ModuleComponentSuggestEvent = () => {
     }
   }, [settings?.taxonomies, reset]);
 
-  const heroImage = watch("heroImage");
-  const suggestionSubmittersImageRightsConfirmation = watch(
-    "suggestionSubmittersImageRightsConfirmation"
-  );
+  const heroImage = useWatch({ control, name: "heroImage" });
+  const suggestionSubmittersImageRightsConfirmation = useWatch({
+    control,
+    name: "suggestionSubmittersImageRightsConfirmation",
+  });
 
-  const isFree = watch("isFree");
+  const isFree = useWatch({ control, name: "isFree" });
   // t("eventSuggestion.writeErrorEvent", "We could unfortunately not save your suggestion at the moment. Please try again later.")
   return (
     <MainContent isDrawer>
@@ -351,7 +316,9 @@ export const ModuleComponentSuggestEvent = () => {
                       <SVG
                         type="ok"
                         fill
-                        wrapped width={70} height={70}
+                        wrapped
+                        width={70}
+                        height={70}
                         className="svg-dark"
                       />
                     </Box>
@@ -386,7 +353,7 @@ export const ModuleComponentSuggestEvent = () => {
                     mb={isMobile ? "2em" : "3em"}
                     fontWeight="bold"
                   >
-                    <MultiLangHtml json={settings?.suggestionsIntroEvent} />
+                    <SafeHtmlMultiLang json={settings?.suggestionsIntroEvent} />
                   </Box>
                 )}
                 <FormProvider {...formMethods}>
@@ -430,7 +397,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldInput
                           type="text"
                           name="title"
-                          id="title"
+                          id="suggestionTitle"
                           label={t(
                             "eventSuggestion.field.label.title",
                             "Event Title"
@@ -449,6 +416,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldTextArea
                           name="description"
                           id="description"
+                          counterLimit={2000}
                           label={t(
                             "eventSuggestion.field.label.description",
                             "Description"
@@ -460,7 +428,6 @@ export const ModuleComponentSuggestEvent = () => {
                               "eventSuggestion.field.placeholder.description",
                               "Please describe the event briefly"
                             ),
-
                           }}
                         />
                       </FieldRow>
@@ -468,6 +435,7 @@ export const ModuleComponentSuggestEvent = () => {
                         <FieldTextArea
                           name="organiser"
                           id="organiser"
+                          maxLength={500}
                           label={t(
                             "eventSuggestion.field.label.organiser",
                             "Organiser"
@@ -482,20 +450,22 @@ export const ModuleComponentSuggestEvent = () => {
                           }}
                         />
                       </FieldRow>
+                      <SuggestionAddressFields />
                       <FieldRow>
                         <FieldTextArea
-                          name="address"
-                          id="address"
+                          name="directions"
+                          id="directions"
+                          counterLimit={2000}
                           label={t(
-                            "eventSuggestion.field.label.address",
-                            "Address"
+                            "eventSuggestion.field.label.directions",
+                            "Directions"
                           )}
                           isRequired={false}
                           settings={{
                             hideLabel: false,
                             placeholder: t(
-                              "eventSuggestion.field.placeholder.address",
-                              "Where takes the event place"
+                              "eventSuggestion.field.placeholder.directions",
+                              "How to get to the event, e.g. public transport or the way through the courtyard"
                             ),
                           }}
                         />
@@ -521,25 +491,27 @@ export const ModuleComponentSuggestEvent = () => {
                         />
                       </Flex>
 
-                      {!isFree && <FieldRow>
-                        <FieldInput
-                          name="ticketFee"
-                          id="ticketFee"
-                          type="text"
-                          label={t(
-                            "eventSuggestion.field.label.ticketFee",
-                            "Admission Cost"
-                          )}
-                          isRequired={!isFree}
-                          settings={{
-                            hideLabel: false,
-                            placeholder: t(
-                              "eventSuggestion.field.placeholder.ticketFee",
-                              "8 - 12 Euro"
-                            ),
-                          }}
-                        />
-                      </FieldRow>}
+                      {!isFree && (
+                        <FieldRow>
+                          <FieldInput
+                            name="ticketFee"
+                            id="ticketFee"
+                            type="text"
+                            label={t(
+                              "eventSuggestion.field.label.ticketFee",
+                              "Admission Cost"
+                            )}
+                            isRequired={!isFree}
+                            settings={{
+                              hideLabel: false,
+                              placeholder: t(
+                                "eventSuggestion.field.placeholder.ticketFee",
+                                "8 - 12 Euro"
+                              ),
+                            }}
+                          />
+                        </FieldRow>
+                      )}
                     </Box>
 
                     <Box
@@ -787,7 +759,7 @@ export const ModuleComponentSuggestEvent = () => {
                                 "Image description"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -807,7 +779,7 @@ export const ModuleComponentSuggestEvent = () => {
                                 "Image credits"
                               )}
                               isRequired={!!heroImage}
-                              isDisabled={!!!heroImage}
+                              isDisabled={!heroImage}
                               settings={{
                                 hideLabel: false,
                                 placeholder: t(
@@ -924,7 +896,7 @@ export const ModuleComponentSuggestEvent = () => {
                         {!isEmptyHtml(
                           getMultilangValue(settings?.suggestionsTandCInfo)
                         ) && (
-                          <MultiLangHtml
+                          <SafeHtmlMultiLang
                             json={settings?.suggestionsTandCInfo}
                           />
                         )}
@@ -960,7 +932,11 @@ export const ModuleComponentSuggestEvent = () => {
                       </FieldRow>
                       <FieldRow>
                         <Box textAlign="right" mt="2em" w="100%">
-                          <Button type="submit" variant="ghost">
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            disabled={activeUploadCounter > 0}
+                          >
                             {t("suggestion.button.submit", "Submit suggestion")}
                           </Button>
                         </Box>

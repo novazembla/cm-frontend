@@ -1,22 +1,22 @@
-import React, {ChangeEvent, CSSProperties, ReactElement} from 'react';
+import React, { ChangeEvent, CSSProperties, ReactElement } from "react";
 
-const DEFAULT_COLON = ':';
+const DEFAULT_COLON = ":";
 const DEFAULT_VALUE_SHORT = `00${DEFAULT_COLON}00`;
 const DEFAULT_VALUE_FULL = `00${DEFAULT_COLON}00${DEFAULT_COLON}00`;
 
-export function isNumber<T>(value: T): boolean {
+function isNumber<T>(value: T): boolean {
   const number = Number(value);
   return !isNaN(number) && String(value) === String(number);
 }
 
-export function formatTimeItem(value?: string | number): string {
-  return `${value || ''}00`.substr(0, 2);
+function formatTimeItem(value?: string | number): string {
+  return `${value || ""}00`.substr(0, 2);
 }
 
-export function validateTimeAndCursor(
+function validateTimeAndCursor(
   showSeconds = false,
-  value = '',
-  defaultValue = '',
+  value = "",
+  defaultValue = "",
   colon = DEFAULT_COLON,
   cursorPosition = 0
 ): [string, number] {
@@ -34,7 +34,7 @@ export function validateTimeAndCursor(
       newH = `2${oldH[1]}`;
       newCursorPosition -= 2;
     } else if (Number(newH[1]) > 3) {
-      newH = '23';
+      newH = "23";
     }
   }
 
@@ -52,21 +52,26 @@ export function validateTimeAndCursor(
     }
   }
 
-  const validatedValue = showSeconds ? `${newH}${colon}${newM}${colon}${newS}` : `${newH}${colon}${newM}`;
+  const validatedValue = showSeconds
+    ? `${newH}${colon}${newM}${colon}${newS}`
+    : `${newH}${colon}${newM}`;
 
   return [validatedValue, newCursorPosition];
 }
 
-type onChangeType = (event: ChangeEvent<HTMLInputElement>, value: string) => void;
+type onChangeType = (
+  event: ChangeEvent<HTMLInputElement>,
+  value: string
+) => void;
 
 interface Props {
   value?: string;
   onChange?: onChangeType;
   showSeconds?: boolean;
-  input: ReactElement | null;
+  input: ReactElement<any> | null;
   inputRef?: React.Ref<HTMLInputElement>;
   colon?: string;
-  style?: CSSProperties | {};
+  style?: CSSProperties;
 }
 
 interface State {
@@ -78,27 +83,36 @@ interface State {
 }
 
 export class TimeField extends React.Component<Props, State> {
+  // fallow-ignore-next-line unused-class-member -- React reads defaultProps by name; fallow sees no code that does.
   static defaultProps: Props = {
     showSeconds: false,
     input: null,
     style: {},
-    colon: DEFAULT_COLON
+    colon: DEFAULT_COLON,
   };
 
   constructor(props: Props) {
     super(props);
 
     const _showSeconds = Boolean(props.showSeconds);
-    const _defaultValue = _showSeconds ? DEFAULT_VALUE_FULL : DEFAULT_VALUE_SHORT;
-    const _colon = props.colon && props.colon.length === 1 ? props.colon : DEFAULT_COLON;
-    const [validatedTime] = validateTimeAndCursor(_showSeconds, this.props.value, _defaultValue, _colon);
+    const _defaultValue = _showSeconds
+      ? DEFAULT_VALUE_FULL
+      : DEFAULT_VALUE_SHORT;
+    const _colon =
+      props.colon && props.colon.length === 1 ? props.colon : DEFAULT_COLON;
+    const [validatedTime] = validateTimeAndCursor(
+      _showSeconds,
+      this.props.value,
+      _defaultValue,
+      _colon
+    );
 
     this.state = {
       value: validatedTime,
       _colon,
       _showSeconds,
       _defaultValue,
-      _maxLength: _defaultValue.length
+      _maxLength: _defaultValue.length,
     };
 
     this.onInputChange = this.onInputChange.bind(this);
@@ -113,12 +127,15 @@ export class TimeField extends React.Component<Props, State> {
         this.state._colon
       );
       this.setState({
-        value: validatedTime
+        value: validatedTime,
       });
     }
   }
 
-  onInputChange(event: ChangeEvent<HTMLInputElement>, callback: onChangeType): void {
+  onInputChange(
+    event: ChangeEvent<HTMLInputElement>,
+    callback: onChangeType
+  ): void {
     const oldValue = this.state.value;
     const inputEl = event.target;
     const inputValue = inputEl.value;
@@ -127,7 +144,8 @@ export class TimeField extends React.Component<Props, State> {
     const cursorCharacter = inputValue[position - 1];
     const addedCharacter = isTyped ? cursorCharacter : null;
     const removedCharacter = isTyped ? null : oldValue[position];
-    const replacedSingleCharacter = inputValue.length === oldValue.length ? oldValue[position - 1] : null;
+    const replacedSingleCharacter =
+      inputValue.length === oldValue.length ? oldValue[position - 1] : null;
     const colon = this.state._colon;
 
     let newValue = oldValue;
@@ -136,14 +154,23 @@ export class TimeField extends React.Component<Props, State> {
     if (addedCharacter !== null) {
       if (position > this.state._maxLength) {
         newPosition = this.state._maxLength;
-      } else if ((position === 3 || position === 6) && addedCharacter === colon) {
+      } else if (
+        (position === 3 || position === 6) &&
+        addedCharacter === colon
+      ) {
         newValue = `${inputValue.substr(0, position - 1)}${colon}${inputValue.substr(position + 1)}`;
-      } else if ((position === 3 || position === 6) && isNumber(addedCharacter)) {
+      } else if (
+        (position === 3 || position === 6) &&
+        isNumber(addedCharacter)
+      ) {
         newValue = `${inputValue.substr(0, position - 1)}${colon}${addedCharacter}${inputValue.substr(position + 2)}`;
         newPosition = position + 1;
       } else if (isNumber(addedCharacter)) {
         // user typed a number
-        newValue = inputValue.substr(0, position - 1) + addedCharacter + inputValue.substr(position + 1);
+        newValue =
+          inputValue.substr(0, position - 1) +
+          addedCharacter +
+          inputValue.substr(position + 1);
         if (position === 2 || position === 5) {
           newPosition = position + 1;
         }
@@ -164,7 +191,11 @@ export class TimeField extends React.Component<Props, State> {
         newValue = oldValue;
         newPosition = position - 1;
       }
-    } else if (typeof cursorCharacter !== 'undefined' && cursorCharacter !== colon && !isNumber(cursorCharacter)) {
+    } else if (
+      typeof cursorCharacter !== "undefined" &&
+      cursorCharacter !== colon &&
+      !isNumber(cursorCharacter)
+    ) {
       // set of characters replaced by non-number
       newValue = oldValue;
       newPosition = position - 1;
@@ -186,7 +217,7 @@ export class TimeField extends React.Component<Props, State> {
       newPosition
     );
 
-    this.setState({value: validatedTime}, () => {
+    this.setState({ value: validatedTime }, () => {
       inputEl.selectionStart = validatedCursorPosition;
       inputEl.selectionEnd = validatedCursorPosition;
       callback(event, validatedTime);
@@ -196,17 +227,22 @@ export class TimeField extends React.Component<Props, State> {
   }
 
   render(): ReactElement {
-    const {value} = this.state;
-    const {onChange, style, showSeconds, input, inputRef, colon, ...props} = this.props;
+    const { value } = this.state;
+    const { onChange, style, showSeconds, input, inputRef, colon, ...props } =
+      this.props;
     const onChangeHandler = (event: ChangeEvent<HTMLInputElement>) =>
-      this.onInputChange(event, (e: ChangeEvent<HTMLInputElement>, v: string) => onChange && onChange(e, v));
+      this.onInputChange(
+        event,
+        (e: ChangeEvent<HTMLInputElement>, v: string) =>
+          onChange && onChange(e, v)
+      );
 
     if (input) {
       return React.cloneElement(input, {
         ...props,
         value,
         style,
-        onChange: onChangeHandler
+        onChange: onChangeHandler,
       });
     }
 
@@ -217,10 +253,8 @@ export class TimeField extends React.Component<Props, State> {
         ref={inputRef}
         value={value}
         onChange={onChangeHandler}
-        style={{width: showSeconds ? 54 : 35, ...style}}
+        style={{ width: showSeconds ? 54 : 35, ...style }}
       />
     );
   }
 }
-
-export default TimeField;

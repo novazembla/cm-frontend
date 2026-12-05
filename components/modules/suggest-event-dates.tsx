@@ -2,34 +2,27 @@ import {
   Box,
   Flex,
   HStack,
-  IconButton,
   Input,
   Table,
-  Td,
-  Th,
-  Thead,
   VisuallyHidden,
   chakra,
 } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
 
-import { FloatingFocusManager } from "@floating-ui/react";
-import { useState } from "react";
 import { Controller, useFieldArray, useFormContext } from "react-hook-form";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "next-i18next/pages";
 import { HiOutlineTrash } from "react-icons/hi";
 import { MdPlusOne } from "react-icons/md";
 
 import { isValidDate, parseDateToTime } from "~/utils";
+import { nextCalendarDay, withDayOf } from "../forms/calendarDay";
 import { DatePicker } from "../forms/DatePicker";
-import TimeField from "../forms/TimeField";
+import { TimeField } from "../forms/TimeField";
 
 export const SuggestEventDates = () => {
   const { t } = useTranslation();
-  const [isOpenFieldArray, setIsOpenFieldArray] = useState<
-    Record<string, boolean>
-  >({});
 
-  const { control, getValues } = useFormContext();
+  const { control, getValues, setValue } = useFormContext();
 
   const { fields, remove, insert } = useFieldArray({
     control,
@@ -39,14 +32,14 @@ export const SuggestEventDates = () => {
 
   return (
     <Box>
-      <Table
+      <Table.Root
         position="relative"
         w="100%"
         display={{ base: "block", md: "table" }}
       >
-        <Thead>
+        <Table.Header>
           <chakra.tr display={{ base: "none", md: "table-row" }}>
-            <Th
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
@@ -56,24 +49,24 @@ export const SuggestEventDates = () => {
                 "module.events.forms.eventdates.table.column.date.label",
                 "Date"
               )}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
               color="gray.800"
             >
               {t("module.events.forms.event.table.column.begin.label", "Begin")}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               pl="0"
               borderColor="cm.accentDark"
               fontSize="md"
               color="gray.800"
             >
               {t("module.events.forms.event.table.column.end.label", "End")}
-            </Th>
-            <Th
+            </Table.ColumnHeader>
+            <Table.ColumnHeader
               textAlign="center"
               px="0"
               borderColor="cm.accentDark"
@@ -83,7 +76,7 @@ export const SuggestEventDates = () => {
                 position: "sticky",
                 right: 0,
                 p: 0,
-                "> div": {
+                "& > div": {
                   p: 4,
                   h: "100%",
                   bg: "rgba(255,255,255,0.9)",
@@ -91,9 +84,9 @@ export const SuggestEventDates = () => {
               }}
             >
               {t("table.label.actions", "Actions")}
-            </Th>
+            </Table.ColumnHeader>
           </chakra.tr>
-        </Thead>
+        </Table.Header>
         <tbody>
           {fields.map((f, index) => {
             const field = f as any;
@@ -103,7 +96,7 @@ export const SuggestEventDates = () => {
                 display={{ base: "flex", md: "table-row" }}
                 flexWrap="wrap"
                 borderBottom={{
-                  base: "var(--chakra-borders-1px)",
+                  base: "1px solid",
                   md: "none",
                 }}
                 borderColor="cm.accentDark"
@@ -112,14 +105,14 @@ export const SuggestEventDates = () => {
                   md: "none",
                 }}
                 _last={{
-                  border:"none",
+                  border: "none",
 
-                  "> td": {
-                    border:"none"
-                  }
+                  "& > td": {
+                    border: "none",
+                  },
                 }}
               >
-                <Td
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -133,7 +126,7 @@ export const SuggestEventDates = () => {
                   paddingBottom={{ base: "0", md: "4" }}
                   borderBottom={{
                     base: "none",
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   <VisuallyHidden display={{ base: "none", md: "block" }}>
@@ -166,15 +159,26 @@ export const SuggestEventDates = () => {
 
                       return (
                         <DatePicker
-                          onChange={onChange}
+                          onChange={(day) => {
+                            onChange(day);
+                            // begin and end move to the picked day, with their times
+                            for (const part of ["begin", "end"] as const) {
+                              const time = getValues(`dates[${index}].${part}`);
+                              if (isValidDate(time))
+                                setValue(
+                                  `dates[${index}].${part}`,
+                                  withDayOf(time, day)
+                                );
+                            }
+                          }}
                           value={date}
                           name={name}
                         />
                       );
                     }}
                   />
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -186,10 +190,9 @@ export const SuggestEventDates = () => {
                   w={{ base: "30%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
-                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor={`dates${index}begin`}>
                     <VisuallyHidden display={{ base: "none", md: "block" }}>
                       {t(
@@ -248,15 +251,15 @@ export const SuggestEventDates = () => {
                                 );
                               }
                             }}
-                            input={<Input id={`dates${index}end`} />}
+                            input={<Input id={`dates${index}begin`} />}
                             value={time}
                           />
                         );
                       }}
                     />
                   </label>
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   pl="0"
                   borderColor={
                     fields.length === index + 1
@@ -268,10 +271,9 @@ export const SuggestEventDates = () => {
                   w={{ base: "30%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
-                  {/* eslint-disable-next-line jsx-a11y/label-has-for */}
                   <label htmlFor={`dates${index}end`}>
                     <VisuallyHidden display={{ base: "none", md: "block" }}>
                       {t("module.events.forms.event.field.end.label", "End")}
@@ -331,8 +333,8 @@ export const SuggestEventDates = () => {
                       }}
                     />
                   </label>
-                </Td>
-                <Td
+                </Table.Cell>
+                <Table.Cell
                   px="0"
                   borderColor={
                     fields.length === index + 1
@@ -345,7 +347,7 @@ export const SuggestEventDates = () => {
                   w={{ base: "40%", md: "100px" }}
                   paddingRight={{ base: "2", md: "4" }}
                   borderBottom={{
-                    md: "var(--chakra-borders-1px)",
+                    md: "1px solid",
                   }}
                 >
                   <VisuallyHidden display={{ base: "none", md: "block" }}>
@@ -371,11 +373,10 @@ export const SuggestEventDates = () => {
                         )}
                         borderRadius="100%"
                         fontSize="xl"
-                        colorScheme="red"
                         variant="outline"
                         icon={<HiOutlineTrash />}
                         onClick={() => remove(index)}
-                        isDisabled={fields.length === 1}
+                        disabled={fields.length === 1}
                       />
 
                       <IconButton
@@ -393,29 +394,27 @@ export const SuggestEventDates = () => {
                         fontSize="xl"
                         onClick={() => {
                           const values = getValues(`dates[${index}]`);
-                          const oneDayInMs = 60 * 60 * 24 * 1000;
-
                           insert(index + 1, {
                             date: isValidDate(values.date)
-                              ? new Date(values.date.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.date)
                               : new Date(),
                             begin: isValidDate(values.begin)
-                              ? new Date(values.begin.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.begin)
                               : new Date(new Date().setHours(10, 0, 0, 0)),
                             end: isValidDate(values.end)
-                              ? new Date(values.end.getTime() + oneDayInMs)
+                              ? nextCalendarDay(values.end)
                               : new Date(new Date().setHours(18, 0, 0, 0)),
                           });
                         }}
                       />
                     </HStack>
                   </Flex>
-                </Td>
+                </Table.Cell>
               </chakra.tr>
             );
           })}
         </tbody>
-      </Table>
+      </Table.Root>
     </Box>
   );
 };

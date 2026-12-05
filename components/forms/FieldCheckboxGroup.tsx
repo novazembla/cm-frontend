@@ -3,10 +3,9 @@ import {
   Checkbox,
   Box,
   Flex,
-  FormControl,
+  Field,
   chakra,
   VisuallyHidden,
-  CheckboxGroup,
 } from "@chakra-ui/react";
 import { useFormContext, Controller } from "react-hook-form";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
@@ -46,10 +45,11 @@ export const FieldCheckboxGroup = ({
   const flattenedErrors = flattenErrors(errors);
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       <chakra.fieldset>
         <VisuallyHidden>
@@ -60,33 +60,47 @@ export const FieldCheckboxGroup = ({
             name={name}
             control={control}
             defaultValue={defaultValues ?? []}
-            render={({ field: { ref: _ref, ...field } }) => (
-              <CheckboxGroup {...field}>
+            render={({ field: { value, onChange } }) => (
+              <>
                 {options.map((option) => {
+                  const optionValue = `${option.id}`;
+                  const selected: string[] = value ?? [];
                   return (
-                    <Checkbox
+                    <Checkbox.Root
+                      // every box has its own ids: the ids of the field would give all of them the same input id
+                      ids={{}}
                       name={name}
                       key={`${name}_${option.id}`}
-                      value={`${option.id}`}
-                      isDisabled={isDisabled}
-                      isInvalid={flattenedErrors[name]?.message}
+                      value={optionValue}
+                      checked={selected.includes(optionValue)}
+                      disabled={isDisabled}
+                      invalid={!!flattenedErrors[name]?.message}
                       pr="6"
-                      isRequired={isRequired}
+                      required={isRequired}
                       mb="2"
-                      maxW={{ base: "50%", t: "33.33%", d: "25%" }}
-                      sx={{
-                        svg: {
-                          display: "none",
-                        },
-                      }}
                     >
-                      <chakra.span textStyle="formOptions">
-                        <MultiLangValue json={option.label} />
-                      </chakra.span>
-                    </Checkbox>
+                      {/* the form hears the change in the same event: the library's own change callback comes a tick later */}
+                      <Checkbox.HiddenInput
+                        onChange={(event) =>
+                          onChange(
+                            event.target.checked
+                              ? [...selected, optionValue]
+                              : selected.filter((v) => v !== optionValue)
+                          )
+                        }
+                      />
+                      <Checkbox.Control asChild>
+                        <chakra.span />
+                      </Checkbox.Control>
+                      <Checkbox.Label>
+                        <chakra.span textStyle="formOptions">
+                          <MultiLangValue json={option.label} />
+                        </chakra.span>
+                      </Checkbox.Label>
+                    </Checkbox.Root>
                   );
                 })}
-              </CheckboxGroup>
+              </>
             )}
           />
         </Flex>
@@ -94,6 +108,6 @@ export const FieldCheckboxGroup = ({
           <FieldErrorMessage error={flattenedErrors[name]?.message} />
         </Box>
       </chakra.fieldset>
-    </FormControl>
+    </Field.Root>
   );
 };

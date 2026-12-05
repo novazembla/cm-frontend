@@ -2,7 +2,7 @@ import {
   RiFacebookFill,
   RiMessengerLine,
   RiWhatsappLine,
-  RiTwitterXLine,
+  RiBlueskyLine,
   RiFileCopyLine,
 } from "react-icons/ri";
 
@@ -27,9 +27,9 @@ export const SVGShareIcons = ({
         />
       );
 
-    case "twitter":
+    case "bluesky":
       return (
-        <RiTwitterXLine
+        <RiBlueskyLine
           style={{
             fill: "#000",
             width,
@@ -71,5 +71,5 @@ export const SVGShareIcons = ({
         />
       );
   }
-  return <></>
+  return <></>;
 };

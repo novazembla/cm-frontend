@@ -1,19 +1,18 @@
-import React, {
-  ChangeEventHandler,
-  ChangeEvent,
-  useRef,
-  useEffect,
-} from "react";
-import { useFormContext } from "react-hook-form";
+import { ChangeEventHandler, ChangeEvent, useRef, useEffect } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import {
-  FormControl,
-  FormLabel,
+  Box,
+  chakra,
+  Field,
+  FieldContext,
   Textarea,
   VisuallyHidden,
 } from "@chakra-ui/react";
+import { useAppTranslations } from "~/hooks/useAppTranslations";
 
 import { FieldErrorMessage } from "./FieldErrorMessage";
+import { FieldLabel } from "./FieldLabel";
 import { flattenErrors } from "./helpers";
 
 export interface FieldTextAreaSettings {
@@ -43,6 +42,7 @@ export const FieldTextArea = ({
   isRequired,
   isDisabled,
   maxLength,
+  counterLimit,
 }: {
   settings?: FieldTextAreaSettings;
   id: string;
@@ -50,18 +50,26 @@ export const FieldTextArea = ({
   isDisabled?: boolean;
   label: string;
   name: string;
+  /** The browser's hard cap. Not combined with a counter: with a counter, typing past the limit is allowed. */
   maxLength?: number;
+  /** Shows "N/limit characters" inside the field at its bottom right, gray within the limit and red above the limit. The form's validation refuses a text above it. */
+  counterLimit?: number;
 }) => {
+  const { t } = useAppTranslations();
   const fieldRef = useRef<HTMLTextAreaElement | null>(null);
-  
+
   const {
     formState: { errors },
     register,
     setValue,
+    control,
   } = useFormContext();
 
-  let fieldProps: FieldTextAreaSettings = {
-    key: `key-${id}`,
+  const value = useWatch({ control, name });
+  const characterCount = typeof value === "string" ? value.length : 0;
+  const counterId = `${id}-counter`;
+
+  const fieldProps: FieldTextAreaSettings = {
     name: name,
   };
 
@@ -97,14 +105,18 @@ export const FieldTextArea = ({
     }
   };
 
-
   const { ref, onBlur, onChange } = register(id, { required: isRequired });
 
-  let input = (
+  // the counter is described after what the field already points to (the error text); it is no live region
+  const buildInput = (describedBy?: string) => (
     <Textarea
       h="200px"
-      maxLength={maxLength}
+      // room below the last line for the counter, inside the scroll area, so text never runs under it
+      pb={counterLimit ? "7" : undefined}
+      maxLength={counterLimit ? undefined : maxLength}
       variant="outline"
+      aria-required={isRequired ? "true" : undefined}
+      aria-describedby={describedBy}
       name={name}
       onBlur={(event) => {
         onBlur(event);
@@ -128,7 +140,7 @@ export const FieldTextArea = ({
   // (visibly) filled.
   useEffect(() => {
     let counter = 0;
-    let interval = setInterval(() => {
+    const interval = setInterval(() => {
       if (fieldRef.current && fieldRef.current.value) {
         setValue(name, fieldRef.current.value);
         clearInterval(interval);
@@ -142,30 +154,64 @@ export const FieldTextArea = ({
     return () => {
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, setValue]);
 
   return (
-    <FormControl
+    <Field.Root
       id={id}
-      isInvalid={flattenedErrors[name]?.message}
-      {...{ isRequired, isDisabled }}
+      invalid={!!flattenedErrors[name]?.message}
+      required={isRequired}
+      disabled={isDisabled}
     >
       {settings?.hideLabel ? (
         <VisuallyHidden>
-          <FormLabel htmlFor={id} mb="0.5">
+          <FieldLabel htmlFor={id} mb="0.5">
             {label}
-          </FormLabel>
+          </FieldLabel>
         </VisuallyHidden>
       ) : (
-        <FormLabel htmlFor={id} mb="0.5">
+        <FieldLabel htmlFor={id} mb="0.5">
           {label}
-        </FormLabel>
+        </FieldLabel>
       )}
-      {input}
+      {counterLimit ? (
+        <Box position="relative" w="100%">
+          <FieldContext>
+            {(field) =>
+              buildInput(
+                [field.ariaDescribedby, counterId].filter(Boolean).join(" ")
+              )
+            }
+          </FieldContext>
+          <Box
+            id={counterId}
+            position="absolute"
+            right="5"
+            bottom="1"
+            // above the focused field, which the recipe lifts to z-index 1
+            zIndex={2}
+            lineHeight="1"
+            pointerEvents="none"
+          >
+            <chakra.span
+              // plain text, no background: gray within the limit, above it the red of the error text
+              color={characterCount > counterLimit ? "red.500" : "gray.600"}
+              fontSize="xs"
+              fontWeight="medium"
+              data-over-limit={characterCount > counterLimit ? "true" : "false"}
+            >
+              {t("form.counter.characters", {
+                count: characterCount,
+                maxLength: counterLimit,
+                defaultValue: "{{count}}/{{maxLength}} characters",
+              })}
+            </chakra.span>
+          </Box>
+        </Box>
+      ) : (
+        buildInput()
+      )}
       <FieldErrorMessage error={flattenedErrors[name]?.message} />
-    </FormControl>
+    </Field.Root>
   );
 };
-
-export default FieldTextArea;

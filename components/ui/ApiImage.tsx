@@ -1,8 +1,8 @@
-import React from "react";
 import { Box, Flex, chakra } from "@chakra-ui/react";
 
 import { useImageStatusPoll } from "~/hooks/useImageStatusPoll";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { ImageCropPosition, ImageStatusEnum } from "./ApiImageEnums";
 
 export type ApiConfigImageFormatType = "square" | "normal";
 
@@ -26,24 +26,6 @@ export type ApiImageMetaInformation = {
     }
   >;
 };
-
-export enum ImageStatusEnum {
-  UPLOADED,
-  PROCESSING,
-  FAILEDRETRY,
-  ERROR,
-  READY,
-  TRASHED,
-  DELETED,
-}
-
-export enum ImageCropPosition {
-  CENTER, // 0
-  TOP, // 1
-  RIGHT, // 2
-  BOTTOM, // 3
-  LEFT, // 4
-}
 
 export type ApiImageProps = {
   id: number | undefined;
@@ -84,7 +66,7 @@ export const ApiImage = ({
   let imageAspectRatioPB;
 
   let finalObjectPosition = objectPosition ?? "center center";
-  
+
   if (cropPosition) {
     switch (cropPosition) {
       case ImageCropPosition.BOTTOM:
@@ -118,7 +100,9 @@ export const ApiImage = ({
       const originalHeight = aSizes.original?.height ?? 0;
 
       if (useImageAspectRatioPB && originalWidth > 0)
-        imageAspectRatioPB = ((originalHeight / originalWidth) * 100).toFixed(3);
+        imageAspectRatioPB = ((originalHeight / originalWidth) * 100).toFixed(
+          3
+        );
 
       const sourceWebp = Object.keys(aSizes).reduce((acc: any, key: any) => {
         const size = aSizes[key];
@@ -165,7 +149,7 @@ export const ApiImage = ({
               width={originalWidth}
               height={originalHeight}
               bg="transparent"
-              {...(imgCssProps ? imgCssProps : {})}              
+              {...(imgCssProps ? imgCssProps : {})}
             />
           </picture>
         );

@@ -10,6 +10,12 @@
 
 # next.js
 /.next/
+/.next-pagetest/
+/.next-pagecov/
+/.next-e2e/
+/.next-e2ecov/
+/.next-testbuild/
+/next-env.d.ts
 /out/
 
 # production
@@ -32,3 +38,10 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+work
+test-results
+*.tsbuildinfo
+
+# fallow cache
+/.fallow/

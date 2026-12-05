@@ -1,31 +1,60 @@
-import { from, ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
+import {
+  ApolloClient,
+  InMemoryCache,
+  HttpLink,
+  ApolloLink,
+} from "@apollo/client";
 
-import { onError } from "@apollo/client/link/error";
+import { CombinedGraphQLErrors, ServerError } from "@apollo/client/errors";
+import { ErrorLink } from "@apollo/client/link/error";
 import { RetryLink } from "@apollo/client/link/retry";
 
 import type { AppConfig } from "~/types";
 
 import { appConfig } from "~/config/";
 
-let client: ApolloClient<any> | null = null;
+// Apollo 4 types the results by the default error policy, so the policy that
+// the client below sets must be declared here.
+declare module "@apollo/client" {
+  // biome-ignore lint/style/noNamespace: Apollo's type extension point is a namespace; a module augmentation cannot use anything else
+  namespace ApolloClient {
+    // biome-ignore lint/style/noNamespace: part of the same Apollo extension point
+    namespace DeclareDefaultOptions {
+      interface WatchQuery {
+        errorPolicy: "all";
+      }
+      interface Query {
+        errorPolicy: "all";
+      }
+      interface Mutate {
+        errorPolicy: "all";
+      }
+    }
+  }
+}
 
-const errorLink = onError(({ graphQLErrors, networkError }) => {
-  if (graphQLErrors)
+let client: ApolloClient | null = null;
+
+const errorLink = new ErrorLink(({ error }) => {
+  if (CombinedGraphQLErrors.is(error))
     // TODO: remove?
-    graphQLErrors.forEach((err) =>
+    error.errors.forEach((err) =>
       console.log(
         err,
         `[GQLError error]: ${err.message} ${err?.extensions?.code ?? ""}`
       )
     );
-
-  if (networkError) console.log(`[Network error]: ${networkError}`);
+  else if (error) console.log(`[Network error]: ${error}`);
 });
 
-const createApolloClient = (config: AppConfig) => {
+// Errors of the transport carry the HTTP status: 400, 403 and 404 will not
+// get better by asking again.
+const noRetryStatusCodes = [400, 403, 404];
+
+const createApolloClient = (config: AppConfig): ApolloClient => {
   return new ApolloClient({
     ssrMode: typeof window === "undefined",
-    link: from([
+    link: ApolloLink.from([
       new RetryLink({
         delay: {
           initial: 500,
@@ -37,7 +66,10 @@ const createApolloClient = (config: AppConfig) => {
           retryIf: (error /* , _operation */) => {
             return (
               !!error &&
-              ![400, 403, 404].includes(parseInt(error.statusCode, 10))
+              !(
+                ServerError.is(error) &&
+                noRetryStatusCodes.includes(error.statusCode)
+              )
             );
           },
         },
@@ -45,6 +77,9 @@ const createApolloClient = (config: AppConfig) => {
       errorLink,
       new HttpLink({
         uri: config.apiGraphQLUrl, // Server URL (must be absolute)
+        // Apollo 4 asks for application/graphql-response+json by default; the
+        // API has always seen "*/*" and keeps seeing it.
+        headers: { Accept: "*/*" },
         // credentials: "include", // Additional fetch() options like `credentials` or `headers`
       }),
     ]),
@@ -52,6 +87,9 @@ const createApolloClient = (config: AppConfig) => {
     // TODO: find generic ways to manage the chache ...
     cache: new InMemoryCache({
       typePolicies: {
+        // The ids of quick search results are table ids: a location and an
+        // event can share one, so the results are stored inside their group.
+        SearchResultItem: { keyFields: false },
         Query: {
           fields: {
             events: {
@@ -122,14 +160,16 @@ const createApolloClient = (config: AppConfig) => {
     defaultOptions: {
       watchQuery: {
         fetchPolicy: "cache-and-network",
-        errorPolicy: "ignore"
+        // "all" so that network errors reach the error UI (Apollo 4 applies
+        // the policy to them too); GraphQL errors show their message as well.
+        errorPolicy: "all",
       },
       query: {
         fetchPolicy: "cache-first",
-        errorPolicy: "all"
+        errorPolicy: "all",
       },
       mutate: {
-        errorPolicy: "all"
+        errorPolicy: "all",
       },
     },
   });

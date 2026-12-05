@@ -1,10 +1,10 @@
 import { gql } from "@apollo/client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo } from "react";
 
 import { ApiImage } from "~/components/ui/ApiImage";
 import { CardEvent } from "~/components/ui/CardEvent";
 import { Images } from "~/components/ui/Images";
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { PageTitle } from "~/components/ui/PageTitle";
 
@@ -22,8 +22,9 @@ import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import type { MapHighlightType } from "~/services/MapHighlights";
 
 import NextHeadSeo from "next-head-seo";
@@ -33,9 +34,11 @@ import {
   getLocationColors,
   getMetaDescriptionContent,
   getSeoAppTitle,
+  getSafeHref,
   getSeoImage,
   isEmptyHtml,
 } from "~/utils";
+import { hasCredit } from "~/utils/hasCredit";
 
 import { GetStaticPaths, GetStaticProps } from "next";
 import { useRouter } from "next/router";
@@ -43,8 +46,6 @@ import { MainContent } from "~/components/app/MainContent";
 import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
-
-const ONE_DAY = 1000 * 60 * 60 * 24;
 
 const locationQuery = gql`
   query ($slug: String!) {
@@ -80,6 +81,7 @@ const locationQuery = gql`
         slug
         title
         description
+        hasOwnPlace
         heroImage {
           id
           status
@@ -124,23 +126,52 @@ export const ModuleComponentLocation = ({
 }) => {
   const router = useRouter();
   const cultureMap = useMapContext();
-  const { isMobile, isTablet, isTabletWide, isDesktopAndUp } = useIsBreakPoint();
+  const { isMobile, isTablet, isTabletWide, isDesktopAndUp } =
+    useIsBreakPoint();
   const config = useConfigContext();
   const settings = useSettingsContext();
   const { t, getMultilangValue, getMultilangHtml, i18n } = useAppTranslations();
-  const [color, setColor] = useState(config.colorDark);
-  const [colorDark, setColorDark] = useState(config.colorDark);
-  const [meta, setMeta] = useState("");
+  useLanguageSwitchPage("location", location?.slug);
 
-  const [highlight, setHighlight] = useState<MapHighlightType | null>(null);
+  const { color, colorDark } =
+    location && settings
+      ? getLocationColors(location, settings)
+      : { color: config.colorDark, colorDark: config.colorDark };
 
+  let meta = "";
+  if (location && settings) {
+    if (location?.primaryTerms?.length > 0) {
+      meta = getMultilangValue(location?.primaryTerms[0]?.name);
+    } else if (location?.terms?.length > 0) {
+      meta = getMultilangValue(location?.terms[0]?.name);
+    } else {
+      meta = t("card.meta.location", "Location");
+    }
+  }
+
+  const highlight: MapHighlightType | null = useMemo(
+    () =>
+      location && settings && location.lat != null && location.lng != null
+        ? {
+            id: location.id,
+            lng: location?.lng,
+            lat: location?.lat,
+            title: location?.title,
+            slug: location?.slug,
+            color: getLocationColors(location, settings).color,
+          }
+        : null,
+    [location, settings]
+  );
+
+  // As next.js doesn't unmount/remount if only components route changes we
+  // need to rely on router.asPath to trigger location change actions
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view and the highlight again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
-    // As next.js doesn't unmount/remount if only components route changes we
-    // need to rely on router.asPath to trigger location change actions
-    setHighlight(null);
   }, [router.asPath, cultureMap]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the highlight is set again on every route change, also when the location stays the same
   useEffect(() => {
     if (typeof window !== "undefined" && highlight && cultureMap) {
       cultureMap.setInitallyFitToBounds(false);
@@ -153,54 +184,15 @@ export const ModuleComponentLocation = ({
         cultureMap.clearHighlights();
       }
     };
-  }, [highlight, cultureMap]);
-
-  useEffect(() => {
-    if (location && settings) {
-      let meta;
-
-      const { color, colorDark } = getLocationColors(location, settings);
-
-      if (location?.primaryTerms?.length > 0) {
-        meta = getMultilangValue(location?.primaryTerms[0]?.name);
-      } else if (location?.terms?.length > 0) {
-        meta = getMultilangValue(location?.terms[0]?.name);
-      } else {
-        meta = t("card.meta.location", "Location");
-      }
-
-      if (!highlight) {
-        setHighlight({
-          id: location.id,
-          lng: location?.lng,
-          lat: location?.lat,
-          title: location?.title,
-          slug: location?.slug,
-          color,
-        });
-      }
-
-      setMeta(meta);
-
-      if (color) setColor(color);
-
-      if (colorDark) setColorDark(colorDark);
-    }
-  }, [
-    location,
-    setMeta,
-    setColor,
-    highlight,
-    setColorDark,
-    setHighlight,
-    t,
-    getMultilangValue,
-    settings,
-  ]);
+  }, [highlight, cultureMap, router.asPath]);
 
   const taxonomies =
     location?.terms?.reduce((acc: any, term: any) => {
-      if (settings?.terms[term.id]?.taxonomyId) {
+      // The event place term belongs to events, not to a location's own terms.
+      if (
+        settings?.terms?.[term.id]?.taxonomyId &&
+        Number(term.id) !== Number(settings?.eventPlaceTermId)
+      ) {
         const tax = Object.keys(settings?.taxMapping).find(
           (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
         );
@@ -210,80 +202,54 @@ export const ModuleComponentLocation = ({
         if (!(tax in acc)) acc = { ...acc, [tax]: [] };
 
         acc[tax].push(term);
-        return acc;
       }
+      return acc;
     }, {}) ?? {};
 
-  const address = `
-    ${location?.address?.co ? `${location?.address?.co}<br/>` : ""}
-    ${
-      location?.address?.street1
-        ? `${location?.address?.street1} ${
-            location?.address?.houseNumber ?? ""
-          } <br/>`
-        : ""
-    }
-    ${location?.address?.street2 ? `${location?.address?.street2}<br/>` : ""}
-    ${location?.address?.postCode ?? ""} ${location?.address?.city ?? ""}<br/>
-  `.trim();
+  const addressData = location?.address;
+  const addressLines: string[] = [
+    addressData?.co,
+    addressData?.street1
+      ? `${addressData.street1} ${addressData.houseNumber ?? ""} `
+      : "",
+    addressData?.street2,
+    `${addressData?.postCode ?? ""} ${addressData?.city ?? ""}`,
+  ].filter((line) => !!line);
+  const hasAddress = addressLines.some((line) => line.trim().length > 0);
 
-  const contact = `
-    ${
-      location?.contactInfo?.phone1
-        ? `${location?.contactInfo?.phone1}<br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.phone2
-        ? `${location?.contactInfo?.phone2}<br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.email1
-        ? `<a href="mailto:${location?.contactInfo?.email1}">${location?.contactInfo?.email1}</a><br/>`
-        : ""
-    }
-    ${
-      location?.contactInfo?.email2
-        ? `<a href="mailto:${location?.contactInfo?.email2}">${location?.contactInfo?.email2}</a><br/>`
-        : ""
-    }
-  `.trim();
+  const contactData = location?.contactInfo;
+  const contactTexts: string[] = [
+    contactData?.phone1,
+    contactData?.phone2,
+  ].filter((value) => !!value);
+  const contactMails: string[] = [
+    contactData?.email1,
+    contactData?.email2,
+  ].filter((value) => !!value);
+  const hasContact = contactTexts.length > 0 || contactMails.length > 0;
 
-  const links = `
-    ${
-      location?.socialMedia?.website
-        ? `<a href="${location?.socialMedia?.website}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.website}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.facebook
-        ? `<a href="${location?.socialMedia?.facebook}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.facebook}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.instagram
-        ? `<a href="${location?.socialMedia?.instagram}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.instagram}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.twitter
-        ? `<a href="${location?.socialMedia?.twitter}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.twitter}</a><br/>`
-        : ""
-    }   
-    ${
-      location?.socialMedia?.youtube
-        ? `<a href="${location?.socialMedia?.youtube}" target="_blank" rel="no-referral" class="with-ellipsis">${location?.socialMedia?.youtube}</a><br/>`
-        : ""
-    }   
-  `;
+  const linkValues: string[] = [
+    location?.socialMedia?.website,
+    location?.socialMedia?.facebook,
+    location?.socialMedia?.instagram,
+    location?.socialMedia?.bluesky,
+    location?.socialMedia?.youtube,
+  ].filter((value) => !!value);
+  const hasLinks = linkValues.some(
+    (value) => typeof value === "string" && value.trim().length > 0
+  );
+
+  // Calendar days, not 24-hour steps: a clock change must not move the limit
+  const lookAheadLimit = new Date();
+  lookAheadLimit.setHours(0, 0, 0, 0);
+  lookAheadLimit.setDate(lookAheadLimit.getDate() + config.eventLookAheadDays);
 
   return (
     <MainContent>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
-        }/tour/${getMultilangValue(location?.slug)}`}
+          i18n.language === "en" ? "/en/location" : "/ort"
+        }/${getMultilangValue(location?.slug)}`}
         title={`${getMultilangValue(location?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
@@ -296,6 +262,7 @@ export const ModuleComponentLocation = ({
       />
 
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -303,7 +270,6 @@ export const ModuleComponentLocation = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -334,7 +300,7 @@ export const ModuleComponentLocation = ({
                     )}
                   </Box>
                 </AspectRatio>
-                {location?.heroImage.credits !== "" && (
+                {hasCredit(location?.heroImage?.credits) && (
                   <Text
                     textStyle="finePrint"
                     mt="0.5"
@@ -344,7 +310,7 @@ export const ModuleComponentLocation = ({
                       "2xl": "35px",
                     }}
                   >
-                    {t("text.photo.credits", "Photo")}:{" "}
+                    {t("text.photo.credits", "©")}{" "}
                     <MultiLangValue json={location?.heroImage.credits} />
                   </Text>
                 )}
@@ -385,10 +351,10 @@ export const ModuleComponentLocation = ({
                 </Flex>
               )}
               <chakra.h1
-                mb="0.3em !important"
                 textStyle="headline"
-                sx={{
-                  a: {
+                mb="0.3em !important"
+                css={{
+                  "& a": {
                     _hover: {
                       color: "#333 !important",
                     },
@@ -399,9 +365,7 @@ export const ModuleComponentLocation = ({
               </chakra.h1>
             </Box>
 
-            {(!isEmptyHtml(address) ||
-              !isEmptyHtml(contact) ||
-              !isEmptyHtml(links)) && (
+            {(hasAddress || hasContact || hasLinks) && (
               <Box
                 px={{
                   base: "20px",
@@ -410,14 +374,56 @@ export const ModuleComponentLocation = ({
                 }}
                 pb="1em"
               >
-                {!isEmptyHtml(address) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: address }} />
+                {hasAddress && (
+                  <Box pb="1em">
+                    {addressLines.map((line, i) => (
+                      <Fragment key={`address-${i}`}>
+                        {line}
+                        <br />
+                      </Fragment>
+                    ))}
+                  </Box>
                 )}
-                {!isEmptyHtml(contact) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: contact }} />
+                {hasContact && (
+                  <Box pb="1em">
+                    {contactTexts.map((value, i) => (
+                      <Fragment key={`phone-${i}`}>
+                        {value}
+                        <br />
+                      </Fragment>
+                    ))}
+                    {contactMails.map((value, i) => (
+                      <Fragment key={`mail-${i}`}>
+                        <a href={`mailto:${value}`}>{value}</a>
+                        <br />
+                      </Fragment>
+                    ))}
+                  </Box>
                 )}
-                {!isEmptyHtml(links) && (
-                  <Box pb="1em" dangerouslySetInnerHTML={{ __html: links }} />
+                {hasLinks && (
+                  <Box pb="1em">
+                    {linkValues.map((value, i) => {
+                      const href = getSafeHref(value);
+
+                      return (
+                        <Fragment key={`link-${i}`}>
+                          {href ? (
+                            <a
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="with-ellipsis"
+                            >
+                              {value}
+                            </a>
+                          ) : (
+                            value
+                          )}
+                          <br />
+                        </Fragment>
+                      );
+                    })}
+                  </Box>
                 )}
               </Box>
             )}
@@ -431,7 +437,7 @@ export const ModuleComponentLocation = ({
                 }}
                 pb="2em"
               >
-                <MultiLangHtml
+                <SafeHtmlMultiLang
                   json={location.description}
                   addMissingTranslationInfo
                 />
@@ -449,15 +455,15 @@ export const ModuleComponentLocation = ({
                 pb="1em"
               >
                 <Box
+                  textStyle="categories"
                   mb="0.5em"
                   color="cm.accentDark"
                   textTransform="uppercase"
-                  textStyle="categories"
                 >
                   {t("location.title.offers", "Offering the following")}:
                 </Box>
                 <Box textStyle="card">
-                  <MultiLangHtml
+                  <SafeHtmlMultiLang
                     json={location.offers}
                     addMissingTranslationInfo
                   />
@@ -465,12 +471,10 @@ export const ModuleComponentLocation = ({
               </Box>
             )}
 
-            
-
             <SimpleGrid
               columns={isTablet || isTabletWide || isDesktopAndUp ? 2 : 1}
-              spacingX="0.5em"
-              spacingY="1em"
+              columnGap="0.5em"
+              rowGap="1em"
               px={{
                 base: "20px",
                 md: "30px",
@@ -485,10 +489,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["typeOfInstitution"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t(
                       "taxonomy.label.typeOfInstitution",
@@ -509,10 +513,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["targetAudience"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("taxonomy.label.targetAudience", "Target Audience")}
                   </Box>
@@ -530,10 +534,10 @@ export const ModuleComponentLocation = ({
               {taxonomies?.["typeOfOrganisation"]?.length > 0 && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t(
                       "taxonomy.label.typeOfOrganisation",
@@ -555,10 +559,10 @@ export const ModuleComponentLocation = ({
               {!isEmptyHtml(location.agency) && (
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("location.label.agency", "Agency")}
                   </Box>
@@ -609,14 +613,7 @@ export const ModuleComponentLocation = ({
                   const begin = new Date(e.firstEventDate);
                   const end = new Date(e.lastEventDate);
 
-                  return (
-                    end >= new Date() &&
-                    begin <=
-                      new Date(
-                        new Date().setHours(0, 0, 0, 0) +
-                          ONE_DAY * config.eventLookAheadDays
-                      )
-                  );
+                  return end >= new Date() && begin <= lookAheadLimit;
                 })
                 .sort((a: any, b: any) => {
                   const aBegin = new Date(a.firstEventDate);
@@ -652,11 +649,9 @@ export const ModuleLocationGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleLocationGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: locationQuery,
     variables: {
       slug: context?.params?.slug,

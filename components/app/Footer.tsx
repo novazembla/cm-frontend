@@ -1,9 +1,10 @@
-import { Box, chakra, Flex, IconButton, Img, VStack } from "@chakra-ui/react";
-import Image from "next/image";
-import ActiveLink from "~/components/ui/ActiveLink";
+import { Box, chakra, Flex, VStack } from "@chakra-ui/react";
+import { IconButton } from "~/components/ui/IconButton";
+import { ActiveLink } from "~/components/ui/ActiveLink";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { SVG } from "~/components/ui/SVG";
+import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { useConfigContext } from "~/provider";
 
 import { useAppTranslations } from "~/hooks/useAppTranslations";
@@ -21,7 +22,7 @@ export const Footer = ({
   noBackground?: boolean;
 }) => {
   const config = useConfigContext();
-  const { isMobile, isTablet } = useIsBreakPoint();
+  const { isMobile } = useIsBreakPoint();
 
   const { t, getMultilangValue, i18n } = useAppTranslations();
 
@@ -63,14 +64,15 @@ export const Footer = ({
           }}
         >
           <IconButton
+            {...unstyledButtonProps}
             mb="1.5"
-            variant="unstyled"
             aria-label={t("menu.button.backToTop", "Back to top")}
             icon={
-              
               <SVG
                 type="arrow-up"
-                wrapped width={isMobile ? 17 : 22} height={isMobile ? 30 : 40}
+                wrapped
+                width={isMobile ? 17 : 22}
+                height={isMobile ? 30 : 40}
                 fill
               />
             }
@@ -96,8 +98,8 @@ export const Footer = ({
           />
         </Box>
         <Flex
-          sx={{
-            a: {
+          css={{
+            "& a": {
               mb: "0.6em",
               _last: {
                 marginBottom: 0,
@@ -118,13 +120,13 @@ export const Footer = ({
             pr={isMobile ? "20px" : undefined}
             minW={isMobile ? "66.66%" : undefined}
             role="navigation"
-            aria-label={t('navigation.secondary', "secondary navigation")}
+            aria-label={t("navigation.secondary", "secondary navigation")}
           >
             <Flex
               direction="column"
               mb="1.6em"
-              sx={{
-                a: {
+              css={{
+                "& a": {
                   mb: "0.6em",
                 },
               }}
@@ -162,8 +164,13 @@ export const Footer = ({
         </Flex>
       </Flex>
       <chakra.nav
-        aria-label={t('navigation.sponsors', "project commissioners and sponsors")}
-        w={isMobile ? "66.66%" : "66.66%"} mt={isMobile ? "3em" : "5em"}>
+        aria-label={t(
+          "navigation.sponsors",
+          "project commissioners and sponsors"
+        )}
+        w={isMobile ? "66.66%" : "66.66%"}
+        mt={isMobile ? "3em" : "5em"}
+      >
         <VStack alignItems="flex-start">
           <chakra.a
             className="svgHover tabbedFocus"
@@ -234,7 +241,9 @@ export const Footer = ({
             target="_blank"
             rel="noreferrer nofollow"
             title={`${
-              i18n.language === "de" ? "In Kooperation mit" : "In cooperation with"
+              i18n.language === "de"
+                ? "In Kooperation mit"
+                : "In cooperation with"
             } Visit Berlin`}
           >
             <chakra.span
@@ -245,17 +254,17 @@ export const Footer = ({
               top="0"
               left="0"
             >
-              <Img
+              {/* biome-ignore lint/performance/noImgElement: a fixed logo from /public, styled with chakra; next/image would change its sizing */}
+              <chakra.img
                 src={`/img/visit_berlin_${i18n.language}.png`}
                 width="100%"
                 height="auto"
                 alt="Logo Visit Berlin"
-                sx={{
+                css={{
                   _hover: {
-                    opacity: 0.5
-                  }
+                    opacity: 0.5,
+                  },
                 }}
-
               />
             </chakra.span>
           </chakra.a>
@@ -264,5 +273,3 @@ export const Footer = ({
     </Box>
   );
 };
-
-export default Footer;

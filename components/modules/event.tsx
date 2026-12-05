@@ -1,20 +1,22 @@
-import { useState, useEffect, Key } from "react";
+import { useState, useEffect, useMemo, useRef, Key } from "react";
 import { gql } from "@apollo/client";
 
-import { MultiLangHtml } from "~/components/ui/MultiLangHtml";
+import { SafeHtml } from "~/components/ui/SafeHtml";
+import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { CardLocation } from "~/components/ui/CardLocation";
 import { ApiImage } from "~/components/ui/ApiImage";
 
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import { getApolloClient } from "~/services";
+import { queryForBuild } from "~/services";
 import type { MapHighlightType } from "~/services/MapHighlights";
 
 import {
   useConfigContext,
   useMapContext,
   useSettingsContext,
+  useLanguageSwitchPage,
 } from "~/provider";
 import {
   Box,
@@ -22,8 +24,8 @@ import {
   Text,
   chakra,
   Grid,
-  Collapse,
   Link,
+  Collapsible,
 } from "@chakra-ui/react";
 import { GetStaticPaths, GetStaticProps } from "next";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -32,6 +34,8 @@ import { useRouter } from "next/router";
 import {
   isEmptyHtml,
   getLocationColors,
+  getOwnPinColor,
+  hasOwnPoint,
   getSeoAppTitle,
   getSeoImage,
   getMetaDescriptionContent,
@@ -41,6 +45,19 @@ import { PageTitle } from "~/components/ui/PageTitle";
 import { settingsQueryPartial } from "~/graphql";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
+import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
+import { getSafeHref } from "~/utils/safeHref";
+import { isBlankHtml, looksLikeHtml, sanitizeHtml } from "~/utils/sanitizeHtml";
+import { hasCredit } from "~/utils/hasCredit";
+import { eventPageUrl } from "~/utils/ics";
+import { eventAccessibilityTerms } from "~/utils/eventAccessibilityTerms";
+import { formatAddress } from "~/utils/formatAddress";
+import {
+  berlinDayNumber,
+  berlinHourMinute,
+  formatBerlinDay,
+  formatBerlinTime,
+} from "~/utils/berlinDate";
 
 const eventQuery = gql`
   query ($slug: String!) {
@@ -50,6 +67,11 @@ const eventQuery = gql`
       title
       slug
       address
+      fullAddress
+      directions
+      hasOwnPlace
+      lat
+      lng
       organiser
       socialMedia
       isFree
@@ -80,10 +102,13 @@ const eventQuery = gql`
           credits
           cropPosition
         }
+        address
         terms {
           id
           name
           slug
+          taxonomyId
+          iconKey
         }
         primaryTerms {
           id
@@ -112,39 +137,81 @@ const getTime = (date: any, locale: string, includeEnd: boolean) => {
   try {
     const begin = new Date(date.begin);
     const end = new Date(date.end);
+    const beginAt = berlinHourMinute(begin);
+    // an end that cannot be read is no reason to hide the begin
+    const endAt = Number.isNaN(end.getTime()) ? null : berlinHourMinute(end);
     if (
-      begin.getHours() === end.getHours() &&
-      begin.getMinutes() === end.getMinutes() &&
-      begin.getHours() < 6
+      endAt &&
+      beginAt.hour === endAt.hour &&
+      beginAt.minute === endAt.minute &&
+      beginAt.hour < 6
     ) {
       return "";
     }
 
     if (begin && !includeEnd) {
-      return `${begin.toLocaleTimeString(locale, {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}${locale === "de" ? " UHR" : ""}`;
+      return formatBerlinTime(begin, locale);
     } else if (begin && includeEnd) {
       if (end && begin < end) {
-        return `${begin.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })} &mdash; ${end.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })} ${locale === "de" ? " UHR" : ""}`;
+        return `${formatBerlinTime(begin, locale)} — ${formatBerlinTime(
+          end,
+          locale
+        )}`;
       } else {
-        return `${begin.toLocaleTimeString(locale, {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}${locale === "de" ? " UHR" : ""}`;
+        return formatBerlinTime(begin, locale);
       }
     }
-  } catch (err) {}
+  } catch {
+    // a date that cannot be read shows no time
+  }
 
   return "";
 };
+
+// The dates still to come, as the page shows them: the day, and the time of day.
+const getUpcomingDates = (
+  dates: any[] | null | undefined,
+  locale: "de-DE" | "en-GB",
+  today: number
+): UpcomingDate[] =>
+  (dates ?? []).flatMap((date) => {
+    let day: number;
+    try {
+      day = berlinDayNumber(date?.date);
+    } catch {
+      // a date that is not valid stays out
+      return [];
+    }
+    if (!(day >= today)) return [];
+    return [
+      {
+        begin: date.begin,
+        end: date.end ?? null,
+        dateText: formatBerlinDay(date.date, locale),
+        timeText: getTime(date, locale, true),
+      },
+    ];
+  });
+
+// One row per date; the space between the cells keeps the row's text readable as "<day> <time>".
+const DateRows = ({ dates }: { dates: UpcomingDate[] }) => (
+  <Box
+    display="grid"
+    gridTemplateColumns="auto auto"
+    columnGap="30px"
+    justifyContent="start"
+    alignItems="baseline"
+  >
+    {dates.map((d, i) => (
+      <Box key={`${d.begin}-${i}`} display="contents">
+        <chakra.span>{d.dateText}</chakra.span>{" "}
+        <chakra.span justifySelf="end" textAlign="end" whiteSpace="nowrap">
+          {d.timeText}
+        </chakra.span>
+      </Box>
+    ))}
+  </Box>
+);
 
 export const ModuleComponentEvent = ({
   event,
@@ -159,6 +226,7 @@ export const ModuleComponentEvent = ({
   const config = useConfigContext();
 
   const { t, getMultilangValue, i18n, getMultilangHtml } = useAppTranslations();
+  useLanguageSwitchPage("event", event?.slug);
   const { isMobile } = useIsBreakPoint();
 
   const [showDates, setShowDates] = useState(false);
@@ -166,13 +234,19 @@ export const ModuleComponentEvent = ({
   let dateInfo: any = t("event.missingData.eventDate", "TBD");
   let timeInfo: any = "";
 
-  const today = new Date(new Date().setHours(0, 0, 0, 0));
+  const today = berlinDayNumber(new Date());
 
-  const [highlight, setHighlight] = useState<MapHighlightType | null>(null);
+  const pannedTo = useRef<string | null>(null);
+  // On a direct load the map's data comes after the page: the pin's colour
+  // found then.
+  const [lateColor, setLateColor] = useState<{
+    id: string;
+    color: string;
+  } | null>(null);
 
   const taxonomies =
     event?.terms?.reduce((acc: any, term: any) => {
-      if (settings?.terms[term.id]?.taxonomyId) {
+      if (settings?.terms?.[term.id]?.taxonomyId) {
         const tax = Object.keys(settings?.taxMapping).find(
           (key) => parseInt(settings?.taxMapping[key]) === term.taxonomyId
         );
@@ -182,21 +256,71 @@ export const ModuleComponentEvent = ({
         if (!(tax in acc)) acc = { ...acc, [tax]: [] };
 
         acc[tax].push(term);
-        return acc;
       }
+      return acc;
     }, {}) ?? {};
 
+  const accessibilityTerms = eventAccessibilityTerms(
+    taxonomies?.["accessibility"],
+    event?.locations,
+    settings?.taxMapping?.accessibility
+  );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
-
-    setHighlight(null);
   }, [router.asPath, cultureMap]);
+
+  const ownPlace = !!event && !!settings && hasOwnPoint(event);
+  const ownPinColor: string | null = ownPlace
+    ? lateColor && lateColor.id === event.id
+      ? lateColor.color
+      : getOwnPinColor(cultureMap, event, event?.locations?.[0], settings)
+    : null;
+
+  const highlight: MapHighlightType | null = useMemo(() => {
+    if (!event || !settings) return null;
+    if (ownPinColor !== null) {
+      return {
+        id: event.id,
+        lng: event.lng,
+        lat: event.lat,
+        title: event.title,
+        slug: event.slug,
+        color: ownPinColor,
+        type: "event",
+      };
+    }
+    if (
+      event?.locations?.length &&
+      event?.locations[0]?.lat &&
+      event?.locations[0]?.lng
+    ) {
+      const { color } = getLocationColors(event?.locations[0], settings);
+      return {
+        id: event?.locations[0].id,
+        lng: event?.locations[0].lng,
+        lat: event?.locations[0].lat,
+        title: event?.locations[0].title,
+        slug: event?.locations[0].slug,
+        color,
+      };
+    }
+    return null;
+  }, [event, settings, ownPinColor]);
 
   useEffect(() => {
     if (typeof window !== "undefined" && highlight && cultureMap) {
       cultureMap.setInitallyFitToBounds(false);
       cultureMap.setHighlights([highlight]);
-      cultureMap.panTo(highlight.lng, highlight.lat, true);
+      // a highlight that only changes its colour (the pin's colour arrives
+      // after the map's data) keeps the map where it is
+      const point = `${highlight.lng},${highlight.lat}`;
+      if (pannedTo.current !== point)
+        cultureMap.panTo(highlight.lng, highlight.lat, true);
+      pannedTo.current = point;
+    } else {
+      pannedTo.current = null;
     }
 
     return () => {
@@ -204,27 +328,52 @@ export const ModuleComponentEvent = ({
     };
   }, [highlight, cultureMap]);
 
+  // on a direct load the map's data comes after the page: look the pin up
+  // again then, and take the colour only when it differs
   useEffect(() => {
-    if (event && settings) {
-      if (
-        event?.locations?.length &&
-        event?.locations[0]?.lat &&
-        event?.locations[0]?.lng
-      ) {
-        const { color } = getLocationColors(event?.locations[0], settings);
-        setHighlight({
-          id: event?.locations[0].id,
-          lng: event?.locations[0].lng,
-          lat: event?.locations[0].lat,
-          title: event?.locations[0].title,
-          slug: event?.locations[0].slug,
-          color,
-        });
-      }
+    if (!event || !settings || !hasOwnPoint(event)) return;
+    let cancelled = false;
+    const baseData = cultureMap?.baseData;
+    if (typeof baseData?.then === "function") {
+      baseData.then(() => {
+        if (cancelled) return;
+        const color = getOwnPinColor(
+          cultureMap,
+          event,
+          event?.locations?.[0],
+          settings
+        );
+        setLateColor((current) =>
+          current && current.id === event.id && current.color === color
+            ? current
+            : { id: event.id, color }
+        );
+      });
     }
-  }, [event, setHighlight, settings]);
+    return () => {
+      cancelled = true;
+    };
+  }, [event, settings, cultureMap]);
 
-  let multipleUpcommingDates = [];
+  const addressLines = formatAddress(event?.fullAddress);
+  const hasOwnPlace = !!event?.hasOwnPlace;
+  const rawDirections =
+    hasOwnPlace && typeof event?.directions === "string"
+      ? event.directions.trim()
+      : "";
+  // Directions are plain text (old events) or the small HTML of the editors; the HTML is cleaned before it is drawn.
+  const directionsAreHtml = looksLikeHtml(rawDirections);
+  const cleanDirections = directionsAreHtml ? sanitizeHtml(rawDirections) : "";
+  const directions = directionsAreHtml
+    ? isBlankHtml(cleanDirections)
+      ? ""
+      : cleanDirections
+    : rawDirections;
+
+  const locale = i18n.language === "de" ? "de-DE" : "en-GB";
+
+  const upcomingDates = getUpcomingDates(event?.dates, locale, today);
+
   if (event?.dates?.length > 0) {
     if (event?.dates?.length > 1) {
       try {
@@ -235,58 +384,35 @@ export const ModuleComponentEvent = ({
           dateInfo = `${t(
             "event.label.dateFrom",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          )} ${formatBerlinDay(begin, locale)}`;
         } else {
           dateInfo = `${t(
             "event.label.dateFromVon",
             "From"
-          )} ${begin.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )} ${t(
+          )} ${formatBerlinDay(begin, locale)} ${t(
             "event.label.dateUntil",
             "Until"
-          ).toLowerCase()} ${end.toLocaleDateString(
-            i18n.language === "de" ? "de-DE" : "en-GB"
-          )}`;
+          ).toLowerCase()} ${formatBerlinDay(end, locale)}`;
         }
-      } catch (err) {}
-
-      multipleUpcommingDates = event?.dates.reduce((acc: any, date: any) => {
-        try {
-          const dd = new Date(date.date);
-          if (dd >= today) {
-            acc.push(
-              `${dd.toLocaleDateString(
-                i18n.language === "de" ? "de-DE" : "en-GB"
-              )} ${getTime(
-                date,
-                i18n.language === "de" ? "de-DE" : "en-GB",
-                true
-              )}<br/>`
-            );
-          }
-        } catch (err) {}
-        return acc;
-      }, []);
+      } catch {
+        // dates that cannot be read leave the text for a missing date
+      }
     } else {
       try {
-        dateInfo = `${new Date(event?.dates[0].date).toLocaleDateString(
-          i18n.language === "de" ? "de-DE" : "en-GB"
-        )}`;
+        dateInfo = formatBerlinDay(event?.dates[0].date, locale);
 
-        timeInfo = getTime(
-          event?.dates[0],
-          i18n.language === "de" ? "de-DE" : "en-GB",
-          true
-        );
-      } catch (err) {}
+        timeInfo = getTime(event?.dates[0], locale, true);
+      } catch {
+        // a date that cannot be read leaves the text for a missing date
+      }
     }
   }
 
-  const links: String[] = [];
-  if ((event as any)?.socialMedia?.website && (event as any).socialMedia.website.trim()) {
+  const links: string[] = [];
+  if (
+    (event as any)?.socialMedia?.website &&
+    (event as any).socialMedia.website.trim()
+  ) {
     links.push(event?.socialMedia?.website ?? "");
   }
   if (event?.socialMedia?.facebook && event.socialMedia.facebook.trim()) {
@@ -298,8 +424,8 @@ export const ModuleComponentEvent = ({
 
   let admissionFee = t("event.info.adminssionFee.unknown", "Not specified");
   if (!event?.isFree) {
-    const ticketFee = (event?.ticketFee ?? "").trim()
-    if (!!ticketFee) {
+    const ticketFee = (event?.ticketFee ?? "").trim();
+    if (ticketFee) {
       admissionFee = ticketFee;
     }
   } else {
@@ -310,8 +436,8 @@ export const ModuleComponentEvent = ({
     <MainContent>
       <NextHeadSeo
         canonical={`${config.baseUrl}${
-          i18n.language === "en" ? "/en" : ""
-        }/tour/${getMultilangValue(event?.slug)}`}
+          i18n.language === "en" ? "/en/event" : "/veranstaltung"
+        }/${getMultilangValue(event?.slug)}`}
         title={`${getMultilangValue(event?.title)} - ${getSeoAppTitle(t)}`}
         maxDescriptionCharacters={300}
         description={getMetaDescriptionContent(
@@ -354,9 +480,9 @@ export const ModuleComponentEvent = ({
                       objectFit="cover"
                     />
                   </Box>
-                  {event.heroImage.credits !== "" && (
+                  {hasCredit(event.heroImage.credits) && (
                     <Text textStyle="finePrint" mt="0.5">
-                      {t("text.photo.credits", "Photo")}:{" "}
+                      {t("text.photo.credits", "©")}{" "}
                       <MultiLangValue json={event.heroImage.credits} />
                     </Text>
                   )}
@@ -364,7 +490,7 @@ export const ModuleComponentEvent = ({
               )}
 
               <Box mb="2em">
-                <chakra.h1 mb="3" textStyle="headline">
+                <chakra.h1 textStyle="headline" mb="3">
                   <MultiLangValue json={event.title} />
                 </chakra.h1>
                 <Box
@@ -375,16 +501,17 @@ export const ModuleComponentEvent = ({
                   borderTop="1px solid"
                   borderBottom="1px solid"
                 >
-                  <Box
-                    dangerouslySetInnerHTML={{
-                      __html: `${dateInfo} ${timeInfo}`,
-                    }}
-                  />
+                  <Box>{`${dateInfo} ${timeInfo}`}</Box>
                 </Box>
+                {event?.dates?.length === 1 && upcomingDates.length === 1 && (
+                  <Box mb="1em">
+                    <EventIcsExport event={event} dates={upcomingDates} />
+                  </Box>
+                )}
                 {!isEmptyHtml(
                   getMultilangHtml(event?.description ?? "", true)
                 ) && (
-                  <MultiLangHtml
+                  <SafeHtmlMultiLang
                     json={event.description}
                     addMissingTranslationInfo
                   />
@@ -394,84 +521,112 @@ export const ModuleComponentEvent = ({
               {links.length > 0 && (
                 <Box className="item" mb="1em">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
-                    {links.length > 1 ? t("event.label.websites", "Websites") : t("event.label.website", "Website")}
+                    {links.length > 1
+                      ? t("event.label.websites", "Websites")
+                      : t("event.label.website", "Website")}
                   </Box>
                   <Box textStyle="card">
-                    {links.map((link) => <Box key={link as Key}>
-                      <Link
-                        target="_blank"
-                        rel="no-referral no-follow"
-                        href={link as string}
-                        display="inline-block"
-                        textDecoration="underline"
-                        textDecorationColor="cm.accentLight"
-                        maxW="100%"
-                        overflow="hidden"
-                        whiteSpace="nowrap"
-                        textOverflow="ellipsis"
-                      >
-                        {link}
-                      </Link>
-                    </Box>)}
-                    
+                    {links.map((link) => {
+                      const href = getSafeHref(link);
+
+                      return (
+                        <Box key={link as Key}>
+                          {href ? (
+                            <Link
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              href={href}
+                              display="inline-block"
+                              textDecoration="underline"
+                              textDecorationColor="cm.accentLight"
+                              maxW="100%"
+                              overflow="hidden"
+                              whiteSpace="nowrap"
+                              textOverflow="ellipsis"
+                            >
+                              {link}
+                            </Link>
+                          ) : (
+                            link
+                          )}
+                        </Box>
+                      );
+                    })}
                   </Box>
                 </Box>
               )}
 
-              <SimpleGrid
-                columns={1}
-                spacingX="0.5em"
-                spacingY="1em"
-              >
+              <SimpleGrid columns={1} columnGap="0.5em" rowGap="1em">
                 <Box className="item">
                   <Box
+                    textStyle="categories"
                     mb="0.5em"
                     color="cm.accentDark"
                     textTransform="uppercase"
-                    textStyle="categories"
                   >
                     {t("event.label.eventAddmissionFee", "Addmission Fee")}
                   </Box>
-                  <Box textStyle="card">
-                    {admissionFee}
-                  </Box>
+                  <Box textStyle="card">{admissionFee}</Box>
                 </Box>
-                {!isEmptyHtml(event?.address ?? "") && (
+                {(addressLines.length > 0 ||
+                  !isEmptyHtml(event?.address ?? "") ||
+                  directions !== "") && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.eventLocation", "Event Location")}
                     </Box>
                     <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{ __html: event?.address }}
-                      />
+                      {addressLines.length > 0
+                        ? addressLines.map((line, i) => (
+                            <Box key={`address-${i}`}>{line}</Box>
+                          ))
+                        : !isEmptyHtml(event?.address ?? "") && (
+                            <SafeHtml html={event?.address} />
+                          )}
+                      {directions !== "" && (
+                        <Box mt="0.75em">
+                          <Box
+                            textStyle="categories"
+                            mb="0.25em"
+                            color="cm.accentDark"
+                          >
+                            {t("event.label.directions", "Directions")}
+                          </Box>
+                          {directionsAreHtml ? (
+                            <SafeHtml
+                              css={{ "& p + p": { marginTop: "0.5em" } }}
+                              html={directions}
+                            />
+                          ) : (
+                            <Box whiteSpace="pre-line">{directions}</Box>
+                          )}
+                        </Box>
+                      )}
                     </Box>
                   </Box>
                 )}
                 {!isEmptyHtml(event?.organiser ?? "") && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.eventOrganiser", "Event Organiser")}
                     </Box>
                     <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{ __html: event?.organiser }}
-                      />
+                      <SafeHtml html={event?.organiser} />
                     </Box>
                   </Box>
                 )}
@@ -479,10 +634,10 @@ export const ModuleComponentEvent = ({
                 {taxonomies?.["eventType"]?.length > 0 && (
                   <Box className="item">
                     <Box
+                      textStyle="categories"
                       mb="0.5em"
                       color="cm.accentDark"
                       textTransform="uppercase"
-                      textStyle="categories"
                     >
                       {t("event.label.category", "Category")}
                     </Box>
@@ -498,60 +653,59 @@ export const ModuleComponentEvent = ({
                   </Box>
                 )}
 
-                {taxonomies?.["accessibility"]?.length > 0 && (
-                  // eslint-disable-next-line react/jsx-no-undef
-                  <AccessibilityInformation
-                    terms={taxonomies?.["accessibility"]}
-                  />
+                {accessibilityTerms.length > 0 && (
+                  <AccessibilityInformation terms={accessibilityTerms} />
                 )}
               </SimpleGrid>
 
-              {multipleUpcommingDates?.length > 0 && (
-                <Box className="item" mt="1em">
-                  <Box
-                    mb="0.5em"
-                    color="cm.accentDark"
-                    textTransform="uppercase"
-                    textStyle="categories"
-                  >
-                    {t("event.label.eventDatesMultiple", "Upcoming dates")}
-                  </Box>
+              {event?.dates?.length > 1 && upcomingDates.length > 0 && (
+                <>
+                  <Box className="item" mt="1em">
+                    <Box
+                      textStyle="categories"
+                      mb="0.5em"
+                      color="cm.accentDark"
+                      textTransform="uppercase"
+                    >
+                      {t("event.label.eventDatesMultiple", "Upcoming dates")}
+                    </Box>
 
-                  {multipleUpcommingDates?.length > 10 ? (
-                    <Box textStyle="card">
-                      <Collapse
-                        startingHeight={isMobile ? 100 : 130}
-                        in={showDates}
-                      >
-                        <Box
-                          dangerouslySetInnerHTML={{
-                            __html: multipleUpcommingDates.join(""),
-                          }}
-                        />
-                      </Collapse>
-                      <Link
-                        size="sm"
-                        onClick={() => setShowDates(!showDates)}
-                        pt="1rem"
-                        display="inline-block"
-                        textDecoration="underline"
-                        textDecorationColor="cm.accentLight"
-                      >
-                        {showDates
-                          ? t("button.showLess", "Show less")
-                          : t("button.showMore", "Show all")}
-                      </Link>
-                    </Box>
-                  ) : (
-                    <Box textStyle="card">
-                      <Box
-                        dangerouslySetInnerHTML={{
-                          __html: multipleUpcommingDates.join(""),
-                        }}
-                      />
-                    </Box>
-                  )}
-                </Box>
+                    {upcomingDates.length > 10 ? (
+                      <Box textStyle="card">
+                        <Collapsible.Root
+                          display="contents"
+                          collapsedHeight={isMobile ? 100 : 130}
+                          open={showDates}
+                        >
+                          <Collapsible.Content>
+                            <DateRows dates={upcomingDates} />
+                          </Collapsible.Content>
+                        </Collapsible.Root>
+                        <chakra.button
+                          type="button"
+                          aria-expanded={showDates}
+                          onClick={() => setShowDates(!showDates)}
+                          pt="1rem"
+                          display="inline-block"
+                          cursor="pointer"
+                          textDecoration="underline"
+                          textDecorationColor="cm.accentLight"
+                        >
+                          {showDates
+                            ? t("button.showLess", "Show less")
+                            : t("button.showMore", "Show all")}
+                        </chakra.button>
+                      </Box>
+                    ) : (
+                      <Box textStyle="card">
+                        <DateRows dates={upcomingDates} />
+                      </Box>
+                    )}
+                  </Box>
+                  <Box mt="1em">
+                    <EventIcsExport event={event} dates={upcomingDates} />
+                  </Box>
+                </>
               )}
               <Box
                 pt={{
@@ -562,9 +716,11 @@ export const ModuleComponentEvent = ({
               >
                 <ShareIcons
                   title={getMultilangValue(event.title)}
-                  url={`${config.baseUrl}${
-                    i18n.language === "en" ? "/en/event" : "/veranstaltung"
-                  }/${getMultilangValue(event.slug)}/`}
+                  url={eventPageUrl(
+                    config.baseUrl,
+                    i18n.language === "en" ? "en" : "de",
+                    getMultilangValue(event.slug)
+                  )}
                 />
               </Box>
             </Box>
@@ -574,7 +730,14 @@ export const ModuleComponentEvent = ({
           {event.locations && event.locations.length > 0 && (
             <Box p="20px">
               <PageTitle
-                title={t("event.title.location", "Location")}
+                title={
+                  hasOwnPlace
+                    ? t(
+                        "event.title.organisingInstitution",
+                        "Organising institution"
+                      )
+                    : t("event.title.location", "Location")
+                }
                 type="short"
               />
 
@@ -597,11 +760,9 @@ export const ModuleEventGetStaticPaths: GetStaticPaths = () => ({
 });
 
 export const ModuleEventGetStaticProps: GetStaticProps = async (context) => {
-  const client = getApolloClient();
-
   const accessToken = (context?.previewData as any)?.accessToken;
 
-  const { data } = await client.query({
+  const data = await queryForBuild({
     query: eventQuery,
     variables: {
       slug: context?.params?.slug,

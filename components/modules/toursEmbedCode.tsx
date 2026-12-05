@@ -1,14 +1,9 @@
 import { useEffect, useMemo } from "react";
 import { MainContent } from "~/components/app/MainContent";
 import { Footer } from "~/components/app/Footer";
-import {
-  Box,
-  useClipboard,
-  Button,
-  Flex,
-  Textarea,
-  Grid,
-} from "@chakra-ui/react";
+import { Box, Flex, Textarea, Grid } from "@chakra-ui/react";
+import { Button } from "~/components/ui/Button";
+import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { FieldRadioGroup } from "~/components/forms/FieldRadioGroup";
 import { PageTitle } from "~/components/ui/PageTitle";
@@ -16,7 +11,7 @@ import { useRouter } from "next/router";
 import { useConfigContext, useMapContext } from "~/provider";
 import { getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 
 export const ModuleComponentToursEmbedCode = ({
   tours,
@@ -39,18 +34,21 @@ export const ModuleComponentToursEmbedCode = ({
     },
   });
 
-  const { handleSubmit, watch } = formMethods;
-  const onSubmit = async () => {};
+  const { handleSubmit, control } = formMethods;
+  const onSubmit = async () => {
+    // the form only collects the selection, nothing is sent
+  };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the map shows its current view again on every route change
   useEffect(() => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
 
-  const slug = watch("tour");
+  const slug = useWatch({ control, name: "tour" });
 
   const src = `${config.baseUrl}/embed/tour/${slug}`;
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
-  const { onCopy } = useClipboard(embedcode);
+  const onCopy = () => copyToClipboard(embedcode);
 
   return (
     <MainContent>
@@ -63,6 +61,7 @@ export const ModuleComponentToursEmbedCode = ({
         title={`${t("tour.listings.title", "Tours")} - ${getSeoAppTitle(t)}`}
       />
       <Grid
+        layerStyle="lightGray"
         w="100%"
         templateRows="1fr auto"
         templateColumns="100%"
@@ -70,7 +69,6 @@ export const ModuleComponentToursEmbedCode = ({
           base: "calc(100vh - 60px)",
           xl: "calc(100vh - 80px)",
         }}
-        layerStyle="lightGray"
       >
         <Box px="20px" pt="0.5em">
           <PageTitle
@@ -173,7 +171,9 @@ export const ModuleComponentToursEmbedCode = ({
                 spellCheck="false"
                 autoCorrect="off"
                 autoCapitalize="off"
-                onChange={() => {}}
+                onChange={() => {
+                  // the code is only shown; the field is read-only in effect
+                }}
                 onFocus={(e) => {
                   e.target.select();
                 }}
