@@ -6,7 +6,7 @@ import {
   MAP_ORIGIN,
   NEXT_ORIGIN,
   NEXT_PORT,
-  PREVIEW_SECRET,
+  PREVIEW_KEY,
   SOURCE_API_PORT,
 } from "./env";
 
@@ -72,7 +72,7 @@ const appEnv = {
   NEXT_PUBLIC_UMAMI_TRACKING_ID: "",
   NEXT_PUBLIC_UMAMI_URL: "",
   NEXT_PUBLIC_TEST_HOOKS: "1", // the read-only map probe the specs wait on
-  PREVIEW_SECRET,
+  PREVIEW_KEY,
   NODE_ENV: coverage ? "production" : "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1",
   TZ: "Europe/Berlin",

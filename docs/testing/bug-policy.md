@@ -57,7 +57,7 @@ Most bugs are not specific to one page. A mistake in one route file usually sits
 
 **Classes** (an agent may propose a new one to the orchestrator):
 - **ROUTING** – route twins out of step, wrong redirects, `fallback` and not-found handling, links that point to the other language's route. Example: a fix in `pages/ort/[slug].tsx` that is missing in `pages/location/[slug].tsx`.
-- **PREVIEW** – preview mode, the preview secret and token, unpublished content outside preview. Example: the preview route redirects to another site.
+- **PREVIEW** – preview mode, the preview key, ticket and token, unpublished content outside preview. Example: the preview route redirects to another site.
 - **DATA** – API data shown wrong, stale or not at all: missing fields, empty states, revalidation. Example: a deleted event stays on a list page long after the API dropped it.
 - **I18N** – missing keys, wrong-language fallbacks, hard-coded texts, locale-dependent formats. Example: an English page shows a German button label.
 - **DATETIME** – time zones, date ranges, Berlin wall time on the server and in the browser. Example: an event near midnight shows on the wrong day.

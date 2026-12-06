@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
 import { BANDS, type BandName } from "./test/support/viewport";
 import { PINNED_NOW } from "./test/browser/fixtures/clock";
+import { TEST_PREVIEW_KEY } from "./test/support/previewTicket";
 import { MOCK_ORIGIN, NEXT_ORIGIN } from "./test/browser/fixtures/ports";
 
 // The test process and its workers, the mock API and Next.js all run in one time zone.
@@ -119,7 +120,7 @@ const appEnv = {
   NEXT_PUBLIC_UMAMI_TRACKING_ID: "",
   NEXT_PUBLIC_UMAMI_URL: "",
   NEXT_PUBLIC_TEST_HOOKS: "1",
-  PREVIEW_SECRET: "test-preview-secret",
+  PREVIEW_KEY: TEST_PREVIEW_KEY,
   NODE_ENV: "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1", // also stops the dev server from asking npm for newer versions
   TZ: "Europe/Berlin",

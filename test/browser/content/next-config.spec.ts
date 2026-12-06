@@ -44,7 +44,7 @@ test.describe("next.config: Access-Control-Allow-Origin", {
 }, () => {
   for (const [name, path, status] of [
     ["a page", "/", 200],
-    ["an API route", "/api/preview", 401],
+    ["an API route", "/api/preview", 405],
     ["an embed page", "/embed/search", 200],
   ] as const) {
     test(`${name} (${path}) allows every origin`, async ({ request }) => {

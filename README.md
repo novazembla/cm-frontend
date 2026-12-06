@@ -21,7 +21,7 @@ Then copy `.env.example` to `.env.local` and fill in the values. Every variable 
 | `NEXT_PUBLIC_URL` | yes | The public address of this website with `https://`, without a trailing slash. Canonical links, the social media image, the share links, the embed codes and the calendar export use it. Without it, the share links, embed codes and calendar export fall back to the address in the browser, but the canonical links become relative. |
 | `NEXT_PUBLIC_API_URL` | yes | The address of the API, without a trailing slash. |
 | `NEXT_PUBLIC_MAP_JSON_URL` | yes | The map style JSON. Locally it comes from the `cm-map` container (see below). |
-| `PREVIEW_SECRET` | yes | The secret of the preview link. It must be the same value as in the API and admin app. Use a long random string. |
+| `PREVIEW_KEY` | yes | The key that opens preview tickets, 64 hex characters (`openssl rand -hex 32`). It must be the same value as in the API. It is read on the server only. Without a valid key, `/api/preview` answers 401 and the site keeps serving. |
 | `NEXT_PUBLIC_UMAMI_URL`, `NEXT_PUBLIC_UMAMI_TRACKING_ID` | no | Umami visitor statistics. Both must be set, or no tracking script is loaded. |
 
 The `NEXT_PUBLIC_*` values are built into the browser code. Set them before `npm run build` or `npm run dev`, and build or restart after a change.

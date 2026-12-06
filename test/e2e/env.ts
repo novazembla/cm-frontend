@@ -11,8 +11,9 @@ export const SOURCE_API_PORT = 4599;
 /** The API's CORS allows only the origin `http://127.0.0.1:4502` (not `localhost`). */
 export const NEXT_ORIGIN = `http://127.0.0.1:${NEXT_PORT}`;
 export const MAP_ORIGIN = `http://127.0.0.1:${MAP_PORT}`;
-/** The frontend's own preview secret (`/api/preview` compares with it); the API has none. */
-export const PREVIEW_SECRET = "test-preview-secret";
+/** The key that opens preview tickets, the same test value as in the API that serves the e2e tests. */
+export const PREVIEW_KEY =
+  "7e577e577e577e577e577e577e577e577e577e577e577e577e577e577e577e57";
 
 export type E2eMode = "source" | "url";
 

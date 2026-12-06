@@ -1,19 +1,22 @@
-import { expect, test } from "../fixtures";
+import { PINNED_NOW, expect, test } from "../fixtures";
+import { sealPreviewTicket } from "../../support/previewTicket";
 
 // The preview route through the real Next.js server: the cookies are set by `res.setPreviewData`, which Next.js itself
-// signs. The handler's own cases are in jsdom (test/server-routes/preview.test.ts). The secret is PREVIEW_SECRET of
-// playwright.config.ts.
-const SECRET = "test-preview-secret";
+// signs. The handler's own cases are in jsdom (test/server-routes/preview.test.ts). The tickets are sealed with
+// PREVIEW_KEY of playwright.config.ts; the server's clock is pinned, so a ticket's `exp` counts from the pin.
+const PIN = Math.floor(Date.parse(PINNED_NOW) / 1000);
+const ticket = (path: string) =>
+  sealPreviewTicket({ token: "abc", path, exp: PIN + 3600 });
 
 test.describe("preview mode", { tag: ["@desktop"] }, () => {
-  test("/api/preview with the secret sets the preview cookies and redirects to the page asked for", async ({
+  test("POST /api/preview with a ticket sets the preview cookies and answers 303 to the page asked for", async ({
     request,
   }) => {
-    const res = await request.get(
-      `/api/preview?secret=${SECRET}&slug=/ort/location-complete-de&token=abc`,
-      { maxRedirects: 0 }
-    );
-    expect(res.status()).toBe(307);
+    const res = await request.post("/api/preview", {
+      form: { ticket: ticket("/ort/location-complete-de") },
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(303);
     expect(res.headers().location).toBe("/ort/location-complete-de");
     const cookies = res
       .headersArray()
@@ -26,16 +29,37 @@ test.describe("preview mode", { tag: ["@desktop"] }, () => {
     for (const c of cookies) expect(c).toMatch(/Max-Age=900/);
   });
 
-  test("/api/preview with a wrong secret answers 401 and sets no cookie", async ({
+  test("POST /api/preview with a ticket that is not a ticket answers 401 and sets no cookie", async ({
     request,
   }) => {
-    const res = await request.get(
-      "/api/preview?secret=wrong&slug=/ort/location-complete-de&token=abc",
-      { maxRedirects: 0 }
-    );
+    const res = await request.post("/api/preview", {
+      form: { ticket: "v1.not-a-ticket" },
+      maxRedirects: 0,
+    });
     expect(res.status()).toBe(401);
     expect(
       res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie")
     ).toEqual([]);
+  });
+
+  test("POST /api/preview with an expired ticket answers 401 and sets no cookie", async ({
+    request,
+  }) => {
+    const res = await request.post("/api/preview", {
+      form: {
+        ticket: sealPreviewTicket({ path: "/", exp: PIN - 1 }),
+      },
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(401);
+    expect(
+      res.headersArray().filter((h) => h.name.toLowerCase() === "set-cookie")
+    ).toEqual([]);
+  });
+
+  test("GET /api/preview answers 405 with Allow: POST", async ({ request }) => {
+    const res = await request.get("/api/preview", { maxRedirects: 0 });
+    expect(res.status()).toBe(405);
+    expect(res.headers().allow).toBe("POST");
   });
 });
