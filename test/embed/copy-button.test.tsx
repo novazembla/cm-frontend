@@ -9,6 +9,10 @@ import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -72,7 +76,7 @@ describe.each(["de", "en"] as const)(
       fireEvent.click(button());
       expect(copied).toEqual([code()]);
       expect(copied[0]).toContain(
-        '<iframe src="/embed/search/toi=1,2&s=kunst"'
+        `<iframe src="${site}/embed/search/toi=1,2&s=kunst"`
       );
     });
 
@@ -85,7 +89,7 @@ describe.each(["de", "en"] as const)(
       });
       fireEvent.click(button());
       expect(copied).toEqual([code()]);
-      expect(copied[0]).toContain('<iframe src="/embed/search/ids="');
+      expect(copied[0]).toContain(`<iframe src="${site}/embed/search/ids="`);
     });
 
     it("tour: copies the embed code", async () => {

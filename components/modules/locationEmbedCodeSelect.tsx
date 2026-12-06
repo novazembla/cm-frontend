@@ -15,6 +15,7 @@ import {
   useMapContext,
   useSettingsContext,
 } from "~/provider";
+import { useAbsoluteUrl } from "~/utils/absoluteUrl";
 import { getMetaDescriptionContent, getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useForm, FormProvider } from "react-hook-form";
@@ -73,9 +74,9 @@ export const ModuleComponentLocationEmbedCode = () => {
     if (cultureMap) cultureMap.showCurrentView();
   }, [router.asPath, cultureMap]);
 
-  const src = `${config.baseUrl}/embed/search/ids=${Object.keys(locations).join(
-    ","
-  )}`;
+  const src = useAbsoluteUrl(
+    `${config.baseUrl}/embed/search/ids=${Object.keys(locations).join(",")}`
+  );
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
   const onCopy = () => copyToClipboard(embedcode);
 

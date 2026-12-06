@@ -6,6 +6,10 @@ import CreateTour from "~/pages/embed/create/tour";
 import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -56,12 +60,12 @@ describe("tour embed creator: the chosen tour (de)", () => {
     expect(tours.tours.length).toBeGreaterThan(1);
     const [first, second] = tours.tours;
     expect(code()).toContain(`/embed/tour/${first.slug.de}"`);
-    expect(previewSrc()).toBe(`/embed/tour/${first.slug.de}`);
+    expect(previewSrc()).toBe(`${site}/embed/tour/${first.slug.de}`);
 
     fireEvent.click(screen.getByRole("radio", { name: second.title.de }));
     await waitFor(() =>
       expect(code()).toContain(`/embed/tour/${second.slug.de}"`)
     );
-    expect(previewSrc()).toBe(`/embed/tour/${second.slug.de}`);
+    expect(previewSrc()).toBe(`${site}/embed/tour/${second.slug.de}`);
   });
 });

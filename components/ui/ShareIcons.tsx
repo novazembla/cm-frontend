@@ -4,9 +4,18 @@ import { copyToClipboard } from "~/components/ui/copyToClipboard";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
 import { SVGShareIcons } from "./SVGShareIcons";
 import { primaryInput } from "detect-it";
+import { useAbsoluteUrl } from "~/utils/absoluteUrl";
 
-export const ShareIcons = ({ title, url }: { title: string; url: string }) => {
+export const ShareIcons = ({
+  title,
+  url: givenUrl,
+}: {
+  title: string;
+  url: string;
+}) => {
   const { t } = useAppTranslations();
+  // the address a visitor shares is absolute, also where no site address is configured
+  const url = useAbsoluteUrl(givenUrl);
   const txt = document.createElement("textarea");
   txt.innerHTML = title;
   const plainTitle = txt.value;

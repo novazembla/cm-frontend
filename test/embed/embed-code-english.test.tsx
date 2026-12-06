@@ -9,6 +9,10 @@ import CreateTour from "~/pages/embed/create/tour";
 import { world } from "../fixtures/world";
 import { mapCalls } from "../pages/mapRecorder";
 import { resetApolloCache, stubGraphql } from "../map/graphqlStub";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -66,7 +70,7 @@ describe("embed code made on an English creator page", () => {
       pageProps: { frontendSettings: world.settings },
     });
     await waitFor(() => expect(embedSrc()).toBeDefined());
-    expect(embedSrc()).toBe("/embed/search/");
+    expect(embedSrc()).toBe(`${site}/embed/search/`);
   });
 
   it("the select creator's code points at the German embed page", async () => {
@@ -76,7 +80,7 @@ describe("embed code made on an English creator page", () => {
       pageProps: { frontendSettings: world.settings },
       router: createTestRouter("en", { asPath: "/en/embed/create/select" }),
     });
-    expect(embedSrc()).toBe("/embed/search/ids=");
+    expect(embedSrc()).toBe(`${site}/embed/search/ids=`);
   });
 
   it("the tour creator's code points at the German embed page", async () => {
@@ -90,6 +94,6 @@ describe("embed code made on an English creator page", () => {
       },
       router: createTestRouter("en", { asPath: "/en/embed/create/tour" }),
     });
-    expect(embedSrc()).toBe(`/embed/tour/${tours.tours[0].slug.en}`);
+    expect(embedSrc()).toBe(`${site}/embed/tour/${tours.tours[0].slug.en}`);
   });
 });

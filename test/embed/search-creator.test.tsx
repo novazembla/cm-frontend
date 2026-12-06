@@ -11,6 +11,10 @@ import {
 } from "../map/graphqlStub";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -59,9 +63,9 @@ describe("embed creator: search", () => {
     await render();
     await waitFor(() => expect(codeBox()).not.toBeNull());
     expect(must(codeBox()).value).toBe(
-      `<iframe src="/embed/search/"${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/search/"${IFRAME_TAIL}`
     );
-    expect(previewSrc()).toBe("/embed/search/");
+    expect(previewSrc()).toBe(`${site}/embed/search/`);
   });
 
   it("a category chosen in the filter goes into the address of the code and of the preview", async () => {
@@ -69,9 +73,11 @@ describe("embed creator: search", () => {
     await waitFor(() => expect(codeBox()).not.toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Einrichtungsart" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "Museum de" }));
-    await waitFor(() => expect(previewSrc()).toBe("/embed/search/toi=10"));
+    await waitFor(() =>
+      expect(previewSrc()).toBe(`${site}/embed/search/toi=10`)
+    );
     expect(must(codeBox()).value).toBe(
-      `<iframe src="/embed/search/toi=10"${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/search/toi=10"${IFRAME_TAIL}`
     );
   });
 
@@ -90,13 +96,13 @@ describe("embed creator: search", () => {
     );
     await waitFor(() =>
       expect(must(codeBox()).value).toBe(
-        `<iframe src="/embed/search/cluster=0"${IFRAME_TAIL}`
+        `<iframe src="${site}/embed/search/cluster=0"${IFRAME_TAIL}`
       )
     );
     fireEvent.click(group());
     await waitFor(() =>
       expect(must(codeBox()).value).toBe(
-        `<iframe src="/embed/search/"${IFRAME_TAIL}`
+        `<iframe src="${site}/embed/search/"${IFRAME_TAIL}`
       )
     );
   });

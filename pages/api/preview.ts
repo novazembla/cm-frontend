@@ -1,11 +1,17 @@
+import { timingSafeEqual } from "node:crypto";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+// The secret must be configured and given once as text; an unset secret never matches a missing one.
+const isSecretValid = (given: unknown) => {
+  const expected = process.env.PREVIEW_SECRET;
+  if (!expected || typeof given !== "string") return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (
-    req.query.secret !== process.env.PREVIEW_SECRET ||
-    !req.query.slug ||
-    !req.query.token
-  ) {
+  if (!isSecretValid(req.query.secret) || !req.query.slug || !req.query.token) {
     return res.status(401).json({ message: "Invalid token" });
   }
 

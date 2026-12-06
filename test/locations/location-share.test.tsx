@@ -22,6 +22,7 @@ vi.mock(
 // The address the location page hands to the share icons. The icons themselves (touch extras, copy) are in
 // test/app-shell/share-icons.test.tsx.
 
+const site = appConfig.baseUrl || window.location.origin;
 const locationOf = (slug: string) =>
   must(world.data("frontendSettings+location", { slug }).location);
 const Ort = (props: ComponentProps<typeof OrtRoute>) => <OrtRoute {...props} />;
@@ -51,7 +52,7 @@ describe.each([
         }),
       });
       const url = encodeURIComponent(
-        `${appConfig.baseUrl}${route}/${location.slug[locale]}/`
+        `${site}${route}/${location.slug[locale]}/`
       );
       expect(
         screen
@@ -63,9 +64,7 @@ describe.each([
         .getAttribute("href");
       expect(bluesky).toContain("https://bsky.app/intent/compose?text=");
       expect(bluesky).toContain(
-        encodeURIComponent(
-          ` ${appConfig.baseUrl}${route}/${location.slug[locale]}/`
-        )
+        encodeURIComponent(` ${site}${route}/${location.slug[locale]}/`)
       );
       expect(
         document.querySelector(

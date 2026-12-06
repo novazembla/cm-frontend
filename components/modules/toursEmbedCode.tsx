@@ -9,6 +9,7 @@ import { FieldRadioGroup } from "~/components/forms/FieldRadioGroup";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { useRouter } from "next/router";
 import { useConfigContext, useMapContext } from "~/provider";
+import { useAbsoluteUrl } from "~/utils/absoluteUrl";
 import { getSeoAppTitle } from "~/utils";
 import NextHeadSeo from "next-head-seo";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
@@ -42,7 +43,7 @@ export const ModuleComponentToursEmbedCode = ({
 
   const slug = useWatch({ control, name: "tour" });
 
-  const src = `${config.baseUrl}/embed/tour/${slug}`;
+  const src = useAbsoluteUrl(`${config.baseUrl}/embed/tour/${slug}`);
   const embedcode = `<iframe src="${src}" width="100%" height="300px" style="border:1px solid #ccc;" loading="lazy"></iframe>`;
   const onCopy = () => copyToClipboard(embedcode);
 

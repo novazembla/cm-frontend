@@ -21,6 +21,7 @@ import { IconButton } from "~/components/ui/IconButton";
 import { unstyledButtonProps } from "~/components/ui/unstyledButton";
 import { useConfigContext } from "~/provider";
 import { useAppTranslations } from "~/hooks/useAppTranslations";
+import { siteOrigin } from "~/utils/absoluteUrl";
 import type { EventDetail } from "~/types/api";
 import {
   buildIcs,
@@ -97,7 +98,7 @@ export const EventIcsExport = ({
     }));
     const text = buildIcs(icsEvent, icsDates, {
       language,
-      siteUrl: config.baseUrl || window.location.origin,
+      siteUrl: siteOrigin(config.baseUrl),
       now: new Date(),
     });
     downloadIcs(text, icsFileName(slug, icsDates));

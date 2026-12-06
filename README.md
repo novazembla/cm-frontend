@@ -14,15 +14,17 @@ For development
 npm i 
 ```
 
-... and create a file `.env.local` or rename `.env.example` and ensure that the following variables are set
+Then copy `.env.example` to `.env.local` and fill in the values. Every variable is explained in `.env.example`.
 
-```
-NEXT_PUBLIC_API_URL=...
-NEXT_PUBLIC_MAP_JSON_URL=...
-PREVIEW_SECRET=...
-```
+| Variable | Required | What it is |
+|---|---|---|
+| `NEXT_PUBLIC_URL` | yes | The public address of this website with `https://`, without a trailing slash. Canonical links, the social media image, the share links, the embed codes and the calendar export use it. Without it, the share links, embed codes and calendar export fall back to the address in the browser, but the canonical links become relative. |
+| `NEXT_PUBLIC_API_URL` | yes | The address of the API, without a trailing slash. |
+| `NEXT_PUBLIC_MAP_JSON_URL` | yes | The map style JSON. Locally it comes from the `cm-map` container (see below). |
+| `PREVIEW_SECRET` | yes | The secret of the preview link. It must be the same value as in the API and admin app. Use a long random string. |
+| `NEXT_PUBLIC_UMAMI_URL`, `NEXT_PUBLIC_UMAMI_TRACKING_ID` | no | Umami visitor statistics. Both must be set, or no tracking script is loaded. |
 
-The PREVIEW_SECRET is shared between between backend and front end and needs to be the same.
+The `NEXT_PUBLIC_*` values are built into the browser code. Set them before `npm run build` or `npm run dev`, and build or restart after a change.
 
 ## Starting
 
@@ -69,8 +71,10 @@ You also might want to consult https://bundlephobia.com/ before you add new pack
 ## Tests
 
 ```bash
-npm test          # normal tests
-npm run verify    # type check, lint, all tests incl. known-bug tests
+npm test          # jsdom tests, without the known-bug tests
+npm run verify    # type check, lint, jsdom and page tests, without the known-bug tests
+npm run test:all  # both test layers including the known-bug tests, plus check-bugs
+npm run verify:step  # type check, lint and test:all: the gate of every step
 ```
 
 How the tests work and how to add one: `docs/testing/README.md`. How work on this repo is organised: `CLAUDE.md` and `docs/runbook.md`.

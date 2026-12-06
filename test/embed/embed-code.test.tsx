@@ -9,6 +9,10 @@ import { LocationEmbedCodeSearch } from "~/components/modules/locationEmbedCodeS
 import { world } from "../fixtures/world";
 import { tr } from "../pages/locale";
 import { mapCalls } from "../pages/mapRecorder";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -70,9 +74,9 @@ describe("embed code of a search (LocationEmbedCodeSearch)", () => {
       locale: "de",
     });
     expect(embedCodeText()).toBe(
-      `<iframe src="/embed/search/toi=1,2&s=kunst"${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/search/toi=1,2&s=kunst"${IFRAME_TAIL}`
     );
-    expect(previewSrc()).toBe("/embed/search/toi=1,2&s=kunst");
+    expect(previewSrc()).toBe(`${site}/embed/search/toi=1,2&s=kunst`);
   });
 
   it("an empty query is the unfiltered map", async () => {
@@ -80,7 +84,9 @@ describe("embed code of a search (LocationEmbedCodeSearch)", () => {
       Component: () => <LocationEmbedCodeSearch query="" />,
       locale: "en",
     });
-    expect(embedCodeText()).toBe(`<iframe src="/embed/search/"${IFRAME_TAIL}`);
+    expect(embedCodeText()).toBe(
+      `<iframe src="${site}/embed/search/"${IFRAME_TAIL}`
+    );
   });
 
   it("has a button that copies the code, labelled in the page's language", async () => {
@@ -108,7 +114,7 @@ describe("embed code of locations (select)", () => {
   it("without a choice the code points at an empty id list, and the page says so", async () => {
     await render();
     expect(embedCodeText()).toBe(
-      `<iframe src="/embed/search/ids="${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/search/ids="${IFRAME_TAIL}`
     );
     expect(
       screen.getByText(tr("de", "locations.embed.noLocationSelected"))
@@ -120,9 +126,9 @@ describe("embed code of locations (select)", () => {
     fireEvent.click(screen.getByText("pick 12"));
     fireEvent.click(screen.getByText("pick 7"));
     expect(embedCodeText()).toBe(
-      `<iframe src="/embed/search/ids=7,12"${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/search/ids=7,12"${IFRAME_TAIL}`
     );
-    expect(previewSrc()).toBe("/embed/search/ids=7,12");
+    expect(previewSrc()).toBe(`${site}/embed/search/ids=7,12`);
     expect(screen.getByText("Museum Sieben")).toBeTruthy();
     expect(screen.getByText("Galerie Zwölf")).toBeTruthy();
   });
@@ -175,9 +181,9 @@ describe("embed code of a tour", () => {
   it("starts with the first tour of the list", async () => {
     await render("de");
     expect(embedCodeText()).toBe(
-      `<iframe src="/embed/tour/${tours.tours[0].slug.de}"${IFRAME_TAIL}`
+      `<iframe src="${site}/embed/tour/${tours.tours[0].slug.de}"${IFRAME_TAIL}`
     );
-    expect(previewSrc()).toBe(`/embed/tour/${tours.tours[0].slug.de}`);
+    expect(previewSrc()).toBe(`${site}/embed/tour/${tours.tours[0].slug.de}`);
   });
 
   it("offers a choice per tour, and choosing one changes the code", async () => {

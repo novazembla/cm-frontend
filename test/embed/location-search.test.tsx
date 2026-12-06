@@ -12,6 +12,10 @@ import {
 } from "../map/graphqlStub";
 import { mapCalls } from "../pages/mapRecorder";
 import { must } from "../support/must";
+import { appConfig } from "~/config";
+
+// the address of the embedded page: the configured site, or the page's own origin when none is configured
+const site = appConfig.baseUrl || window.location.origin;
 
 vi.mock(
   "~/services/CultureMap",
@@ -103,9 +107,9 @@ describe("embed creator: select, the location search", () => {
         'textarea[spellcheck="false"]'
       )
     );
-    expect(code.value).toContain('<iframe src="/embed/search/ids=7"');
+    expect(code.value).toContain(`<iframe src="${site}/embed/search/ids=7"`);
     expect(document.querySelector("iframe")?.getAttribute("src")).toBe(
-      "/embed/search/ids=7"
+      `${site}/embed/search/ids=7`
     );
     // the closed list leaves the DOM on the next animation frame (real time)
     await vi.waitFor(() => expect(screen.getByText("Ort 7")).toBeTruthy());
