@@ -20,7 +20,7 @@
  */
 
 /** The round `--wp WPn` refers to. Change this one constant when a new round starts. */
-export const CURRENT_ROUND = "biome-recommended";
+export const CURRENT_ROUND = "share-access";
 
 /** Module names of bug policy §3.5 (used in **Module:** bullets). */
 export const MODULES = [
@@ -276,6 +276,10 @@ export const SCOPES = {
   "highlights-wp3": { ranges: block(89) },
   "highlights-wp4": { ranges: block(90) },
   "biome-recommended-wp1": { ranges: block(91) },
+  /* ---- round share-access: WP0 = block(92), WP1 = block(93), WP2 = block(94) ---- */
+  "share-access-wp0": { ranges: block(92) },
+  "share-access-wp1": { ranges: block(93) },
+  "share-access-wp2": { ranges: block(94) },
 };
 
 /** Resolve `--wp WPn` to a scope name. */
