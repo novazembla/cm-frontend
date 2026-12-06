@@ -5,12 +5,14 @@ import {
   sealPreviewTicket,
   sealRaw,
   TEST_PREVIEW_KEY,
+  TEST_PREVIEW_ORIGIN,
 } from "../support/previewTicket";
 
 const NOW = 1_900_000_000;
 
 beforeEach(() => {
   vi.stubEnv("PREVIEW_KEY", TEST_PREVIEW_KEY);
+  vi.stubEnv("PREVIEW_ORIGIN", TEST_PREVIEW_ORIGIN);
   vi.useFakeTimers();
   vi.setSystemTime(NOW * 1000);
 });
@@ -23,7 +25,8 @@ afterEach(() => {
 /** Calls the preview route and records what it answers. */
 function callPreview(
   method: string,
-  body: Record<string, unknown> | undefined
+  body: Record<string, unknown> | undefined,
+  headers: Record<string, string> = { origin: TEST_PREVIEW_ORIGIN }
 ) {
   const result: {
     status?: number;
@@ -59,7 +62,7 @@ function callPreview(
     },
   };
   handler(
-    { method, body } as unknown as NextApiRequest,
+    { method, body, headers } as unknown as NextApiRequest,
     res as unknown as NextApiResponse
   );
   return result;
@@ -184,4 +187,85 @@ describe("preview route: the method", () => {
       expect(result.redirect).toBeUndefined();
     }
   );
+});
+
+describe("preview route: the origin of the post", () => {
+  const ticket = valid("/ort/some-place");
+
+  function expectForbidden(result: ReturnType<typeof callPreview>) {
+    expect(result.status).toBe(403);
+    expect(result.json).toEqual({ message: "Forbidden origin" });
+    expect(result.previewData).toBeUndefined();
+    expect(result.redirect).toBeUndefined();
+  }
+
+  it("a post from the admin origin with a good ticket answers 303", () => {
+    const result = callPreview("POST", { ticket });
+
+    expect(result.redirectStatus).toBe(303);
+    expect(result.previewData).toEqual({ accessToken: "the-token" });
+  });
+
+  it("a post from the admin origin with a bad ticket answers 401", () => {
+    expectRefused(callPreview("POST", { ticket: "v1.not-a-ticket" }));
+  });
+
+  it("the setting may end in one slash", () => {
+    vi.stubEnv("PREVIEW_ORIGIN", `${TEST_PREVIEW_ORIGIN}/`);
+
+    expect(callPreview("POST", { ticket }).redirectStatus).toBe(303);
+  });
+
+  it.each([
+    ["in capitals", "HTTP://127.0.0.1:4503"],
+    ["with the default port", "https://admin.example.info:443"],
+  ])("a setting %s is read as the origin a browser sends", (_name, value) => {
+    vi.stubEnv("PREVIEW_ORIGIN", value);
+    const origin = new URL(value).origin;
+
+    expect(callPreview("POST", { ticket }, { origin }).redirectStatus).toBe(
+      303
+    );
+  });
+
+  it.each([
+    ["no Origin header", {}],
+    ["Origin: null", { origin: "null" }],
+    ["a foreign origin", { origin: "https://evil.example" }],
+    ["the admin origin with a path", { origin: `${TEST_PREVIEW_ORIGIN}/x` }],
+    ["the admin origin in other letters", { origin: "HTTP://127.0.0.1:4503" }],
+    ["the admin host on another port", { origin: "http://127.0.0.1:4504" }],
+    ["the admin host on another scheme", { origin: "https://127.0.0.1:4503" }],
+  ])("%s answers 403 even with a good ticket", (_name, headers) => {
+    expectForbidden(callPreview("POST", { ticket }, headers));
+  });
+
+  it.each([
+    ["missing", undefined],
+    ["empty", ""],
+    ["not a URL", "admin"],
+    ["without a scheme", "127.0.0.1:4503"],
+    ["with a path", `${TEST_PREVIEW_ORIGIN}/admin`],
+    ["with two slashes at the end", `${TEST_PREVIEW_ORIGIN}//`],
+    ["another scheme", "ftp://127.0.0.1:4503"],
+    ["with a query", `${TEST_PREVIEW_ORIGIN}/?x=1`],
+    ["with a fragment", `${TEST_PREVIEW_ORIGIN}/#x`],
+    ["with user info", "http://user:pw@127.0.0.1:4503"],
+  ])("a setting that is %s answers 403 to every post", (_name, value) => {
+    vi.stubEnv("PREVIEW_ORIGIN", value);
+
+    expectForbidden(callPreview("POST", { ticket }));
+  });
+
+  it("the method is checked before the origin", () => {
+    const result = callPreview("GET", { ticket }, {});
+
+    expect(result.status).toBe(405);
+  });
+
+  it("the origin is checked before the ticket", () => {
+    expectForbidden(
+      callPreview("POST", { ticket: "v1.not-a-ticket" }, { origin: "null" })
+    );
+  });
 });

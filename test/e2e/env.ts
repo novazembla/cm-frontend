@@ -15,6 +15,12 @@ export const MAP_ORIGIN = `http://127.0.0.1:${MAP_PORT}`;
 export const PREVIEW_KEY =
   "7e577e577e577e577e577e577e577e577e577e577e577e577e577e577e577e57";
 
+/**
+ * The origin the admin app posts from: PREVIEW_ORIGIN of the e2e server. Nothing listens there; a test serves a page
+ * for it (a routed response), so the browser sends this Origin with the form post, as it does from the admin app.
+ */
+export const ADMIN_ORIGIN = "http://127.0.0.1:4503";
+
 export type E2eMode = "source" | "url";
 
 export function e2eMode(): E2eMode {

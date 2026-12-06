@@ -4,6 +4,9 @@ import { createCipheriv, randomBytes } from "node:crypto";
 export const TEST_PREVIEW_KEY =
   "7e577e577e577e577e577e577e577e577e577e577e577e577e577e577e577e57";
 
+/** The test value of PREVIEW_ORIGIN: the origin the admin app posts from. Nothing listens there; the tests only name it. */
+export const TEST_PREVIEW_ORIGIN = "http://127.0.0.1:4503";
+
 type Claims = { token: string; path: string; exp: number };
 
 /**

@@ -1,12 +1,13 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { apiOrigin, NEXT_ORIGIN } from "./env";
+import { ADMIN_ORIGIN, apiOrigin, NEXT_ORIGIN } from "./env";
 import { expectPath, h1, SEED, type Lang } from "./helpers";
 
 // R9 preview mode: a draft location is not public, but opens through `POST /api/preview` with a sealed ticket the API
 // issues. The key belongs to the API and the website; the browser only carries the ticket. The ticket comes from the
 // API's `previewTicket` with an access token of a login in Node (the seed's editor), and is posted by a form on a
-// page of another origin, as the admin app does it.
+// page of the admin app's origin (PREVIEW_ORIGIN of the e2e server), as the admin app does it. A post from any other
+// origin is refused.
 
 const LANGS: Lang[] = ["de", "en"];
 
@@ -45,9 +46,9 @@ async function previewTicket(path: string): Promise<string> {
   return data.previewTicket.ticket;
 }
 
-/** A page on the API's origin (not the website's) with a form that posts the ticket to the website, like the admin app. */
-async function openFormPage(page: Page, ticket: string) {
-  const formUrl = `${apiOrigin()}/preview-form-for-the-test`;
+/** A page on `origin` with a form that posts the ticket to the website, like the admin app. */
+async function openFormPage(page: Page, ticket: string, origin: string) {
+  const formUrl = `${origin}/preview-form-for-the-test`;
   await page.route(formUrl, (route) =>
     route.fulfill({
       contentType: "text/html",
@@ -68,6 +69,7 @@ test("R9-1 the preview route refuses a bad ticket and a GET", async ({
   request,
 }) => {
   const bad = await request.post(`${NEXT_ORIGIN}/api/preview`, {
+    headers: { origin: ADMIN_ORIGIN },
     form: { ticket: "v1.not-a-ticket" },
     maxRedirects: 0,
   });
@@ -84,7 +86,7 @@ test("R9-1 the preview route refuses a bad ticket and a GET", async ({
 });
 
 for (const lang of LANGS) {
-  test(`R9-2 ${lang}: a draft location is not found without preview and opens with a ticket from the API posted from another origin`, async ({
+  test(`R9-2 ${lang}: a draft location is not found without preview and opens with a ticket from the API posted from the admin origin`, async ({
     page,
     context,
   }) => {
@@ -92,7 +94,11 @@ for (const lang of LANGS) {
     const plain = await page.goto(draft.path[lang]);
     expect(plain?.status()).toBe(404);
 
-    await openFormPage(page, await previewTicket(draft.path[lang]));
+    await openFormPage(
+      page,
+      await previewTicket(draft.path[lang]),
+      ADMIN_ORIGIN
+    );
     const posted = page.waitForResponse(
       (res) =>
         res.url() === `${NEXT_ORIGIN}/api/preview` &&
@@ -110,3 +116,28 @@ for (const lang of LANGS) {
     expect(names).toContain("__next_preview_data");
   });
 }
+
+test("R9-3 a good ticket posted from a page of another origin answers 403 and sets no preview cookie", async ({
+  page,
+  context,
+}) => {
+  const draft = SEED.location.draft;
+  await openFormPage(page, await previewTicket(draft.path.de), apiOrigin());
+  const posted = page.waitForResponse(
+    (res) =>
+      res.url() === `${NEXT_ORIGIN}/api/preview` &&
+      res.request().method() === "POST"
+  );
+  await submit(page);
+  const answer = await posted;
+
+  expect(answer.status()).toBe(403);
+  expect(
+    (await answer.headersArray()).filter(
+      (h) => h.name.toLowerCase() === "set-cookie"
+    )
+  ).toEqual([]);
+  expect(await context.cookies(NEXT_ORIGIN)).toEqual([]);
+  const plain = await page.goto(draft.path.de);
+  expect(plain?.status()).toBe(404);
+});

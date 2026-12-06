@@ -22,6 +22,7 @@ Then copy `.env.example` to `.env.local` and fill in the values. Every variable 
 | `NEXT_PUBLIC_API_URL` | yes | The address of the API, without a trailing slash. |
 | `NEXT_PUBLIC_MAP_JSON_URL` | yes | The map style JSON. Locally it comes from the `cm-map` container (see below). |
 | `PREVIEW_KEY` | yes | The key that opens preview tickets, 64 hex characters (`openssl rand -hex 32`). It must be the same value as in the API. It is read on the server only. Without a valid key, `/api/preview` answers 401 and the site keeps serving. |
+| `PREVIEW_ORIGIN` | yes | The public origin of the admin app: `https://` or `http://`, the host and, if needed, the port, with no path (one trailing slash is allowed), e.g. `https://admin.example.info`. `/api/preview` accepts a post only when its `Origin` header is this origin (compared as a browser writes it: lower-case host, no default port). Without a valid value, `/api/preview` answers 403 and the site keeps serving. It is read on the server only. |
 | `NEXT_PUBLIC_UMAMI_URL`, `NEXT_PUBLIC_UMAMI_TRACKING_ID` | no | Umami visitor statistics. Both must be set, or no tracking script is loaded. |
 
 The `NEXT_PUBLIC_*` values are built into the browser code. Set them before `npm run build` or `npm run dev`, and build or restart after a change.

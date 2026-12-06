@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextApiRequest, NextApiResponse } from "next";
-import { sealPreviewTicket, TEST_PREVIEW_KEY } from "../support/previewTicket";
+import {
+  sealPreviewTicket,
+  TEST_PREVIEW_KEY,
+  TEST_PREVIEW_ORIGIN,
+} from "../support/previewTicket";
 
 // The route logs a key problem once per process, so every test loads a fresh copy of it.
 async function loadHandler() {
@@ -33,7 +37,11 @@ function callWith(
     },
   };
   handler(
-    { method: "POST", body: { ticket } } as unknown as NextApiRequest,
+    {
+      method: "POST",
+      body: { ticket },
+      headers: { origin: TEST_PREVIEW_ORIGIN },
+    } as unknown as NextApiRequest,
     res as unknown as NextApiResponse
   );
   return result;
@@ -45,6 +53,7 @@ const ticket = () =>
 let logged: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
+  vi.stubEnv("PREVIEW_ORIGIN", TEST_PREVIEW_ORIGIN);
   logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -99,5 +108,32 @@ describe("preview route: the key", () => {
     const handler = await loadHandler();
 
     expect(callWith(handler, ticket()).previewData).toBeDefined();
+  });
+});
+
+describe("preview route: the admin origin setting", () => {
+  it.each([
+    ["unset", undefined],
+    ["a path", `${TEST_PREVIEW_ORIGIN}/admin`],
+  ])("a setting that is %s refuses with 403", async (_name, value) => {
+    vi.stubEnv("PREVIEW_ORIGIN", value);
+    const handler = await loadHandler();
+
+    const result = callWith(handler, ticket());
+
+    expect(result.status).toBe(403);
+    expect(result.previewData).toBeUndefined();
+  });
+
+  it("logs a bad setting once per process and never the value", async () => {
+    const bad = "secret-looking-not-an-origin";
+    vi.stubEnv("PREVIEW_ORIGIN", bad);
+    const handler = await loadHandler();
+
+    callWith(handler, ticket());
+    callWith(handler, ticket());
+
+    expect(logged).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(logged.mock.calls)).not.toContain(bad);
   });
 });

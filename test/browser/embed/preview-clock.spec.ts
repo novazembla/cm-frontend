@@ -1,6 +1,9 @@
 import { PINNED_NOW, expect, test } from "../fixtures";
 import { must } from "../../support/must";
-import { sealPreviewTicket } from "../../support/previewTicket";
+import {
+  sealPreviewTicket,
+  TEST_PREVIEW_ORIGIN,
+} from "../../support/previewTicket";
 
 // The server clock, proven where it reaches a response: the preview cookie. `/api/preview` signs `__next_preview_data`
 // with the server's `Date.now()`, so the token's `iat` is the server's time. The server clock starts at the pin
@@ -17,6 +20,7 @@ type Claims = { iat: number; exp: number };
 
 async function preview(page: import("@playwright/test").Page) {
   const res = await page.request.post("/api/preview", {
+    headers: { origin: TEST_PREVIEW_ORIGIN },
     form: { ticket: ticket() },
     maxRedirects: 0,
   });

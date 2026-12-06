@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";
 import {
+  ADMIN_ORIGIN,
   apiOrigin,
   e2eMode,
   MAP_ORIGIN,
@@ -73,6 +74,7 @@ const appEnv = {
   NEXT_PUBLIC_UMAMI_URL: "",
   NEXT_PUBLIC_TEST_HOOKS: "1", // the read-only map probe the specs wait on
   PREVIEW_KEY,
+  PREVIEW_ORIGIN: ADMIN_ORIGIN,
   NODE_ENV: coverage ? "production" : "development", // explicit: a stray NODE_ENV=test would switch Next.js to the .env.test files
   NEXT_TELEMETRY_DISABLED: "1",
   TZ: "Europe/Berlin",

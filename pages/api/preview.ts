@@ -15,10 +15,48 @@ function previewKey() {
   return key;
 }
 
+let originProblemLogged = false;
+
+/**
+ * The admin app's origin from its setting, in the form a browser sends it (lower-case host, no default port),
+ * or `null` when the setting is not an http(s) origin: no path (one trailing slash is allowed), query, fragment or user info.
+ */
+export function parsePreviewOrigin(value: string | undefined): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    if (url.pathname !== "/" || url.search || url.hash) return null;
+    if (url.username || url.password) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+// Without a usable origin every post is refused (403); the site keeps serving and the problem is logged once.
+function previewOrigin() {
+  const origin = parsePreviewOrigin(process.env.PREVIEW_ORIGIN);
+  if (!origin && !originProblemLogged) {
+    originProblemLogged = true;
+    console.error(
+      "PREVIEW_ORIGIN is missing or is not an origin (scheme://host[:port]): preview posts are refused"
+    );
+  }
+  return origin;
+}
+
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ message: "Method not allowed" });
+  }
+
+  // Only the admin app may post a ticket: otherwise any site could post a ticket of its own
+  // account and put a visitor into preview mode. A browser sets Origin on every cross-origin post.
+  const allowed = previewOrigin();
+  if (!allowed || req.headers?.origin !== allowed) {
+    return res.status(403).json({ message: "Forbidden origin" });
   }
 
   const key = previewKey();

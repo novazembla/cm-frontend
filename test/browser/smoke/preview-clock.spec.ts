@@ -1,6 +1,9 @@
 import { PINNED_NOW, expect, test } from "../fixtures";
 import { must } from "../../support/must";
-import { sealPreviewTicket } from "../../support/previewTicket";
+import {
+  sealPreviewTicket,
+  TEST_PREVIEW_ORIGIN,
+} from "../../support/previewTicket";
 
 // The server clock of `next dev`, proven where it reaches a response: the preview cookie (the production test server is
 // proven the same way by test/browser/embed/preview-clock.spec.ts in the main pass; smoke/ runs only in the dev pass).
@@ -18,6 +21,7 @@ type Claims = { iat: number; exp: number };
 
 async function preview(page: import("@playwright/test").Page) {
   const res = await page.request.post("/api/preview", {
+    headers: { origin: TEST_PREVIEW_ORIGIN },
     form: { ticket: ticket() },
     maxRedirects: 0,
   });
