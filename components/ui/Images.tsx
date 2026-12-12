@@ -47,14 +47,15 @@ export const Images = ({
               cropPosition={ImageCropPosition.LEFT}
               objectFit="contain"
               useImageAspectRatioPB={true}
+              caption={
+                hasCredit(image.credits) && (
+                  <Text textStyle="finePrint" mt="0.5">
+                    {t("text.photo.credits", "©")}{" "}
+                    <MultiLangValue json={image.credits} />
+                  </Text>
+                )
+              }
             />
-
-            {hasCredit(image.credits) && (
-              <Text textStyle="finePrint" mt="0.5">
-                {t("text.photo.credits", "©")}{" "}
-                <MultiLangValue json={image.credits} />
-              </Text>
-            )}
           </Box>
         );
       })}

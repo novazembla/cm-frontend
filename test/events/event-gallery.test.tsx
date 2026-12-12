@@ -118,19 +118,27 @@ describe("event page: the gallery", () => {
     ).toBeNull();
   });
 
-  it("an image in ERROR draws no picture and no placeholder, even with its sizes", async () => {
+  it("an image in ERROR draws no picture, no placeholder and no credit line, even with its sizes and credits", async () => {
     const event = eventOf("event-image-processing-failed-de");
     expect(event.images).toHaveLength(1);
     expect(event.images[0].status).toBe(ImageStatusEnum.ERROR);
     // the recorded ERROR image has no sizes: give it those of a ready image, so only its status keeps the picture away
     const ready = must(eventOf("event-complete-de").images[0].meta);
-    event.images[0] = { ...event.images[0], meta: ready };
+    event.images[0] = {
+      ...event.images[0],
+      meta: ready,
+      credits: { de: "Fehlerbild-Autorin" },
+    };
     event.heroImage = null;
     await render(event);
     expect(
       document.querySelector(`img[src="${originalUrlOf(event.images[0])}"]`)
     ).toBeNull();
     expect(screen.queryByText(tr("de", "apiimage.uploaded"))).toBeNull();
+    expect(screen.queryByText(/Fehlerbild-Autorin/)).toBeNull();
+    expect(
+      screen.queryByText(new RegExp(`^${tr("de", "text.photo.credits")}`))
+    ).toBeNull();
   });
 
   it("an event without gallery images has no gallery block", async () => {

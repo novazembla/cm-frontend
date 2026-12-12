@@ -18,7 +18,7 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
 
 - **[2] jsdom tests: animation frames stop after a fake-timer test** (rig; found in the minor and patch upgrade of 2026-12-12)
   - **What:** since jsdom 31.1, `requestAnimationFrame` runs on a `setTimeout` (`lib/jsdom/browser/RenderingScheduler.js`) and starts no new frame while one is pending. A test that fakes `setTimeout` and leaves a frame pending when `vi.useRealTimers()` drops the fake clock leaves the shared window with no frames for the rest of the file. Ark and Zag Presence then never unmounts a closed list. `test/embed/location-search.test.tsx` and `test/embed/place-search-keys.test.tsx` hit this and now run the pending frames in their `afterEach`.
-  - **To do:** the other files that fake `setTimeout` and render Chakra overlays pass today but could become order-dependent: `test/map/quick-search*.test.tsx`, `test/app-shell/{quick-search,field-autocomplete,main-content-resize,trimmed-text,user-tracking}.test.tsx`, `test/suggestions/{uploads-timing,image-status-poll}.test.tsx`. Either give them the same `afterEach` line or add one guard to `test/setup.ts` (run the pending timers when `vi.isFakeTimers()`), after checking that no file relies on timers that are left pending.
+  - **To do:** the other files that fake `setTimeout` and render Chakra overlays pass today but could become order-dependent: `test/map/quick-search*.test.tsx`, `test/app-shell/{quick-search,field-autocomplete,images,main-content-resize,trimmed-text,user-tracking}.test.tsx`, `test/suggestions/{uploads-timing,image-status-poll}.test.tsx`. Either give them the same `afterEach` line or add one guard to `test/setup.ts` (run the pending timers when `vi.isFakeTimers()`), after checking that no file relies on timers that are left pending.
   - **Why this score:** nothing fails today; an order-dependent failure would be confusing to trace.
 
 - **[2] Event list filters: "today", "tomorrow" and "weekend" use the browser's day** (owner question; found while recording FE-5901–FE-5904)
@@ -36,10 +36,6 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
   - **To do:** ask whether an English route twin is wanted (and whether the English site links to the German one today); if yes, record it as a bug.
   - **Why this score:** English visitors reach a form at a German address, if at all; cheap once decided.
 
-- **[2] Gallery: a credit line under an image that failed processing** (owner question; from `gallery`)
-  - **What:** `components/ui/Images` shows the "© …" credit of a gallery image whose status is ERROR (or not READY) although it draws no picture, on the location page and now on the event page. `docs/rules/site.md` speaks of credits of visuals that are shown.
-  - **To do:** ask whether an image that is not shown should hide its credit too; if yes, record it as a bug (one fix in `Images` covers both pages).
-  - **Why this score:** visible to visitors on any record with a failed upload; cheap once decided.
 - **[2] Map feed: the `.catch` in `CultureMap.init` also catches processing errors** (bug candidate; from `bugs-1`)
   - **What:** in `services/CultureMap.ts › init`, the fetch of `/geojson` ends in `.catch(fallBackToEmptyData)`, and that catch also covers `response.json()` and the feature filtering. A throw while a good answer is processed empties the map with no trace.
   - **To do:** narrow the catch to the request and its parse, and let processing errors surface.

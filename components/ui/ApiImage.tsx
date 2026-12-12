@@ -42,6 +42,8 @@ export type ApiImageProps = {
   placeholder?: string;
   sizes?: string;
   imgCssProps?: ComponentProps<typeof chakra.img>;
+  /** Drawn below the picture, and only while the picture itself is drawn (not for a placeholder or nothing). */
+  caption?: ReactNode;
 };
 
 export const ApiImage = ({
@@ -58,6 +60,7 @@ export const ApiImage = ({
   cropPosition,
   sizes = "100vw",
   imgCssProps,
+  caption,
 }: ApiImageProps) => {
   const { t, getMultilangValue } = useAppTranslations();
 
@@ -156,6 +159,9 @@ export const ApiImage = ({
     }
   }
 
+  // a placeholder drawn in place of the picture (no id) carries no caption
+  const pictureDrawn = Boolean(content) && !(!id && showPlaceholder);
+
   if ((!content || !id) && showPlaceholder)
     content = (
       <Flex
@@ -185,5 +191,10 @@ export const ApiImage = ({
     );
   }
 
-  return <>{content}</>;
+  return (
+    <>
+      {content}
+      {pictureDrawn && caption}
+    </>
+  );
 };
