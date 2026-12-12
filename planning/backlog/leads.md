@@ -36,6 +36,10 @@ The list was rebuilt on 2026-11-29 from a read of the code (no tests run): leads
   - **To do:** ask whether an English route twin is wanted (and whether the English site links to the German one today); if yes, record it as a bug.
   - **Why this score:** English visitors reach a form at a German address, if at all; cheap once decided.
 
+- **[2] Gallery: a credit line under an image that failed processing** (owner question; from `gallery`)
+  - **What:** `components/ui/Images` shows the "© …" credit of a gallery image whose status is ERROR (or not READY) although it draws no picture, on the location page and now on the event page. `docs/rules/site.md` speaks of credits of visuals that are shown.
+  - **To do:** ask whether an image that is not shown should hide its credit too; if yes, record it as a bug (one fix in `Images` covers both pages).
+  - **Why this score:** visible to visitors on any record with a failed upload; cheap once decided.
 - **[2] Map feed: the `.catch` in `CultureMap.init` also catches processing errors** (bug candidate; from `bugs-1`)
   - **What:** in `services/CultureMap.ts › init`, the fetch of `/geojson` ends in `.catch(fallBackToEmptyData)`, and that catch also covers `response.json()` and the feature filtering. A throw while a good answer is processed empties the map with no trace.
   - **To do:** narrow the catch to the request and its parse, and let processing errors surface.

@@ -2041,6 +2041,23 @@
                 "__typename": "SearchResultItem"
               },
               {
+                "id": 115,
+                "title": {
+                  "de": "Event: image processing failed (DE)",
+                  "en": "Event: image processing failed (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-image-processing-failed-de",
+                  "en": "event-image-processing-failed-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
                 "id": 106,
                 "title": {
                   "de": "Event: imported from berlin.de (DE)",
@@ -2067,6 +2084,23 @@
                 "slug": {
                   "de": "event-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-de",
                   "en": "event-long-title-ein-sehr-langer-titel-der-zeigt-wie-listen-karten-formulare-und-detailseiten-mit-ueberlaenge-umgehen-ohne-dass-layout-oder-umbruch-kaputtgehen-auch-wenn-niemand-so-etwas-freiwillig-eingibt-en"
+                },
+                "countTourStops": null,
+                "geopoint": null,
+                "dates": null,
+                "locations": [],
+                "__typename": "SearchResultItem"
+              },
+              {
+                "id": 114,
+                "title": {
+                  "de": "Event: many images (DE)",
+                  "en": "Event: many images (EN)"
+                },
+                "type": "event",
+                "slug": {
+                  "de": "event-many-images-de",
+                  "en": "event-many-images-en"
                 },
                 "countTourStops": null,
                 "geopoint": null,
@@ -2374,78 +2408,6 @@
                 "slug": {
                   "de": "event-past-and-upcoming-de",
                   "en": "event-past-and-upcoming-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.511744,
-                  "lng": 13.488627,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": [
-                  {
-                    "id": 99,
-                    "slug": {
-                      "de": "location-many-events-de",
-                      "en": "location-many-events-en"
-                    },
-                    "title": {
-                      "de": "AAA Location: many events (DE)",
-                      "en": "AAA Location: many events (EN)"
-                    },
-                    "lat": 52.511744,
-                    "lng": 13.488627,
-                    "__typename": "Location"
-                  }
-                ],
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 87,
-                "title": {
-                  "de": "Event: price range text (DE)",
-                  "en": "Event: price range text (EN)"
-                },
-                "type": "event",
-                "slug": {
-                  "de": "event-price-range-text-de",
-                  "en": "event-price-range-text-en"
-                },
-                "countTourStops": null,
-                "geopoint": {
-                  "lat": 52.511744,
-                  "lng": 13.488627,
-                  "__typename": "GeoPoint"
-                },
-                "dates": null,
-                "locations": [
-                  {
-                    "id": 99,
-                    "slug": {
-                      "de": "location-many-events-de",
-                      "en": "location-many-events-en"
-                    },
-                    "title": {
-                      "de": "AAA Location: many events (DE)",
-                      "en": "AAA Location: many events (EN)"
-                    },
-                    "lat": 52.511744,
-                    "lng": 13.488627,
-                    "__typename": "Location"
-                  }
-                ],
-                "__typename": "SearchResultItem"
-              },
-              {
-                "id": 80,
-                "title": {
-                  "de": "Event: this weekend (DE)",
-                  "en": "Event: this weekend (EN)"
-                },
-                "type": "event",
-                "slug": {
-                  "de": "event-this-weekend-de",
-                  "en": "event-this-weekend-en"
                 },
                 "countTourStops": null,
                 "geopoint": {

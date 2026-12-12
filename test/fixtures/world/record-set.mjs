@@ -226,6 +226,8 @@ const LOCATIONS = seedLocationTitles([
 
 const EVENTS = titles("event", [
   "Event: complete",
+  "Event: many images",
+  "Event: image processing failed",
   "Event: 1 date",
   "Event: 12 dates",
   "Event: today",

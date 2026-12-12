@@ -52,6 +52,7 @@ import {
 import NextHeadSeo from "next-head-seo";
 import { PageTitle } from "~/components/ui/PageTitle";
 import { settingsQueryPartial } from "~/graphql";
+import { Images } from "~/components/ui/Images";
 import { ShareIcons } from "../ui/ShareIcons";
 import { AccessibilityInformation } from "./accessibilityInformation";
 import { EventIcsExport, type UpcomingDate } from "./eventIcsExport";
@@ -130,6 +131,13 @@ const eventQuery: TypedDocumentNode<EventQueryData, SlugQueryVars> = gql`
         begin
         end
         date
+      }
+      images {
+        id
+        status
+        meta
+        alt
+        credits
       }
       heroImage {
         id
@@ -716,6 +724,14 @@ export const ModuleComponentEvent = ({ event }: EventPageProps) => {
                     <EventIcsExport event={event} dates={upcomingDates} />
                   </Box>
                 </>
+              )}
+              {(event?.images?.length ?? 0) > 0 && (
+                <Box
+                  mt="0.5em"
+                  mx={{ base: "-20px", md: "-30px", "2xl": "-35px" }}
+                >
+                  <Images images={event?.images} />
+                </Box>
               )}
               <Box
                 pt={{

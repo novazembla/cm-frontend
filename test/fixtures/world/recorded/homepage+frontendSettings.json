@@ -279,7 +279,7 @@
               "firstEventDate": "2030-04-16T22:00:00.000Z",
               "lastEventDate": "2030-04-16T22:00:00.000Z",
               "heroImage": {
-                "id": 123,
+                "id": 121,
                 "meta": {
                   "availableSizes": {
                     "original": {
@@ -602,7 +602,7 @@
                 }
               ],
               "heroImage": {
-                "id": 125,
+                "id": 134,
                 "meta": {
                   "availableSizes": {
                     "original": {
@@ -800,7 +800,7 @@
               "firstEventDate": "2030-03-25T23:00:00.000Z",
               "lastEventDate": "2030-03-25T23:00:00.000Z",
               "heroImage": {
-                "id": 124,
+                "id": 122,
                 "meta": {
                   "availableSizes": {
                     "original": {
@@ -1499,7 +1499,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 18
+                    "events": 19
                   },
                   "__typename": "Term"
                 },
@@ -1709,7 +1709,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 11
+                    "events": 12
                   },
                   "__typename": "Term"
                 },

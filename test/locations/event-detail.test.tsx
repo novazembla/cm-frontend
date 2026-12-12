@@ -169,6 +169,8 @@ describe("event detail page: the photo credit", () => {
   it("a hero image without credits shows no credit line", async () => {
     const event = structuredClone(eventOf("event-complete-de"));
     must(event.heroImage).credits = null;
+    // the gallery has credits of its own: this case is about the hero image alone
+    event.images = [];
     await renderApp({
       Component: Page,
       locale: "de",

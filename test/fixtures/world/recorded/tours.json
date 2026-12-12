@@ -649,7 +649,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 18
+                    "events": 19
                   },
                   "__typename": "Term"
                 },
@@ -859,7 +859,7 @@
                   "colorDark": "",
                   "_count": {
                     "locations": 0,
-                    "events": 11
+                    "events": 12
                   },
                   "__typename": "Term"
                 },
@@ -1277,7 +1277,7 @@
                 }
               ],
               "heroImage": {
-                "id": 125,
+                "id": 134,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -1409,7 +1409,7 @@
                 }
               ],
               "heroImage": {
-                "id": 132,
+                "id": 141,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -1601,7 +1601,7 @@
                 }
               ],
               "heroImage": {
-                "id": 134,
+                "id": 143,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -1895,7 +1895,7 @@
                 }
               ],
               "heroImage": {
-                "id": 146,
+                "id": 155,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -2033,7 +2033,7 @@
                 }
               ],
               "heroImage": {
-                "id": 149,
+                "id": 158,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -2211,7 +2211,7 @@
                 }
               ],
               "heroImage": {
-                "id": 154,
+                "id": 163,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
@@ -2331,7 +2331,7 @@
                 }
               ],
               "heroImage": {
-                "id": 157,
+                "id": 166,
                 "status": 4,
                 "meta": {
                   "availableSizes": {

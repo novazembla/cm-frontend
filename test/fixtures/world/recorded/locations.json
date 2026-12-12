@@ -1069,64 +1069,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -12133,64 +12133,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -22873,64 +22873,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -25320,64 +25320,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -28105,64 +28105,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -39239,64 +39239,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -62010,64 +62010,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -69792,64 +69792,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -72511,64 +72511,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -81034,64 +81034,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -83753,64 +83753,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -90976,64 +90976,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -93695,64 +93695,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -105523,64 +105523,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -112269,64 +112269,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -121255,64 +121255,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -132237,64 +132237,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -139090,64 +139090,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -148227,64 +148227,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -159085,64 +159085,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -163533,64 +163533,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"
@@ -166225,64 +166225,64 @@
                 }
               ],
               "heroImage": {
-                "id": 118,
+                "id": 116,
                 "status": 4,
                 "meta": {
                   "availableSizes": {
                     "original": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 1600,
-                      "height": 1067,
+                      "width": 1200,
+                      "height": 1600,
                       "isWebP": false
                     },
-                    "480-320-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": true,
-                      "width": 480,
-                      "height": 320,
+                      "width": 360,
+                      "height": 480,
                       "isWebP": false
                     },
-                    "1080-720-jpg": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": true,
-                      "width": 1080,
-                      "height": 720,
-                      "isWebP": false
-                    },
-                    "480-320-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "360-480-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 480,
-                      "height": 320,
-                      "isWebP": true
-                    },
-                    "720-480-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
-                      "isJpg": false,
-                      "width": 720,
+                      "width": 360,
                       "height": 480,
                       "isWebP": true
                     },
-                    "1080-720-webp": {
-                      "url": "http://127.0.0.1:4580/images/02-mural-landschaftspark-herzberge-berlin-lichtenberg.jpg",
+                    "540-720-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
                       "isJpg": false,
-                      "width": 1080,
+                      "width": 540,
                       "height": 720,
+                      "isWebP": true
+                    },
+                    "810-1080-jpg": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": true,
+                      "width": 810,
+                      "height": 1080,
+                      "isWebP": false
+                    },
+                    "810-1080-webp": {
+                      "url": "http://127.0.0.1:4580/images/16-relief-schulze-boysen-str-12-liber-harro-schulze-b.jpg",
+                      "isJpg": false,
+                      "width": 810,
+                      "height": 1080,
                       "isWebP": true
                     }
                   },
                   "mimeType": "image/jpeg",
-                  "size": 220022,
+                  "size": 240625,
                   "imageType": "normal"
                 },
                 "alt": {
-                  "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01",
-                  "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 01"
+                  "de": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen",
+                  "en": "Relief Schulze-Boysen-Str 12 (Liber) Harro Schulze-Boysen"
                 },
                 "credits": {
-                  "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                  "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
+                  "de": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons",
+                  "en": "OTFW, Berlin, CC BY-SA 3.0, via Wikimedia Commons"
                 },
                 "cropPosition": 0,
                 "__typename": "Image"

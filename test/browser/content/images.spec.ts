@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import { declineTracking } from "../shell/helpers";
 import { must } from "../../support/must";
+import { recordedEvent } from "../events/helpers";
 
 // The icons and logos of the shell and of a detail page: every image the page draws loads (no failed request, no
 // error answer, a real size) and the two logos of the footer keep the size the layout gives them. The pictures of the
@@ -74,6 +75,47 @@ test.describe("images", { tag: ["@desktop"] }, () => {
       // the footer: the back-to-top arrow and three logos
       const footer = page.getByRole("contentinfo").locator("img");
       expect(await footer.count()).toBe(4);
+      expect(failed).toEqual([]);
+    });
+  }
+
+  for (const [lang, path, slug] of [
+    ["German", "/veranstaltung/event-complete-de", "event-complete-de"],
+    ["English", "/en/event/event-complete-en", "event-complete-en"],
+  ] as const) {
+    test(`the gallery images of an event page load, in the order of the answer (${lang})`, async ({
+      page,
+    }) => {
+      const failed: string[] = [];
+      page.on("requestfailed", (r) =>
+        failed.push(`${r.url()} (${r.failure()?.errorText})`)
+      );
+      page.on("response", (r) => {
+        if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
+      });
+      const gallery = recordedEvent(slug).images.map((image) =>
+        must(image.meta?.availableSizes?.original?.url, "original url")
+      );
+      expect(gallery.length, "the recorded event has a gallery").toBe(4);
+
+      await page.goto(path);
+      await expect(page.getByRole("contentinfo")).toBeVisible();
+      await loadAll(page);
+
+      const sources = await page
+        .locator("img")
+        .evaluateAll((all) => all.map((img) => img.getAttribute("src")));
+      const shown = sources.filter((src) => src && gallery.includes(src));
+      expect(shown, "the gallery images, in the order of the answer").toEqual(
+        gallery
+      );
+      const heights = await Promise.all(
+        gallery.map(
+          async (src) =>
+            must(await page.locator(`img[src="${src}"]`).boundingBox()).height
+        )
+      );
+      for (const height of heights) expect(height).toBeGreaterThan(0);
       expect(failed).toEqual([]);
     });
   }

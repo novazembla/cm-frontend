@@ -1,14 +1,14 @@
 {
-  "monorepoCommit": "891810b6ffd57baba1d49b0c654875ec99cd0fef",
+  "monorepoCommit": "982e048cf4ae94ed805da76b95d4a814874a3df3",
   "pin": "2030-03-28T10:37:00+01:00",
   "dateMode": "preload",
   "shiftDays": 0,
-  "recordSet": "d6a548dbca4f80c1eaaac63a98196582cbffaf869aa84364d3f3f005fa910e5c",
+  "recordSet": "8cb2cd60f8eae9e4e26820aea46ecc9f03e5853e4832c1716e28a98fb2a0aa58",
   "documents": {
     "frontendSettings": "51124710f51e5ba73b48f60717691d73a4f92df061609937079b8a6acea921ec",
     "homepage+frontendSettings": "dd55c80dd068e914e5a862e7273d07637a25d8c952d3c24d10fb177c9ceea5e3",
     "frontendSettings+location": "d32fabfda4107eeee3c40c9253b5f8911472cfc0958786107e17bac624863da2",
-    "frontendSettings+event": "2f4a505ef5724000f3c3931470ce1d84bce441e76d5bafd96cb6f6bada0c66f1",
+    "frontendSettings+event": "c2cee13a621160b83cb98f5aee1ee6daa2e99029eb86db875608ba48fcd3d591",
     "frontendSettings+tour": "e830b2c2f2828e5b5f89d949176752c9fc09e35324d3894fafd2df9b61edec20",
     "frontendSettings+page": "5ce88358cde5248083952ed7a8b9380d95ef19a1df7b7f1dba5b0faf9fa52a2d",
     "tours": "6cf03eb0841d84511d7a6282e86707bfded5fb6868c8c36b80bf1dda62442858",
@@ -51,6 +51,7 @@
     "30-museum-lichtenberg-im-stadthaus-2021.jpg",
     "31-knife-sharpener-by-harras.jpg",
     "32-qr-stein-2017-03-04-ama-fec.jpg",
+    "33-gedenktafel-moellendorffstr-6-liber-buddy-baer3.jpg",
     "34-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg",
     "35-wlm-de-be-2018-friedrichsfelde-schloss-friedrichsf.jpg"
   ]

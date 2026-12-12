@@ -150,6 +150,7 @@ export type EventDetail = {
   terms: TermRef[];
   locations: EventVenue[];
   dates: EventDate[];
+  images: ApiImageData[];
   heroImage: ApiImageData | null;
 };
 
