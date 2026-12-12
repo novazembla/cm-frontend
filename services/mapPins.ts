@@ -53,9 +53,7 @@ export const eventPinRequests = (filter: EventPinFilter): string[] => {
 
 /** What the pin ids are read from: a feed answer, which may be missing or odd. */
 type FeedAnswer =
-  | { features?: { properties?: PinPropertiesLike }[] | null }
-  | null
-  | undefined;
+  { features?: { properties?: PinPropertiesLike }[] | null } | null | undefined;
 
 /** The ids of the event pins in every answer, in the order of the first one. */
 export const eventPinIdsOf = (

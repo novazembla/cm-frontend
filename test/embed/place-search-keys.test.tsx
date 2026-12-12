@@ -45,6 +45,9 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  // jsdom schedules animation frames with setTimeout and starts no new frame while one is pending: run the
+  // pending frames (a frame may request the next) before the fake clock goes, or later tests get no frames
+  if (vi.isFakeTimers()) vi.advanceTimersByTime(100);
   vi.useRealTimers();
 });
 

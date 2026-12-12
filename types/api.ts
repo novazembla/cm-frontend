@@ -262,9 +262,7 @@ export type TourHighlight = HighlightBase & {
   }[];
 };
 export type HomepageHighlight =
-  | LocationHighlight
-  | EventHighlight
-  | TourHighlight;
+  LocationHighlight | EventHighlight | TourHighlight;
 
 // list items
 export type EventListItem = {
