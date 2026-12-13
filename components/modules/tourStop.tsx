@@ -16,6 +16,7 @@ import {
   useScrollStateContext,
   useLanguageSwitchPage,
 } from "~/provider";
+import { NoHeroImage } from "~/components/ui/NoHeroImage";
 import { Box, Flex, AspectRatio, Text, chakra, Grid } from "@chakra-ui/react";
 import { Button } from "~/components/ui/Button";
 import { useIsBreakPoint } from "~/hooks/useIsBreakPoint";
@@ -182,50 +183,51 @@ export const ModuleComponentTourStop = ({
             />
 
             <Box bg="#fff" borderRadius="lg" overflow="hidden">
-              {image?.id && (
-                <Box>
-                  <AspectRatio w="100%" ratio={16 / 9}>
-                    <Box bg={color}>
-                      {image.id && (
-                        <Box w="100%" h="100%">
-                          <ApiImage
-                            id={image?.id}
-                            alt={getMultilangValue(image.alt)}
-                            meta={image?.meta}
-                            forceAspectRatioPB={56.25}
-                            status={image?.status}
-                            sizes="(min-width: 45rem) 700px, 100vw"
-                            cropPosition={image?.cropPosition}
-                            objectFit="cover"
-                          />
-                        </Box>
-                      )}
-                    </Box>
-                  </AspectRatio>
-                  {hasCredit(image?.credits) && (
-                    <Text
-                      textStyle="finePrint"
-                      mt="0.5"
-                      px={{
-                        base: "20px",
-                        md: "30px",
-                        "2xl": "35px",
-                      }}
-                    >
-                      {t("text.photo.credits", "©")}{" "}
-                      <MultiLangValue json={image?.credits} />
-                    </Text>
-                  )}
-                </Box>
-              )}
-              {!image?.id && (
-                <Flex justifyContent="flex-end">
-                  <Box w="40%">
-                    <AspectRatio w="100%" ratio={4 / 3}>
-                      <Box bg={color}></Box>
-                    </AspectRatio>
-                  </Box>
-                </Flex>
+              {image?.id ? (
+                <ApiImage
+                  id={image?.id}
+                  alt={getMultilangValue(image.alt)}
+                  meta={image?.meta}
+                  forceAspectRatioPB={56.25}
+                  status={image?.status}
+                  sizes="(min-width: 45rem) 700px, 100vw"
+                  cropPosition={image?.cropPosition}
+                  objectFit="cover"
+                  caption={
+                    hasCredit(image?.credits) && (
+                      <Text
+                        textStyle="finePrint"
+                        mt="0.5"
+                        px={{
+                          base: "20px",
+                          md: "30px",
+                          "2xl": "35px",
+                        }}
+                      >
+                        {t("text.photo.credits", "©")}{" "}
+                        <MultiLangValue json={image?.credits} />
+                      </Text>
+                    )
+                  }
+                  frame={({ picture, caption, drawn }) =>
+                    drawn ? (
+                      <Box>
+                        <AspectRatio w="100%" ratio={16 / 9}>
+                          <Box bg={color}>
+                            <Box w="100%" h="100%">
+                              {picture}
+                            </Box>
+                          </Box>
+                        </AspectRatio>
+                        {caption}
+                      </Box>
+                    ) : (
+                      <NoHeroImage color={color} />
+                    )
+                  }
+                />
+              ) : (
+                <NoHeroImage color={color} />
               )}
 
               <Box

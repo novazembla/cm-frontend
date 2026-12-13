@@ -39,6 +39,7 @@ vi.mock("axios", () => {
 import { ModuleComponentSuggestLocation } from "~/components/modules/suggest-location";
 import { ModuleComponentSuggestEvent } from "~/components/modules/suggest-event";
 import { must } from "../support/must";
+import { tr } from "../pages/locale";
 
 // What the upload does over time (the timers of the page are fake): the message that goes away, the poll of the
 // image status. Texts and the posted file are pinned in uploads.test.tsx.
@@ -174,6 +175,51 @@ describe("image upload over time", () => {
 
     await advance(30000);
     expect(callsOf(calls, "imageStatus")).toHaveLength(3);
+  });
+
+  it("sends the claim key of the upload with every status poll of the preview", async () => {
+    await renderApp({ Component: LocationForm, locale: "de" });
+    openUploader();
+    await choose(GOOD());
+    await uploaded(77);
+    await advance(5000);
+    expect(callsOf(calls, "imageStatus").map((c) => c.variables)).toEqual([
+      { id: 77, claimKey: "key-77" },
+    ]);
+  });
+
+  it("the preview of an image that has been submitted is gone with the form: no further poll and no error message", async () => {
+    mutationSpy.mockResolvedValue({ data: { eventSuggestion: { id: "9" } } });
+    await renderApp({ Component: EventForm, locale: "de" });
+    fireEvent.change(must(document.querySelector('input[name="title"]')), {
+      target: { value: "Fest" },
+    });
+    typeInto(/^Beschreibung/, "Text");
+    fireEvent.click(screen.getByLabelText(/kostenfrei/));
+    typeInto(/^Straße/, "Siegfriedstr.");
+    typeInto(/^Hausnummer/, "11");
+    typeInto(/^Postleitzahl/, "10365");
+    typeInto(/^Ihr Name/, "Ada");
+    typeInto(/^Ihre Emailadresse/, "a@example.com");
+    fireEvent.click(screen.getByLabelText(/Datenverarbeitung/));
+    openUploader();
+    await choose(GOOD());
+    await uploaded(77);
+    typeInto(T.alt, "Ein Wandbild");
+    typeInto(T.credits, "© Ada");
+    expect(screen.getByText(T.processing)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: T.submit }));
+
+    await vi.waitFor(() => expect(mutationSpy).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() =>
+      expect(
+        screen.getByText(tr("de", "eventSuggestion.successfullySubmittedEvent"))
+      ).toBeTruthy()
+    );
+    expect(screen.queryByText(T.processing)).toBeNull();
+    // the claimed image is no longer a suggestion image: the API would answer "not found", so nothing asks any more
+    await advance(30000);
+    expect(callsOf(calls, "imageStatus")).toHaveLength(0);
   });
 
   it("the event form connects the uploaded image and its claim key with its description and credits the same way", async () => {

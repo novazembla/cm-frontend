@@ -168,6 +168,9 @@ export const FieldImageUploader = ({
   const [isUploading, setIsUploading] = useState(false);
   const [isUploadError, setIsUploadError] = useState(false);
   const [uploadedImgId, setUploadedImgId] = useState<number>();
+  // The preview asks for the status of its image with this key; the API answers a visitor about an unused
+  // suggestion image only then.
+  const [uploadedClaimKey, setUploadedClaimKey] = useState<string>();
   const [imageIsDeleted, setImageIsDeleted] = useState(false);
 
   const [showFileDropError, setShowFileDropError] = useState(false);
@@ -228,6 +231,11 @@ export const FieldImageUploader = ({
             if (imageId) {
               clearErrors(name);
               setUploadedImgId(imageId);
+              setUploadedClaimKey(
+                typeof answer.claimKey === "string"
+                  ? answer.claimKey
+                  : undefined
+              );
               setValue(name, imageId, {
                 shouldDirty: shouldSetFormDirtyOnUpload,
               });
@@ -410,6 +418,7 @@ export const FieldImageUploader = ({
           <ApiImage
             id={uploadedImgId ?? currentImage?.id ?? undefined}
             status={currentImage?.status ?? 0}
+            claimKey={uploadedImgId ? uploadedClaimKey : undefined}
             meta={currentImage?.meta}
             forceAspectRatioPB={settings?.image?.forceAspectRatioPB}
             showPlaceholder={settings?.image?.showPlaceholder}

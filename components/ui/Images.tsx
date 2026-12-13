@@ -19,6 +19,8 @@ export const Images = ({
     <SimpleGrid
       columns={1}
       rowGap="1em"
+      // every image still on its way: no block, not even its padding
+      _empty={{ display: "none" }}
       px={{
         base: "20px",
         md: "30px",
@@ -37,26 +39,35 @@ export const Images = ({
         const isPortrait = Number(original?.height) > Number(original?.width);
 
         return (
-          <Box key={image.id} w={isPortrait ? "66.66%" : "100%"} h="auto">
-            <ApiImage
-              id={image.id}
-              alt={getMultilangValue(image.alt)}
-              meta={image.meta}
-              status={image.status}
-              sizes="(min-width: 45rem) 700px, 100vw"
-              cropPosition={ImageCropPosition.LEFT}
-              objectFit="contain"
-              useImageAspectRatioPB={true}
-              caption={
-                hasCredit(image.credits) && (
-                  <Text textStyle="finePrint" mt="0.5">
-                    {t("text.photo.credits", "©")}{" "}
-                    <MultiLangValue json={image.credits} />
-                  </Text>
-                )
-              }
-            />
-          </Box>
+          <ApiImage
+            key={image.id}
+            id={image.id}
+            alt={getMultilangValue(image.alt)}
+            meta={image.meta}
+            status={image.status}
+            sizes="(min-width: 45rem) 700px, 100vw"
+            cropPosition={ImageCropPosition.LEFT}
+            objectFit="contain"
+            useImageAspectRatioPB={true}
+            caption={
+              hasCredit(image.credits) && (
+                <Text textStyle="finePrint" mt="0.5">
+                  {t("text.photo.credits", "©")}{" "}
+                  <MultiLangValue json={image.credits} />
+                </Text>
+              )
+            }
+            // An image that is not ready yet (or failed) has no box at all, so it takes no room in the grid;
+            // its poll keeps running and the box appears once the picture is ready.
+            frame={({ picture, caption, drawn }) =>
+              drawn ? (
+                <Box w={isPortrait ? "66.66%" : "100%"} h="auto">
+                  {picture}
+                  {caption}
+                </Box>
+              ) : null
+            }
+          />
         );
       })}
     </SimpleGrid>

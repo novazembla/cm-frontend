@@ -484,25 +484,31 @@ export const ModuleComponentEvent = ({ event }: EventPageProps) => {
 
             <Box color="cm.text">
               {event?.heroImage?.id && (
-                <Box w="100%" mb="3">
-                  <Box bg="#333">
-                    <ApiImage
-                      id={event.heroImage.id}
-                      alt={getMultilangValue(event?.heroImage.alt)}
-                      meta={event.heroImage.meta}
-                      status={event.heroImage.status}
-                      useImageAspectRatioPB
-                      sizes="(min-width: 45rem) 700px, 100vw"
-                      objectFit="cover"
-                    />
-                  </Box>
-                  {hasCredit(event.heroImage.credits) && (
-                    <Text textStyle="finePrint" mt="0.5">
-                      {t("text.photo.credits", "©")}{" "}
-                      <MultiLangValue json={event.heroImage.credits} />
-                    </Text>
-                  )}
-                </Box>
+                <ApiImage
+                  id={event.heroImage.id}
+                  alt={getMultilangValue(event?.heroImage.alt)}
+                  meta={event.heroImage.meta}
+                  status={event.heroImage.status}
+                  useImageAspectRatioPB
+                  sizes="(min-width: 45rem) 700px, 100vw"
+                  objectFit="cover"
+                  caption={
+                    hasCredit(event.heroImage.credits) && (
+                      <Text textStyle="finePrint" mt="0.5">
+                        {t("text.photo.credits", "©")}{" "}
+                        <MultiLangValue json={event.heroImage.credits} />
+                      </Text>
+                    )
+                  }
+                  frame={({ picture, caption, drawn }) =>
+                    drawn ? (
+                      <Box w="100%" mb="3">
+                        <Box bg="#333">{picture}</Box>
+                        {caption}
+                      </Box>
+                    ) : null
+                  }
+                />
               )}
 
               <Box mb="2em">

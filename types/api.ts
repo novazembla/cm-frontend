@@ -385,7 +385,7 @@ export type ImageStatusQueryData = {
     meta: ApiImageMetaInformation | null;
   } | null;
 };
-export type ImageStatusQueryVars = { id: number };
+export type ImageStatusQueryVars = { id: number; claimKey?: string };
 export type EventSuggestionMutationData = {
   eventSuggestion: { id: number } | null;
 };

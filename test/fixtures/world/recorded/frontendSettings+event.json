@@ -10255,22 +10255,7 @@
               "__typename": "EventDate"
             }
           ],
-          "images": [
-            {
-              "id": 133,
-              "status": 3,
-              "meta": null,
-              "alt": {
-                "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
-              },
-              "credits": {
-                "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-              },
-              "__typename": "Image"
-            }
-          ],
+          "images": [],
           "heroImage": null,
           "__typename": "Event"
         }
@@ -11541,22 +11526,7 @@
               "__typename": "EventDate"
             }
           ],
-          "images": [
-            {
-              "id": 133,
-              "status": 3,
-              "meta": null,
-              "alt": {
-                "de": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03",
-                "en": "Mural Landschaftspark Herzberge Berlin-Lichtenberg 03"
-              },
-              "credits": {
-                "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-                "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-              },
-              "__typename": "Image"
-            }
-          ],
+          "images": [],
           "heroImage": null,
           "__typename": "Event"
         }

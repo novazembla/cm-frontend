@@ -21100,21 +21100,7 @@
           ],
           "events": [],
           "images": [],
-          "heroImage": {
-            "id": 104,
-            "status": 3,
-            "meta": null,
-            "alt": {
-              "de": "Graffitimauer Stadtpark Lichtenberg Berlin",
-              "en": "Graffitimauer Stadtpark Lichtenberg Berlin"
-            },
-            "credits": {
-              "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-              "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-            },
-            "cropPosition": 0,
-            "__typename": "Image"
-          },
+          "heroImage": null,
           "__typename": "Location"
         }
       }
@@ -22447,21 +22433,7 @@
           ],
           "events": [],
           "images": [],
-          "heroImage": {
-            "id": 104,
-            "status": 3,
-            "meta": null,
-            "alt": {
-              "de": "Graffitimauer Stadtpark Lichtenberg Berlin",
-              "en": "Graffitimauer Stadtpark Lichtenberg Berlin"
-            },
-            "credits": {
-              "de": "Singlespeedfahrer, CC0, via Wikimedia Commons",
-              "en": "Singlespeedfahrer, CC0, via Wikimedia Commons"
-            },
-            "cropPosition": 0,
-            "__typename": "Image"
-          },
+          "heroImage": null,
           "__typename": "Location"
         }
       }

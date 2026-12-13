@@ -103,24 +103,30 @@ export const ModuleComponentPage = ({ page }: ContentPageProps) => {
 
             <Box color="cm.text" w="100%">
               {page.heroImage?.id && (
-                <Box w="100%" mt="1em" mb="3em" position="relative">
-                  <Box bg="#333">
-                    <ApiImage
-                      id={page.heroImage.id}
-                      useImageAspectRatioPB
-                      alt={getMultilangValue(page?.heroImage.alt)}
-                      meta={page.heroImage.meta}
-                      status={page.heroImage.status}
-                      sizes="(min-width: 45rem) 700px, 100vw"
-                    />
-                  </Box>
-                  {hasCredit(page.heroImage.credits) && (
-                    <Text fontSize="xs" mt="0.5" color="cm.text">
-                      {t("text.photo.credits", "©")}{" "}
-                      <MultiLangValue json={page.heroImage.credits} />
-                    </Text>
-                  )}
-                </Box>
+                <ApiImage
+                  id={page.heroImage.id}
+                  useImageAspectRatioPB
+                  alt={getMultilangValue(page?.heroImage.alt)}
+                  meta={page.heroImage.meta}
+                  status={page.heroImage.status}
+                  sizes="(min-width: 45rem) 700px, 100vw"
+                  caption={
+                    hasCredit(page.heroImage.credits) && (
+                      <Text fontSize="xs" mt="0.5" color="cm.text">
+                        {t("text.photo.credits", "©")}{" "}
+                        <MultiLangValue json={page.heroImage.credits} />
+                      </Text>
+                    )
+                  }
+                  frame={({ picture, caption, drawn }) =>
+                    drawn ? (
+                      <Box w="100%" mt="1em" mb="3em" position="relative">
+                        <Box bg="#333">{picture}</Box>
+                        {caption}
+                      </Box>
+                    ) : null
+                  }
+                />
               )}
               {page.intro && (
                 <Box textStyle="larger" mb="3em" fontWeight="bold">

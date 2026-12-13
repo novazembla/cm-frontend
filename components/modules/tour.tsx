@@ -1,4 +1,11 @@
-import { useEffect, useState, useRef, type UIEvent, useCallback } from "react";
+import {
+  useEffect,
+  useState,
+  useRef,
+  type ReactNode,
+  type UIEvent,
+  useCallback,
+} from "react";
 
 import { MultiLangValue } from "~/components/ui/MultiLangValue";
 import { ApiImage } from "~/components/ui/ApiImage";
@@ -481,66 +488,87 @@ export const ModuleComponentTour = ({ tour }: TourPageProps) => {
                     h={isMobile && fillContainer ? "100%" : undefined}
                     className="svgHover"
                   >
-                    {
-                      <Flex
-                        flexDirection="column"
-                        alignItems={isMobile ? "flex-end" : "flex-start"}
-                      >
-                        <Box w={isMobile ? "50%" : "100%"} pb="0px">
-                          <AspectRatio
-                            w="100%"
-                            ratio={isMobile ? 3 / 2 : 16 / 9}
-                          >
-                            <Box bg={color}>
-                              {tour?.heroImage?.id && (
-                                <Box
-                                  w="100%"
-                                  h="100%"
-                                  css={
-                                    isMobile
-                                      ? {
-                                          mixBlendMode: "screen",
+                    {(() => {
+                      // The credit stays outside the ratio box and appears only with the picture.
+                      const heroFrame = (
+                        hasHero: boolean,
+                        picture: ReactNode,
+                        caption: ReactNode
+                      ) => (
+                        <Flex
+                          flexDirection="column"
+                          alignItems={isMobile ? "flex-end" : "flex-start"}
+                        >
+                          <Box w={isMobile ? "50%" : "100%"} pb="0px">
+                            <AspectRatio
+                              w="100%"
+                              ratio={isMobile ? 3 / 2 : 16 / 9}
+                            >
+                              <Box bg={color}>
+                                {hasHero && (
+                                  <Box
+                                    w="100%"
+                                    h="100%"
+                                    css={
+                                      isMobile
+                                        ? {
+                                            mixBlendMode: "screen",
 
-                                          "& img, & picture": {
-                                            filter: " grayscale(1)",
-                                          },
-                                        }
-                                      : {}
-                                  }
-                                >
-                                  <ApiImage
-                                    id={tour?.heroImage?.id}
-                                    alt={getMultilangValue(tour?.heroImage.alt)}
-                                    meta={tour?.heroImage?.meta}
-                                    forceAspectRatioPB={
-                                      isMobile ? 66.66 : 56.25
+                                            "& img, & picture": {
+                                              filter: " grayscale(1)",
+                                            },
+                                          }
+                                        : {}
                                     }
-                                    status={tour?.heroImage?.status}
-                                    sizes="(min-width: 45rem) 700px, 100vw"
-                                    objectFit="cover"
-                                    cropPosition={tour?.heroImage?.cropPosition}
-                                  />
-                                </Box>
-                              )}
-                            </Box>
-                          </AspectRatio>
-                        </Box>
-                        {!isMobile && hasCredit(tour?.heroImage?.credits) && (
-                          <Text
-                            textStyle="finePrint"
-                            mt="0.5"
-                            px={{
-                              base: "20px",
-                              md: "30px",
-                              "2xl": "35px",
-                            }}
-                          >
-                            {t("text.photo.credits", "©")}{" "}
-                            <MultiLangValue json={tour?.heroImage?.credits} />
-                          </Text>
-                        )}
-                      </Flex>
-                    }
+                                  >
+                                    {picture}
+                                  </Box>
+                                )}
+                              </Box>
+                            </AspectRatio>
+                          </Box>
+                          {!isMobile && caption}
+                        </Flex>
+                      );
+
+                      return tour?.heroImage?.id ? (
+                        <ApiImage
+                          id={tour?.heroImage?.id}
+                          alt={getMultilangValue(tour?.heroImage.alt)}
+                          meta={tour?.heroImage?.meta}
+                          forceAspectRatioPB={isMobile ? 66.66 : 56.25}
+                          status={tour?.heroImage?.status}
+                          sizes="(min-width: 45rem) 700px, 100vw"
+                          objectFit="cover"
+                          cropPosition={tour?.heroImage?.cropPosition}
+                          caption={
+                            hasCredit(tour?.heroImage?.credits) && (
+                              <Text
+                                textStyle="finePrint"
+                                mt="0.5"
+                                px={{
+                                  base: "20px",
+                                  md: "30px",
+                                  "2xl": "35px",
+                                }}
+                              >
+                                {t("text.photo.credits", "©")}{" "}
+                                <MultiLangValue
+                                  json={tour?.heroImage?.credits}
+                                />
+                              </Text>
+                            )
+                          }
+                          frame={({ picture, caption, drawn }) =>
+                            drawn
+                              ? heroFrame(true, picture, caption)
+                              : heroFrame(false, null, null)
+                          }
+                        />
+                      ) : (
+                        heroFrame(false, null, null)
+                      );
+                    })()}
 
                     <Box
                       px={{

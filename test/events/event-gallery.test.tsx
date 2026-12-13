@@ -119,16 +119,18 @@ describe("event page: the gallery", () => {
   });
 
   it("an image in ERROR draws no picture, no placeholder and no credit line, even with its sizes and credits", async () => {
+    // the API no longer sends a failed image to a visitor, so the recorded event has none: the test puts one in, with the
+    // sizes of a ready image, so only its status keeps the picture away
     const event = eventOf("event-image-processing-failed-de");
-    expect(event.images).toHaveLength(1);
+    const ready = eventOf("event-complete-de").images[0];
+    event.images = [
+      {
+        ...ready,
+        status: ImageStatusEnum.ERROR,
+        credits: { de: "Fehlerbild-Autorin" },
+      },
+    ];
     expect(event.images[0].status).toBe(ImageStatusEnum.ERROR);
-    // the recorded ERROR image has no sizes: give it those of a ready image, so only its status keeps the picture away
-    const ready = must(eventOf("event-complete-de").images[0].meta);
-    event.images[0] = {
-      ...event.images[0],
-      meta: ready,
-      credits: { de: "Fehlerbild-Autorin" },
-    };
     event.heroImage = null;
     await render(event);
     expect(

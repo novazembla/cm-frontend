@@ -15,4 +15,4 @@ export function createImageStatus() {
   };
 }
 
-export const sampleVariables = { id: 1 };
+export const sampleVariables = { id: 1, claimKey: "claim-key-1" };

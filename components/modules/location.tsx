@@ -2,6 +2,7 @@ import { gql, type TypedDocumentNode } from "@apollo/client";
 import { Fragment, useEffect, useMemo } from "react";
 
 import { ApiImage } from "~/components/ui/ApiImage";
+import { NoHeroImage } from "~/components/ui/NoHeroImage";
 import { CardEvent } from "~/components/ui/CardEvent";
 import { Images } from "~/components/ui/Images";
 import { SafeHtmlMultiLang } from "~/components/ui/SafeHtmlMultiLang";
@@ -281,51 +282,51 @@ export const ModuleComponentLocation = ({ location }: LocationPageProps) => {
           />
 
           <Box bg="#fff" borderRadius="lg" overflow="hidden">
-            {location?.heroImage?.id && (
-              <Box>
-                <AspectRatio w="100%" ratio={16 / 9}>
-                  <Box bg={color}>
-                    {location?.heroImage?.id && (
-                      <Box w="100%" h="100%">
-                        <ApiImage
-                          id={location?.heroImage.id}
-                          alt={getMultilangValue(location?.heroImage.alt)}
-                          meta={location?.heroImage.meta}
-                          forceAspectRatioPB={56.25}
-                          status={location?.heroImage.status}
-                          sizes="(min-width: 45rem) 700px, 100vw"
-                          cropPosition={location?.heroImage?.cropPosition}
-                          objectFit="cover"
-                        />
-                      </Box>
-                    )}
-                  </Box>
-                </AspectRatio>
-                {hasCredit(location?.heroImage?.credits) && (
-                  <Text
-                    textStyle="finePrint"
-                    mt="0.5"
-                    px={{
-                      base: "20px",
-                      md: "30px",
-                      "2xl": "35px",
-                    }}
-                  >
-                    {t("text.photo.credits", "©")}{" "}
-                    <MultiLangValue json={location?.heroImage.credits} />
-                  </Text>
-                )}
-              </Box>
-            )}
-
-            {!location?.heroImage?.id && (
-              <Flex justifyContent="flex-end">
-                <Box w="40%">
-                  <AspectRatio w="100%" ratio={4 / 3}>
-                    <Box bg={color}></Box>
-                  </AspectRatio>
-                </Box>
-              </Flex>
+            {location?.heroImage?.id ? (
+              <ApiImage
+                id={location?.heroImage.id}
+                alt={getMultilangValue(location?.heroImage.alt)}
+                meta={location?.heroImage.meta}
+                forceAspectRatioPB={56.25}
+                status={location?.heroImage.status}
+                sizes="(min-width: 45rem) 700px, 100vw"
+                cropPosition={location?.heroImage?.cropPosition}
+                objectFit="cover"
+                caption={
+                  hasCredit(location?.heroImage?.credits) && (
+                    <Text
+                      textStyle="finePrint"
+                      mt="0.5"
+                      px={{
+                        base: "20px",
+                        md: "30px",
+                        "2xl": "35px",
+                      }}
+                    >
+                      {t("text.photo.credits", "©")}{" "}
+                      <MultiLangValue json={location?.heroImage?.credits} />
+                    </Text>
+                  )
+                }
+                frame={({ picture, caption, drawn }) =>
+                  drawn ? (
+                    <Box>
+                      <AspectRatio w="100%" ratio={16 / 9}>
+                        <Box bg={color}>
+                          <Box w="100%" h="100%">
+                            {picture}
+                          </Box>
+                        </Box>
+                      </AspectRatio>
+                      {caption}
+                    </Box>
+                  ) : (
+                    <NoHeroImage color={color} />
+                  )
+                }
+              />
+            ) : (
+              <NoHeroImage color={color} />
             )}
 
             <Box

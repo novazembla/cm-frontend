@@ -44,6 +44,18 @@ export type ApiImageProps = {
   imgCssProps?: ComponentProps<typeof chakra.img>;
   /** Drawn below the picture, and only while the picture itself is drawn (not for a placeholder or nothing). */
   caption?: ReactNode;
+  /**
+   * Draws the picture and its caption inside the caller's own markup (a ratio box, a card). It is called
+   * whether or not a picture is drawn, so a caller can leave out its box for an image that is not ready;
+   * `caption` is only filled while the picture is drawn.
+   */
+  frame?: (parts: {
+    picture: ReactNode;
+    caption: ReactNode;
+    drawn: boolean;
+  }) => ReactNode;
+  /** The key of an unused suggestion image; the status poll of a visitor needs it. */
+  claimKey?: string;
 };
 
 export const ApiImage = ({
@@ -61,10 +73,12 @@ export const ApiImage = ({
   sizes = "100vw",
   imgCssProps,
   caption,
+  frame,
+  claimKey,
 }: ApiImageProps) => {
   const { t, getMultilangValue } = useAppTranslations();
 
-  const [polledStatus, polledMeta] = useImageStatusPoll(id, status);
+  const [polledStatus, polledMeta] = useImageStatusPoll(id, status, claimKey);
 
   let content: ReactNode;
   let imageAspectRatioPB: string | undefined;
@@ -190,6 +204,13 @@ export const ApiImage = ({
       </Box>
     );
   }
+
+  if (frame)
+    return frame({
+      picture: content,
+      caption: pictureDrawn ? caption : null,
+      drawn: pictureDrawn,
+    });
 
   return (
     <>

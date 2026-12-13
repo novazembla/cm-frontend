@@ -13,8 +13,8 @@ export const imageStatusGQL: TypedDocumentNode<
   ImageStatusQueryData,
   ImageStatusQueryVars
 > = gql`
-  query imageStatus($id: Int!) {
-    imageStatus(id: $id) {
+  query imageStatus($id: Int!, $claimKey: String) {
+    imageStatus(id: $id, claimKey: $claimKey) {
       id
       status
       meta
@@ -36,7 +36,8 @@ const pollingIntervalMs = 5000;
 
 export const useImageStatusPoll = (
   id: number | undefined,
-  status: ImageStatusEnum | undefined
+  status: ImageStatusEnum | undefined,
+  claimKey?: string
 ): [undefined | ImageStatusEnum, undefined | ApiImageMetaInformation] => {
   const [statusInformation, setStatusInformation] = useState(defaultState);
 
@@ -89,7 +90,9 @@ export const useImageStatusPoll = (
 
     if (runPoll && id)
       intervalTimeout = setInterval(() => {
-        ignoreAbort(triggerPoll({ variables: { id } }));
+        ignoreAbort(
+          triggerPoll({ variables: claimKey ? { id, claimKey } : { id } })
+        );
       }, pollingIntervalMs);
 
     return () => {
@@ -97,7 +100,7 @@ export const useImageStatusPoll = (
         clearInterval(intervalTimeout);
       }
     };
-  }, [runPoll, triggerPoll, id]);
+  }, [runPoll, triggerPoll, id, claimKey]);
 
   return [statusInformation.status, statusInformation.meta];
 };
