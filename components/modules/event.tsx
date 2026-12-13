@@ -733,7 +733,7 @@ export const ModuleComponentEvent = ({ event }: EventPageProps) => {
               )}
               {(event?.images?.length ?? 0) > 0 && (
                 <Box
-                  mt="0.5em"
+                  mt="1.5em"
                   mx={{ base: "-20px", md: "-30px", "2xl": "-35px" }}
                 >
                   <Images images={event?.images} />
